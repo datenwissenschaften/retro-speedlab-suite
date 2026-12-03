@@ -1,0 +1,125 @@
+/* An old fortune-teller cabinet: a brass frame around dark wood, the jar in its crown, a CRT for the answers. */
+.cabinet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 18px 20px 14px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(97, 231, 207, 0.16), transparent 42%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #3a1d27, var(--wine) 30%, #1c0f15 75%, #120a0e);
+  border: 3px solid var(--brass);
+  border-radius: 170px 170px 22px 22px / 110px 110px 22px 22px;
+  box-shadow:
+    inset 0 0 0 2px #2a160c,
+    inset 0 0 0 5px rgba(255, 240, 184, 0.35),
+    inset 0 0 0 7px #2a160c,
+    inset 0 0 60px rgba(0, 0, 0, 0.75),
+    0 0 0 2px #2a160c,
+    0 0 40px rgba(97, 231, 207, 0.22),
+    0 30px 60px rgba(0, 0, 0, 0.7);
+}
+.cabinet > :not(:first-child) {
+  position: relative;
+  z-index: 1;
+}
+.crown {
+  display: grid;
+  justify-items: center;
+  padding-top: 2px;
+  text-align: center;
+}
+.face {
+  width: 132px;
+  margin-bottom: -6px;
+}
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--brass-light);
+  text-shadow:
+    0 2px 0 var(--copper-dark),
+    0 0 18px rgba(230, 184, 92, 0.5);
+}
+.tagline {
+  max-width: 34ch;
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.corner {
+  position: absolute;
+  top: 62px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  color: #2a160c;
+  cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, #f6d98f, var(--brass) 40%, var(--copper-dark));
+  border: 1px solid #2a160c;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 2px rgba(42, 22, 12, 0.6),
+    0 2px 6px rgba(0, 0, 0, 0.6);
+}
+.corner.left {
+  left: 22px;
+}
+.corner.right {
+  right: 22px;
+}
+.corner[aria-pressed='true'] {
+  box-shadow:
+    inset 0 0 0 2px rgba(42, 22, 12, 0.6),
+    0 0 14px rgba(97, 231, 207, 0.8);
+}
+.corner:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+/* ALTCHA solves in the background; the visitor never sees its widget. */
+altcha-widget {
+  display: none;
+}
+.footnote {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(200, 189, 169, 0.75);
+  text-align: center;
+}
+.cabinet > .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .cabinet {
+    padding: 14px 12px 10px;
+    border-radius: 120px 120px 0 0 / 70px 70px 0 0;
+  }
+  .face {
+    width: 104px;
+  }
+  .title {
+    font-size: 26px;
+  }
+  .corner {
+    top: 40px;
+  }
+  .corner.left {
+    left: 14px;
+  }
+  .corner.right {
+    right: 14px;
+  }
+}
