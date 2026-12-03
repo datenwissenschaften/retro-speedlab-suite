@@ -22,7 +22,7 @@ CONSOLE_INCLUDE = SUITE / "deploy" / "maintainer" / "console" / "steward.conf"
 TUNNEL = "127.0.0.1:{{TUNNEL_PORT}}"
 DOKKU_HELPERS = SUITE / "deploy" / "dokku.sh"
 TUNNEL_UNIT = SUITE / "deploy" / "maintainer" / "console" / "retro-speedlab-steward-tunnel.service"
-TUNNEL_VALUES = ("KEYS=/keys", "TUNNEL_PORT=18095", "TUNNEL_USER=tunnel", "MAIN_ADDRESS=main.example.com")
+TUNNEL_VALUES = ("KEYS=/keys", "TUNNEL_PORT=18195", "TUNNEL_USER=tunnel", "MAIN_ADDRESS=main.example.com")
 PLACEHOLDER = "{{"
 BRASS = "#e6b85c"
 INK = "#120f12"
@@ -105,4 +105,4 @@ def rendered_unit() -> str:
 @then("no placeholder is left, even where one appears twice on a line")
 def every_placeholder_filled(unit: str) -> None:
     assert PLACEHOLDER not in unit
-    assert "-R 127.0.0.1:18095:127.0.0.1:18095" in unit
+    assert "-R 127.0.0.1:18195:127.0.0.1:18195" in unit

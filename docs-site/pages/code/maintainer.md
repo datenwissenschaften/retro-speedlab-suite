@@ -29,7 +29,7 @@ A new verb is one entry in `verbs.toml`, a line in `deploy/maintainer/skills/ser
 
 ## The console
 
-`repo-steward inbox` serves the owner's console on port 8000 of the `worker` container: requests, threads, plans, Bugsink alert cards, ops approvals and the cards other services put in through its producer API with `CONSOLE_API_KEY`, the [articles](articles.md) and the backend's Pause switch and A/B winners. It is public at `steward.retrospeedlab.com`: `deploy/maintainer/console-setup.sh` gives the name and its certificate to the `retro-speedlab-steward` app on Main, whose nginx carries every request, the event stream unbuffered, through an ssh tunnel that the Home Lab opens to the worker's `127.0.0.1:18095`. The console signs the owner in itself, so it sits behind no owner gate.
+`repo-steward inbox` serves the owner's console on port 8000 of the `worker` container: requests, threads, plans, Bugsink alert cards, ops approvals and the cards other services put in through its producer API with `CONSOLE_API_KEY`, the [articles](articles.md) and the backend's Pause switch and A/B winners. It is public at `steward.retrospeedlab.com`: `deploy/maintainer/console-setup.sh` gives the name and its certificate to the `retro-speedlab-steward` app on Main, whose nginx carries every request, the event stream unbuffered, through an ssh tunnel that the Home Lab opens to the worker's `127.0.0.1:18195`. The console signs the owner in itself, so it sits behind no owner gate.
 
 The console and the backend's decision page use the backend's Discord app. Its redirects are `https://steward.retrospeedlab.com/auth/discord` and `https://api.retrospeedlab.com/maintainer/decisions/discord`.
 
