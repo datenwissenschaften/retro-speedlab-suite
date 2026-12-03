@@ -1,27 +1,30 @@
 # Running it
 
-Day to day, RetroSpeedLab runs itself, including what it publishes: Shorts, posts and articles go out once they pass the automated checks, a critic and the daily caps, and A/B tests ship their winners on their own. The owner's interface is Discord, with one control over all of it: **Pause**.
+Day to day, RetroSpeedLab runs itself, including what it publishes: Shorts, posts and articles go out once they pass the automated checks, a critic and the daily caps, and A/B tests ship their winners on their own. The owner's interface is the steward's console at `steward.retrospeedlab.com`, an installable web app on the phone, with one control over all of it: **Pause**. Discord is the community's place; it asks the owner nothing.
 
-## A day in Discord
+## A day in the console
 
-| What arrives             | What the owner does                                                                |
-| ------------------------ | ---------------------------------------------------------------------------------- |
-| **Alert card**           | Nothing, usually: the maintainer picks it up in the card's thread and reports back |
-| **Needs the owner**      | Do the one step on its first line, then press Done — check again                   |
-| **Pull request**         | Nothing: reviewed by the other model, merged once CI is green                      |
-| **Ops approval**         | Approve or Deny a proposed server action; an approval runs once within 14 minutes  |
-| **Enable verbs**         | Approve a new ops-gate verb table before the servers install it                    |
-| **Pause card**           | Pause holds every upload, post, article and A/B winner until Resume                |
-| **Weekly article**       | Nothing: it publishes once the critic passes it, one a week                        |
-| **A/B winner**           | Nothing: one line says which variant now runs for everyone                         |
-| **Release announcement** | Nothing: every new game version is announced and shipped to itch.io automatically  |
-| **Daily recap**          | Nothing: the recap learns what the community likes from its reactions and replies  |
+| What arrives             | What the owner does                                                                                       |
+| ------------------------ | --------------------------------------------------------------------------------------------------------- |
+| **Alert card**           | Nothing, usually: the maintainer picks it up in the card's thread and reports back                        |
+| **Needs the owner**      | Do the one step on its first line, then press Done — check again                                          |
+| **Pull request**         | Nothing: reviewed by the other model, merged once CI is green                                             |
+| **Ops approval**         | Approve or Deny a proposed server action on the backend's decision page; an approval runs once within 14 minutes |
+| **Enable verbs**         | Approve a new ops-gate verb table on the backend's decision page before the servers install it            |
+| **Autonomous publishing**| Pause holds every upload, post, article and A/B winner until Resume                                       |
+| **Article card**         | Nothing: it follows the draft until it is published, one a week                                           |
+| **LinkedIn sign-in**     | Renew, a week before the LinkedIn sign-in expires                                                         |
+| **A/B test**             | Nothing: it says which variant now runs for everyone; Seen clears it                                      |
 
-A message or a thread reply in the maintainer channel is a request: the maintainer turns it into a session and, when code changes, a reviewed pull request.
+The console signs the owner in with Discord and lets no other account in. A push reaches the phone when a request is answered, an approval waits or something fails. Approve, Deny and Enable open the backend's own decision page, which signs the owner in with Discord again before it signs anything, so the steward never holds the approver's key.
+
+A request in the console's form, or a reply in a thread, is a request: the maintainer turns it into a session and, when code changes, a reviewed pull request.
 
 Every maintainer text is short: the first line is the state or the one thing the owner must do, followed by at most three bullets, at most 300 characters. On a card that needs the owner, **✅ Done — check again** sends the maintainer to re-run what failed: the card shows Checking… and then the result, ✅ when it holds or the one step still missing. A ✅ on a code issue resolves it in Bugsink and closes the card; ops alerts still close when their signal clears.
 
-When it has nothing else to do, the maintainer works through the implementation plans in `docs/` one step per session. Three messages steer it: `work on <plan>` (for example `work on music-ab`) moves that plan first, `pause plans` stops the plan work and `resume plans` starts it again. A finished plan gets one line in the channel; a step that fails twice pauses its plan and opens a thread.
+When it has nothing else to do, the maintainer works through the implementation plans in `docs/` one step per session. Three requests steer it: `work on <plan>` (for example `work on music-ab`) moves that plan first, `pause plans` stops the plan work and `resume plans` starts it again. A finished plan gets one line in the console; a step that fails twice pauses its plan and opens a thread.
+
+The community's Discord keeps the bot's posts: records and lab runs, every new game version, the weekly challenge, seasons, Beat-the-AI roles and the daily recap.
 
 ## What runs when
 
@@ -48,9 +51,9 @@ All times are UTC.
 
 1. **Signal.** A rule in `alerts.yaml` fires, Uptime Kuma sees a monitor down, a job fails or an app raises.
 2. **Issue.** It becomes a Bugsink issue, and Bugsink resolves it again once the signal clears.
-3. **Card.** The maintainer posts the issue as a card in Discord with a summary and a thread.
+3. **Card.** The maintainer shows the issue as a card in its console with a summary and a thread.
 4. **Fix.** The maintainer investigates with the read-only ops verbs and the code. A code fix becomes a reviewed pull request that merges and deploys itself. A server repair runs through the ops gate; a destructive one waits for the owner's Approve.
-5. **Owner.** Only server actions and changes to the deployment, CI or the maintainer itself reach the owner: an approval, a denial, a merge, or a reply in the thread.
+5. **Owner.** Only server actions and changes to the deployment, CI or the maintainer itself reach the owner in the console: an approval, a denial, a merge, or a reply in the thread.
 
 When the maintainer itself is unhealthy after a deploy, the autodeploy rolls it back to the last good commit and reports that to Bugsink.
 

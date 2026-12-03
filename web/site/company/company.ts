@@ -63,7 +63,7 @@ export const AGENTS: Agent[] = [
 export const CEO_DESK = [
   { title: 'Control', text: 'One Pause button for everything that goes out' },
   { title: 'Alerts', text: 'Each one with its own thread' },
-  { title: 'Winners', text: 'One line when an A/B test ships' },
+  { title: 'Winners', text: 'One card when an A/B test ships' },
 ]
 
 export const OFFERS: Offer[] = [
@@ -100,7 +100,7 @@ export const OFFERS: Offer[] = [
     lines: [
       'Autodeploy from every merge',
       'Nightly encrypted backups, restore-tested every month',
-      'Uptime and error alerts in Discord',
+      'Uptime and error alerts in the owner’s console',
       'Secrets in a self-hosted vault',
       'Risky server actions only after a person signs them off',
     ],

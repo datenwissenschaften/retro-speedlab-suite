@@ -93,7 +93,7 @@ Every warning and error takes the same path, and the agents close the loop on th
 
 1. **A signal fires**: a rule trips, a monitor goes down, CI turns red or an app throws.
 2. **One issue in Bugsink**, so a repeat adds an event instead of a new alert.
-3. **A card in Discord** with a plain summary, and a thread for the work.
+3. **A card in the owner's console** with a plain summary, and a thread for the work.
 4. **An agent fixes it**: reproduces the fault, fixes it, runs the checks and opens a pull request.
 5. **Review and CI**: a second agent reviews, CI checks, and the pull request merges.
 6. **The autodeploy ships it** one app at a time, and the alert resolves.
