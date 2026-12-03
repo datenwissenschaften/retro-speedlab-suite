@@ -23,3 +23,8 @@ Feature: RetroSpeedLab's maintainer runs on repo-steward
   Scenario: The tunnel unit is rendered with every placeholder filled
     When the setup renders the tunnel unit with the deploy template helper
     Then no placeholder is left, even where one appears twice on a line
+
+  Scenario: The final checks run the tests in parts that each fit the steward's time limit
+    When repo-steward reads the checks from the suite's rules
+    Then no pytest check runs the whole suite at once
+    And every part of the tests runs in exactly one pytest check

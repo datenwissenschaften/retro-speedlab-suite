@@ -43,12 +43,14 @@ instructions and repository contracts.
 
 ## Checks
 
-All must pass before a commit; run Python in WSL:
+All must pass before a commit; run Python in WSL. The tests run in three parts, as in CI, because each check has one hour on the maintainer and the whole suite takes about that long:
 
 - `uv run --locked ruff check`
 - `uv run --locked ruff format --check`
 - `uv run --locked pyright`
-- `uv run --locked pytest -q`
+- `uv run --locked pytest -q --ignore=tests/games --ignore=tests/lake`
+- `uv run --locked pytest -q tests/games`
+- `uv run --locked pytest -q tests/lake`
 - `uv run --locked vulture`
 - `uv run --locked zensical build --config-file docs-site/mkdocs.yml --clean --strict`
 - `npm --prefix web ci`, `npm --prefix web run lint`, `npm --prefix web run format:check`, `npm --prefix web test`, `npm --prefix web run build`, `npm --prefix web run knip`

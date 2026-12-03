@@ -1,3 +1,4 @@
+import shlex
 import subprocess
 from pathlib import Path
 
@@ -5,6 +6,7 @@ import pytest
 import yaml
 from pytest_bdd import given, scenarios, then, when
 from repo_steward.config import Config, load_config
+from repo_steward.repos import listed_checks
 
 scenarios("features/steward.feature")
 
@@ -26,6 +28,11 @@ TUNNEL_VALUES = ("KEYS=/keys", "TUNNEL_PORT=18195", "TUNNEL_USER=tunnel", "MAIN_
 PLACEHOLDER = "{{"
 BRASS = "#e6b85c"
 INK = "#120f12"
+RULES = "AGENTS.md"
+TESTS = "tests"
+PYTEST = "pytest"
+IGNORE = "--ignore="
+TEST_FILE = "test_*.py"
 
 
 @given("the vault fills the maintainer's environment")
@@ -106,3 +113,34 @@ def rendered_unit() -> str:
 def every_placeholder_filled(unit: str) -> None:
     assert PLACEHOLDER not in unit
     assert "-R 127.0.0.1:18195:127.0.0.1:18195" in unit
+
+
+def parts() -> set[str]:
+    entries = (SUITE / TESTS).iterdir()
+    return {f"{TESTS}/{entry.name}" for entry in entries if entry.match(TEST_FILE) or any(entry.rglob(TEST_FILE))}
+
+
+def covered(check: str) -> set[str]:
+    arguments = shlex.split(check)
+    options = arguments[arguments.index(PYTEST) + 1 :]
+    paths = {option.rstrip("/") for option in options if not option.startswith("-")}
+    ignored = {option.removeprefix(IGNORE).rstrip("/") for option in options if option.startswith(IGNORE)}
+    return (paths or parts()) - ignored
+
+
+@when("repo-steward reads the checks from the suite's rules", target_fixture="pytest_checks")
+def pytest_checks() -> list[set[str]]:
+    checks = listed_checks(RULES, (SUITE / RULES).read_text(encoding="utf-8"))
+    return [covered(check) for check in checks if PYTEST in shlex.split(check)]
+
+
+@then("no pytest check runs the whole suite at once")
+def no_whole_suite(pytest_checks: list[set[str]]) -> None:
+    assert pytest_checks
+    assert all(part < parts() for part in pytest_checks)
+
+
+@then("every part of the tests runs in exactly one pytest check")
+def every_part_once(pytest_checks: list[set[str]]) -> None:
+    for part in parts():
+        assert sum(part in check for check in pytest_checks) == 1, part
