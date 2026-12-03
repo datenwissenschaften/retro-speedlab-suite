@@ -5,6 +5,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from retrospeedlab.console import CONSOLE_KEY
+
 from .articles.settings import ArticleKeys
 from .badges.settings import BadgeSettings
 from .discord.settings import DiscordSettings
@@ -179,6 +181,7 @@ BUGSINK_API_TOKEN = os.environ["BUGSINK_API_TOKEN"]
 BUGSINK_ALERTS_DSN = os.environ["BUGSINK_ALERTS_DSN"]
 UPTIME_URL = os.environ["UPTIME_URL"].rstrip("/")
 STREAM_ELEMENTS_JWT = os.environ["STREAM_ELEMENTS_JWT"]
+CONSOLE_API_KEY = os.environ[CONSOLE_KEY] if CONSOLE_KEY in os.environ else None
 KUMA_WEBHOOK_TOKEN = os.environ["KUMA_WEBHOOK_TOKEN"] if "KUMA_WEBHOOK_TOKEN" in os.environ else None
 # Shared with Ask me anything, which tells the stream what the Oracle answered.
 ORACLE_FEED_KEY = os.environ["ORACLE_FEED_KEY"] if "ORACLE_FEED_KEY" in os.environ else None

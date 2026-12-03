@@ -10,19 +10,19 @@ The database tables are created at start-up, and `GET /health` answers once it i
 
 ## API areas
 
-| Area                    | Routes                                                                 | What it does                                                                  |
-| ----------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Live run                | `/live`, `/games`                                                      | The run the search relays, snapshots, movies, videos and knowledge            |
-| Lab                     | `/lab-runs`, `/reports`                                                | Lab sessions, their timelines and reports                                     |
-| Highscores              | `/highscores`, `/ghosts`, `/seasons`                                   | Boards, replay verification, ghosts, deaths, seasons and the weekly challenge |
-| Ratings                 | `/games/{slug}/ratings`                                                | Players' one-to-five-star ratings per game, version and category              |
-| Players                 | `/auth/discord/*`, `/players/me`                                       | Discord sign-in, your account and its deletion                                |
-| Rotation and engagement | `/rotation`, `/engagement`                                             | The stream schedule, featured game, A/B variants and exposures                |
-| Lakehouse               | `/lakehouse`                                                           | Read-only numbers from the Delta tables                                       |
-| Promotion and sharing   | `/promotion`, `/share`, `/articles`                                    | Post results, share cards, technical article drafts                           |
-| Chat and Twitch         | `/chat`, `/live/clips`                                                 | Chat commands, predictions and clips                                          |
-| Operations              | `/alerts`, `/hosts`, `/maintainer`, `/github/webhook`, `/kuma/webhook` | Alert inputs, host metrics, the owner's decision page and signed approvals    |
-| Releases                | `/games/releases`                                                      | The latest announced game versions                                            |
+| Area                    | Routes                                                                 | What it does                                                                   |
+| ----------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Live run                | `/live`, `/games`                                                      | The run the search relays, snapshots, movies, videos and knowledge             |
+| Lab                     | `/lab-runs`, `/reports`                                                | Lab sessions, their timelines and reports                                      |
+| Highscores              | `/highscores`, `/ghosts`, `/seasons`                                   | Boards, replay verification, ghosts, deaths, seasons and the weekly challenge  |
+| Ratings                 | `/games/{slug}/ratings`                                                | Players' one-to-five-star ratings per game, version and category               |
+| Players                 | `/auth/discord/*`, `/players/me`                                       | Discord sign-in, your account and its deletion                                 |
+| Rotation and engagement | `/rotation`, `/engagement`                                             | The stream schedule, featured game, A/B variants and exposures                 |
+| Lakehouse               | `/lakehouse`                                                           | Read-only numbers from the Delta tables, and yesterday's numbers for the owner |
+| Promotion and sharing   | `/promotion`, `/share`, `/articles`                                    | Post results, share cards, technical article drafts                            |
+| Chat and Twitch         | `/chat`, `/live/clips`                                                 | Chat commands, predictions and clips                                           |
+| Operations              | `/alerts`, `/hosts`, `/maintainer`, `/github/webhook`, `/kuma/webhook` | Alert inputs, host metrics, the owner's decision page and signed approvals     |
+| Releases                | `/games/releases`                                                      | The latest announced game versions                                             |
 
 Machine clients authenticate with an API key header; players with a signed session cookie. With `STAGE=development` the interactive OpenAPI docs are at `/docs`.
 
@@ -68,10 +68,62 @@ A run that fails is rejected and never stored. A run saved while signed out is k
 
 `engagement.yaml` declares the surfaces and their switches; the experiments, their variants, the holdout share and the block length are constants in `src/retrospeedlab/experiments.py`, shared with the lake and the site. Visitors get a variant by a stable hash; time experiments switch variants in 30-minute blocks. A holdout share sees a random order instead of the learned one, so the [lake](lake.md#experiments) can measure every learned ranking against it. The Twitch title loop picks the channel title through the same mechanism.
 
+## Yesterday's numbers
+
+`GET /lakehouse/daily-numbers` answers the owner's console (repo-steward's, at `steward.retrospeedlab.com`) with the handful of numbers worth a look each morning. The console sends `Authorization: Bearer <CONSOLE_API_KEY>`, the same key the backend sends to the console; any other key, or none, gets 401. Without `CONSOLE_API_KEY` the route is off.
+
+The lake's gold job keeps one value per number and UTC day in `gold.daily_numbers` ([Lake](lake.md#daily-numbers)); the backend compares yesterday with the days before it:
+
+- `yesterday`: the value of yesterday's UTC day;
+- `rolling_7d`: the mean of the seven days up to and including yesterday;
+- `change_percent`: yesterday against the mean of the seven days before it, in percent;
+- `direction`: `up`, `down`, or `flat` within ±5 %; after a week at zero, yesterday is `up`, `down` or `flat` without a percentage;
+- `good_when`: whether `up` or `down` is the good way for that number;
+- `unit`: `%`, `USD`, `min`, or empty for a count.
+
+A day the lake has no value for is missing: the averages leave it out, and a missing yesterday is `null` with no change and no direction. Nothing missing ever counts as zero.
+
+| Group    | Number                                   | Good | From                                                                            |
+| -------- | ---------------------------------------- | ---- | ------------------------------------------------------------------------------- |
+| Audience | Twitch average viewers while live        | up   | The chat watcher's viewer minutes, live minutes only                            |
+| Audience | New Twitch followers                     | up   | The day's last follower count less the day before's                             |
+| Audience | Twitch chat messages                     | up   | The chat watcher's minutes, without bots                                        |
+| Play     | Games started on games.retrospeedlab.com | up   | The day's increase of Umami's all-time campaign and endless starts              |
+| Play     | Games started on itch.io                 | up   | The same on the itch.io page                                                    |
+| Website  | Website visitors                         | up   | Umami's visitors of the UTC day                                                 |
+| Website  | Call-to-action click rate                | up   | Clicks per view of the `cta_copy` test, both variants                           |
+| The AI   | Records broken                           | up   | Games whose record fell that day; zero on a day the search reported without one |
+| The AI   | Lab runs deployed                        | up   | Lab runs started that day that deployed; zero on a day Tempo watched the lab    |
+| The AI   | Lab spend                                | down | Tempo's lab cost of the day                                                     |
+| Health   | Error events in Bugsink                  | down | The day's increase of Bugsink's digested events                                 |
+| Health   | Downtime of the worst monitor            | down | Minutes down from the lowest 24-hour uptime at the day's last check             |
+
+```json
+{
+  "day": "2026-12-03",
+  "groups": [
+    {
+      "name": "Audience",
+      "items": [
+        {
+          "label": "Twitch average viewers while live",
+          "yesterday": 20.0,
+          "rolling_7d": 11.43,
+          "change_percent": 100.0,
+          "direction": "up",
+          "good_when": "up",
+          "unit": ""
+        }
+      ]
+    }
+  ]
+}
+```
+
 ## Configuration
 
 Environment variables only, read once at start-up; a missing required one stops the start. The required names are:
 
 `STAGE`, `DATABASE_URL`, `VIDEO_DIR`, `UPLOAD_API_KEY`, `STREAM_API_KEY`, `CHAT_COMMAND_KEY`, `BUGSINK_API_BASE`, `BUGSINK_API_TOKEN`, `BUGSINK_ALERTS_DSN`, `UPTIME_URL`, `STREAM_ELEMENTS_JWT`, `GITHUB_TOKEN`, `GITHUB_WEBHOOK_SECRET`, `OPS_SIGNING_KEY`, `PLAYER_SESSION_KEY`, `LAKE_URL`, `LAKE_ENDPOINT`, `LAKE_ACCESS_KEY_ID`, `LAKE_SECRET_ACCESS_KEY`, `DISCORD_GUILD_ID`, `DISCORD_BEAT_AI_ROLE`. `deploy/backend/.env.example` lists them with the optional feature groups; the public addresses and the Twitch channel are constants in `src/retrospeedlab/addresses.py`.
 
-Optional groups are all or nothing: Discord bot, Discord sign-in, owner single sign-on, the owner's decision page (`DISCORD_OWNER_ID` with the Discord sign-in), Twitch, Restream, OpenRouter, articles, and promotion (`ANTHROPIC_API_KEY` and `CONSOLE_API_KEY`) with its Bluesky and YouTube credentials. [Deploy](../deploy.md#secrets) lists where each value comes from.
+Optional groups are all or nothing: Discord bot, Discord sign-in, owner single sign-on, the owner's decision page (`DISCORD_OWNER_ID` with the Discord sign-in), Twitch, Restream, OpenRouter, articles, and promotion (`ANTHROPIC_API_KEY` and `CONSOLE_API_KEY`) with its Bluesky and YouTube credentials. `CONSOLE_API_KEY` alone also opens [yesterday's numbers](#yesterdays-numbers) to the owner's console. [Deploy](../deploy.md#secrets) lists where each value comes from.

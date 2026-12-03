@@ -1,7 +1,7 @@
 import re
 from collections import Counter
 from dataclasses import asdict, dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import datetime
 
 import httpx
 
@@ -10,11 +10,19 @@ from retrospeedlab.lake.sources.number import Number
 from retrospeedlab.lake.sources.plays import per_game
 from retrospeedlab.lake.sources.record import SourceRecord
 from retrospeedlab.lake.sources.settings import UmamiSettings
-from retrospeedlab.lake.sources.umami import ITCH_WEBSITE, event_counts, human_games, milliseconds, signed_in, week
+from retrospeedlab.lake.sources.umami import (
+    DAY,
+    DAYS,
+    ITCH_WEBSITE,
+    day_window,
+    event_counts,
+    human_games,
+    midnight,
+    signed_in,
+    week,
+)
 
 WINDOW = "RetroSpeedLab24 on itch.io, last 7 days"
-DAY = timedelta(days=1)
-DAYS = 2
 GAME_PATH = re.compile(r"([^/?#]+)/(?:index\.html)?(?:[?#].*)?$")
 EVENTS = {
     "campaign": "campaign-started",
@@ -62,7 +70,7 @@ def game_views(session: httpx.Client, website: str, window: dict[str, int]) -> d
 
 
 def itch_day(session: httpx.Client, website: str, start: datetime) -> ItchDay:
-    window = {"startAt": milliseconds(start), "endAt": milliseconds(start + DAY) - 1}
+    window = day_window(start)
     stats = get_json(session, f"/websites/{website}/stats", window)
     counts = {name: per_game(session, website, event, window) for name, event in EVENTS.items()}
     views = game_views(session, website, window)
@@ -70,6 +78,6 @@ def itch_day(session: httpx.Client, website: str, start: datetime) -> ItchDay:
 
 
 def itch_days(settings: UmamiSettings, now: datetime) -> list[ItchDay]:
-    today = datetime(now.year, now.month, now.day, tzinfo=UTC)
+    today = midnight(now)
     with signed_in(settings) as session:
         return [itch_day(session, ITCH_WEBSITE, today - DAY * back) for back in range(DAYS)]

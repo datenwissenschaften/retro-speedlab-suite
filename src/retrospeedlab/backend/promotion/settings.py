@@ -6,13 +6,15 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, NonNegativeFloat, PositiveFloat
 
+from retrospeedlab.console import CONSOLE_KEY
+
 from .event import Soundtrack
 
 BLUESKY = "bluesky"
 YOUTUBE = "youtube"
 SETTINGS_FILE = Path(__file__).resolve().parents[1] / "promotion.yaml"
 GAME_MUSIC = "game"
-CORE = {"anthropic_key": "ANTHROPIC_API_KEY", "console_key": "CONSOLE_API_KEY"}
+CORE = {"anthropic_key": "ANTHROPIC_API_KEY", "console_key": CONSOLE_KEY}
 CHANNELS = {
     BLUESKY: {"handle": "BLUESKY_HANDLE", "app_password": "BLUESKY_APP_PASSWORD"},
     YOUTUBE: {

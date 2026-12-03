@@ -55,6 +55,16 @@ The DAGs in `deploy/lake/dags/` run every job through `python -m retrospeedlab.l
 
 Every task reports its success or failure to the backend, where a failure becomes an alert. A night job (the nightly ones and the sources, videos and maintenance beside them) that starts after 06:00 UTC fails rather than running into the day.
 
+## Daily numbers
+
+The gold job also builds `gold.daily_numbers`: one value per number and UTC day for yesterday and the seven days before it, which the backend serves to the owner as [yesterday's numbers](backend.md#yesterdays-numbers). Each comes from what the lake already holds, read from the last nine days only:
+
+- the chat watcher's minutes in `bronze.search_events`: Twitch viewers while live, followers and chat messages;
+- the source snapshots in `bronze.sources`: Umami's all-time game starts on both sites, the website's visitors per UTC day (the `umami.daily` stream, today and yesterday on every run), the `cta_copy` test's views and clicks, Bugsink's digested events and Uptime Kuma's 24-hour uptime;
+- `gold.records_daily` and `silver.run_versions`, `silver.lab_runs` and `silver.trace_daily` for records, deployed lab runs and lab spend.
+
+An all-time counter's day is its last count of the day less the day before's, so a day without a count, or without one the day before, stays missing. A count of events is zero only on a day its source was seen: records on a day the search reported, deployed lab runs on a day Tempo watched the lab. Every number has yesterday from the first hourly runs after midnight, cut at the day's last source load. Lab spend is final from 06:10 UTC: the hourly runs load only today's Tempo costs, and the nightly sources, which load the last eight days again, run after the nightly gold job.
+
 ## Quality gates
 
 Every table write first validates its rows against the table's quality suite. A failed gate raises before anything is written, so the table stays as it was, the job fails, the report lands in `gold.quality_failures` (the stream keeps its own in `gold.stream_quality_failures`, so every Delta table has one writer) and the backend raises an alert.

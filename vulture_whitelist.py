@@ -50,6 +50,7 @@ cache_creation_tokens
 cache_read_tokens
 cartridge_version
 cell_pixels
+change_percent
 chatters_last_minute
 cheer
 ci_lower
@@ -138,6 +139,7 @@ records_last_hour
 replays_identically
 reward_mean_last_hour
 reward_trend
+rolling_7d
 rows_before
 rows_now
 run_seconds

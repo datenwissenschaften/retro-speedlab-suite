@@ -1,5 +1,7 @@
 from spark_data_quality import AllowedValues, Check, InRange, NotNull, QualitySuite, RowCount, Unique, UniqueKey
 
+from retrospeedlab.daily_numbers import METRICS as DAILY_METRICS
+from retrospeedlab.lake.daily.catalog import DAILY_NUMBERS
 from retrospeedlab.lake.engagement.catalog import (
     COMMUNITY_DAILY,
     CONTENT_RANKING,
@@ -367,6 +369,7 @@ CHECKS: dict[Table, list[Check]] = {
         *(InRange(column, min_value=0, max_value=1) for column in ("approval_rate", "lower", "upper")),
         *present("computed_at"),
     ],
+    DAILY_NUMBERS: [*keyed(DAILY_NUMBERS), AllowedValues("metric", DAILY_METRICS), *present("value", "computed_at")],
 }
 
 

@@ -11,7 +11,8 @@ from retrospeedlab.lake.sources.umami import milliseconds, signed_in
 
 MODES = ("campaign", "endless")
 OUTCOMES = ("started", "won")
-WINDOWS = {"last_day": timedelta(days=1), "last_week": timedelta(days=7), "all_time": None}
+ALL_TIME = "all_time"
+WINDOWS = {"last_day": timedelta(days=1), "last_week": timedelta(days=7), ALL_TIME: None}
 GAME = "game"
 EPOCH = 0
 

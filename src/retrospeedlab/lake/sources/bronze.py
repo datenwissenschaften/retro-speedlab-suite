@@ -65,7 +65,14 @@ def ingest(spark: SparkSession, lake: LakeSettings, gate: Gate, source: Source) 
     return len(page.records)
 
 
-def latest(spark: SparkSession, lake: LakeSettings, source: str, stream: str) -> DataFrame:
-    rows = read(spark, SOURCES, lake).where((F.col("source") == source) & (F.col("stream") == stream))
+def stream_of(records: DataFrame, source: str, stream: str) -> DataFrame:
+    return records.where((F.col("source") == source) & (F.col("stream") == stream))
+
+
+def newest_records(rows: DataFrame) -> DataFrame:
     newest = rows.groupBy("record_key").agg(F.max("fetched_at").alias("fetched_at"))
     return rows.join(newest, ["record_key", "fetched_at"])
+
+
+def latest(spark: SparkSession, lake: LakeSettings, source: str, stream: str) -> DataFrame:
+    return newest_records(stream_of(read(spark, SOURCES, lake), source, stream))
