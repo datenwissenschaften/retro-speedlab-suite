@@ -55,6 +55,11 @@ The web server's apps and the maintainer build the pushed commit with the Docker
 
 A failed fetch is retried three times; a failed deploy is retried at the next run.
 
+The autodeploy ships the apps, not itself. After a merge that changes them, run from WSL:
+
+- `deploy/autodeploy/setup.sh` when `autodeploy.sh`, `secrets.py` or `secrets.yaml` change: the Home Lab runs installed copies, so a new app or a new secret mapping waits for it.
+- `deploy/wheelhouse.sh` when `uv.lock` changes a pin of the `lake` or `runner` extra: the lakehouse and the runner build offline from the Home Lab's wheelhouse.
+
 ## Secrets
 
 Every secret lives in the self-hosted Vaultwarden, in the organisation **RetroSpeedLab**. Dokku configuration is only the sync target: `deploy/autodeploy/secrets.yaml` names every secret and the apps that get it, and `secrets.py` syncs the values every 15 minutes, restarting an app only when it is idle.
