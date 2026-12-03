@@ -18,8 +18,9 @@ import SplitsPanel from './SplitsPanel.vue'
 import StreamEventsPanel from './StreamEventsPanel.vue'
 import StreamMoment from './StreamMoment.vue'
 import ReleaseBanner from './ReleaseBanner.vue'
+import OracleOnStream from './OracleOnStream.vue'
 import { moodOf } from './mood'
-import { useAskedQuestion } from './askedQuestion'
+import { useFreshItem } from './freshItem'
 import { useAttempts } from './attempts'
 import { direct, firstDirection, sceneLabel, searchCamDuration } from './director'
 import { useExposures } from './exposure'
@@ -55,6 +56,7 @@ const DIRECT_MS = 1000
 const CLOCK_INTERVAL_MS = 1000
 const COMMENTARY_MS = 5000
 const QUESTIONS_MS = 5000
+const QUESTION_SHOW_MS = 20000
 const PERKS_MS = 2000
 const SPLIT_ROWS = 10
 const NEW_ROUTE_MS = 5000
@@ -303,7 +305,7 @@ const commentary = useLivePoll<Commentary>('commentary', COMMENTARY_MS)
 const questions = useLivePoll<Questions>('questions', QUESTIONS_MS)
 const perks = useLivePoll<Perks>('perks', PERKS_MS)
 const workerNames = computed(() => perks.value?.workers.map((worker) => worker.name) ?? [])
-const question = useAskedQuestion(questions)
+const question = useFreshItem(questions, (item) => `${item.at}:${item.viewer}`, QUESTION_SHOW_MS)
 const critic = computed(() => snapshot.value.metadata?.critic ?? null)
 const milestones = computed(() => speedrun.value?.milestones ?? [])
 watch(momentShown, (shown, was) => {
@@ -456,6 +458,7 @@ const mood = computed(() =>
 
       <StreamMoment :milestones="milestones" :run="speedrun" @showing="momentShown = $event" />
       <ReleaseBanner />
+      <OracleOnStream />
       <EmoteRain :rains="perks?.rains ?? []" />
 
       <div class="stream-bottom">
