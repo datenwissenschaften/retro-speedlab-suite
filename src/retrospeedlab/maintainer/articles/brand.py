@@ -3,7 +3,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-from retrospeedlab.maintainer.github import MAIN
+from retrospeedlab.github import MAIN
 
 PROMPTS = "web/branding/image-prompts.md"
 REFERENCES = (

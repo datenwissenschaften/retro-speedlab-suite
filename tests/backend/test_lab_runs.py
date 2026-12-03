@@ -210,7 +210,7 @@ def test_a_finished_lab_run_is_posted_in_the_model_s_words_from_its_report(monke
     client.put("/lab-runs/posted-game/2026-11-05T0600", json=RUN, headers=UPLOAD)
 
     assert [(post["title"], post["description"]) for post in lab_posts(posted)] == [
-        ("🧪 The lab shipped a change", POST)
+        ("🧪 The lab opened a pull request", POST)
     ]
     assert HEADLINE in completion.calls[0].request.content.decode()
 
@@ -246,7 +246,7 @@ def test_the_lab_post_waits_for_a_free_connection_without_stopping_the_server(mo
 
     title = asyncio.run(posted_while_the_pool_is_full("waiting-game", "2026-11-05T0600"))
 
-    assert title == "🧪 The lab shipped a change"
+    assert title == "🧪 The lab opened a pull request"
 
 
 def lab_runs() -> list[LabRun]:

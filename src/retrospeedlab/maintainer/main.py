@@ -14,6 +14,7 @@ import typer
 from claude_agent_sdk import McpServerConfig
 from loguru import logger
 
+from retrospeedlab.github import open_pull_request
 from retrospeedlab.maintainer import codex
 from retrospeedlab.maintainer.agent import PROJECT_SETTINGS, SKILLS, answer_options, install_skills, options, work
 from retrospeedlab.maintainer.articles.api import ArticleApi
@@ -26,7 +27,7 @@ from retrospeedlab.maintainer.discord import Channel
 from retrospeedlab.maintainer.drift import Drift
 from retrospeedlab.maintainer.enablings import Enablings
 from retrospeedlab.maintainer.followups import Outcome
-from retrospeedlab.maintainer.github import BRANCH_PREFIX, open_pull_request
+from retrospeedlab.maintainer.github import BRANCH_PREFIX
 from retrospeedlab.maintainer.inbox import Inbox, listen
 from retrospeedlab.maintainer.interface.brief import brief
 from retrospeedlab.maintainer.interface.buttons import Buttons
@@ -141,7 +142,7 @@ def proposed(repo: Repo, token: str, branch: str, commit: str, body: str) -> str
     collect(repo, branch)
     push(repo, token, branch, commit)
     try:
-        url = open_pull_request(token, repo.repository, branch, title(repo, branch), body)
+        url = open_pull_request(token, repo.repository, branch, title(repo, branch), body)["html_url"]
     except httpx.HTTPError as error:
         logger.error(f"{repo.name}: {branch} is pushed but its pull request did not open: {error!r}")
         return None

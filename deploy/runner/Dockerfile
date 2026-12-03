@@ -2,7 +2,7 @@ FROM python:3.12-slim@sha256:a0f57064cbdcd6285fa45f51237ab0b35ea8ebaed06a1f5973e
 ENV PYTHONUNBUFFERED=1 UV_COMPILE_BYTECODE=1 UV_PYTHON_DOWNLOADS=never UV_HTTP_TIMEOUT=300 \
     UV_PROJECT_ENVIRONMENT=/opt/venv VIRTUAL_ENV=/opt/venv PATH="/opt/venv/bin:${PATH}"
 RUN apt-get update \
-    && apt-get install --yes --no-install-recommends ffmpeg libgl1 libglib2.0-0 git openssh-client nodejs sudo \
+    && apt-get install --yes --no-install-recommends ffmpeg libgl1 libglib2.0-0 git nodejs sudo \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=ghcr.io/astral-sh/uv:0.13.0 /uv /bin/
 COPY --from=ghcr.io/gitleaks/gitleaks:v8.30.1 /usr/bin/gitleaks /usr/local/bin/

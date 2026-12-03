@@ -1,4 +1,3 @@
-import base64
 import itertools
 import re
 from http import HTTPStatus
@@ -8,11 +7,9 @@ import httpx
 from cachetools import LRUCache, TTLCache
 from tenacity import retry, retry_if_exception, stop_after_attempt
 
+from retrospeedlab.github import MAIN, client
 from retrospeedlab.maintainer.settings import redacted
 
-API_URL = "https://api.github.com"
-TIMEOUT_SECONDS = 60.0
-MAIN = "main"
 BRANCH_PREFIX = "maintainer/"
 INSTRUCTION_LABEL = "maintainer"
 RUNS_READ = 30
@@ -38,24 +35,6 @@ FAILURES_HEADING = re.compile(r"^=+ FAILURES =+$")
 LOG_HALF = 3000
 LOG_GAP = "\n[... the middle of the log is left out ...]\n"
 LOG_UNREADABLE = (*UNREADABLE, httpx.codes.GONE)
-
-
-def clone_url(repository: str) -> str:
-    return f"https://github.com/{repository}.git"
-
-
-def git_auth(token: str) -> dict[str, str]:
-    credentials = base64.b64encode(f"x-access-token:{token}".encode()).decode()
-    return {
-        "GIT_CONFIG_COUNT": "1",
-        "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
-        "GIT_CONFIG_VALUE_0": f"Authorization: Basic {credentials}",
-    }
-
-
-def client(token: str) -> httpx.Client:
-    headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
-    return httpx.Client(base_url=API_URL, headers=headers, timeout=TIMEOUT_SECONDS)
 
 
 def own(pull: dict[str, Any]) -> bool:
@@ -191,14 +170,6 @@ def instructions(token: str, repository: str, owner: str) -> list[dict[str, str 
     return [
         {"issue": f"{repository}#{issue['number']}", "title": issue["title"], "body": issue["body"]} for issue in issues
     ]
-
-
-def open_pull_request(token: str, repository: str, branch: str, title: str, body: str) -> str:
-    pull = {"title": title, "head": branch, "base": MAIN, "body": body}
-    with client(token) as github:
-        response = github.post(f"/repos/{repository}/pulls", json=pull)
-        response.raise_for_status()
-    return response.json()["html_url"]
 
 
 def failed_step(log: str) -> str:

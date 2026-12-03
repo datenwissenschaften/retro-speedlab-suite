@@ -3,9 +3,9 @@ from typing import Any
 import httpx
 import pytest
 
+from retrospeedlab.github import API_URL
 from retrospeedlab.maintainer import github
 from retrospeedlab.maintainer.github import (
-    API_URL,
     CI_PASSED,
     ci_state,
     failure_logs,

@@ -30,7 +30,7 @@ from retrospeedlab.runner.settings import RunnerSettings
 from retrospeedlab.search.events import LAB_EVENTS, Events, load_events, now
 from retrospeedlab.search.lab.marker import AgentBranch, LabMarker
 from retrospeedlab.search.lab.record import record_lab_run
-from retrospeedlab.search.lab.reports import REPORTS_DIR, publish_reports
+from retrospeedlab.search.lab.reports import REPORT_SUFFIX, REPORTS_DIR, publish_reports
 from retrospeedlab.search.lab.tracing import DEPLOYED
 from retrospeedlab.search.lab.transcript import read_transcript
 from retrospeedlab.search.settings import load_config
@@ -48,6 +48,7 @@ STARTED = "started"
 FINISHED = "finished"
 SECONDS_PER_MINUTE = 60
 OFF_STREAM = Slot(featured=False, policy=False)
+LAB_BRANCH_PREFIX = "lab/"
 
 
 @dataclass(slots=True, frozen=True)
@@ -105,6 +106,10 @@ def prepare(settings: RunnerSettings, slug: str) -> LabJob:
     return LabJob(slug, stamp, config, core.paths.lab_run, session, base, verify, until, work_until, events)
 
 
+def report_path(game_dir: Path, stamp: str) -> Path:
+    return game_dir / REPORTS_DIR / f"{stamp}{REPORT_SUFFIX}"
+
+
 def show(job: LabJob, phase: str) -> None:
     branch = AgentBranch(str(job.session.log), str(job.session.clone))
     marker = LabMarker(job.until, job.work_until, phase, job.base, {AGENT: branch}, None)
@@ -120,7 +125,7 @@ def prompt(settings: RunnerSettings, job: LabJob, request: LabRequest) -> str:
         reason=request.reason,
         minutes=settings.lab.minutes,
         game_dir=job.session.game_dir,
-        report=job.session.game_dir / REPORTS_DIR / f"{job.stamp}.md",
+        report=report_path(job.session.game_dir, job.stamp),
         checks="; ".join(f"`{check}`" for check in settings.lab.checks),
         verify=f"`{shlex.join(job.verify)}`",
         facts=lab_facts(API_URL, request.slug),
@@ -138,7 +143,9 @@ def attempt(settings: RunnerSettings, job: LabJob, request: LabRequest) -> tuple
         restore_broken(job.session.game_dir, kept)
         show(job, JUDGING)
         job.publish(JUDGING, {})
-        return ship(settings.lab, job.session.clone, job.base, job.session.environment, job.verify)
+        branch = f"{LAB_BRANCH_PREFIX}{job.slug}-{job.stamp}"
+        report = report_path(job.session.game_dir, job.stamp)
+        return ship(settings.lab, job.session.clone, job.base, job.session.environment, job.verify, branch, report)
     finally:
         job.marker.unlink(missing_ok=True)
         count_lab_run(job.marker.with_name(LAST_LAB_RUN), job.session.log)

@@ -8,7 +8,6 @@ readonly WORKING="${RUNNER_WORKING_DIR:?set RUNNER_WORKING_DIR, the working fold
 readonly APP=retro-speedlab-runner
 readonly MAINTAINER_APP=retro-speedlab-maintainer
 readonly BACKEND_APP=retro-speedlab-backend
-readonly SUITE_REPOSITORY=datenwissenschaften/retro-speedlab-suite
 readonly KAFKA_NETWORK=retro-speedlab-lakehouse
 readonly TRACES_NETWORK=retro-speedlab-traces
 readonly RUNNER_USER=10001
@@ -37,10 +36,4 @@ dokku proxy:disable "${APP}"
 dokku checks:disable "${APP}"
 copy_setting "${BACKEND_HOST}" "${BACKEND_APP}" UPLOAD_API_KEY
 copy_setting "${HOST}" "${MAINTAINER_APP}" CLAUDE_CODE_OAUTH_TOKEN
-
-key="$(mktemp -u)"
-ssh "${SERVER}" "ssh-keygen -q -t ed25519 -N '' -C ${APP}-lab -f ${key}"
-ssh "${SERVER}" "cat ${key}.pub" | gh repo deploy-key add - --allow-write --title "${APP} lab" -R "${SUITE_REPOSITORY}"
-private_key="$(ssh "${SERVER}" "base64 -w0 ${key} && rm -f ${key} ${key}.pub")"
-dokku config:set --no-restart "${APP}" LAB_DEPLOY_KEY="${private_key}" >/dev/null
 echo "Fill the wheelhouse once from WSL: bash deploy/wheelhouse.sh"
