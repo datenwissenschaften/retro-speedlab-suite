@@ -8,12 +8,6 @@ paths = ['''tests/backend/conftest\.py$''']
 regexes = ['''^9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60$''']
 
 [[allowlists]]
-description = "the fake GitHub token the ops tests redact"
-condition = "AND"
-paths = ['''tests/maintainer/test_ops\.py$''']
-regexes = ['''^ghp_0123456789abcdef$''']
-
-[[allowlists]]
 description = "a sprite scale beside comet_courier's CLEAR_KEY colour"
 condition = "AND"
 paths = ['''src/retrospeedlab/games/comet_courier/screens\.py$''']

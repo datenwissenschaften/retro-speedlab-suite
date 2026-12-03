@@ -1,7 +1,7 @@
 {
   "cron": [
     {
-      "command": "python -m retrospeedlab.maintainer run",
+      "command": "repo-steward run",
       "schedule": "0 */3 * * *"
     },
     {

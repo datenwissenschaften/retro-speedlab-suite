@@ -1,2 +1,2 @@
-worker: python -m retrospeedlab.maintainer inbox
+worker: repo-steward inbox
 articles: python -m retrospeedlab.articles board

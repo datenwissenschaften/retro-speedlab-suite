@@ -23,7 +23,7 @@ declare -rA FOLDERS=(
     [retro-speedlab-docs]="${DOCS} docs-site deploy/docs"
     [retro-speedlab-games]="${GAMES} src/retrospeedlab/arcade deploy/site"
     [retro-speedlab-lakehouse]="${SEARCH} src/retrospeedlab/lake deploy/lake"
-    [retro-speedlab-maintainer]="${PYTHON} src/retrospeedlab/maintainer src/retrospeedlab/articles deploy/maintainer"
+    [retro-speedlab-maintainer]="${PYTHON} src/retrospeedlab/articles deploy/maintainer"
 )
 readonly MAIN_APPS=(retro-speedlab-backend retro-speedlab-frontend retro-speedlab-stream retro-speedlab-docs
     retro-speedlab-games)
