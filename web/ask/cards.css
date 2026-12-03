@@ -1,0 +1,113 @@
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  animation: deal 380ms ease-out both;
+}
+.card {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 7px 10px;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--brass-light);
+  text-decoration: none;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, rgba(230, 184, 92, 0.16), rgba(99, 53, 31, 0.28));
+  border: 1px solid rgba(230, 184, 92, 0.55);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 184, 0.25),
+    0 2px 0 rgba(0, 0, 0, 0.45);
+}
+a.card:hover,
+a.card:focus-visible,
+.sql summary:hover {
+  color: var(--ink);
+  background: var(--brass);
+  outline: none;
+}
+.glyph {
+  color: var(--mint);
+}
+a.card:hover .glyph,
+a.card:focus-visible .glyph {
+  color: var(--ink);
+}
+.where {
+  padding-left: 6px;
+  color: var(--muted);
+  border-left: 1px solid rgba(230, 184, 92, 0.35);
+}
+.sql {
+  display: block;
+  flex-basis: 100%;
+  padding: 0;
+}
+.sql summary {
+  padding: 7px 10px;
+  cursor: pointer;
+  list-style: none;
+}
+.sql summary::-webkit-details-marker {
+  display: none;
+}
+.sql[open] summary {
+  border-bottom: 1px solid rgba(230, 184, 92, 0.35);
+}
+pre {
+  margin: 0;
+  padding: 10px;
+  overflow-x: auto;
+  font-family: ui-monospace, 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--phosphor);
+  text-transform: none;
+  white-space: pre-wrap;
+  background: rgba(0, 0, 0, 0.45);
+}
+.rows {
+  max-height: 180px;
+  overflow: auto;
+}
+table {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 13px;
+  text-transform: none;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 4px 10px;
+  text-align: left;
+  border-bottom: 1px solid rgba(230, 184, 92, 0.2);
+}
+th {
+  color: var(--brass);
+}
+td {
+  color: var(--ivory);
+}
+.note {
+  margin: 6px 10px;
+  font-family: var(--font-body);
+  color: var(--muted);
+  text-transform: none;
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cards {
+    animation: none;
+  }
+}

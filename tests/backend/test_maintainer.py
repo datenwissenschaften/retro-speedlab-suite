@@ -80,7 +80,7 @@ def maintainer_button(user: str) -> dict:
 
 def test_only_the_owners_maintainer_clicks_wait_for_the_maintainer() -> None:
     interactions = FastAPI()
-    interactions.include_router(interactions_router(SETTINGS, None))
+    interactions.include_router(interactions_router(SETTINGS))
     discord = TestClient(interactions)
     Base.metadata.create_all(engine)
 
@@ -99,7 +99,7 @@ def test_only_the_owners_maintainer_clicks_wait_for_the_maintainer() -> None:
 
 def test_only_the_owners_done_click_asks_the_maintainer_to_check_again() -> None:
     interactions = FastAPI()
-    interactions.include_router(interactions_router(SETTINGS, None))
+    interactions.include_router(interactions_router(SETTINGS))
     discord = TestClient(interactions)
     Base.metadata.create_all(engine)
 
@@ -122,7 +122,7 @@ def enable_button(component: str) -> dict:
 def test_the_owners_enable_click_signs_the_merged_table_for_each_host(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(ops, "merged_table", lambda prefix: (COMMIT, TABLE))
     interactions = FastAPI()
-    interactions.include_router(interactions_router(SETTINGS, None))
+    interactions.include_router(interactions_router(SETTINGS))
     discord = TestClient(interactions)
     Base.metadata.create_all(engine)
 
@@ -143,7 +143,7 @@ def test_a_second_enable_click_for_the_same_commit_signs_nothing_and_no_click_bl
     commit = "fedcba9876543210fedcba9876543210fedcba98"
     monkeypatch.setattr(ops, "merged_table", lambda prefix: (commit, TABLE))
     interactions = FastAPI()
-    interactions.include_router(interactions_router(SETTINGS, None))
+    interactions.include_router(interactions_router(SETTINGS))
     discord = TestClient(interactions)
     Base.metadata.create_all(engine)
     on_event_loop: list[bool] = []
@@ -175,7 +175,7 @@ def test_an_enable_click_for_a_commit_off_main_signs_nothing(monkeypatch: pytest
 
     monkeypatch.setattr(ops, "merged_table", off_main)
     interactions = FastAPI()
-    interactions.include_router(interactions_router(SETTINGS, None))
+    interactions.include_router(interactions_router(SETTINGS))
     discord = TestClient(interactions)
     Base.metadata.create_all(engine)
     before = client.get("/maintainer/actions?wait=0", headers=UPLOAD).json()
@@ -194,7 +194,7 @@ PROPOSAL = {"id": "0a1b2c3d", "host": "main", "words": ["vacuum-journal", "500M"
 
 def owner_discord() -> TestClient:
     interactions = FastAPI()
-    interactions.include_router(interactions_router(SETTINGS, None))
+    interactions.include_router(interactions_router(SETTINGS))
     Base.metadata.create_all(engine)
     return TestClient(interactions)
 

@@ -36,6 +36,9 @@ theme:
 extra_css:
   - stylesheets/brand.css
 
+extra_javascript:
+  - javascripts/oracle.js
+
 extra:
   social:
     - icon: fontawesome/brands/twitch

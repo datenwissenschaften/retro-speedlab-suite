@@ -424,6 +424,17 @@ const QUESTIONS = [
     'The reward for the step in Level 2, so the search climbs instead of falling.',
   ],
 ]
+const ORACLE_EVERY = 75
+const ORACLE_ANSWERS = [
+  [
+    "What is the AI's record in Pip Express?",
+    "The AI's record in **Pip Express** is 5:01.5, set on 2 December; the best human time on version 2 is 5:50.0.",
+  ],
+  [
+    'How does the speedrun search work?',
+    'It starts from save states, tries millions of inputs, keeps the fastest way through each part of a level and proves the whole run by replaying it from power-on ([Search](https://docs.retrospeedlab.com/code/search.html)).',
+  ],
+]
 const CRITIC = {
   runs: 5,
   lessons: [
@@ -454,6 +465,13 @@ const questions = (seconds) =>
   QUESTIONS.slice(0, 1 + Math.floor(seconds / QUESTION_EVERY)).map(([viewer, question, answer], index) => ({
     at: new Date(started + index * QUESTION_EVERY * 1000).toISOString(),
     viewer,
+    question,
+    answer,
+  }))
+
+const oracleAnswers = (seconds) =>
+  ORACLE_ANSWERS.slice(0, Math.floor(seconds / ORACLE_EVERY)).map(([question, answer], index) => ({
+    at: new Date(started + (index + 1) * ORACLE_EVERY * 1000).toISOString(),
     question,
     answer,
   }))
@@ -725,6 +743,7 @@ const handle = (request, response, media) => {
     '/live/snapshot': () => json(response, live.snapshot),
     '/live/commentary': () => json(response, live.commentary),
     '/live/questions': () => json(response, live.questions),
+    '/live/oracle': () => json(response, { items: oracleAnswers(seconds) }),
     '/live/perks': () => json(response, perks(name)),
     '/kofi/thanks': () => json(response, thanks(name)),
     '/challenge': () => json(response, challenge(name)),

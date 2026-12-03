@@ -5,7 +5,6 @@
   "scripts": {
     "dev:site": "vite --mode site",
     "dev:stream": "vite --mode stream",
-    "dev:ask": "vite --mode ask",
     "mock:stream": "node stream/mock.mjs",
     "build": "vue-tsc && vite build --mode site && vite build --mode stream && vite build --mode ask",
     "format": "prettier . --write",
@@ -19,6 +18,7 @@
   },
   "dependencies": {
     "@sentry/vue": "^10.53.1",
+    "altcha": "^3.8.0",
     "axios": "^1.21.1",
     "lucide-vue-next": "^0.471.0",
     "vue": "^3.5.13",

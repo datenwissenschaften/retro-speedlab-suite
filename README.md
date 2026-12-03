@@ -26,17 +26,15 @@ Play at [games.retrospeedlab.com](https://games.retrospeedlab.com), follow at [r
 
 The parts other teams can reuse are open source on their own:
 
-| Part                                                                                      | What it does here                                                                                                                                    |
-| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [kanso](https://github.com/datenwissenschaften/kanso)                                     | The engineering standards every agent follows, vendored in `.agents/skills/kanso/`                                                                   |
-| [kanso-runner](https://github.com/datenwissenschaften/kanso/tree/HEAD/runner)             | Picks the next step of each implementation plan in `docs/` for the maintainer                                                                        |
-| [repo-steward](https://github.com/datenwissenschaften/repo-steward)                       | The maintainer: Claude and Codex work Bugsink issues, Discord requests and the plans, review each other and merge on green CI (`deploy/maintainer/`) |
-| [ops-gate](https://github.com/datenwissenschaften/ops-gate)                               | The gate on each server that runs only the verbs of `deploy/ops/verbs.toml`, with the owner's approvals signed by the backend                        |
-| [experimentation-toolkit](https://github.com/datenwissenschaften/experimentation-toolkit) | The assignment, planning, judging and bandit statistics behind the site, stream and search experiments                                               |
-| [agentic-data-analyst](https://github.com/datenwissenschaften/agentic-data-analyst)       | Ask me anything at ask.retrospeedlab.com and `/ask` in Discord, over a nightly snapshot of the public data                                           |
-| [spark-data-quality](https://github.com/datenwissenschaften/spark-data-quality)           | The quality suites that every Delta table write passes first (`lake/quality/`)                                                                       |
-
-Moving out next: Ask me anything also answers from the docs, with a docs search in agentic-data-analyst over the docs-site and website pages.
+| Part                                                                                      | What it does here                                                                                                                                                |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [kanso](https://github.com/datenwissenschaften/kanso)                                     | The engineering standards every agent follows, vendored in `.agents/skills/kanso/`                                                                               |
+| [kanso-runner](https://github.com/datenwissenschaften/kanso/tree/HEAD/runner)             | Picks the next step of each implementation plan in `docs/` for the maintainer                                                                                    |
+| [repo-steward](https://github.com/datenwissenschaften/repo-steward)                       | The maintainer: Claude and Codex work Bugsink issues, the owner's console requests and the plans, review each other and merge on green CI (`deploy/maintainer/`) |
+| [ops-gate](https://github.com/datenwissenschaften/ops-gate)                               | The gate on each server that runs only the verbs of `deploy/ops/verbs.toml`, with the owner's approvals signed by the backend                                    |
+| [experimentation-toolkit](https://github.com/datenwissenschaften/experimentation-toolkit) | The assignment, planning, judging and bandit statistics behind the site, stream and search experiments                                                           |
+| [agentic-data-analyst](https://github.com/datenwissenschaften/agentic-data-analyst)       | Ask me anything on the site, the docs and the stream: answers from a nightly snapshot of the public data and the docs                                            |
+| [spark-data-quality](https://github.com/datenwissenschaften/spark-data-quality)           | The quality suites that every Delta table write passes first (`lake/quality/`)                                                                                   |
 
 ## Quickstart
 

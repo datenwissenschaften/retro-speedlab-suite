@@ -11,12 +11,12 @@ FROM python:3.12-slim@sha256:a0f57064cbdcd6285fa45f51237ab0b35ea8ebaed06a1f5973e
 ENV PYTHONUNBUFFERED=1 UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never UV_PROJECT_ENVIRONMENT=/app/.venv \
     PATH="/app/.venv/bin:${PATH}"
 COPY --from=uv /uv /bin/
-# uv fetches the analyst from its git repository.
-RUN apt-get update && apt-get install --no-install-recommends -y git && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --extra ask --no-install-project
 COPY . .
 RUN uv sync --frozen --no-dev --extra ask
+# The analyst's connection only loads DuckDB's full-text search; it may not download it.
+RUN python -c "import duckdb; duckdb.install_extension('fts')"
 COPY --from=page /web/dist/ask /app/page
 EXPOSE 5000

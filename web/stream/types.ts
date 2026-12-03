@@ -90,6 +90,16 @@ export interface Questions {
   items: Question[]
 }
 
+interface OracleAnswer {
+  at: string
+  question: string
+  answer: string
+}
+
+export interface OracleAnswers {
+  items: OracleAnswer[]
+}
+
 interface NamedWorker {
   name: string
   viewer: string

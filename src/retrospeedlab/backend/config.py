@@ -171,9 +171,10 @@ BUGSINK_ALERTS_DSN = os.environ["BUGSINK_ALERTS_DSN"]
 UPTIME_URL = os.environ["UPTIME_URL"].rstrip("/")
 STREAM_ELEMENTS_JWT = os.environ["STREAM_ELEMENTS_JWT"]
 KUMA_WEBHOOK_TOKEN = os.environ["KUMA_WEBHOOK_TOKEN"] if "KUMA_WEBHOOK_TOKEN" in os.environ else None
+# Shared with Ask me anything, which tells the stream what the Oracle answered.
+ORACLE_FEED_KEY = os.environ["ORACLE_FEED_KEY"] if "ORACLE_FEED_KEY" in os.environ else None
 CHAT_COMMAND_KEY = os.environ["CHAT_COMMAND_KEY"]
 KOFI_VERIFICATION_TOKEN = os.environ["KOFI_VERIFICATION_TOKEN"] if "KOFI_VERIFICATION_TOKEN" in os.environ else None
-ASK_DISCORD_KEY = os.environ["ASK_DISCORD_KEY"] if "ASK_DISCORD_KEY" in os.environ else None
 GITHUB_TOKEN = os.environ["GITHUB_TOKEN"]
 GITHUB_WEBHOOK_SECRET = os.environ["GITHUB_WEBHOOK_SECRET"]
 OPS_SIGNING_KEY = os.environ["OPS_SIGNING_KEY"]

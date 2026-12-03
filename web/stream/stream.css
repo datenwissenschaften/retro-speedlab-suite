@@ -1856,6 +1856,52 @@
   font-weight: 700;
 }
 
+/* A visitor's question to the web Oracle and its typed answer, over the bottom row; a release banner wins. */
+.oracle-on-stream {
+  position: absolute;
+  right: calc(var(--pad) + 300px + var(--gap));
+  bottom: var(--pad);
+  left: calc(var(--pad) + 300px + var(--gap));
+  z-index: 44;
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  min-height: 132px;
+  padding: 14px 22px 14px 14px;
+  border: 2px solid var(--brass);
+  border-radius: var(--corner);
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 10% 50%, rgba(97, 231, 207, 0.14), transparent 55%),
+    linear-gradient(180deg, #0b1614, #040807);
+  box-shadow: 0 0 24px rgba(97, 231, 207, 0.3);
+  pointer-events: none;
+}
+.oracle-on-stream-text {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.oracle-on-stream-kicker {
+  color: var(--brass);
+  font-family: var(--font-pixel);
+  font-size: var(--size-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.oracle-on-stream strong {
+  color: var(--ivory);
+  font-size: var(--size-title);
+}
+.oracle-on-stream p {
+  margin: 0;
+  color: #8ff7e6;
+  font-size: var(--size-body);
+  line-height: 1.45;
+  text-shadow: 0 0 6px rgba(97, 231, 207, 0.5);
+}
+
 .next-on-stream {
   flex-shrink: 0;
 }

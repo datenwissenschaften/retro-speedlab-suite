@@ -8,7 +8,9 @@ MAX_QUERIES = 3
 ANSWER_BUDGET_USD = 0.05
 DAILY_BUDGET_USD = 2.00
 VISITOR_RATE = "5/hour"
-DISCORD_RATE = "5/hour"
+# One host rotating its addresses within a network, and a flood from many visitors at once.
+NETWORK_RATE = "15/hour"
+BURST_RATE = "20/minute"
 CACHE_SIZE = 500
 # Answers change only with a new snapshot, which clears the cache; the expiry bounds the memory of rare questions.
 CACHE_SECONDS = 24 * 3600

@@ -13,14 +13,19 @@ wheels = [
 
 [[package]]
 name = "agentic-data-analyst"
-version = "0.3.0"
-source = { git = "https://github.com/datenwissenschaften/agentic-data-analyst?rev=17acc69074e3c330679fedc40e92d6a7fc8aab61#17acc69074e3c330679fedc40e92d6a7fc8aab61" }
+version = "0.4.1"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anthropic" },
     { name = "cachetools" },
     { name = "duckdb" },
     { name = "limits" },
+    { name = "markdown-it-py" },
     { name = "pydantic" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/7e/77/e2b1a93a42ce87894bb76ab92805132503c3e6f1390d5adb13d405c99af2/agentic_data_analyst-0.4.1.tar.gz", hash = "sha256:34b6e661f6bde38f67a77efa0f3c064b9723aa2178934ecaff104d58fd7eb5d4", size = 32260, upload-time = "2026-12-03T15:41:58.905Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ea/e2/1803a4d7da997a07138681f867594baf6b8511c8c653157953af94ecbb84/agentic_data_analyst-0.4.1-py3-none-any.whl", hash = "sha256:7cf5def02ef19f235692e523c324a0ade40b5cad33f7150813231e75b898dbe9", size = 37477, upload-time = "2026-12-03T15:41:57.878Z" },
 ]
 
 [[package]]
@@ -112,6 +117,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/93/1c/00909e0fbebad2121d916fdcab044cae988146680e9ee4387ba25fef8747/alembic-1.20.1.tar.gz", hash = "sha256:83490def1f723413db5096591f7609ac52544805be93849170088ed04f5a2e0b", size = 2103576, upload-time = "2026-10-22T03:24:35.93Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/11/3c/8740f5b4e1bd57333e4f84265b9b6363da4f7cf70f5622dd1e2fde7a0bd5/alembic-1.20.1-py3-none-any.whl", hash = "sha256:9970712cfb81ea26c8658d378aaa5b8f6ff9146e5bb111d70497c164016cf598", size = 270355, upload-time = "2026-10-22T03:24:37.667Z" },
+]
+
+[[package]]
+name = "altcha"
+version = "2.5.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/a5/55/5b521ef529ff81cebee89c65e39b245595ef8666a6f22ab277502aaa33a3/altcha-2.5.0.tar.gz", hash = "sha256:36aa53274436858b52399955e2008517b27dc1cd5e989affe08e8674c3023463", size = 43565, upload-time = "2026-11-21T05:43:05.62Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/56/f9/c512126aa330e3410fc2baf34542a4e7ff0b0954bbafddef5ea9b924ea45/altcha-2.5.0-py3-none-any.whl", hash = "sha256:3358f8d7ff43ba8e038c759dc70c5a90659dd45c6892c8921301c33454622b58", size = 27084, upload-time = "2026-11-21T05:43:04.462Z" },
 ]
 
 [[package]]
@@ -3000,7 +3014,9 @@ dependencies = [
 [package.optional-dependencies]
 ask = [
     { name = "agentic-data-analyst" },
+    { name = "altcha" },
     { name = "anthropic" },
+    { name = "cachetools" },
     { name = "fastapi" },
     { name = "pyarrow" },
     { name = "pydantic" },
@@ -3034,6 +3050,7 @@ docs = [
     { name = "zensical" },
 ]
 lake = [
+    { name = "agentic-data-analyst" },
     { name = "apache-airflow" },
     { name = "apache-airflow-providers-standard" },
     { name = "confluent-kafka" },
@@ -3103,13 +3120,16 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "agentic-data-analyst", marker = "extra == 'ask'", git = "https://github.com/datenwissenschaften/agentic-data-analyst?rev=17acc69074e3c330679fedc40e92d6a7fc8aab61" },
+    { name = "agentic-data-analyst", marker = "extra == 'ask'", specifier = "==0.4.1" },
+    { name = "agentic-data-analyst", marker = "extra == 'lake'", specifier = "==0.4.1" },
+    { name = "altcha", marker = "extra == 'ask'", specifier = "==2.5.0" },
     { name = "anthropic", marker = "extra == 'ask'", specifier = "==2.8.0" },
     { name = "anthropic", marker = "extra == 'backend'", specifier = "==2.8.0" },
     { name = "apache-airflow", marker = "extra == 'lake'", specifier = "==3.3.2" },
     { name = "apache-airflow-providers-standard", marker = "extra == 'lake'", specifier = "==1.20.1" },
     { name = "atproto", marker = "extra == 'backend'", specifier = "==0.0.75" },
     { name = "better-profanity", marker = "extra == 'backend'", specifier = "==0.7.0" },
+    { name = "cachetools", marker = "extra == 'ask'", specifier = "==8.0.2" },
     { name = "cachetools", marker = "extra == 'backend'", specifier = "==8.0.2" },
     { name = "cachetools", marker = "extra == 'search'", specifier = "==8.0.2" },
     { name = "confluent-kafka", marker = "extra == 'lake'", specifier = "==2.16.0" },

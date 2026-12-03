@@ -1,0 +1,92 @@
+.decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.mist {
+  position: absolute;
+  bottom: -30px;
+  left: -40%;
+  width: 180%;
+  height: 160px;
+  background:
+    radial-gradient(ellipse at 20% 60%, rgba(143, 247, 230, 0.3), transparent 45%),
+    radial-gradient(ellipse at 55% 70%, rgba(255, 155, 232, 0.2), transparent 40%),
+    radial-gradient(ellipse at 80% 55%, rgba(143, 247, 230, 0.24), transparent 45%);
+  filter: blur(10px);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.mist.near {
+  bottom: -50px;
+  height: 120px;
+  opacity: 0.8;
+  animation-duration: 17s;
+  animation-direction: alternate-reverse;
+}
+.candle {
+  position: absolute;
+  top: 112px;
+  width: 12px;
+  height: 34px;
+  background: linear-gradient(90deg, #d8c9a8, #fff3d6 40%, #b9a47c);
+  border-radius: 2px 2px 1px 1px;
+  box-shadow: 0 6px 0 -2px var(--copper-dark);
+}
+.candle.left {
+  left: calc(50% - 128px);
+}
+.candle.right {
+  right: calc(50% - 128px);
+}
+.flame {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 8px;
+  height: 14px;
+  margin-left: -4px;
+  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  animation: flicker 1.6s steps(5) infinite;
+}
+.flame.cyan {
+  background: radial-gradient(circle at 50% 70%, #ffffff, #8ff7e6 35%, rgba(97, 231, 207, 0.2) 75%);
+  box-shadow: 0 0 18px 6px rgba(97, 231, 207, 0.55);
+}
+.flame.magenta {
+  background: radial-gradient(circle at 50% 70%, #ffffff, #ff9be8 35%, rgba(255, 79, 216, 0.2) 75%);
+  box-shadow: 0 0 18px 6px rgba(255, 79, 216, 0.5);
+  animation-delay: -0.7s;
+}
+@keyframes drift {
+  to {
+    transform: translateX(22%);
+  }
+}
+@keyframes flicker {
+  0%,
+  100% {
+    transform: scale(1, 1);
+    opacity: 1;
+  }
+  25% {
+    transform: scale(0.9, 1.1) translateX(-1px);
+  }
+  50% {
+    transform: scale(1.05, 0.92);
+    opacity: 0.85;
+  }
+  75% {
+    transform: scale(0.95, 1.06) translateX(1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mist {
+    display: none;
+  }
+  .flame {
+    animation: none;
+  }
+}

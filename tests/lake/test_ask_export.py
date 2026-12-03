@@ -3,6 +3,8 @@ from pathlib import Path
 from typing import Any
 
 import duckdb
+from agentic_data_analyst import connect
+from agentic_data_analyst.docs import search_docs
 from pyarrow import fs
 from pyspark.sql import SparkSession
 from pytest_bdd import given, parsers, scenarios, then, when
@@ -17,6 +19,8 @@ from .conftest import lake_settings
 scenarios("features/ask_export.feature")
 
 AT = datetime(2026, 12, 2, 3, 30, tzinfo=UTC)
+# The analyst's tables; the docs index lives in schemas of its own.
+DATA = "schema_name = 'main'"
 GAME = "comet_courier"
 ROWS: dict[Table, list[dict[str, Any]]] = {
     GAMES: [
@@ -101,17 +105,26 @@ def _rows(snapshot: Path, sql: str) -> list[tuple[Any, ...]]:
 
 @then(parsers.parse('the snapshot has the tables "{names}"'))
 def snapshot_tables(snapshot: Path, names: str) -> None:
-    tables = _rows(snapshot, "SELECT table_name FROM duckdb_tables() ORDER BY table_name")
+    tables = _rows(snapshot, f"SELECT table_name FROM duckdb_tables() WHERE {DATA} ORDER BY table_name")
     assert [name for (name,) in tables] == names.split(", ")
 
 
 @then("every table and column of the snapshot is described")
 def described(snapshot: Path) -> None:
-    assert _rows(snapshot, "SELECT table_name FROM duckdb_tables() WHERE comment IS NULL") == []
+    assert _rows(snapshot, f"SELECT table_name FROM duckdb_tables() WHERE {DATA} AND comment IS NULL") == []
     assert (
-        _rows(snapshot, "SELECT table_name, column_name FROM duckdb_columns() WHERE NOT internal AND comment IS NULL")
+        _rows(
+            snapshot,
+            f"SELECT table_name, column_name FROM duckdb_columns() WHERE NOT internal AND {DATA} AND comment IS NULL",
+        )
         == []
     )
+
+
+@then(parsers.parse('the docs search finds the page "{title}" at "{url}"'))
+def docs_found(snapshot: Path, title: str, url: str) -> None:
+    con = connect(snapshot)
+    assert (title, url) in {(passage.title, passage.url) for passage in search_docs(con, "Delta tables Spark lake")}
 
 
 @then("the highscores have no player names")
