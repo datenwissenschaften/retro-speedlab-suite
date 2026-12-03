@@ -1,6 +1,8 @@
 import hashlib
 from dataclasses import dataclass
 
+from experimentation_toolkit import apportion
+
 from retrospeedlab.search.settings import SpeedrunSettings
 
 KINDS = {
@@ -33,16 +35,11 @@ def measured(static: dict[str, int], shares: dict[str, float]) -> list[str]:
 
 def allocated(static: dict[str, int], shares: dict[str, float]) -> dict[str, int]:
     kinds = measured(static, shares)
-    total = sum(static[kind] for kind in kinds)
-    weight = sum(shares[kind] for kind in kinds)
-    ideal = {kind: (total - len(kinds)) * shares[kind] / weight for kind in kinds}
-    counts = {kind: 1 + int(ideal[kind]) for kind in kinds}
-    remainders = sorted(kinds, key=lambda kind: ideal[kind] - int(ideal[kind]), reverse=True)
-    for kind in remainders[: total - sum(counts.values())]:
-        counts[kind] += 1
+    counts = apportion({kind: shares[kind] for kind in kinds}, total=sum(static[kind] for kind in kinds))
     return {kind: counts[kind] if kind in counts else static[kind] for kind in static}
 
 
+# the toolkit's in_holdout hashes with BLAKE2b, which would move the turns already held out
 def in_holdout(turn: int, slug: str, holdout: float) -> bool:
     digest = hashlib.sha256(f"{turn}/{slug}".encode()).digest()
     return int.from_bytes(digest[:DRAW_BYTES]) / 2 ** (8 * DRAW_BYTES) < holdout

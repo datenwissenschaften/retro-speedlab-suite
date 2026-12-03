@@ -54,7 +54,7 @@ def test_every_kind_keeps_the_floor_so_the_search_goes_on_exploring() -> None:
 
 
 def test_a_floor_larger_than_all_workers_fails_fast() -> None:
-    with pytest.raises(ValueError, match="exceeds all workers"):
+    with pytest.raises(ValueError, match="exceeds"):
         allocations(efforts(), 0.3, 100, np.random.default_rng(3))
 
 

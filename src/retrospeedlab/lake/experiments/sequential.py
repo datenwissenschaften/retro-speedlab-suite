@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 
-from experimentation_toolkit import AlternativeHypothesis, SpendingFunction, analyze_sequential_continuous
+from experimentation_toolkit import Direction, SpendingFunction, detect_harm
 
-from retrospeedlab.lake.experiments.analysis import ALPHA
+from retrospeedlab.lake.experiments.analysis import ALPHA, FRAMES_SAVED
 from retrospeedlab.lake.experiments.arms import MAX_HOURS, Arm
 
 FIRST_LOOK = 2
@@ -15,25 +15,18 @@ class Harm:
 
 
 def harm(before: Arm, after: Arm) -> Harm | None:
-    control, treatment = before.saved, after.saved
-    if len(control) < FIRST_LOOK or len(treatment) < FIRST_LOOK:
+    if len(before.saved) < FIRST_LOOK or len(after.saved) < FIRST_LOOK:
         return None
-    looks = list(range(FIRST_LOOK, len(treatment) + 1))
     try:
-        result = analyze_sequential_continuous(
-            control=control,
-            treatment=treatment,
-            control_looks=[len(control)] * len(looks),
-            treatment_looks=looks,
-            maximum_control_size=len(control),
-            maximum_treatment_size=MAX_HOURS,
+        found = detect_harm(
+            before=before.saved,
+            after=after.saved,
+            maximum_after=MAX_HOURS,
+            better=Direction.HIGHER,
             alpha=ALPHA,
-            alternative=AlternativeHypothesis.LESS,
             spending=SpendingFunction.O_BRIEN_FLEMING,
-            metric_name="frames_saved_per_hour",
+            metric_name=FRAMES_SAVED,
         )
     except ValueError:
         return None
-    if result.crossed_at_look is None:
-        return Harm(False, None)
-    return Harm(True, looks[result.crossed_at_look])
+    return Harm(found.harmed, found.detected_after)
