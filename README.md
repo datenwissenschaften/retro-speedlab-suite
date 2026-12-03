@@ -63,7 +63,7 @@ src/retrospeedlab/
   backend/     the FastAPI backend at api.retrospeedlab.com
   lake/        the data platform: Kafka relay, Spark streaming, Delta tables, Airflow jobs
   articles/    the weekly technical article and the open-source launch articles
-  ask/         Ask me anything at ask.retrospeedlab.com, on agentic-data-analyst
+  ask/         Ask me anything, the jar on the website and the docs, on agentic-data-analyst
 web/           the website, the stream view and the docs
 tests/         mirrors src/
 deploy/        one folder per dokku app (the maintainer is repo-steward in deploy/maintainer/), the autodeploy, backups, the ops gate and Vaultwarden

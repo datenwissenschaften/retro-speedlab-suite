@@ -1,5 +1,6 @@
 import asyncio
 import json
+from http import HTTPStatus
 from pathlib import Path
 from typing import Any
 
@@ -11,7 +12,7 @@ from retrospeedlab.ask.app import refresh
 from retrospeedlab.ask.desk import BUDGET_FILE, Desk
 from retrospeedlab.ask.environment import NAMES, ask_environment
 from tests.ask.claude import ScriptedClaude, text, tool_call
-from tests.ask.conftest import NOW, ask, desk_for, export
+from tests.ask.conftest import NOW, SCRIPT, ask, desk_for, export
 
 scenarios("features/ask_app.feature")
 
@@ -42,9 +43,14 @@ def visitor_asks_many(client: TestClient, replies: list[httpx2.Response], count:
     replies.extend(ask(client, f"How many runs were there in month {number}?") for number in range(count))
 
 
-@when("a visitor opens the page", target_fixture="opened")
-def opens_page(client: TestClient) -> httpx2.Response:
-    return client.get("/")
+@when("a visitor opens the ask app's address", target_fixture="opened")
+def opens_address(client: TestClient) -> httpx2.Response:
+    return client.get("/", follow_redirects=False)
+
+
+@when(parsers.parse('the website loads "{path}" from the ask app'), target_fixture="opened")
+def loads_file(client: TestClient, path: str) -> httpx2.Response:
+    return client.get(path)
 
 
 @when("the lake exports a new snapshot")
@@ -91,10 +97,16 @@ def cites_page(replies: list[httpx2.Response], title: str, url: str) -> None:
     assert reply(replies[-1])["pages"] == [{"title": title, "url": url}]
 
 
-@then(parsers.parse('the page says "{words}"'))
-def page_says(opened: httpx2.Response, words: str) -> None:
-    assert opened.status_code == 200
-    assert words in opened.text
+@then(parsers.parse('they are sent to "{url}"'))
+def sent_to(opened: httpx2.Response, url: str) -> None:
+    assert opened.status_code == HTTPStatus.PERMANENT_REDIRECT
+    assert opened.headers["location"] == url
+
+
+@then("the script arrives")
+def script_arrives(opened: httpx2.Response) -> None:
+    assert opened.status_code == HTTPStatus.OK
+    assert opened.text == SCRIPT
 
 
 @then("the last reply asks to try again in some minutes")

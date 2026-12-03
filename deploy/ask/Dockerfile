@@ -18,5 +18,5 @@ COPY . .
 RUN uv sync --frozen --no-dev --extra ask
 # The analyst's connection only loads DuckDB's full-text search; it may not download it.
 RUN python -c "import duckdb; duckdb.install_extension('fts')"
-COPY --from=page /web/dist/ask /app/page
+COPY --from=page /web/dist/ask /app/files
 EXPOSE 5000

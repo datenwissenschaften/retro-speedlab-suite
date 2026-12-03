@@ -16,7 +16,7 @@ from retrospeedlab.lake.ask.transport import SNAPSHOT_OBJECT, object_store
 
 # Paths in the image: Dokku keeps /state across deploys, the Dockerfile copies the built page to /app/page.
 STATE = Path("/state")
-PAGE = Path("/app/page")
+FILES = Path("/app/files")
 SNAPSHOTS = "snapshots"
 # The cheapest model writes and reviews the SQL; agentic-data-analyst prices it, so the daily budget counts real costs.
 MODEL = "claude-haiku-5-5"
@@ -33,4 +33,4 @@ def app() -> FastAPI:
     client = anthropic.AsyncAnthropic(api_key=environment.anthropic_key)
     desk = Desk(client, MODEL, snapshot, STATE, utc_now)
     feed = StreamFeed(httpx.AsyncClient(), environment.feed_key)
-    return create_app(desk, ProofOfWork(environment.altcha_key), feed, PAGE)
+    return create_app(desk, ProofOfWork(environment.altcha_key), feed, FILES)

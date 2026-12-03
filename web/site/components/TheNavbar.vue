@@ -2,12 +2,13 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { isAxiosError } from 'axios'
 import { RouterLink, useRoute } from 'vue-router'
-import { BookOpen, Gamepad2, Menu, MessageCircleQuestion, Radio, X } from 'lucide-vue-next'
+import { BookOpen, Gamepad2, Menu, X } from 'lucide-vue-next'
 import { useVariant } from '@/engagement/useVariant'
 import { vViewOnce } from '@/engagement/viewOnce'
-import { ASK_URL, DOCS_URL, GAMES_URL, TWITCH_URL } from '@/channels'
+import { DOCS_URL, GAMES_URL } from '@/channels'
 import { track } from '@/tracking/analytics'
 import { loadPlayer, player } from '@/players/player'
+import { callToAction } from './callToAction'
 
 const route = useRoute()
 const mobileMenuOpen = ref(false)
@@ -26,11 +27,11 @@ onMounted(() =>
   }),
 )
 
-const CTA_LABELS = { watch_live: 'Watch live', beat_the_ai: 'Beat the AI' }
 const cta = useVariant('cta_copy')
+const action = computed(() => callToAction(cta.variant.value))
 
-const watched = (source: string) => {
-  track('twitch-click', { source })
+const acted = (source: string) => {
+  track(action.value.event, { source })
   cta.goal('click')
 }
 
@@ -122,26 +123,15 @@ watch(
             For Engineers
           </a>
           <a
-            :href="ASK_URL"
-            class="pixel-type inline-flex items-center gap-1.5 whitespace-nowrap border border-transparent px-3 py-2 text-xs uppercase tracking-wide text-secondary no-underline transition-all hover:border-primary hover:text-primary"
-            rel="noopener"
-            target="_blank"
-            title="Ask me anything about RetroSpeedLab's runs, records and games"
-            @click="track('ask-click', { source: 'desktop-nav' })"
-          >
-            <MessageCircleQuestion aria-hidden="true" class="h-4 w-4" />
-            Ask me anything
-          </a>
-          <a
-            :href="TWITCH_URL"
+            :href="action.href"
             v-view-once="cta.view"
             class="action-primary ml-2 gap-2 whitespace-nowrap"
             rel="noopener noreferrer"
             target="_blank"
-            @click="watched('desktop-nav')"
+            @click="acted('desktop-nav')"
           >
-            <Radio aria-hidden="true" class="h-4 w-4" />
-            {{ CTA_LABELS[cta.variant.value] }}
+            <component :is="action.icon" aria-hidden="true" class="h-4 w-4" />
+            {{ action.label }}
           </a>
         </div>
       </div>
@@ -183,25 +173,15 @@ watch(
               For Engineers
             </a>
             <a
-              :href="ASK_URL"
-              class="action-secondary flex w-full gap-2"
-              rel="noopener"
-              target="_blank"
-              @click="track('ask-click', { source: 'mobile-nav' })"
-            >
-              <MessageCircleQuestion aria-hidden="true" class="h-4 w-4" />
-              Ask me anything
-            </a>
-            <a
-              :href="TWITCH_URL"
+              :href="action.href"
               v-view-once="cta.view"
               class="action-primary flex w-full gap-2"
               rel="noopener noreferrer"
               target="_blank"
-              @click="watched('mobile-nav')"
+              @click="acted('mobile-nav')"
             >
-              <Radio aria-hidden="true" class="h-4 w-4" />
-              {{ CTA_LABELS[cta.variant.value] }}
+              <component :is="action.icon" aria-hidden="true" class="h-4 w-4" />
+              {{ action.label }}
             </a>
           </div>
         </div>

@@ -7,6 +7,7 @@ from typing import Any
 from agentic_data_analyst import network_key
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from loguru import logger
 from pydantic import BaseModel, ConfigDict
@@ -46,7 +47,7 @@ async def keep_fresh(desk: Desk) -> None:
             logger.warning(f"Ask me anything: the snapshot stays as it was: {error!r}")
 
 
-def create_app(desk: Desk, proof: ProofOfWork, feed: StreamFeed, page: Path) -> FastAPI:
+def create_app(desk: Desk, proof: ProofOfWork, feed: StreamFeed, files: Path) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         refresher = asyncio.create_task(keep_fresh(desk))
@@ -77,8 +78,13 @@ def create_app(desk: Desk, proof: ProofOfWork, feed: StreamFeed, page: Path) -> 
         background.add_task(feed.tell, question.question, reply)
         return shown(reply)
 
+    # The jar lives inline on the website and the docs; the app's own address only serves its files.
+    async def website() -> RedirectResponse:
+        return RedirectResponse(f"{WWW_URL}/", status_code=status.HTTP_308_PERMANENT_REDIRECT)
+
+    app.add_api_route("/", website, methods=["GET"])
     app.add_api_route("/health", health, methods=["GET"])
     app.add_api_route("/api/challenge", challenge, methods=["GET"])
     app.add_api_route("/api/ask", ask, methods=["POST"])
-    app.mount("/", StaticFiles(directory=page, html=True), name="page")
+    app.mount("/", StaticFiles(directory=files), name="files")
     return app

@@ -19,7 +19,7 @@ const CHALLENGE = `${ASK_ORIGIN}/api/challenge`
 // Invisible: the browser solves the proof of work while the spirit thinks; no checkbox, logo or footer.
 const ALTCHA = JSON.stringify({ hideLogo: true, hideFooter: true, humanInteractionSignature: false })
 
-defineProps<{ open: boolean; closable: boolean }>()
+defineProps<{ open: boolean }>()
 defineEmits<{ close: [] }>()
 
 const widget = useTemplateRef<ProofWidget>('altcha')
@@ -54,7 +54,7 @@ async function put(question: string): Promise<void> {
     <CabinetDecor />
     <header class="crown">
       <MusicToggle :open="open" class="corner left" />
-      <button v-if="closable" aria-label="Close" class="corner right" type="button" @click="$emit('close')">
+      <button aria-label="Close" class="corner right" type="button" @click="$emit('close')">
         <svg aria-hidden="true" height="18" shape-rendering="crispEdges" viewBox="0 0 7 7" width="18">
           <path d="M0 0h2v1h1v1h1V1h1V0h2v2H6v1H5v1h1v1h1v2H5V6H4V5H3v1H2v1H0V5h1V4h1V3H1V2H0z" fill="currentColor" />
         </svg>
