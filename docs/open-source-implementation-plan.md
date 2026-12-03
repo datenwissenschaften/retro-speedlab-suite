@@ -25,7 +25,7 @@ The profile github.com/datenwissenschaften tells one story: **AI agents running 
 
 ## Launch schedule
 
-The maintainer's `launch` command drafts one launch article per repository, Mondays and Thursdays at 08:00, in this order (`LAUNCHES` in `maintainer/articles/launches.py`). A launch goes out at the first run on or after its date once GitHub serves its README publicly; until then it waits and the next public launch due takes the run. The critic and the usual publishing to the blog, LinkedIn and dev.to follow.
+`python -m retrospeedlab.articles launch` drafts one launch article per repository, Mondays and Thursdays at 08:00, in this order (`LAUNCHES` in `articles/launches.py`). A launch goes out at the first run on or after its date once GitHub serves its README publicly; until then it waits and the next public launch due takes the run. The critic and the usual publishing to the blog, LinkedIn and dev.to follow.
 
 | Repository              | URL                                                            | Earliest   |
 | ----------------------- | -------------------------------------------------------------- | ---------- |

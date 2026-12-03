@@ -8,20 +8,22 @@ from typing import Any, cast
 import httpx
 import pytest
 from claude_agent_sdk import ClaudeAgentOptions
+from loguru import logger
+from repo_steward.discord import Channel
+from repo_steward.limits import CLAUDE, UsageLimit
 
-from retrospeedlab.maintainer.articles import writer
-from retrospeedlab.maintainer.articles.api import ArticleApi
-from retrospeedlab.maintainer.articles.art import pngified, published
-from retrospeedlab.maintainer.articles.board import ArticleBoard, kept
-from retrospeedlab.maintainer.articles.brand import Brand, style_of
-from retrospeedlab.maintainer.articles.card import Shown, article_card
-from retrospeedlab.maintainer.articles.facts import known, shown_text, unverified
-from retrospeedlab.maintainer.articles.figures import rendered
-from retrospeedlab.maintainer.articles.preview import preview
-from retrospeedlab.maintainer.articles.writer import drafted, slug_of
-from retrospeedlab.maintainer.discord import Channel
-from retrospeedlab.maintainer.limits import CLAUDE, UsageLimit
-from retrospeedlab.maintainer.settings import ArticleSettings
+from retrospeedlab.articles import attachments, writer
+from retrospeedlab.articles import main as articles_main
+from retrospeedlab.articles.api import ArticleApi
+from retrospeedlab.articles.art import pngified, published
+from retrospeedlab.articles.board import ArticleBoard, kept
+from retrospeedlab.articles.brand import Brand, style_of
+from retrospeedlab.articles.card import Shown, article_card
+from retrospeedlab.articles.facts import known, shown_text, unverified
+from retrospeedlab.articles.figures import rendered
+from retrospeedlab.articles.preview import preview
+from retrospeedlab.articles.settings import ArticleSettings
+from retrospeedlab.articles.writer import drafted, slug_of
 
 SLUG = "small-files-slow-uplink"
 SHOWN = Shown("Small files, slow uplink", "How compaction cut the hourly chain.", "L" * 2800, 1500)
@@ -126,8 +128,15 @@ class FakeApi:
         return {"connected": self.expires is not None, "expires": self.expires and self.expires.isoformat()}
 
 
-def test_the_board_follows_the_article_and_shows_a_dry_run_once(tmp_path: Path) -> None:
+def test_the_board_follows_the_article_and_shows_a_dry_run_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     channel, api = FakeChannel(), FakeApi()
+
+    def attach(inside: Channel, text: str, files: dict[str, bytes]) -> str:
+        return channel.attach(text, files)
+
+    monkeypatch.setattr(attachments, "attach", attach)
     board = ArticleBoard(cast(Channel, channel), cast(ArticleApi, api), tmp_path, 7)
     kept(tmp_path / SLUG, "card", SHOWN)
 
@@ -311,7 +320,7 @@ def test_the_cover_asks_codex_in_the_brand_style_with_the_reference_images_attac
 
     monkeypatch.setattr(writer.subprocess, "run", run)
     monkeypatch.setattr(writer.codex, "environment", lambda: {"PATH": "/bin"})
-    monkeypatch.setenv(writer.CODEX_HOME, str(tmp_path))
+    monkeypatch.setenv(writer.codex.CODEX_HOME, str(tmp_path))
     with pytest.raises(RuntimeError, match="no cover"):
         writer.cover("A robot sorts six golf holes.", brand)
 
@@ -333,3 +342,44 @@ def test_article_art_reads_the_published_post_and_links_png_figures() -> None:
 
     assert (article.cover_alt, article.figures) == ("A robot sorts six holes.", {"states.svg": FIGURE})
     assert pngified(article.markdown, slug).endswith(f"![States](/blog/{slug}/states.png)\n")
+
+
+def test_files_reach_discord_as_one_message_with_redacted_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("UPLOAD_API_KEY", "secret-upload-key")
+    sent: list[httpx.Request] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        sent.append(request)
+        return httpx.Response(200, json={"id": "900"})
+
+    transport = httpx.MockTransport(answer)
+    real = httpx.Client
+
+    def client(token: str) -> httpx.Client:
+        return real(base_url="https://discord.example", transport=transport)
+
+    monkeypatch.setattr(attachments, "client", client)
+
+    assert attachments.attach(Channel("token", "700"), "key secret-upload-key", {"a.md": b"# A"}) == "900"
+    [request] = sent
+    assert request.url.path == "/channels/700/messages"
+    assert b"secret-upload-key" not in request.content and b'filename="a.md"' in request.content
+
+
+def test_a_failing_article_run_is_reported_to_bugsink_before_it_exits(monkeypatch: pytest.MonkeyPatch) -> None:
+    errors: list[str] = []
+    flushed: list[bool] = []
+    handler = logger.add(lambda message: errors.append(str(message)), level="ERROR")
+    monkeypatch.setattr(articles_main.sentry_sdk, "flush", lambda: flushed.append(True))
+
+    def broken() -> None:
+        raise RuntimeError("the lake API is down")
+
+    try:
+        with pytest.raises(RuntimeError):
+            articles_main.reported("The weekly article", broken)
+    finally:
+        logger.remove(handler)
+
+    assert "The weekly article failed" in errors[0] and "the lake API is down" in errors[0]
+    assert flushed == [True]

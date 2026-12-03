@@ -7,11 +7,11 @@ import httpx
 import yaml
 from loguru import logger
 
-from retrospeedlab.maintainer.articles.brand import Brand
-from retrospeedlab.maintainer.articles.facts import NUMBER, shown_text
-from retrospeedlab.maintainer.articles.figures import png_name, rendered
-from retrospeedlab.maintainer.articles.writer import COVER, FENCE, FIGURE_STYLE, answered, cover
-from retrospeedlab.maintainer.settings import ArticleSettings
+from retrospeedlab.articles.brand import Brand
+from retrospeedlab.articles.facts import NUMBER, shown_text
+from retrospeedlab.articles.figures import png_name, rendered
+from retrospeedlab.articles.settings import ArticleSettings
+from retrospeedlab.articles.writer import COVER, FENCE, FIGURE_STYLE, answered, cover
 
 WEBSITE = "https://raw.githubusercontent.com/datenwissenschaften/datenwissenschaften.github.io/main"
 POST = "/src/content/blog/{slug}.md"

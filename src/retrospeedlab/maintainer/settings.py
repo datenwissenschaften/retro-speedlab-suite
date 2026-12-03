@@ -22,7 +22,6 @@ BUGSINK_TEAM = "BUGSINK_TEAM_ID"
 UPLOAD_KEY = "UPLOAD_API_KEY"
 DISCORD_TOKEN = "DISCORD_BOT_TOKEN"
 DISCORD_CHANNEL = "DISCORD_MAINTAINER_CHANNEL"
-DISCORD_PROMOTION_CHANNEL = "DISCORD_PROMOTION_CHANNEL"
 DISCORD_OWNER = "DISCORD_OWNER_ID"
 CODEX_HOME = "CODEX_HOME"
 DSN_VARIABLE = "BUGSINK_DSN"
@@ -42,22 +41,6 @@ GIT_NAME = "Speedlab maintainer"
 GIT_EMAIL = "maintainer@retrospeedlab.com"
 LAB_STARTS = (time(1, 35),)
 LAB_MINUTES = 45
-ARTICLE_MODEL = "sonnet"
-ARTICLE_MINUTES = 20
-ARTICLE_HISTORY_DAYS = 30
-ARTICLE_RENEW_DAYS = 7
-ARTICLE_FACTS = (
-    "lakehouse/platform",
-    "lakehouse/insights",
-    "lakehouse/bandit",
-    "lakehouse/experiments",
-    "lakehouse/lab-traces",
-    "lakehouse/verification",
-    "lakehouse/engagement",
-    "lakehouse/promotion",
-    "games",
-    "lab-runs",
-)
 LOG_FORMAT = "<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level: <8}</level> | <level>{message}</level>"
 
 
@@ -103,15 +86,6 @@ def since_last(start: time, now: datetime) -> timedelta:
 
 
 @dataclass(slots=True, frozen=True)
-class ArticleSettings:
-    model: str
-    minutes: int
-    history_days: int
-    renew_days: int
-    facts: tuple[str, ...]
-
-
-@dataclass(slots=True, frozen=True)
 class Settings:
     log_level: str
     model: str
@@ -124,7 +98,6 @@ class Settings:
     signals: Signals
     bugsink: BugsinkSettings
     lab: LabWindows
-    articles: ArticleSettings
 
 
 def load_settings() -> Settings:
@@ -140,13 +113,6 @@ def load_settings() -> Settings:
         signals=Signals(working=SEARCH_WORKING, api=API_URL, website=WWW_URL),
         bugsink=BugsinkSettings(api=secret(BUGSINK_API), team=secret(BUGSINK_TEAM)),
         lab=LabWindows(starts=LAB_STARTS, minutes=LAB_MINUTES),
-        articles=ArticleSettings(
-            model=ARTICLE_MODEL,
-            minutes=ARTICLE_MINUTES,
-            history_days=ARTICLE_HISTORY_DAYS,
-            renew_days=ARTICLE_RENEW_DAYS,
-            facts=ARTICLE_FACTS,
-        ),
     )
 
 

@@ -7,7 +7,7 @@ import pytest
 import respx
 from pytest_bdd import given, parsers, scenarios, then, when
 
-from retrospeedlab.maintainer.articles.launches import (
+from retrospeedlab.articles.launches import (
     LAUNCHES,
     LAUNCHES_FILE,
     Launch,
@@ -15,7 +15,7 @@ from retrospeedlab.maintainer.articles.launches import (
     launch_prompt,
     public_readme,
 )
-from retrospeedlab.maintainer.articles.writer import prompt
+from retrospeedlab.articles.writer import prompt
 
 scenarios("features/launches.feature")
 

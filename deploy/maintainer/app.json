@@ -5,16 +5,19 @@
       "schedule": "0 */3 * * *"
     },
     {
-      "command": "python -m retrospeedlab.maintainer article",
+      "command": "python -m retrospeedlab.articles article",
       "schedule": "0 6 * * 1"
     },
     {
-      "command": "python -m retrospeedlab.maintainer launch",
+      "command": "python -m retrospeedlab.articles launch",
       "schedule": "0 8 * * 1,4"
     }
   ],
   "formation": {
     "worker": {
+      "quantity": 1
+    },
+    "articles": {
       "quantity": 1
     }
   }

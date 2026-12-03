@@ -2855,6 +2855,24 @@ wheels = [
 ]
 
 [[package]]
+name = "repo-steward"
+version = "0.1.0"
+source = { git = "https://github.com/datenwissenschaften/repo-steward?rev=d1c8d59e87c2a7288ce846091a37b60f2650e5b2#d1c8d59e87c2a7288ce846091a37b60f2650e5b2" }
+dependencies = [
+    { name = "cachetools" },
+    { name = "claude-agent-sdk" },
+    { name = "httpx" },
+    { name = "kanso-runner" },
+    { name = "loguru" },
+    { name = "ops-gate" },
+    { name = "pydantic" },
+    { name = "pyyaml" },
+    { name = "sentry-sdk" },
+    { name = "tenacity" },
+    { name = "typer" },
+]
+
+[[package]]
 name = "requests"
 version = "2.34.2"
 source = { registry = "https://pypi.org/simple" }
@@ -2982,6 +3000,7 @@ maintainer = [
     { name = "kanso-runner" },
     { name = "markdown-it-py" },
     { name = "ops-gate" },
+    { name = "repo-steward" },
     { name = "resvg-py" },
     { name = "sentry-sdk" },
     { name = "tenacity" },
@@ -3077,6 +3096,7 @@ requires-dist = [
     { name = "python-dotenv", marker = "extra == 'backend'", specifier = "==1.2.3" },
     { name = "pyxel", specifier = "==3.0.1" },
     { name = "pyyaml", specifier = "==6.0.3" },
+    { name = "repo-steward", marker = "extra == 'maintainer'", git = "https://github.com/datenwissenschaften/repo-steward?rev=d1c8d59e87c2a7288ce846091a37b60f2650e5b2" },
     { name = "resvg-py", marker = "extra == 'maintainer'", specifier = "==0.5.0" },
     { name = "resvg-py", marker = "extra == 'media'", specifier = "==0.5.0" },
     { name = "retrospeedlab", extras = ["search", "vision"], marker = "extra == 'runner'" },

@@ -4,7 +4,6 @@ from pathlib import Path
 
 import httpx
 import pytest
-from loguru import logger
 
 from retrospeedlab.maintainer import main, ops, runs
 from retrospeedlab.maintainer.enablings import Enablings
@@ -163,22 +162,3 @@ def test_a_run_the_backend_cannot_record_is_only_a_warning(monkeypatch: pytest.M
     monkeypatch.setattr(runs.httpx, "put", down)
 
     runs.publish_run("https://api.example.com", "key", "2026-12-02T0100", 1, 0)
-
-
-def test_a_failing_article_run_is_reported_to_bugsink_before_it_exits(monkeypatch: pytest.MonkeyPatch) -> None:
-    errors: list[str] = []
-    flushed: list[bool] = []
-    handler = logger.add(lambda message: errors.append(str(message)), level="ERROR")
-    monkeypatch.setattr(main.sentry_sdk, "flush", lambda: flushed.append(True))
-
-    def broken() -> None:
-        raise RuntimeError("the lake API is down")
-
-    try:
-        with pytest.raises(RuntimeError):
-            main.reported("The weekly article", broken)
-    finally:
-        logger.remove(handler)
-
-    assert "The weekly article failed" in errors[0] and "the lake API is down" in errors[0]
-    assert flushed == [True]

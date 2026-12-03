@@ -6,11 +6,12 @@ from pathlib import Path
 
 import httpx
 from loguru import logger
+from repo_steward.state import loaded, saved
 
-from retrospeedlab.maintainer.articles.facts import facts_text, gathered
-from retrospeedlab.maintainer.articles.weekly import Drafting, upload_draft
-from retrospeedlab.maintainer.articles.writer import filled, titles_list
-from retrospeedlab.maintainer.state import loaded, saved
+from retrospeedlab.addresses import API_URL
+from retrospeedlab.articles.facts import facts_text, gathered
+from retrospeedlab.articles.weekly import Drafting, upload_draft
+from retrospeedlab.articles.writer import filled, titles_list
 
 PROMPT = Path(__file__).with_name("LAUNCH.md")
 LAUNCHES_FILE = "launches.json"
@@ -94,6 +95,6 @@ def launch_prompt(launch: Launch, readme: str, published: list[str], facts: str)
 
 
 def draft_launch(drafting: Drafting, launch: Launch, readme: str) -> str:
-    facts = gathered(drafting.settings.signals.api, drafting.settings.articles.facts)
+    facts = gathered(API_URL, drafting.articles.facts)
     request = launch_prompt(launch, readme, drafting.api.titles(), facts_text(facts))
     return upload_draft(drafting, request, facts, readme)

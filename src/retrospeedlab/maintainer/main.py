@@ -9,7 +9,6 @@ from pathlib import Path
 from typing import Annotated
 
 import httpx
-import sentry_sdk
 import typer
 from claude_agent_sdk import McpServerConfig
 from kanso_runner.plans import read_plans
@@ -18,12 +17,6 @@ from loguru import logger
 from retrospeedlab.github import open_pull_request
 from retrospeedlab.maintainer import codex
 from retrospeedlab.maintainer.agent import PROJECT_SETTINGS, SKILLS, answer_options, install_skills, options, work
-from retrospeedlab.maintainer.articles.api import ArticleApi
-from retrospeedlab.maintainer.articles.art import redo_art
-from retrospeedlab.maintainer.articles.board import ARTICLES_DIR, ArticleBoard
-from retrospeedlab.maintainer.articles.brand import brand_of
-from retrospeedlab.maintainer.articles.launches import Launch, draft_launch, launch_next, public_readme
-from retrospeedlab.maintainer.articles.weekly import Drafting, draft_article
 from retrospeedlab.maintainer.bugsink import ALLOWED_TOOLS, SERVER_NAME, Bugsink, bugsink_server
 from retrospeedlab.maintainer.discord import Channel
 from retrospeedlab.maintainer.drift import Drift
@@ -70,7 +63,6 @@ from retrospeedlab.maintainer.settings import (
     BUGSINK_TOKEN,
     DISCORD_CHANNEL,
     DISCORD_OWNER,
-    DISCORD_PROMOTION_CHANNEL,
     DISCORD_TOKEN,
     GITHUB_TOKEN,
     UPLOAD_KEY,
@@ -107,7 +99,6 @@ The newest event of the issue:
 {trace}"""
 NO_REPORT = "the session wrote no report"
 PROPOSALS_DIR = "proposals"
-ARTICLE_LOG = "article.log"
 APPROVING = "approving-"
 APPROVAL_FAILURES = (httpx.HTTPError, OSError, ValueError)
 
@@ -270,71 +261,6 @@ def ask(message: Annotated[str, typer.Option()]) -> None:
     maintain(message, None, None)
 
 
-def article_mirror(settings: Settings) -> Path:
-    codex.require_sign_in()
-    repo = suite_of(settings.workspace)
-    sync(repo, secret(GITHUB_TOKEN))
-    return repo.mirror
-
-
-def article_logging(settings: Settings) -> None:
-    (settings.workspace / LOGS_DIR).mkdir(parents=True, exist_ok=True)
-    setup_logging(settings.log_level, settings.workspace / LOGS_DIR / ARTICLE_LOG)
-
-
-# a detached run that dies must still reach Bugsink before the process ends
-def reported(what: str, work: Callable[[], None]) -> None:
-    try:
-        work()
-    except Exception as error:
-        logger.opt(exception=error).error(f"{what} failed: {error!r}")
-        sentry_sdk.flush()
-        raise
-
-
-def drafting(settings: Settings) -> Drafting:
-    mirror = article_mirror(settings)
-    api = ArticleApi(settings.signals.api, secret(UPLOAD_KEY))
-    channel = Channel(secret(DISCORD_TOKEN), secret(DISCORD_PROMOTION_CHANNEL))
-    return Drafting(settings, api, channel, mirror, settings.workspace / AGENT_DIR / REPOS_DIR)
-
-
-def write_article(settings: Settings) -> None:
-    draft_article(drafting(settings))
-
-
-def write_launch(settings: Settings, launch: Launch, readme: str) -> str:
-    return draft_launch(drafting(settings), launch, readme)
-
-
-def redraw_art(settings: Settings, slug: str, out: Path) -> None:
-    brand = brand_of(article_mirror(settings))
-    redo_art(settings.articles, brand, settings.workspace / AGENT_DIR / REPOS_DIR, slug, out)
-
-
-@app.command()
-def article() -> None:
-    settings = load_settings()
-    article_logging(settings)
-    reported("The weekly article", partial(write_article, settings))
-
-
-@app.command()
-def launch() -> None:
-    settings = load_settings()
-    article_logging(settings)
-    today = datetime.now(UTC).date()
-    write = partial(write_launch, settings)
-    reported("The launch article", partial(launch_next, settings.workspace / ARTICLES_DIR, today, public_readme, write))
-
-
-@app.command()
-def article_art(slug: Annotated[str, typer.Argument()], out: Annotated[Path, typer.Option()]) -> None:
-    settings = load_settings()
-    article_logging(settings)
-    reported(f"The art of {slug}", partial(redraw_art, settings, slug, out))
-
-
 def approve(proposals: Proposals, enablings: Enablings, backend: DiscordClicks, proposal: str) -> None:
     found = proposals.read(proposal)
     running = f"{APPROVING}{proposal}"
@@ -410,12 +336,6 @@ def inbox() -> None:
     buttons = Buttons(workbench, clicks, approved, partial(deny, proposals, owner_inbox.threads))
     buttons.start()
     merges = Merges(owner_inbox, workbench.histories, SUITE, settings.lab, token, proposals)
-    articles = ArticleBoard(
-        Channel(secret(DISCORD_TOKEN), secret(DISCORD_PROMOTION_CHANNEL)),
-        ArticleApi(settings.signals.api, secret(UPLOAD_KEY)),
-        settings.workspace / ARTICLES_DIR,
-        settings.articles.renew_days,
-    )
     drift = Drift(token, host_ops(logger.debug), proposals, enablings, owner_inbox)
     steps = (
         issues.poll,
@@ -426,6 +346,5 @@ def inbox() -> None:
         merges.poll,
         enablings.poll,
         drift.poll,
-        articles.poll,
     )
     listen(steps, buttons.react, settings.poll_seconds)

@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Any
 
-from retrospeedlab.maintainer.interface.components import Component, caption, card, divided, link, row, text
+from repo_steward.interface.components import Component, caption, card, divided, link, row, text
 
 FINAL = ("published", "dismissed")
 LINKEDIN_SHOWN = 2200

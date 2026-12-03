@@ -3,7 +3,7 @@ from html import escape
 
 from markdown_it import MarkdownIt
 
-from retrospeedlab.maintainer.articles.writer import COVER, Draft
+from retrospeedlab.articles.writer import COVER, Draft
 
 PAGE = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>{title}</title>

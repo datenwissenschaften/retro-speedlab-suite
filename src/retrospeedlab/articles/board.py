@@ -3,12 +3,13 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from retrospeedlab.maintainer.articles.api import CONNECT_URL, ArticleApi
-from retrospeedlab.maintainer.articles.card import FINAL, Shown, article_card, renew_card
-from retrospeedlab.maintainer.discord import Channel
-from retrospeedlab.maintainer.state import saved
+from repo_steward.discord import Channel
+from repo_steward.state import saved
 
-ARTICLES_DIR = "articles"
+from retrospeedlab.articles import attachments
+from retrospeedlab.articles.api import CONNECT_URL, ArticleApi
+from retrospeedlab.articles.card import FINAL, Shown, article_card, renew_card
+
 CARD_FILE = "card.json"
 SEEN_FILE = "seen.json"
 RENEW_FILE = "renew.json"
@@ -63,7 +64,7 @@ class ArticleBoard:
             seen.body = shown
         if state["status"] == RENDERED and not seen.payloads:
             payloads = json.dumps(state["payloads"], indent=2, ensure_ascii=False).encode()
-            self.channel.inside(card["message"]).attach(DRY_RUN_NOTE, {PAYLOADS_FILE: payloads})
+            attachments.attach(self.channel.inside(card["message"]), DRY_RUN_NOTE, {PAYLOADS_FILE: payloads})
         seen.payloads = state["status"] == RENDERED
         saved(seen_file, json.dumps(asdict(seen)))
 
