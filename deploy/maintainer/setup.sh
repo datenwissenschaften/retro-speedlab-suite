@@ -32,4 +32,4 @@ echo "Enable device code login in the ChatGPT security settings, then sign Codex
 echo "Sign Codex in once more for the coding sessions and reviews: ssh -t ${DOKKU_HOST} run ${APP} codex-as-agent login --device-auth"
 echo "Set the GitHub token once: ssh ${DOKKU_HOST} config:set --no-restart ${APP} GITHUB_TOKEN=<token>"
 echo "Set the Discord inbox once: ssh ${DOKKU_HOST} config:set --no-restart ${APP} DISCORD_BOT_TOKEN=<token> DISCORD_MAINTAINER_CHANNEL=<channel id> DISCORD_OWNER_ID=<user id> DISCORD_PROMOTION_CHANNEL=<promotion channel id>"
-echo "Vaultwarden syncs BACKEND_API_KEY (the value of UPLOAD_API_KEY) and REPO_STEWARD_CONFIG=/app/steward.yaml for repo-steward; see deploy/autodeploy/secrets.yaml"
+echo "Vaultwarden syncs BACKEND_API_KEY (the value of UPLOAD_API_KEY) for repo-steward; see deploy/autodeploy/secrets.yaml"

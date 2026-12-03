@@ -41,6 +41,6 @@ COPY deploy/maintainer/steward.yaml /app/steward.yaml
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv pip install --python /app/.venv --index-url "${PYPI_PROXY}" --no-deps --editable .
 ENV UV_CACHE_DIR=/workspace/agent/cache/uv UV_LOCK_TIMEOUT=3000 npm_config_cache=/workspace/agent/cache/npm PATH="/app/.venv/bin:${PATH}" \
-    CODEX_HOME=/workspace/codex
+    CODEX_HOME=/workspace/codex REPO_STEWARD_CONFIG=/app/steward.yaml
 USER maintainer
 CMD ["repo-steward", "run"]

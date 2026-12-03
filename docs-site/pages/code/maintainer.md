@@ -28,4 +28,4 @@ A new verb is one entry in `verbs.toml`, a line in `deploy/maintainer/skills/ser
 
 ## Configuration
 
-Vaultwarden fills `REPO_STEWARD_CONFIG` (`/app/steward.yaml`), `GITHUB_TOKEN`, `BACKEND_API_KEY` (the value of `UPLOAD_API_KEY`), `BUGSINK_API_BASE`, `BUGSINK_API_TOKEN`, `BUGSINK_TEAM_ID`, `BUGSINK_DSN`, `DISCORD_BOT_TOKEN`, `DISCORD_OWNER_ID` and `CLAUDE_CODE_OAUTH_TOKEN`; `DISCORD_MAINTAINER_CHANNEL` is set once with `deploy/maintainer/setup.sh`.
+The image sets `REPO_STEWARD_CONFIG` to `/app/steward.yaml`. Vaultwarden fills `GITHUB_TOKEN`, `BACKEND_API_KEY` (the value of `UPLOAD_API_KEY`), `BUGSINK_API_BASE`, `BUGSINK_API_TOKEN`, `BUGSINK_TEAM_ID`, `BUGSINK_DSN`, `DISCORD_BOT_TOKEN`, `DISCORD_OWNER_ID` and `CLAUDE_CODE_OAUTH_TOKEN`; `DISCORD_MAINTAINER_CHANNEL` is set once with `deploy/maintainer/setup.sh`.
