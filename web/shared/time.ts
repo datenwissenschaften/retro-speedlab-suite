@@ -1,4 +1,15 @@
-const VIEWER_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
+const viewerZone = (): string => {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: zone })
+    return zone
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error
+    return 'UTC'
+  }
+}
+
+const VIEWER_ZONE = viewerZone()
 
 export const stampDate = (stamp: string) =>
   new Date(`${stamp.slice(0, 10)}T${stamp.slice(11, 13)}:${stamp.slice(13, 15)}:00Z`)
