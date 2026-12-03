@@ -4,7 +4,6 @@ import sys
 from pathlib import Path
 
 from retrospeedlab.engine.collection import GAMES_COLLECTION
-from retrospeedlab.engine.sources import import_root
 
 TRACE = "retrospeedlab.search.speedrun.trace"
 LEVEL_CLOCK = "retrospeedlab.search.speedrun.level_clock"
@@ -38,4 +37,4 @@ def verified_by(app: Path, verifier: str, cartridge: str, inputs: bytes) -> byte
 
 
 def clocked_by(cartridge: str, inputs: bytes) -> bytes:
-    return ran([sys.executable, "-m", LEVEL_CLOCK, cartridge], inputs, import_root(GAMES_COLLECTION), inherited())
+    return ran([sys.executable, "-m", LEVEL_CLOCK, cartridge], inputs, GAMES_COLLECTION, inherited())
