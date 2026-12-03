@@ -9,7 +9,6 @@ import httpx
 import sentry_sdk
 import typer
 from loguru import logger
-from repo_steward.discord import Channel
 from repo_steward.environment import secret, setup_logging
 
 from retrospeedlab.addresses import API_URL
@@ -22,8 +21,6 @@ from retrospeedlab.articles.launches import Launch, draft_launch, launch_next, p
 from retrospeedlab.articles.mirror import synced
 from retrospeedlab.articles.settings import (
     ARTICLES,
-    DISCORD_PROMOTION_CHANNEL,
-    DISCORD_TOKEN,
     FOLDER,
     GITHUB_TOKEN,
     LOG_LEVEL,
@@ -34,6 +31,7 @@ from retrospeedlab.articles.settings import (
     UPLOAD_KEY,
 )
 from retrospeedlab.articles.weekly import Drafting, draft_article
+from retrospeedlab.console import CONSOLE_KEY, CONSOLE_URL, Console
 
 ARTICLE_LOG = "article.log"
 BOARD_LOG = "article-board.log"
@@ -62,12 +60,8 @@ def mirror() -> Path:
     return synced(MIRROR, secret(GITHUB_TOKEN))
 
 
-def promotion() -> Channel:
-    return Channel(secret(DISCORD_TOKEN), secret(DISCORD_PROMOTION_CHANNEL))
-
-
 def drafting() -> Drafting:
-    return Drafting(ARTICLES, ArticleApi(API_URL, secret(UPLOAD_KEY)), promotion(), mirror(), SESSION_DIR, FOLDER)
+    return Drafting(ARTICLES, ArticleApi(API_URL, secret(UPLOAD_KEY)), mirror(), SESSION_DIR, FOLDER)
 
 
 def write_launch(launch: Launch, readme: str) -> str:
@@ -96,7 +90,8 @@ def art(slug: Annotated[str, typer.Argument()], out: Annotated[Path, typer.Optio
 @app.command()
 def board() -> None:
     logging_to(BOARD_LOG)
-    cards = ArticleBoard(promotion(), ArticleApi(API_URL, secret(UPLOAD_KEY)), FOLDER, ARTICLES.renew_days)
+    console = Console(CONSOLE_URL, secret(CONSOLE_KEY), httpx.HTTPTransport())
+    cards = ArticleBoard(console, ArticleApi(API_URL, secret(UPLOAD_KEY)), FOLDER, ARTICLES.renew_days)
     while True:
         try:
             cards.poll()

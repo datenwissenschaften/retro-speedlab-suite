@@ -1,14 +1,10 @@
 import asyncio
-import json
 import os
 from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 
 import pytest
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
-from nacl.signing import SigningKey
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
@@ -43,8 +39,6 @@ from retrospeedlab.backend.promotion.facts import moment_events
 from retrospeedlab.backend.promotion.networks.posted import Posted
 from retrospeedlab.backend.promotion.payloads import draft_payload
 from retrospeedlab.backend.promotion.publisher import Publisher
-from retrospeedlab.backend.promotion.review import InvalidSignature, verify
-from retrospeedlab.backend.promotion.router import interactions_router
 from retrospeedlab.backend.promotion.schedule import PromotionSchedule
 from retrospeedlab.backend.promotion.settings import (
     BLUESKY,
@@ -72,14 +66,10 @@ from retrospeedlab.backend.promotion.writer import SHORT as SHORT_PROMPT
 from tests.backend.moments import IDLE, moment
 
 FACTS = "- Level: Stage 5\n- New level time: 22.48 s\n- Time saved: 8.64 s (about 8.6 s)"
-APPROVER = "424242424242424242"
 TOLERANCE = 1e-9
-SIGNER = SigningKey.generate()
 SETTINGS = PromotionSettings(
     anthropic_key="key",
-    channel="promotion",
-    public_key=SIGNER.verify_key.encode().hex(),
-    approver=APPROVER,
+    console_key="console-key",
     bluesky_autopublish=True,
     channels={
         BLUESKY: {"handle": "retrospeedlab", "app_password": "secret"},
@@ -260,9 +250,9 @@ def test_a_level_record_and_a_first_clear_become_events() -> None:
 
 
 def test_promotion_stays_off_and_names_what_is_missing() -> None:
-    setup = promotion_setup({"ANTHROPIC_API_KEY": "key"}, True, promotion_file(SETTINGS_FILE))
+    setup = promotion_setup({"ANTHROPIC_API_KEY": "key"}, promotion_file(SETTINGS_FILE))
     assert setup.settings is None
-    assert "DISCORD_PUBLIC_KEY" in setup.missing and "BLUESKY_APP_PASSWORD" in setup.missing
+    assert "CONSOLE_API_KEY" in setup.missing and "BLUESKY_APP_PASSWORD" in setup.missing
 
 
 def test_each_network_takes_two_posts_a_day_plus_the_weekly_recap() -> None:
@@ -284,47 +274,6 @@ def test_variants_rotate_per_network() -> None:
     with Session(engine) as session:
         assert next_variant(session, BLUESKY, 2) == 1
         assert next_variant(session, YOUTUBE, 2) == 0
-
-
-def test_the_signature_check_accepts_only_discords_signature() -> None:
-    body = b'{"type":1}'
-    signature = SIGNER.sign(b"1700000000" + body).signature.hex()
-    verify(SETTINGS.public_key, signature, "1700000000", body)
-    with pytest.raises(InvalidSignature):
-        verify(SETTINGS.public_key, signature, "1700000001", body)
-    with pytest.raises(InvalidSignature):
-        verify(SETTINGS.public_key, "zz", "1700000000", body)
-
-
-def clicked(client: TestClient, interaction: dict, timestamp: str) -> dict:
-    body = json.dumps(interaction).encode()
-    signature = SIGNER.sign(timestamp.encode() + body).signature.hex()
-    headers = {"X-Signature-Ed25519": signature, "X-Signature-Timestamp": timestamp}
-    response = client.post("/promotion/interactions", content=body, headers=headers)
-    assert response.status_code == 200
-    return response.json()
-
-
-def test_discord_interactions_are_signed_and_refuse_unknown_buttons() -> None:
-    app = FastAPI()
-    app.include_router(interactions_router(SETTINGS))
-    client = TestClient(app)
-    unknown = json.dumps({"type": 3, "member": {"user": {"id": APPROVER}}, "data": {"custom_id": "promotion:x:1"}})
-
-    assert clicked(client, {"type": 1}, "1") == {"type": 1}
-    assert (
-        client.post(
-            "/promotion/interactions",
-            content=b"{}",
-            headers={"X-Signature-Ed25519": "00", "X-Signature-Timestamp": "1"},
-        ).status_code
-        == 401
-    )
-    headers = {
-        "X-Signature-Ed25519": SIGNER.sign(b"1" + unknown.encode()).signature.hex(),
-        "X-Signature-Timestamp": "1",
-    }
-    assert client.post("/promotion/interactions", content=unknown, headers=headers).status_code == 400
 
 
 async def refused(*_: object) -> None:

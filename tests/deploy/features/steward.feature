@@ -7,3 +7,15 @@ Feature: RetroSpeedLab's maintainer runs on repo-steward
     Then it maintains retro-speedlab-suite
     And its brief, rules, skills and ops verb table are in the suite
     And every product skill has a name that matches its folder
+
+  Scenario: The owner's console runs on steward.retrospeedlab.com in RetroSpeedLab's colours
+    Given the vault fills the maintainer's environment
+    When repo-steward loads deploy/maintainer/steward.yaml
+    Then its console is served at https://steward.retrospeedlab.com for the owner from the vault
+    And the console wears brass on ink
+
+  Scenario: Main carries the console to the Home Lab unbuffered and without the owner gate
+    Given Main's nginx include for steward.retrospeedlab.com
+    Then it passes every request to the tunnel on Main's loopback with the event stream unbuffered
+    And it asks for no owner gate, since the console signs the owner in itself
+    And the maintainer publishes its console only on the Home Lab's loopback at the tunnel's port

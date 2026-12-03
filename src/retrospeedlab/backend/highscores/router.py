@@ -131,7 +131,7 @@ def sign_in_router(login: DiscordLogin, sessions: PlayerSessions, claims: Claims
         state = token_urlsafe(STATE_BYTES)
         claims[state] = verified
         sessions.start(response, state, f"{GAMES_URL}/{game.slug}/")
-        address = authorize_url(login, state, REDIRECT_URI, DISCORD_PROMPT)
+        address = authorize_url(login, state, REDIRECT_URI, DISCORD_PROMPT, None)
         return Claim(frames=verified.frames, seconds=seconds, sign_in=address, saved=None)
 
     return sign_in

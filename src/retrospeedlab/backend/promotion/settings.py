@@ -12,12 +12,7 @@ BLUESKY = "bluesky"
 YOUTUBE = "youtube"
 SETTINGS_FILE = Path(__file__).resolve().parents[1] / "promotion.yaml"
 GAME_MUSIC = "game"
-CORE = {
-    "anthropic_key": "ANTHROPIC_API_KEY",
-    "channel": "DISCORD_PROMOTION_CHANNEL",
-    "public_key": "DISCORD_PUBLIC_KEY",
-    "approver": "DISCORD_OWNER_ID",
-}
+CORE = {"anthropic_key": "ANTHROPIC_API_KEY", "console_key": "CONSOLE_API_KEY"}
 CHANNELS = {
     BLUESKY: {"handle": "BLUESKY_HANDLE", "app_password": "BLUESKY_APP_PASSWORD"},
     YOUTUBE: {
@@ -73,9 +68,7 @@ class PromotionFile(BaseModel):
 @dataclass(slots=True, frozen=True)
 class PromotionSettings:
     anthropic_key: str
-    channel: str
-    public_key: str
-    approver: str
+    console_key: str
     bluesky_autopublish: bool
     channels: dict[str, dict[str, str]]
 
@@ -103,9 +96,8 @@ def promotion_file(path: Path) -> PromotionFile:
     return PromotionFile.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
 
 
-def promotion_setup(environment: Mapping[str, str], discord_bot: bool, promotion: PromotionFile) -> PromotionSetup:
-    missing = [] if discord_bot else ["DISCORD_BOT_TOKEN and the DISCORD_* channels"]
-    missing += missing_names(environment, CORE)
+def promotion_setup(environment: Mapping[str, str], promotion: PromotionFile) -> PromotionSetup:
+    missing = missing_names(environment, CORE)
     channels = {
         channel: read(environment, names)
         for channel, names in CHANNELS.items()
@@ -117,9 +109,7 @@ def promotion_setup(environment: Mapping[str, str], discord_bot: bool, promotion
     core = read(environment, CORE)
     settings = PromotionSettings(
         anthropic_key=core["anthropic_key"],
-        channel=core["channel"],
-        public_key=core["public_key"],
-        approver=core["approver"],
+        console_key=core["console_key"],
         bluesky_autopublish=promotion.bluesky.autopublish,
         channels=channels,
     )

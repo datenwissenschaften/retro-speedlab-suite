@@ -17,7 +17,6 @@ from retrospeedlab.backend.autonomy.switch import SWITCH_ID, AutonomySwitch
 from retrospeedlab.backend.config import LAKE_URL, STREAM_API_KEY
 from retrospeedlab.backend.database import engine
 from retrospeedlab.backend.engagement import router as engagement_router
-from retrospeedlab.backend.engagement import shipped as shipping
 from retrospeedlab.backend.engagement.assignment import period_of
 from retrospeedlab.backend.engagement.featured import STREAM_GAMES, featured, turn_weights
 from retrospeedlab.backend.engagement.promotion import draft_order
@@ -33,6 +32,7 @@ from retrospeedlab.backend.promotion.event import LAB, RECORD, WEEKLY, Promotion
 from retrospeedlab.backend.twitch.channel_keeper import TWITCH_CHANNEL
 from retrospeedlab.backend.twitch.profile import CHANNEL_ARMS
 from retrospeedlab.experiments import BLOCK_MINUTES, HOLDOUT_SHARE
+from tests.console_server import ConsoleServer
 
 from .switches import SWITCHED_OFF
 
@@ -229,20 +229,14 @@ def lake_winner(winner: str) -> None:
     )
 
 
-def shipped_lines(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    lines: list[str] = []
-
-    async def post(_: str, __: str, body: dict[str, object]) -> None:
-        lines.append(str(body["content"]))
-
-    monkeypatch.setattr(shipping, "post", post)
-    asyncio.run(ship_winners("bot-token", "promotion"))
-    return lines
+def shipped_lines() -> list[str]:
+    server = ConsoleServer()
+    asyncio.run(ship_winners(server.console()))
+    shown = [component for body in server.cards.values() for component in body["components"]]
+    return [component["text"] for component in shown if component["id"] == "shipped"]
 
 
-def test_visits_split_evenly_and_a_shipped_winner_stays_after_the_lake_forgets_it(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_visits_split_evenly_and_a_shipped_winner_stays_after_the_lake_forgets_it() -> None:
     split = Counter(
         hashed_variant(experiment="cta_copy", variants=("watch_live", "beat_the_ai"), unit=visit) for visit in VISITS
     )
@@ -250,8 +244,8 @@ def test_visits_split_evenly_and_a_shipped_winner_stays_after_the_lake_forgets_i
     planned(dict.fromkeys(SITE_TESTS + STREAM_TESTS, "decided"))
     lake_winner("beat_the_ai")
 
-    [line] = shipped_lines(monkeypatch)
-    assert shipped_lines(monkeypatch) == []
+    [line] = shipped_lines()
+    assert shipped_lines() == []
     written(
         ENGAGEMENT_EXPERIMENTS, [{"experiment": "cta_copy", "metric": "click_rate", "primary": True, "winner": None}]
     )
@@ -261,9 +255,7 @@ def test_visits_split_evenly_and_a_shipped_winner_stays_after_the_lake_forgets_i
     assert {visit_variants(switched_on(), visit).variants["cta_copy"] for visit in VISITS[:50]} == {"beat_the_ai"}
 
 
-def test_a_music_round_splits_its_takes_and_then_serves_everyone_the_winner_the_lake_names(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_a_music_round_splits_its_takes_and_then_serves_everyone_the_winner_the_lake_names() -> None:
     planned(dict.fromkeys(SITE_TESTS + STREAM_TESTS, "running"))
     split = Counter(visit_variants(switched_on(), visit).variants[MUSIC_ROUND] for visit in VISITS)
     assert 0.47 < split["express_lane"] / len(VISITS) < 0.53
@@ -271,27 +263,23 @@ def test_a_music_round_splits_its_takes_and_then_serves_everyone_the_winner_the_
         ENGAGEMENT_EXPERIMENTS,
         [{"experiment": MUSIC_ROUND, "metric": "kept_rate", "primary": True, "winner": "express_lane"}],
     )
-    shipped_lines(monkeypatch)
+    shipped_lines()
     assert {visit_variants(switched_on(), visit).variants[MUSIC_ROUND] for visit in VISITS} == {"express_lane"}
 
 
-def test_a_winner_rolls_back_when_the_lake_turns_and_the_pause_holds_shipping(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_a_winner_rolls_back_when_the_lake_turns_and_the_pause_holds_shipping() -> None:
     lake_winner("beat_the_ai")
-    shipped_lines(monkeypatch)
+    shipped_lines()
     lake_winner("watch_live")
     with Session(engine) as session:
         session.get_one(AutonomySwitch, SWITCH_ID).paused = True
         session.commit()
-    assert shipped_lines(monkeypatch) == []
+    assert shipped_lines() == []
     with Session(engine) as session:
         session.get_one(AutonomySwitch, SWITCH_ID).paused = False
         session.commit()
 
-    assert shipped_lines(monkeypatch) == [
-        "🧪 A/B test cta_copy: back to watch_live, the data now favours it over beat_the_ai."
-    ]
+    assert shipped_lines() == ["🧪 A/B test cta_copy: back to watch_live, the data now favours it over beat_the_ai."]
 
 
 def test_only_planned_experiments_run_and_an_unplanned_one_is_not_served() -> None:

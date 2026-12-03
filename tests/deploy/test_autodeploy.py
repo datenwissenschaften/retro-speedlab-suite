@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
-from repo_steward.inbox import POLLED
+from repo_steward.loop import POLLED
 from repo_steward.maintain import LOCK_FILE
 
 AUTODEPLOY = Path(__file__).parents[2] / "deploy" / "autodeploy" / "autodeploy.sh"

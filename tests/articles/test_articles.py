@@ -1,24 +1,20 @@
 import json
 import subprocess
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any, cast
 
 import httpx
 import pytest
 from claude_agent_sdk import ClaudeAgentOptions
 from loguru import logger
-from repo_steward.discord import Channel
 from repo_steward.limits import CLAUDE, UsageLimit
 
-from retrospeedlab.articles import attachments, writer
 from retrospeedlab.articles import main as articles_main
+from retrospeedlab.articles import writer
 from retrospeedlab.articles.api import ArticleApi
 from retrospeedlab.articles.art import pngified, published
-from retrospeedlab.articles.board import ArticleBoard, kept
 from retrospeedlab.articles.brand import Brand, style_of
-from retrospeedlab.articles.card import Shown, article_card
 from retrospeedlab.articles.facts import known, shown_text, unverified
 from retrospeedlab.articles.figures import rendered
 from retrospeedlab.articles.preview import preview
@@ -26,15 +22,6 @@ from retrospeedlab.articles.settings import ArticleSettings
 from retrospeedlab.articles.writer import drafted, slug_of
 
 SLUG = "small-files-slow-uplink"
-SHOWN = Shown("Small files, slow uplink", "How compaction cut the hourly chain.", "L" * 2800, 1500)
-STATE: dict[str, Any] = {
-    "status": "draft",
-    "error": None,
-    "blog_url": None,
-    "linkedin_url": None,
-    "devto_url": None,
-    "payloads": None,
-}
 
 
 def test_numbers_must_come_from_the_facts_or_the_history_in_any_usual_unit() -> None:
@@ -70,105 +57,6 @@ def test_a_draft_names_its_figures_under_its_own_blog_folder() -> None:
     assert len(slug_of("word " * 40)) <= 64
     with pytest.raises(ValueError, match="did not draw"):
         drafted(json.dumps({**answer, "markdown": "![The chain](chain.svg) ![Missing](missing.svg)"}))
-
-
-def test_the_card_needs_no_click_and_links_the_published_posts() -> None:
-    waiting = article_card(SHOWN, STATE)
-    links = {
-        **STATE,
-        "status": "published",
-        "blog_url": "https://b",
-        "linkedin_url": "https://l",
-        "devto_url": "https://d",
-    }
-    published = json.dumps(article_card(SHOWN, links))
-
-    assert "custom_id" not in json.dumps(waiting) and "critic" in json.dumps(waiting)
-    assert "custom_id" not in published and '"url": "https://d"' in published
-
-
-class FakeChannel:
-    def __init__(self) -> None:
-        self.edits: list[str] = []
-        self.attached: list[str] = []
-        self.sent: list[str] = []
-        self.deleted: list[str] = []
-        self.removed = 0
-
-    def edit(self, message: str, body: dict[str, object]) -> None:
-        self.edits.append(message)
-
-    def inside(self, thread: str) -> "FakeChannel":
-        return self
-
-    def remove(self) -> None:
-        self.removed += 1
-
-    def attach(self, text: str, files: dict[str, bytes]) -> str:
-        self.attached.extend(files)
-        return "attached"
-
-    def send(self, body: dict[str, object]) -> str:
-        self.sent.append(json.dumps(body))
-        return "renew-card"
-
-    def delete(self, message: str) -> None:
-        self.deleted.append(message)
-
-
-class FakeApi:
-    def __init__(self) -> None:
-        self.status: dict[str, Any] = dict(STATE)
-        self.expires: datetime | None = None
-
-    def state(self, slug: str) -> dict[str, Any]:
-        return self.status
-
-    def linkedin(self) -> dict[str, Any]:
-        return {"connected": self.expires is not None, "expires": self.expires and self.expires.isoformat()}
-
-
-def test_the_board_follows_the_article_and_shows_a_dry_run_once(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    channel, api = FakeChannel(), FakeApi()
-
-    def attach(inside: Channel, text: str, files: dict[str, bytes]) -> str:
-        return channel.attach(text, files)
-
-    monkeypatch.setattr(attachments, "attach", attach)
-    board = ArticleBoard(cast(Channel, channel), cast(ArticleApi, api), tmp_path, 7)
-    kept(tmp_path / SLUG, "card", SHOWN)
-
-    board.poll()
-    board.poll()
-    api.status = {**STATE, "status": "rendered", "payloads": {"devto": {}}}
-    board.poll()
-    board.poll()
-    api.status = {**STATE, "status": "published", "blog_url": "https://b"}
-    board.poll()
-    board.poll()
-
-    assert channel.edits == ["card", "card"]
-    assert channel.attached == ["payloads.json"]
-    assert (channel.deleted, channel.removed) == (["card"], 1)
-
-
-def test_a_renew_card_appears_a_week_before_linkedin_expires_and_goes_once_renewed(tmp_path: Path) -> None:
-    channel, api = FakeChannel(), FakeApi()
-    board = ArticleBoard(cast(Channel, channel), cast(ArticleApi, api), tmp_path, 7)
-    now = datetime.now(UTC)
-
-    api.expires = now + timedelta(days=30)
-    board.poll()
-    api.expires = now + timedelta(days=6)
-    board.poll()
-    board.poll()
-    api.expires = now + timedelta(days=60)
-    board.poll()
-
-    assert len(channel.sent) == 1 and "/articles/linkedin/connect" in channel.sent[0]
-    assert channel.deleted == ["renew-card"]
 
 
 def test_the_preview_page_shows_the_article_with_its_figure_and_cover_inline() -> None:
@@ -342,28 +230,6 @@ def test_article_art_reads_the_published_post_and_links_png_figures() -> None:
 
     assert (article.cover_alt, article.figures) == ("A robot sorts six holes.", {"states.svg": FIGURE})
     assert pngified(article.markdown, slug).endswith(f"![States](/blog/{slug}/states.png)\n")
-
-
-def test_files_reach_discord_as_one_message_with_redacted_text(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("UPLOAD_API_KEY", "secret-upload-key")
-    sent: list[httpx.Request] = []
-
-    def answer(request: httpx.Request) -> httpx.Response:
-        sent.append(request)
-        return httpx.Response(200, json={"id": "900"})
-
-    transport = httpx.MockTransport(answer)
-    real = httpx.Client
-
-    def client(token: str) -> httpx.Client:
-        return real(base_url="https://discord.example", transport=transport)
-
-    monkeypatch.setattr(attachments, "client", client)
-
-    assert attachments.attach(Channel("token", "700"), "key secret-upload-key", {"a.md": b"# A"}) == "900"
-    [request] = sent
-    assert request.url.path == "/channels/700/messages"
-    assert b"secret-upload-key" not in request.content and b'filename="a.md"' in request.content
 
 
 def test_a_failing_article_run_is_reported_to_bugsink_before_it_exits(monkeypatch: pytest.MonkeyPatch) -> None:

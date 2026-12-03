@@ -76,7 +76,7 @@ def sso_app(settings: SsoSettings, site: str) -> FastAPI:
     def start(request: Request) -> RedirectResponse:
         target = target_of(gate, request)
         state = token_urlsafe(STATE_BYTES)
-        discord = authorize_url(settings.login, state, callback_url, DISCORD_PROMPT)
+        discord = authorize_url(settings.login, state, callback_url, DISCORD_PROMPT, None)
         response = RedirectResponse(discord, status_code=status.HTTP_303_SEE_OTHER)
         started = gate.sign([state, target], STATE_SALT)
         response.set_cookie(
@@ -90,7 +90,7 @@ def sso_app(settings: SsoSettings, site: str) -> FastAPI:
         if target is None or "code" not in request.query_params:
             return RedirectResponse("/", status_code=status.HTTP_303_SEE_OTHER)
         try:
-            player = await signed_in_player(settings.login, request.query_params["code"], callback_url)
+            player = await signed_in_player(settings.login, request.query_params["code"], callback_url, None)
         except httpx.HTTPError as error:
             detail = "Discord did not confirm the sign-in"
             raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=detail) from error
