@@ -2,10 +2,10 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { isAxiosError } from 'axios'
 import { RouterLink, useRoute } from 'vue-router'
-import { BookOpen, Gamepad2, Menu, Radio, X } from 'lucide-vue-next'
+import { BookOpen, Gamepad2, Menu, MessageCircleQuestion, Radio, X } from 'lucide-vue-next'
 import { useVariant } from '@/engagement/useVariant'
 import { vViewOnce } from '@/engagement/viewOnce'
-import { DOCS_URL, GAMES_URL, TWITCH_URL } from '@/channels'
+import { ASK_URL, DOCS_URL, GAMES_URL, TWITCH_URL } from '@/channels'
 import { track } from '@/tracking/analytics'
 import { loadPlayer, player } from '@/players/player'
 
@@ -122,6 +122,17 @@ watch(
             For Engineers
           </a>
           <a
+            :href="ASK_URL"
+            class="pixel-type inline-flex items-center gap-1.5 whitespace-nowrap border border-transparent px-3 py-2 text-xs uppercase tracking-wide text-secondary no-underline transition-all hover:border-primary hover:text-primary"
+            rel="noopener"
+            target="_blank"
+            title="Ask me anything about RetroSpeedLab's runs, records and games"
+            @click="track('ask-click', { source: 'desktop-nav' })"
+          >
+            <MessageCircleQuestion aria-hidden="true" class="h-4 w-4" />
+            Ask me anything
+          </a>
+          <a
             :href="TWITCH_URL"
             v-view-once="cta.view"
             class="action-primary ml-2 gap-2 whitespace-nowrap"
@@ -170,6 +181,16 @@ watch(
             >
               <BookOpen aria-hidden="true" class="h-4 w-4" />
               For Engineers
+            </a>
+            <a
+              :href="ASK_URL"
+              class="action-secondary flex w-full gap-2"
+              rel="noopener"
+              target="_blank"
+              @click="track('ask-click', { source: 'mobile-nav' })"
+            >
+              <MessageCircleQuestion aria-hidden="true" class="h-4 w-4" />
+              Ask me anything
             </a>
             <a
               :href="TWITCH_URL"
