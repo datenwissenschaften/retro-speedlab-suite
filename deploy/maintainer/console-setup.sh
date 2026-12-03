@@ -25,8 +25,8 @@ step() {
 
 install_on() {
     local host="$1" target="$2" mode="$3" owner="$4"
-    ssh "${host}" "cat > /tmp/steward-file && sudo install -D -o ${owner} -g ${owner} -m ${mode} /tmp/steward-file ${target} \
-        && rm /tmp/steward-file"
+    ssh "${host}" "staged=\$(mktemp) && cat > \"\${staged}\" && sudo install -D -o ${owner} -g ${owner} -m ${mode} \
+        \"\${staged}\" ${target} && rm \"\${staged}\""
 }
 
 vhost() {
