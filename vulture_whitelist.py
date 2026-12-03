@@ -148,6 +148,7 @@ saved_since_yesterday_seconds
 sewn_count
 site_experiments
 source_numbers
+srm_ok
 start_seconds
 stream_experiments
 stuck_states
