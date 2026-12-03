@@ -95,7 +95,6 @@ def test_the_launches_run_in_order_twice_a_week_from_ops_gate_to_agentic_data_an
     assert [launch.name for launch in LAUNCHES] == [
         "ops-gate",
         "kanso-runner",
-        "knotbase",
         "repo-steward",
         "experimentation-toolkit",
         "agentic-data-analyst",

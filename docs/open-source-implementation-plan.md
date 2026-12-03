@@ -6,12 +6,13 @@ The profile github.com/datenwissenschaften tells one story: **AI agents running 
 
 1. **Audience:** engineers and data teams, and the owner's articles and talks; each repo is the demo behind a story.
 2. **Used by the suite:** every pinned repo is used by the RetroSpeedLab suite, and every example, README and test in it uses RetroSpeedLab.
-3. **Pins:** `retro-speedlab-suite`, `kanso`, the maintainer harness, `experimentation-toolkit`, `ops-gate`, `agentic-data-analyst`.
+3. **Pins:** `retro-speedlab-suite`, `kanso`, `repo-steward`, `experimentation-toolkit`, `ops-gate`, `agentic-data-analyst`.
 4. **Agentic A/B lives in `experimentation-toolkit`:** the statistics stay the core; an agent layer (MCP server and Claude Code skills) writes challengers, plans and decides tests, ships winners, removes losers from the code and explains results.
 5. **The plan runner lives in `kanso`:** Kanso writes the plans and runs them, step by step through pull requests; the maintainer uses it.
 6. **Forms:** Python libraries on PyPI, Claude Code plugins and skills, MCP servers, templates.
 7. **Unused repos are archived:** `spark-asammdf`. `spark-data-quality` stays public and pinned in the suite, but not on the profile.
 8. **Existing repos** get concise, professional READMEs that show the business value first.
+9. **agentic-data-analyst replaces knotbase** everywhere: knotbase is archived and is not part of the suite.
 
 ## Steps
 
@@ -26,7 +27,7 @@ The profile github.com/datenwissenschaften tells one story: **AI agents running 
     - Add the vault items `ASK_ANTHROPIC_API_KEY` (a key of its own, in an Anthropic workspace with a monthly spend limit), `ASK_DISCORD_KEY` (a random secret for the backend and the app), and `LAKE_ACCESS_KEY_ID@retro-speedlab-ask` and `LAKE_SECRET_ACCESS_KEY@retro-speedlab-ask` (the read-only key).
     - Run `ask-export` once in Airflow before the first deploy: the app does not start without a snapshot.
 6. (owner) **Profile:** pin the six repos, archive `spark-asammdf`, rewrite the org profile README around the lead story, and make every pinned README concise with the business value first.
-7. (owner) **Knotbase** (once it is open source): the chat on www.retrospeedlab.com and docs.retrospeedlab.com, grounded in both sites. It lives in its own `knotbase-io` organisation, so it is not a profile pin. Before it goes public, remove the chat export in its repository root.
+7. (owner) **Ask me anything also answers from the docs:** agentic-data-analyst 0.4.0 adds a docs-search tool. The nightly ask-export indexes the docs-site and website Markdown into the same snapshot, and knotbase is archived once the analyst also serves datenwissenschaften.com.
 
 ## Launch schedule
 
@@ -36,10 +37,9 @@ The profile github.com/datenwissenschaften tells one story: **AI agents running 
 | ----------------------- | -------------------------------------------------------------- | ---------- |
 | ops-gate                | https://github.com/datenwissenschaften/ops-gate                | 2026-12-07 |
 | kanso-runner            | https://github.com/datenwissenschaften/kanso/tree/HEAD/runner  | 2026-12-10 |
-| knotbase                | https://github.com/datenwissenschaften/knotbase                | 2026-12-14 |
-| repo-steward            | https://github.com/datenwissenschaften/repo-steward            | 2026-12-17 |
-| experimentation-toolkit | https://github.com/datenwissenschaften/experimentation-toolkit | 2026-12-21 |
-| agentic-data-analyst    | https://github.com/datenwissenschaften/agentic-data-analyst    | 2026-12-24 |
+| repo-steward            | https://github.com/datenwissenschaften/repo-steward            | 2026-12-14 |
+| experimentation-toolkit | https://github.com/datenwissenschaften/experimentation-toolkit | 2026-12-17 |
+| agentic-data-analyst    | https://github.com/datenwissenschaften/agentic-data-analyst    | 2026-12-21 |
 
 The dates assume the change merges before Monday 7 December 2026; if it merges later, move them to start on the Monday after the merge.
 

@@ -22,15 +22,15 @@ Feature: Open-source launch articles
 
   Scenario: A repository that is not public yet waits for a later slot
     Given ops-gate, kanso-runner are launched
-    And knotbase is not public yet
+    And repo-steward is not public yet
     When the launch run comes on 2026-12-17
-    Then the drafted launches are repo-steward
-    When knotbase goes public
+    Then the drafted launches are experimentation-toolkit
+    When repo-steward goes public
     And the launch run comes on 2026-12-21
-    Then the drafted launches are repo-steward, knotbase
+    Then the drafted launches are experimentation-toolkit, repo-steward
 
   Scenario: Every repository is launched once
-    Given ops-gate, kanso-runner, knotbase, repo-steward, experimentation-toolkit, agentic-data-analyst are launched
+    Given ops-gate, kanso-runner, repo-steward, experimentation-toolkit, agentic-data-analyst are launched
     And every repository is public
     When the launch run comes on 2027-01-04
     Then no launch is drafted

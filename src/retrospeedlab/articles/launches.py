@@ -35,19 +35,18 @@ LAUNCHES = (
     Launch(
         "kanso-runner", f"{GITHUB}/kanso/tree/HEAD/runner", f"{RAW}/kanso/HEAD/runner/README.md", date(2026, 12, 10)
     ),
-    Launch("knotbase", f"{GITHUB}/knotbase", f"{RAW}/knotbase/HEAD/README.md", date(2026, 12, 14)),
-    Launch("repo-steward", f"{GITHUB}/repo-steward", f"{RAW}/repo-steward/HEAD/README.md", date(2026, 12, 17)),
+    Launch("repo-steward", f"{GITHUB}/repo-steward", f"{RAW}/repo-steward/HEAD/README.md", date(2026, 12, 14)),
     Launch(
         "experimentation-toolkit",
         f"{GITHUB}/experimentation-toolkit",
         f"{RAW}/experimentation-toolkit/HEAD/README.md",
-        date(2026, 12, 21),
+        date(2026, 12, 17),
     ),
     Launch(
         "agentic-data-analyst",
         f"{GITHUB}/agentic-data-analyst",
         f"{RAW}/agentic-data-analyst/HEAD/README.md",
-        date(2026, 12, 24),
+        date(2026, 12, 21),
     ),
 )
 
