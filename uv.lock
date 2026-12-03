@@ -1482,11 +1482,11 @@ wheels = [
 
 [[package]]
 name = "kanso-runner"
-version = "0.1.0"
+version = "0.1.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/05/a7/b5dc5d16d25fed352f72802877fd4a03a637b788bff07658b0146b09a831/kanso_runner-0.1.0.tar.gz", hash = "sha256:1b6235d5155e3791a82f8a48a7885a34f66f9b02c1c8c117156bfce49794725e", size = 4830, upload-time = "2026-12-03T11:25:37.907Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/81/d2/44bd1343bb6627c6b617b6620735c3ca455a57755c148af5ef0139e95b09/kanso_runner-0.1.1.tar.gz", hash = "sha256:34c6112b896de33f6b571fa515bf54d04eb9dc6fa1abb550996c3520f43f7e46", size = 4799, upload-time = "2026-12-03T12:59:28.891Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/88/89/181f5a81e190e98b2a417b10a626b366747b39b2dd7d25cba338da321305/kanso_runner-0.1.0-py3-none-any.whl", hash = "sha256:1fcd9e516cd3f5a7f10aa4dbac974dc63876576d43816f4e71e9ff9fc7cfa3f9", size = 5466, upload-time = "2026-12-03T11:25:36.702Z" },
+    { url = "https://files.pythonhosted.org/packages/39/eb/e52e2dd0fcb9269cb8401312a996b1f60099d2c2e98e5f917f3900363e74/kanso_runner-0.1.1-py3-none-any.whl", hash = "sha256:b3043aec56e173d8fe041400b5edf17b442a1892496a8b23b66c62259fa524a7", size = 5454, upload-time = "2026-12-03T12:59:27.558Z" },
 ]
 
 [[package]]
@@ -2896,7 +2896,7 @@ wheels = [
 [[package]]
 name = "repo-steward"
 version = "0.1.0"
-source = { git = "https://github.com/datenwissenschaften/repo-steward?rev=d1c8d59e87c2a7288ce846091a37b60f2650e5b2#d1c8d59e87c2a7288ce846091a37b60f2650e5b2" }
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cachetools" },
     { name = "claude-agent-sdk" },
@@ -2909,6 +2909,10 @@ dependencies = [
     { name = "sentry-sdk" },
     { name = "tenacity" },
     { name = "typer" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a2/d7/3d375d678ec6eed61f3be624efffdbed981ef0faa27b237ec1624dff0d9b/repo_steward-0.1.0.tar.gz", hash = "sha256:9863fd1afae9615fb2a2188035b3c885a5142f9833c6f0e369f73623f9a40786", size = 88098, upload-time = "2026-12-03T12:59:56.725Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/55/d5/63d6c78648bcd5a0caad6c78964b25f3eb1c92728b52bf6576c617543063/repo_steward-0.1.0-py3-none-any.whl", hash = "sha256:1afa21966f90ed6a9f65e2ba639696ae9d4d154c4e10e799a9df339a48646949", size = 119026, upload-time = "2026-12-03T12:59:55.552Z" },
 ]
 
 [[package]]
@@ -3145,7 +3149,7 @@ requires-dist = [
     { name = "python-dotenv", marker = "extra == 'backend'", specifier = "==1.2.3" },
     { name = "pyxel", specifier = "==3.0.1" },
     { name = "pyyaml", specifier = "==6.0.3" },
-    { name = "repo-steward", marker = "extra == 'maintainer'", git = "https://github.com/datenwissenschaften/repo-steward?rev=d1c8d59e87c2a7288ce846091a37b60f2650e5b2" },
+    { name = "repo-steward", marker = "extra == 'maintainer'", specifier = "==0.1.0" },
     { name = "resvg-py", marker = "extra == 'maintainer'", specifier = "==0.5.0" },
     { name = "resvg-py", marker = "extra == 'media'", specifier = "==0.5.0" },
     { name = "retrospeedlab", extras = ["search", "vision"], marker = "extra == 'runner'" },

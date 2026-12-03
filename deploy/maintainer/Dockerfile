@@ -22,19 +22,15 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
 ARG PYPI_PROXY=http://127.0.0.1:18092/index/ UV_HTTP_TIMEOUT=900
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
-# repo-steward is pinned by commit in uv.lock, so it installs from its clone, which also carries the agent sandbox
+# the agent sandbox ships in repo-steward's repository, not its wheel, so it comes from the tag of the locked version
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv export --frozen --no-dev --extra maintainer --no-emit-project --no-emit-package repo-steward --quiet \
-        --output-file /tmp/requirements.txt \
-    && steward="$(uv export --frozen --no-dev --extra maintainer --no-emit-project --no-hashes --quiet \
-        | sed -n 's|^repo-steward @ git+||p')" \
+    uv export --frozen --no-dev --extra maintainer --no-emit-project --quiet --output-file /tmp/requirements.txt \
+    && steward="$(sed -n 's/^repo-steward==\([^ ]*\).*/\1/p' /tmp/requirements.txt)" \
     && test -n "${steward}" \
-    && git clone --quiet "${steward%@*}" /tmp/steward \
-    && git -C /tmp/steward checkout --quiet "${steward##*@}" \
+    && git clone --quiet --depth 1 --branch "v${steward}" https://github.com/datenwissenschaften/repo-steward /tmp/steward \
     && uv venv /app/.venv \
     && uv pip install --python /app/.venv --index-url "${PYPI_PROXY}" --no-deps --require-hashes \
         --requirement /tmp/requirements.txt \
-    && uv pip install --python /app/.venv --no-deps /tmp/steward \
     && install --mode=0440 /tmp/steward/deploy/sandbox/sudoers /etc/sudoers.d/steward \
     && visudo --check --file=/etc/sudoers.d/steward \
     && install --mode=0755 /tmp/steward/deploy/sandbox/claude-as-agent /tmp/steward/deploy/sandbox/codex-as-agent \

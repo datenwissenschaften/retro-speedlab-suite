@@ -1,6 +1,6 @@
 # Maintainer
 
-The automated development team is [repo-steward](https://github.com/datenwissenschaften/repo-steward): Claude and Codex work the Bugsink issues, the owner's requests from Discord and the implementation plans, review each other's commits, open pull requests and merge them once CI passes. Its README describes how a session, the review, the plans, the sandbox and the ops tools work. The suite pins it by commit in `pyproject.toml` and only holds RetroSpeedLab's setup, in `deploy/maintainer/`:
+The automated development team is [repo-steward](https://github.com/datenwissenschaften/repo-steward): Claude and Codex work the Bugsink issues, the owner's requests from Discord and the implementation plans, review each other's commits, open pull requests and merge them once CI passes. Its README describes how a session, the review, the plans, the sandbox and the ops tools work. The suite pins it in `pyproject.toml` (`repo-steward==0.1.0`) and only holds RetroSpeedLab's setup, in `deploy/maintainer/`:
 
 | File                   | What it holds                                                                                                                      |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |

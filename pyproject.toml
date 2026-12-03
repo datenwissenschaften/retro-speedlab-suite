@@ -58,7 +58,7 @@ backend = [
 ]
 maintainer = [
     "markdown-it-py==4.2.0",
-    "repo-steward @ git+https://github.com/datenwissenschaften/repo-steward@d1c8d59e87c2a7288ce846091a37b60f2650e5b2",
+    "repo-steward==0.1.0",
     "resvg-py==0.5.0",
     "sentry-sdk==2.73.0",
     "tenacity==9.2.1",
@@ -103,7 +103,7 @@ dev = [
     "vulture==2.16",
 ]
 
-# repo-steward and agentic-data-analyst are pinned by commit until they are on PyPI
+# agentic-data-analyst is pinned by commit until it is on PyPI
 [tool.hatch.metadata]
 allow-direct-references = true
 
