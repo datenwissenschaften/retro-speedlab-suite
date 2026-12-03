@@ -12,7 +12,7 @@ Play at [games.retrospeedlab.com](https://games.retrospeedlab.com), follow at [r
 - **Speedrun AI:** a tool-assisted speedrun search and a PPO policy on the GPU, verified from power-on
 - **Humans vs AI:** browser play, highscores that count only after the server replays them frame by frame, monthly seasons and a weekly challenge
 - **Live stream:** the search on Twitch with splits, RAM panels, lab sessions and channel-point rewards
-- **Automated developers:** Claude and Codex work the error reports and the owner's requests, review each other and merge once CI passes; changes to CI, deploy and the agents themselves wait for the owner
+- **Automated developers:** Claude fixes the error reports and works the owner's requests, Codex reviews every commit, and it merges once CI passes; changes to CI, deploy and the agents themselves wait for the owner
 - **Operations:** the maintainer reaches the servers only through a gate of allowed commands; risky ones need the owner's signed approval
 - **Data and experiments:** Kafka, Spark and Delta Lake behind quality gates, Holm-corrected A/B tests and a Thompson-sampling bandit
 
@@ -30,7 +30,7 @@ The parts other teams can reuse are open source on their own:
 | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [kanso](https://github.com/datenwissenschaften/kanso)                                     | The engineering standards every agent follows, vendored in `.agents/skills/kanso/`                                                                               |
 | [kanso-runner](https://github.com/datenwissenschaften/kanso/tree/HEAD/runner)             | Picks the next step of each implementation plan in `docs/` for the maintainer                                                                                    |
-| [repo-steward](https://github.com/datenwissenschaften/repo-steward)                       | The maintainer: Claude and Codex work Bugsink issues, the owner's console requests and the plans, review each other and merge on green CI (`deploy/maintainer/`) |
+| [repo-steward](https://github.com/datenwissenschaften/repo-steward)                       | The maintainer: Claude works Bugsink issues, the owner's console requests and the plans, Codex reviews every commit, and it merges on green CI (`deploy/maintainer/`) |
 | [ops-gate](https://github.com/datenwissenschaften/ops-gate)                               | The gate on each server that runs only the verbs of `deploy/ops/verbs.toml`, with the owner's approvals signed by the backend                                    |
 | [experimentation-toolkit](https://github.com/datenwissenschaften/experimentation-toolkit) | The assignment, planning, judging and bandit statistics behind the site, stream and search experiments                                                           |
 | [agentic-data-analyst](https://github.com/datenwissenschaften/agentic-data-analyst)       | Ask me anything on the site, the docs and the stream: answers from a nightly snapshot of the public data and the docs                                            |
