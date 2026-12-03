@@ -1,3 +1,4 @@
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,10 @@ CONSOLE_URL = "https://steward.retrospeedlab.com"
 CONSOLE_SETUP = SUITE / "deploy" / "maintainer" / "console-setup.sh"
 CONSOLE_INCLUDE = SUITE / "deploy" / "maintainer" / "console" / "steward.conf"
 TUNNEL = "127.0.0.1:{{TUNNEL_PORT}}"
+DOKKU_HELPERS = SUITE / "deploy" / "dokku.sh"
+TUNNEL_UNIT = SUITE / "deploy" / "maintainer" / "console" / "retro-speedlab-steward-tunnel.service"
+TUNNEL_VALUES = ("KEYS=/keys", "TUNNEL_PORT=18095", "TUNNEL_USER=tunnel", "MAIN_ADDRESS=main.example.com")
+PLACEHOLDER = "{{"
 BRASS = "#e6b85c"
 INK = "#120f12"
 
@@ -88,3 +93,16 @@ def no_gate(include: str) -> None:
 @then("the maintainer publishes its console only on the Home Lab's loopback at the tunnel's port")
 def loopback_only() -> None:
     assert "--publish 127.0.0.1:${TUNNEL_PORT}:${CONSOLE_PORT}" in CONSOLE_SETUP.read_text()
+
+
+@when("the setup renders the tunnel unit with the deploy template helper", target_fixture="unit")
+def rendered_unit() -> str:
+    script = 'source "$1"; shift; templated "$@"'
+    command = ["bash", "-c", script, "bash", str(DOKKU_HELPERS), str(TUNNEL_UNIT), *TUNNEL_VALUES]
+    return subprocess.run(command, check=True, capture_output=True, text=True).stdout
+
+
+@then("no placeholder is left, even where one appears twice on a line")
+def every_placeholder_filled(unit: str) -> None:
+    assert PLACEHOLDER not in unit
+    assert "-R 127.0.0.1:18095:127.0.0.1:18095" in unit

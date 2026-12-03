@@ -19,3 +19,7 @@ Feature: RetroSpeedLab's maintainer runs on repo-steward
     Then it passes every request to the tunnel on Main's loopback with the event stream unbuffered
     And it asks for no owner gate, since the console signs the owner in itself
     And the maintainer publishes its console only on the Home Lab's loopback at the tunnel's port
+
+  Scenario: The tunnel unit is rendered with every placeholder filled
+    When the setup renders the tunnel unit with the deploy template helper
+    Then no placeholder is left, even where one appears twice on a line
