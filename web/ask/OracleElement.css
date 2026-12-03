@@ -1,0 +1,104 @@
+/* The website's palette and fonts (web/site/index.css); the host page's own styles stay outside the shadow root. */
+:host {
+  --ink: #120f12;
+  --velvet: #1d171c;
+  --wine: #321923;
+  --brass: #e6b85c;
+  --brass-light: #fff0b8;
+  --copper: #a85d35;
+  --copper-dark: #63351f;
+  --mint: #61e7cf;
+  --phosphor: #8ff7e6;
+  --magenta: #ff4fd8;
+  --ivory: #fff8e8;
+  --muted: #c8bda9;
+  --font-body: 'Josefin Sans', sans-serif;
+  --font-display: 'Limelight', Georgia, serif;
+  --font-pixel: 'Silkscreen', monospace;
+  color-scheme: dark;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ivory);
+}
+
+.launcher {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 2147483000;
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  transition: transform 160ms ease;
+}
+.launcher:hover {
+  transform: translateY(-3px) scale(1.04);
+}
+.launcher:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 4px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+.sheet {
+  width: min(560px, calc(100vw - 32px));
+  max-width: none;
+  height: min(860px, calc(100dvh - 32px));
+  max-height: none;
+  margin: auto 16px 16px auto;
+  padding: 0;
+  overflow: visible;
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+.sheet[open] {
+  animation: slide-up 420ms cubic-bezier(0.2, 0.9, 0.25, 1.05);
+}
+.sheet::backdrop {
+  background: radial-gradient(ellipse at 85% 100%, rgba(97, 231, 207, 0.12), rgba(8, 6, 8, 0.72) 60%);
+  backdrop-filter: blur(2px);
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px 12px;
+}
+.stage > * {
+  width: min(640px, 100%);
+  height: min(920px, calc(100dvh - 48px));
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(48px) scale(0.97);
+  }
+}
+@media (max-width: 640px) {
+  .sheet {
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+  }
+  .launcher {
+    width: 64px;
+    height: 64px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] {
+    animation: none;
+  }
+}

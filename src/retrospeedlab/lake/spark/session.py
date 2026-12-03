@@ -2,7 +2,7 @@ import os
 
 from pyspark.sql import SparkSession
 
-from retrospeedlab.addresses import LAKE_URL
+from retrospeedlab.addresses import LAKE_REGION, LAKE_URL
 from retrospeedlab.lake.settings import LakeSettings, SparkSettings
 
 DELTA_EXTENSION = "io.delta.sql.DeltaSparkSessionExtension"
@@ -22,7 +22,7 @@ def lake_options(lake: LakeSettings) -> dict[str, str]:
     return {
         "spark.hadoop.fs.s3a.impl": S3A_FILESYSTEM,
         "spark.hadoop.fs.s3a.endpoint": LAKE_URL,
-        "spark.hadoop.fs.s3a.endpoint.region": "garage",
+        "spark.hadoop.fs.s3a.endpoint.region": LAKE_REGION,
         "spark.hadoop.fs.s3a.path.style.access": "true",
         "spark.hadoop.fs.s3a.aws.credentials.provider": ENVIRONMENT_CREDENTIALS,
         "spark.hadoop.fs.s3a.multipart.size": MULTIPART_BYTES,

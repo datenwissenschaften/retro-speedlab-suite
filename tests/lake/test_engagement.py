@@ -5,18 +5,19 @@ from typing import Any
 
 import numpy as np
 import pytest
+from experimentation_toolkit import PrimaryMetric, Verdict, in_holdout
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql.types import LongType, StringType, StructField, StructType, TimestampType
 
-from retrospeedlab.backend.engagement.assignment import in_holdout, period_of
+from retrospeedlab.backend.engagement.assignment import period_of
 from retrospeedlab.experiments import HOLDOUT_SHARE, Experiment, Scope
 from retrospeedlab.lake.engagement import plan
 from retrospeedlab.lake.engagement.analysis import (
     AB,
     HOLDOUT,
-    MISMATCH,
     Arms,
     Finding,
+    balanced,
     judged_all,
     mean_finding,
     rate_finding,
@@ -24,12 +25,11 @@ from retrospeedlab.lake.engagement.analysis import (
 from retrospeedlab.lake.engagement.channel import channel_outcomes
 from retrospeedlab.lake.engagement.events import engagement_events, umami_events
 from retrospeedlab.lake.engagement.findings import holdout_findings
-from retrospeedlab.lake.engagement.plan import Choice, choices, plan_rows, with_primaries
+from retrospeedlab.lake.engagement.plan import choices, plan_rows, with_primaries
 from retrospeedlab.lake.engagement.posterior import BETA, GAMMA, Totals, posteriors, ranked
 from retrospeedlab.lake.engagement.ranking import RANKING, ranking_rows, surface_totals
 from retrospeedlab.lake.engagement.stream import chat_minutes, exposure_rows, twitch_minutes
 from retrospeedlab.lake.engagement.umami import hours_to_load
-from retrospeedlab.lake.experiments.analysis import BETTER, TOO_FEW
 from retrospeedlab.lake.settings import EngagementSettings, EngagementSurface, Settings
 
 NOW = datetime(2026, 11, 16, 12, 5, tzinfo=UTC)
@@ -207,9 +207,9 @@ def test_a_clear_ab_result_names_a_winner_and_a_mismatch_never_does() -> None:
     )
     judged = {item.finding.arms.experiment: item for item in judged_all([clear, skewed, thin])}
 
-    assert (judged["cta_copy"].verdict, judged["cta_copy"].winner) == (BETTER, "beat_the_ai")
-    assert (judged["hero_text"].verdict, judged["hero_text"].winner) == (MISMATCH, None)
-    assert (judged["holdout_home_games"].verdict, judged["holdout_home_games"].winner) == (TOO_FEW, None)
+    assert (judged["cta_copy"].verdict, judged["cta_copy"].winner) == (Verdict.BETTER, "beat_the_ai")
+    assert (judged["hero_text"].verdict, judged["hero_text"].winner) == (Verdict.MISMATCH, None)
+    assert (judged["holdout_home_games"].verdict, judged["holdout_home_games"].winner) == (Verdict.TOO_FEW, None)
 
 
 def test_a_winner_whose_guardrail_is_worse_is_withheld_and_a_kept_control_is_not() -> None:
@@ -221,7 +221,7 @@ def test_a_winner_whose_guardrail_is_worse_is_withheld_and_a_kept_control_is_not
     harmed = {item.finding.metric: item for item in judged_all([signins, fewer_saved])}
     kept = {item.finding.metric: item for item in judged_all([fewer_signins, fewer_saved])}
 
-    assert (harmed["signin_rate"].verdict, harmed["signin_rate"].winner) == (BETTER, None)
+    assert (harmed["signin_rate"].verdict, harmed["signin_rate"].winner) == (Verdict.BETTER, None)
     assert kept["signin_rate"].winner == "current"
 
 
@@ -285,23 +285,27 @@ def test_a_stream_test_judges_the_metric_that_decides_soonest_and_switches_only_
 
     chosen = choices([chat, follows, viewers], {}, engagement, first)["title"]
     assert (chosen.metric, chosen.since) == ("average_viewers", first)
-    assert chosen.estimates["new_followers_per_block"] == (None, float("inf"))
     judged = judged_all(with_primaries([chat, follows, viewers], {"title": chosen}))
     assert [item.finding.metric for item in judged if item.finding.primary] == ["average_viewers"]
 
-    kept = choices([chat, follows, viewers], {"title": Choice(metrics[0], first, {})}, engagement, later)["title"]
+    kept = choices(
+        [chat, follows, viewers], {"title": PrimaryMetric(metric=metrics[0], since=first)}, engagement, later
+    )["title"]
     assert (kept.metric, kept.since) == (metrics[0], first)
     steady = stream_metric(metrics[2], [1.0, 1.02] * 50, [1.0, 1.02] * 50)
-    moved = choices([chat, follows, steady], {"title": Choice(metrics[0], first, {})}, engagement, later)["title"]
+    moved = choices(
+        [chat, follows, steady], {"title": PrimaryMetric(metric=metrics[0], since=first)}, engagement, later
+    )["title"]
     assert (moved.metric, moved.since) == ("average_viewers", later)
-    tied = choices([chat, chat], {}, engagement, first)["title"]
+    twin = stream_metric(metrics[1], [0.0, 2.0, 1.0, 3.0] * 25, [1.0, 2.0, 2.0, 3.0] * 25)
+    tied = choices([chat, twin], {}, engagement, first)["title"]
     assert tied.metric == metrics[0]
 
 
 def test_the_holdout_share_is_checked_for_a_sample_ratio_mismatch() -> None:
     arms = Arms("holdout_home_games", HOLDOUT, "holdout", "adaptive", 0.12)
-    assert rate_finding(arms, "click_rate", True, (12, 1200), (88, 8800), 200).srm_ok
-    assert not rate_finding(arms, "click_rate", True, (50, 5000), (50, 5000), 200).srm_ok
+    assert balanced(rate_finding(arms, "click_rate", True, (12, 1200), (88, 8800), 200).srm)
+    assert not balanced(rate_finding(arms, "click_rate", True, (50, 5000), (50, 5000), 200).srm)
 
 
 def test_old_exposures_fall_out_of_the_window(spark: SparkSession) -> None:
@@ -462,7 +466,10 @@ def test_a_stream_holding_out_its_hours_is_judged_at_the_holdout_share_although_
 ) -> None:
     start = datetime(2026, 11, 1, tzinfo=UTC)
     hours = [start + timedelta(hours=index) for index in range(SIMULATED_HOURS)]
-    arms = [HOLDOUT if in_holdout("stream_scenes", period_of(hour), HOLDOUT_SHARE) else "adaptive" for hour in hours]
+    arms = [
+        HOLDOUT if in_holdout(surface="stream_scenes", unit=period_of(hour), share=HOLDOUT_SHARE) else "adaptive"
+        for hour in hours
+    ]
     rows = [
         row
         for index, (hour, arm) in enumerate(zip(hours, arms, strict=True))
@@ -480,7 +487,7 @@ def test_a_stream_holding_out_its_hours_is_judged_at_the_holdout_share_although_
     assert finding.control_n + finding.treatment_n == SIMULATED_HOURS
     assert held == pytest.approx(arms.count(HOLDOUT) / SIMULATED_HOURS)
     assert held == pytest.approx(HOLDOUT_SHARE, abs=0.03)
-    assert finding.srm_ok
+    assert balanced(finding.srm)
 
 
 TURN_HOURS = 2
@@ -497,7 +504,7 @@ def test_twitch_channel_turns_in_both_arms_are_judged_as_the_channel_holdout(
         (
             "twitch_channel",
             "science_proof",
-            HOLDOUT if in_holdout("twitch_channel", period_of(start), HOLDOUT_SHARE) else "adaptive",
+            HOLDOUT if in_holdout(surface="twitch_channel", unit=period_of(start), share=HOLDOUT_SHARE) else "adaptive",
             start,
             float(TURN_HOURS),
             float(index % 3),
@@ -508,4 +515,4 @@ def test_twitch_channel_turns_in_both_arms_are_judged_as_the_channel_holdout(
     [finding] = holdout_findings(spark.createDataFrame(rows, ENGAGEMENT_COLUMNS), engagement)
 
     assert (finding.arms.experiment, finding.metric) == ("holdout_twitch_channel", "follows_per_hour")
-    assert finding.result is not None and finding.srm_ok
+    assert finding.result is not None and balanced(finding.srm)

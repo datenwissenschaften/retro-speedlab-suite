@@ -2,7 +2,7 @@
 
 Players rate a game when a run ends or when they are about to leave: five categories, one to five stars. The ratings show the maintainer each game's weakest side, and it improves that side on its own, one patch at a time, and checks with the next version's ratings whether the change helped.
 
-Built: the card on the games site (`arcade/rating.js`, `rating.html`), the API and table (`backend/ratings/`, lake topic `games.ratings`), and the maintainer's tasks (`maintainer/ratings.py`, the Ratings section of `PROMPT.md`). The privacy page and the games site's notes name what a rating keeps.
+Built: the card on the games site (`arcade/rating.js`, `rating.html`), the API and table (`backend/ratings/`, lake topic `games.ratings`), and the maintainer's tasks (the Ratings section of `deploy/maintainer/brief.md`). The privacy page and the games site's notes name what a rating keeps.
 
 ## Decisions (owner, 2026-12-01)
 
@@ -18,6 +18,6 @@ Built: the card on the games site (`arcade/rating.js`, `rating.html`), the API a
 ## Open
 
 
-- Thresholds are first guesses, named in `maintainer/ratings.py`: `MIN_RATINGS` (30), `BELOW_COLLECTION` (half a star) and `WORSE_BY` (a quarter star before a restore). Set them once the first weeks show how many ratings a game gets; the rate limit `RATINGS` (30 an hour per address) in `backend/ratings/router.py` too.
+- Thresholds are first guesses, named in the Ratings section of `deploy/maintainer/brief.md`: at least 30 ratings, half a star below the collection, and a quarter star worse before a restore. Set them once the first weeks show how many ratings a game gets; the rate limit `RATINGS` (30 an hour per address) in `backend/ratings/router.py` too.
 - Saved highscores before shipping: the suite's checks replay every route and movie, but the saved human highscores live only in the database, so the maintainer sees a broken one only after the deploy, in `/lakehouse/verification`, and restores the change in its next run. Replaying them before an improvement ships belongs in the self-approval gate of the autonomy plan.
 - The card shows only when the window has room beside the game (the same media query as the controls panel); a narrow window is never asked. Check in the first weeks whether that loses many ratings.

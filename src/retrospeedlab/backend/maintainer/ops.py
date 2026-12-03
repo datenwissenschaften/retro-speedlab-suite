@@ -1,10 +1,9 @@
-import hashlib
 import re
-import secrets
 import tomllib
 
 import httpx
-from nacl.signing import SigningKey
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from ops_gate.approval import TOKEN, sign_run, sign_table
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -24,22 +23,13 @@ PROPOSAL = re.compile(r"[0-9a-f]{8}")
 ON_MAIN = ("ahead", "identical")
 # The gates refuse approvals lasting over 900 seconds; a minute less leaves room for clock skew
 APPROVAL_SECONDS = 840
-NONCE_BYTES = 16
 TIMEOUT_SECONDS = 2.0
-PURPOSE = "retro-speedlab-ops-enable"
-RUN_PURPOSE = "retro-speedlab-ops-run"
+# the purpose of deploy/ops/verbs.toml, which the gates check every signature against
+PURPOSE = "retro-speedlab-ops"
 
 
-def signed_message(host: str, commit: str, digest: str, expiry: int, nonce: str) -> bytes:
-    return "\n".join([PURPOSE, host, commit, digest, str(expiry), nonce]).encode()
-
-
-def run_message(host: str, words: list[str], expiry: int, nonce: str) -> bytes:
-    return "\n".join([RUN_PURPOSE, host, *words, str(expiry), nonce]).encode()
-
-
-def signing_key() -> SigningKey:
-    return SigningKey(bytes.fromhex(OPS_SIGNING_KEY))
+def signing_key() -> Ed25519PrivateKey:
+    return Ed25519PrivateKey.from_private_bytes(bytes.fromhex(OPS_SIGNING_KEY))
 
 
 def merged_table(prefix: str) -> tuple[str, str]:
@@ -59,18 +49,11 @@ def merged_table(prefix: str) -> tuple[str, str]:
 
 def approvals(prefix: str, now: int) -> list[OpsApproval]:
     commit, table = merged_table(prefix)
-    digest = hashlib.sha256(table.encode()).hexdigest()
     key = signing_key()
-    found: list[OpsApproval] = []
-    for host in tomllib.loads(table)["hosts"]:
-        nonce, expiry = secrets.token_hex(NONCE_BYTES), now + APPROVAL_SECONDS
-        signature = key.sign(signed_message(host, commit, digest, expiry, nonce)).signature.hex()
-        found.append(
-            OpsApproval(
-                host=host, commit=commit, digest=digest, expiry=expiry, nonce=nonce, signature=signature, table=table
-            )
-        )
-    return found
+    return [
+        OpsApproval(**sign_table(key, PURPOSE, host, commit, table, now + APPROVAL_SECONDS))
+        for host in tomllib.loads(table)["hosts"]
+    ]
 
 
 def refuse_decided(session: Session, proposal: str) -> None:
@@ -85,9 +68,12 @@ def run_approval(session: Session, proposal: str, now: int) -> str:
     if proposed is None:
         raise ValueError(f"{proposal} was never proposed")
     refuse_decided(session, proposal)
-    nonce, expiry = secrets.token_hex(NONCE_BYTES), now + APPROVAL_SECONDS
-    signed = signing_key().sign(run_message(proposed.host, proposed.words.split(" "), expiry, nonce))
-    session.add(OpsRunApproval(proposal=proposal, expiry=expiry, nonce=nonce, signature=signed.signature.hex()))
+    words = tuple(proposed.words.split(" "))
+    token = sign_run(signing_key(), PURPOSE, proposed.host, words, now + APPROVAL_SECONDS)
+    signed = TOKEN.fullmatch(token)
+    if signed is None:
+        raise ValueError(f"ops-gate signed a malformed approval {token}")
+    session.add(OpsRunApproval(proposal=proposal, expiry=int(signed[1]), nonce=signed[2], signature=signed[3]))
     return f"Approved `{proposed.words}` on {proposed.host}; it runs once within 14 minutes."
 
 

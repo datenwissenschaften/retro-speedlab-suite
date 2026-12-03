@@ -1,8 +1,15 @@
 from dataclasses import dataclass
 
-from experimentation_toolkit import AnalysisResult, analyze_continuous
+from experimentation_toolkit import (
+    AnalysisResult,
+    CorrectionMethod,
+    Direction,
+    MetricEvidence,
+    analyze_continuous,
+    judge_experiment,
+)
 
-from retrospeedlab.lake.experiments.analysis import HIGHER, TOO_FEW, UNCLEAR, verdict
+from retrospeedlab.lake.experiments.analysis import ALPHA
 
 METRIC = "frames_saved_per_hour"
 BANDIT = "bandit"
@@ -38,8 +45,15 @@ def per_hour(turns: list[Turn], arm: str) -> list[float]:
 
 def compared(turns: list[Turn]) -> Comparison:
     holdout, bandit = per_hour(turns, HOLDOUT), per_hour(turns, BANDIT)
-    if min(len(holdout), len(bandit)) < MIN_TURNS:
-        return Comparison(len(holdout), len(bandit), None, TOO_FEW)
-    result = analyze_continuous(control=holdout, treatment=bandit, metric_name=METRIC)
-    judged = UNCLEAR if result.p_value is None else verdict(HIGHER, result, result.p_value)
-    return Comparison(len(holdout), len(bandit), result, judged)
+    enough = min(len(holdout), len(bandit)) >= MIN_TURNS
+    result = analyze_continuous(control=holdout, treatment=bandit, metric_name=METRIC) if enough else None
+    judged = judge_experiment(
+        experiment=BANDIT,
+        control=HOLDOUT,
+        treatment=BANDIT,
+        metrics=[MetricEvidence(name=METRIC, better=Direction.HIGHER, primary=True, result=result)],
+        srm=None,
+        correction=CorrectionMethod.HOLM,
+        alpha=ALPHA,
+    )
+    return Comparison(len(holdout), len(bandit), result, judged.primary.verdict.value)

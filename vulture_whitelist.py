@@ -101,6 +101,7 @@ last_ingest_at
 last_records
 last_replayed_at
 last_run_at
+last_seen
 last_week
 latest_lab_run_at
 latest_run_at
@@ -113,6 +114,7 @@ lineage_nodes
 load_effect
 loss
 maintainer
+means
 median_response_ms
 messages_last_hour
 messages_last_minute
@@ -130,6 +132,7 @@ power_watts
 powerups
 quotes
 raid
+ratings
 record_seconds
 records_last_hour
 replays_identically
@@ -145,6 +148,7 @@ saved_since_yesterday_seconds
 sewn_count
 site_experiments
 source_numbers
+srm_ok
 start_seconds
 stream_experiments
 stuck_states

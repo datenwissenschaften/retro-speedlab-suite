@@ -8,6 +8,7 @@ from pathlib import Path
 import pyarrow as pa
 import pytest
 from deltalake import write_deltalake
+from experimentation_toolkit import hashed_variant, in_holdout, switchback_block, switchback_variant
 from fastapi.testclient import TestClient
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
@@ -17,14 +18,7 @@ from retrospeedlab.backend.config import LAKE_URL, STREAM_API_KEY
 from retrospeedlab.backend.database import engine
 from retrospeedlab.backend.engagement import router as engagement_router
 from retrospeedlab.backend.engagement import shipped as shipping
-from retrospeedlab.backend.engagement.assignment import (
-    Block,
-    block_at,
-    block_variant,
-    in_holdout,
-    period_of,
-    visit_variant,
-)
+from retrospeedlab.backend.engagement.assignment import period_of
 from retrospeedlab.backend.engagement.featured import STREAM_GAMES, featured, turn_weights
 from retrospeedlab.backend.engagement.promotion import draft_order
 from retrospeedlab.backend.engagement.ranking import Mode, ranking
@@ -163,9 +157,9 @@ def test_a_kept_exposure_lands_in_the_outbox(monkeypatch: pytest.MonkeyPatch) ->
 
 
 def test_the_holdout_takes_its_share_of_visits_and_stays_stable() -> None:
-    held = [visit for visit in VISITS if in_holdout("home_games", visit, HOLDOUT_SHARE)]
+    held = [visit for visit in VISITS if in_holdout(surface="home_games", unit=visit, share=HOLDOUT_SHARE)]
     assert 0.10 < len(held) / len(VISITS) < 0.14
-    assert held == [visit for visit in VISITS if in_holdout("home_games", visit, HOLDOUT_SHARE)]
+    assert held == [visit for visit in VISITS if in_holdout(surface="home_games", unit=visit, share=HOLDOUT_SHARE)]
 
 
 def test_adaptive_follows_the_sampled_order_and_the_holdout_shuffles_it() -> None:
@@ -221,11 +215,11 @@ def test_the_twitch_channel_mostly_shows_the_leading_arm_and_still_tries_every_a
 
 def test_stream_blocks_alternate_their_variants() -> None:
     variants = ("facts", "challenge")
-    start = block_at(NOW, BLOCK_MINUTES)
-    blocks = [Block(start.index + offset, start.start, start.end) for offset in range(-(start.index % 2), 40)]
-    picked = [block_variant("title_style", variants, block) for block in blocks]
+    start = switchback_block(NOW, minutes=BLOCK_MINUTES)
+    blocks = [start.model_copy(update={"index": start.index + offset}) for offset in range(-(start.index % 2), 40)]
+    picked = [switchback_variant(experiment="title_style", variants=variants, block=block) for block in blocks]
     assert all(set(picked[index : index + 2]) == set(variants) for index in range(0, len(picked) - 1, 2))
-    assert block_at(NOW, 30).end == datetime(2026, 11, 16, 20, 30, tzinfo=UTC)
+    assert switchback_block(NOW, minutes=30).end == datetime(2026, 11, 16, 20, 30, tzinfo=UTC)
 
 
 def lake_winner(winner: str) -> None:
@@ -249,7 +243,9 @@ def shipped_lines(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 def test_visits_split_evenly_and_a_shipped_winner_stays_after_the_lake_forgets_it(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    split = Counter(visit_variant("cta_copy", ("watch_live", "beat_the_ai"), visit) for visit in VISITS)
+    split = Counter(
+        hashed_variant(experiment="cta_copy", variants=("watch_live", "beat_the_ai"), unit=visit) for visit in VISITS
+    )
     assert 0.47 < split["beat_the_ai"] / len(VISITS) < 0.53
     planned(dict.fromkeys(SITE_TESTS + STREAM_TESTS, "decided"))
     lake_winner("beat_the_ai")

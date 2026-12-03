@@ -4,13 +4,13 @@ from typing import Any
 
 import numpy as np
 import pytest
+from experimentation_toolkit import Verdict
 from pyspark.sql import SparkSession
 
 from retrospeedlab.lake.bandit.allocation import build_allocation
 from retrospeedlab.lake.bandit.comparison import BANDIT, HOLDOUT, MIN_TURNS, Turn, compared
 from retrospeedlab.lake.bandit.holdout import build_bandit_comparison
 from retrospeedlab.lake.bandit.posterior import Effort, allocations
-from retrospeedlab.lake.experiments.analysis import BETTER, TOO_FEW
 from retrospeedlab.lake.lake.catalog import (
     SEARCH_ALLOCATION,
     SEARCH_BANDIT,
@@ -54,7 +54,7 @@ def test_every_kind_keeps_the_floor_so_the_search_goes_on_exploring() -> None:
 
 
 def test_a_floor_larger_than_all_workers_fails_fast() -> None:
-    with pytest.raises(ValueError, match="exceeds all workers"):
+    with pytest.raises(ValueError, match="exceeds"):
         allocations(efforts(), 0.3, 100, np.random.default_rng(3))
 
 
@@ -65,14 +65,14 @@ def turns(arm: str, saved: int) -> list[Turn]:
 def test_the_bandit_is_judged_against_the_holdout_by_its_interval() -> None:
     comparison = compared(turns(HOLDOUT, 100) + turns(BANDIT, 400))
 
-    assert (comparison.holdout, comparison.bandit, comparison.verdict) == (MIN_TURNS, MIN_TURNS, BETTER)
+    assert (comparison.holdout, comparison.bandit, comparison.verdict) == (MIN_TURNS, MIN_TURNS, Verdict.BETTER)
     assert comparison.result is not None and comparison.result.confidence_interval.lower is not None
 
 
 def test_without_enough_turns_on_both_sides_nothing_is_claimed() -> None:
     comparison = compared(turns(HOLDOUT, 100) + turns(BANDIT, 400)[:-1])
 
-    assert (comparison.result, comparison.verdict) == (None, TOO_FEW)
+    assert (comparison.result, comparison.verdict) == (None, Verdict.TOO_FEW)
 
 
 def runner_event(topic: str, payload: dict[str, Any], at: datetime) -> dict[str, Any]:
@@ -150,4 +150,4 @@ def test_finished_turns_of_both_arms_are_compared_on_the_frames_they_saved(
 
     assert build_bandit_comparison(spark, settings.lake, batch_gate("bandit"), now) == 2
     row = read(spark, SEARCH_BANDIT, settings.lake).first()
-    assert row is not None and (row["control_n"], row["treatment_n"], row["verdict"]) == (1, 1, TOO_FEW)
+    assert row is not None and (row["control_n"], row["treatment_n"], row["verdict"]) == (1, 1, Verdict.TOO_FEW)

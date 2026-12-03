@@ -22,6 +22,8 @@
     "site/**/*.vue",
     "stream/**/*.ts",
     "stream/**/*.vue",
+    "ask/**/*.ts",
+    "ask/**/*.vue",
     "shared/**/*.ts",
     "shared/**/*.vue"
   ],

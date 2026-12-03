@@ -6,10 +6,12 @@ import { liveApi } from './liveApi.js'
 import { pressKitZip } from './pressKit.js'
 
 const PORTS = { site: 8112, stream: 8113 }
+const ASK_MODE = 'ask'
+const ALTCHA = 'altcha-widget'
 const TEST_MODE = 'test'
 const COVERAGE = {
   provider: 'v8',
-  include: ['site/**', 'stream/**', 'shared/**'],
+  include: ['site/**', 'stream/**', 'ask/**', 'shared/**'],
   reporter: ['text-summary', 'html', 'lcovonly', 'json-summary'],
 }
 
@@ -25,9 +27,29 @@ const base = {
   resolve: { alias: { '@': directory('./site'), '@shared': directory('./shared') } },
 }
 
+// The Oracle is one custom element, <rsl-oracle>, that the ask app serves as /oracle.js to its own page, the
+// website and the docs. Its components keep their styles in its shadow root; the cabinet and ALTCHA load on opening.
+const oracle = {
+  ...base,
+  plugins: [vue({ customElement: true, template: { compilerOptions: { isCustomElement: (tag) => tag === ALTCHA } } })],
+  define: { ...base.define, 'process.env.NODE_ENV': JSON.stringify('production') },
+  publicDir: directory('./ask/public'),
+  // Relative, so the lazy chunks load from the ask app wherever the element runs.
+  base: './',
+  build: {
+    outDir: directory('./dist/ask'),
+    emptyOutDir: true,
+    rollupOptions: {
+      input: directory('./ask/oracle.ts'),
+      output: { entryFileNames: 'oracle.js', chunkFileNames: 'oracle/[name]-[hash].js' },
+    },
+  },
+}
+
 export default defineConfig(({ mode }) => {
   if (mode === TEST_MODE) return { ...base, test: { coverage: COVERAGE } }
-  if (!(mode in PORTS)) throw new Error(`Unknown app "${mode}": build with --mode site or --mode stream`)
+  if (mode === ASK_MODE) return oracle
+  if (!(mode in PORTS)) throw new Error(`Unknown app "${mode}": build with --mode site, --mode stream or --mode ask`)
   return {
     ...base,
     plugins: mode === 'site' ? [...base.plugins, liveApi(), pressKitZip()] : base.plugins,

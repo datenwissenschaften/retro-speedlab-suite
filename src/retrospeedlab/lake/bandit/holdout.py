@@ -1,11 +1,11 @@
 from datetime import datetime
 
+from experimentation_toolkit import Direction
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.types import BooleanType, DoubleType, LongType, StringType, StructField, StructType, TimestampType
 
 from retrospeedlab.lake.bandit.comparison import BANDIT, HOLDOUT, METRIC, Comparison, Turn, compared
-from retrospeedlab.lake.experiments.analysis import HIGHER
 from retrospeedlab.lake.lake.catalog import SEARCH_BANDIT, SEARCH_EVENTS
 from retrospeedlab.lake.lake.tables import exists, read
 from retrospeedlab.lake.lake.write import replace
@@ -63,7 +63,7 @@ def turn_savings(events: DataFrame, turns: DataFrame) -> DataFrame:
 
 
 def result_row(comparison: Comparison, now: datetime) -> tuple[object, ...]:
-    sizes = (METRIC, HIGHER, comparison.holdout, comparison.bandit, comparison.result is not None)
+    sizes = (METRIC, Direction.HIGHER.value, comparison.holdout, comparison.bandit, comparison.result is not None)
     result = comparison.result
     if result is None:
         return (*sizes, None, None, None, None, None, None, None, comparison.verdict, now)

@@ -1,20 +1,24 @@
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from itertools import groupby
 from math import sqrt
 from statistics import fmean, stdev
 
 from experimentation_toolkit import (
     AnalysisResult,
+    Baseline,
     CorrectionMethod,
     DiagnosticStatus,
+    Direction,
+    MetricEvidence,
+    SRMResult,
     analyze_continuous,
     analyze_proportion,
     check_sample_ratio_mismatch,
+    judge_experiment,
 )
 
-from retrospeedlab.lake.experiments.analysis import BETTER, HIGHER, TOO_FEW, UNCLEAR, WORSE, adjusted, verdict
+from retrospeedlab.lake.experiments.analysis import ALPHA, benjamini_hochberg
 
-MISMATCH = "sample ratio mismatch"
 AB = "ab"
 HOLDOUT = "holdout"
 
@@ -29,12 +33,6 @@ class Arms:
 
 
 @dataclass(frozen=True, slots=True)
-class Baseline:
-    mean: float
-    deviation: float
-
-
-@dataclass(frozen=True, slots=True)
 class Finding:
     arms: Arms
     metric: str
@@ -43,8 +41,7 @@ class Finding:
     treatment_n: int
     baseline: Baseline | None
     result: AnalysisResult | None
-    srm_p: float | None
-    srm_ok: bool
+    srm: SRMResult | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,33 +51,37 @@ class Judged:
     bh_p: float | None
     verdict: str
     winner: str | None
+    srm: SRMResult | None
 
 
-def sample_ratio(arms: Arms, control_n: int, treatment_n: int) -> tuple[float | None, bool]:
+def balanced(srm: SRMResult | None) -> bool:
+    return srm is None or srm.status is DiagnosticStatus.PASS
+
+
+def sample_ratio(arms: Arms, control_n: int, treatment_n: int) -> SRMResult | None:
     if control_n + treatment_n == 0:
-        return None, True
-    checked = check_sample_ratio_mismatch(
+        return None
+    return check_sample_ratio_mismatch(
         observed_counts={arms.control: control_n, arms.treatment: treatment_n},
         expected_proportions={arms.control: arms.control_share, arms.treatment: 1.0 - arms.control_share},
     )
-    return checked.p_value, checked.status is DiagnosticStatus.PASS
 
 
 def rate_baseline(hits: int, total: int) -> Baseline | None:
     if total == 0:
         return None
     rate = hits / total
-    return Baseline(rate, sqrt(rate * (1.0 - rate)))
+    return Baseline(mean=rate, standard_deviation=sqrt(rate * (1.0 - rate)))
 
 
 def rate_finding(
     arms: Arms, metric: str, primary: bool, control: tuple[int, int], treatment: tuple[int, int], minimum: int
 ) -> Finding:
     (control_hits, control_n), (treatment_hits, treatment_n) = control, treatment
-    srm_p, srm_ok = sample_ratio(arms, control_n, treatment_n)
+    srm = sample_ratio(arms, control_n, treatment_n)
     baseline = rate_baseline(control_hits + treatment_hits, control_n + treatment_n)
     if min(control_n, treatment_n) < minimum:
-        return Finding(arms, metric, primary, control_n, treatment_n, baseline, None, srm_p, srm_ok)
+        return Finding(arms, metric, primary, control_n, treatment_n, baseline, None, srm)
     result = analyze_proportion(
         control_successes=control_hits,
         control_total=control_n,
@@ -88,54 +89,51 @@ def rate_finding(
         treatment_total=treatment_n,
         metric_name=metric,
     )
-    return Finding(arms, metric, primary, control_n, treatment_n, baseline, result, srm_p, srm_ok)
+    return Finding(arms, metric, primary, control_n, treatment_n, baseline, result, srm)
 
 
 def mean_finding(
     arms: Arms, metric: str, primary: bool, control: list[float], treatment: list[float], minimum: int
 ) -> Finding:
-    srm_p, srm_ok = sample_ratio(arms, len(control), len(treatment))
+    srm = sample_ratio(arms, len(control), len(treatment))
     values = [*control, *treatment]
-    baseline = Baseline(fmean(values), stdev(values)) if len(values) > 1 else None
+    baseline = Baseline(mean=fmean(values), standard_deviation=stdev(values)) if len(values) > 1 else None
     if min(len(control), len(treatment)) < minimum:
-        return Finding(arms, metric, primary, len(control), len(treatment), baseline, None, srm_p, srm_ok)
+        return Finding(arms, metric, primary, len(control), len(treatment), baseline, None, srm)
     result = analyze_continuous(control=control, treatment=treatment, metric_name=metric)
-    return Finding(arms, metric, primary, len(control), len(treatment), baseline, result, srm_p, srm_ok)
+    return Finding(arms, metric, primary, len(control), len(treatment), baseline, result, srm)
 
 
-def winner_of(finding: Finding, judged: str) -> str | None:
-    if finding.arms.kind != AB or not finding.primary:
-        return None
-    if judged == BETTER:
-        return finding.arms.treatment
-    if judged == WORSE:
-        return finding.arms.control
-    return None
+def evidence(finding: Finding) -> MetricEvidence:
+    return MetricEvidence(name=finding.metric, better=Direction.HIGHER, primary=finding.primary, result=finding.result)
 
 
 def judged_experiment(findings: list[Finding]) -> list[Judged]:
-    tested = {
-        finding.metric: finding.result.p_value
-        for finding in findings
-        if finding.result is not None and finding.result.p_value is not None
-    }
-    holm = adjusted(tested, CorrectionMethod.HOLM)
-    bh = adjusted(tested, CorrectionMethod.BENJAMINI_HOCHBERG)
-    judged: list[Judged] = []
-    for finding in findings:
-        if finding.result is None or finding.metric not in holm:
-            outcome = TOO_FEW if finding.result is None else UNCLEAR
-            judged.append(Judged(finding, None, None, outcome, None))
-            continue
-        outcome = verdict(HIGHER, finding.result, holm[finding.metric]) if finding.srm_ok else MISMATCH
-        judged.append(Judged(finding, holm[finding.metric], bh[finding.metric], outcome, winner_of(finding, outcome)))
-    return guarded(judged)
-
-
-def guarded(judged: list[Judged]) -> list[Judged]:
-    if not any(item.verdict == WORSE and not item.finding.primary for item in judged):
-        return judged
-    return [replace(item, winner=None) if item.winner == item.finding.arms.treatment else item for item in judged]
+    arms = findings[0].arms
+    # the primary metric counts the assigned units, so its split is the experiment's sample ratio
+    srm = next(finding for finding in findings if finding.primary).srm
+    judged = judge_experiment(
+        experiment=arms.experiment,
+        control=arms.control,
+        treatment=arms.treatment,
+        metrics=[evidence(finding) for finding in findings],
+        srm=srm,
+        correction=CorrectionMethod.HOLM,
+        alpha=ALPHA,
+    )
+    bh = benjamini_hochberg(judged)
+    winner = judged.winner if arms.kind == AB else None
+    return [
+        Judged(
+            finding,
+            found.adjusted_p_value,
+            bh[finding.metric] if finding.metric in bh else None,
+            found.verdict.value,
+            winner if finding.primary else None,
+            srm,
+        )
+        for finding, found in zip(findings, judged.metrics, strict=True)
+    ]
 
 
 def judged_all(findings: list[Finding]) -> list[Judged]:

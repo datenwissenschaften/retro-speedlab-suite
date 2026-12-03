@@ -1,10 +1,11 @@
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
+from experimentation_toolkit import PrimaryMetric
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.types import BooleanType, DoubleType, LongType, StringType, StructField, StructType, TimestampType
 
-from retrospeedlab.lake.engagement.analysis import Judged, judged_all
+from retrospeedlab.lake.engagement.analysis import Judged, balanced, judged_all
 from retrospeedlab.lake.engagement.catalog import (
     COMMUNITY_DAILY,
     CONTENT_RANKING,
@@ -17,7 +18,7 @@ from retrospeedlab.lake.engagement.channel import channel_outcomes
 from retrospeedlab.lake.engagement.discord import ACTIVITY, DISCORD, DiscordActivity
 from retrospeedlab.lake.engagement.events import engagement_events
 from retrospeedlab.lake.engagement.findings import holdout_findings, site_findings, stream_findings
-from retrospeedlab.lake.engagement.plan import PLAN, Choice, choices, plan_rows, with_primaries
+from retrospeedlab.lake.engagement.plan import PLAN, choices, plan_rows, with_primaries
 from retrospeedlab.lake.engagement.ranking import RANKING, ranking_rows, surface_totals
 from retrospeedlab.lake.engagement.stream import chat_minutes, exposure_rows, twitch_minutes
 from retrospeedlab.lake.engagement.umami import CELLS, UMAMI, UmamiCells
@@ -98,7 +99,8 @@ def result_row(judged: Judged, now: datetime) -> tuple[object, ...]:
     arms = finding.arms
     head = (arms.experiment, arms.kind, finding.metric, finding.primary, arms.control, arms.treatment)
     sizes = (finding.control_n, finding.treatment_n, result is not None)
-    tail = (judged.holm_p, judged.bh_p, finding.srm_p, finding.srm_ok, judged.verdict, judged.winner, now)
+    srm_p = None if judged.srm is None else judged.srm.p_value
+    tail = (judged.holm_p, judged.bh_p, srm_p, balanced(judged.srm), judged.verdict, judged.winner, now)
     if result is None:
         return (*head, *sizes, None, None, None, None, None, None, None, *tail)
     interval = result.confidence_interval
@@ -114,11 +116,14 @@ def result_row(judged: Judged, now: datetime) -> tuple[object, ...]:
     return (*head, *sizes, *estimates, *tail)
 
 
-def previous_choices(spark: SparkSession, settings: Settings) -> dict[str, Choice]:
+def previous_choices(spark: SparkSession, settings: Settings) -> dict[str, PrimaryMetric]:
     if not exists(spark, EXPERIMENT_PLAN, settings.lake):
         return {}
     planned = read(spark, EXPERIMENT_PLAN, settings.lake).select("experiment", "metric", "metric_since").collect()
-    return {row["experiment"]: Choice(row["metric"], row["metric_since"], {}) for row in planned}
+    return {
+        row["experiment"]: PrimaryMetric(metric=row["metric"], since=row["metric_since"].replace(tzinfo=UTC))
+        for row in planned
+    }
 
 
 def build_engagement_experiments(spark: SparkSession, settings: Settings, gate: Gate, now: datetime) -> int:

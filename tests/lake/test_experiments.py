@@ -1,7 +1,9 @@
 from datetime import UTC, datetime, timedelta
 
+from experimentation_toolkit import Verdict
+
 from retrospeedlab.lake.batch.night import outside_the_night
-from retrospeedlab.lake.experiments.analysis import BETTER, TOO_FEW, analyzed
+from retrospeedlab.lake.experiments.analysis import analyzed
 from retrospeedlab.lake.experiments.arms import Change, SearchHour, experiments
 
 CHANGED = datetime(2026, 11, 15, 12, 0, tzinfo=UTC)
@@ -19,10 +21,10 @@ def test_a_change_with_enough_hours_is_judged_by_its_interval_and_holm() -> None
     )
     assert (len(control.hours), len(treatment.hours)) == (24, 24)
     outcomes = {outcome.metric.name: outcome for outcome in analyzed(control, treatment)}
-    assert outcomes["frames_saved_per_hour"].verdict == BETTER
-    assert outcomes["crossing_rate"].verdict == BETTER
+    assert outcomes["frames_saved_per_hour"].verdict == Verdict.BETTER
+    assert outcomes["crossing_rate"].verdict == Verdict.BETTER
     assert outcomes["frames_saved_per_hour"].holm_p is not None
-    assert outcomes["verify_failure_rate"].verdict == TOO_FEW
+    assert outcomes["verify_failure_rate"].verdict == Verdict.TOO_FEW
     assert outcomes["verify_failure_rate"].result is None
 
 
@@ -31,7 +33,7 @@ def test_a_change_without_enough_hours_claims_nothing() -> None:
     ((_, control, treatment),) = experiments(
         [Change("comet_courier", "2026-11-15T1130", CHANGED)], hours, CHANGED + timedelta(days=1)
     )
-    assert {outcome.verdict for outcome in analyzed(control, treatment)} == {TOO_FEW}
+    assert {outcome.verdict for outcome in analyzed(control, treatment)} == {Verdict.TOO_FEW}
 
 
 def test_nightly_jobs_run_only_between_two_and_six_utc() -> None:

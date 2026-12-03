@@ -23,6 +23,7 @@ NIGHTLY_JOBS = (
     "search-bandit",
     "engagement-nightly",
     "experiments-export",
+    "ask-export",
     "platform",
 )
 NIGHTLY_ASIDE = ("sources-nightly", "videos-nightly", "maintenance")

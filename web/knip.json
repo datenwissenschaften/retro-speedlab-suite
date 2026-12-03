@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["site/main.ts", "stream/main.ts", "vite.config.js"],
+  "entry": ["site/main.ts", "stream/main.ts", "ask/oracle.ts", "vite.config.js"],
   "project": ["**/*.{js,mjs,ts,vue,css}"],
   "vite": false,
   "ignoreBinaries": ["ffmpeg"]

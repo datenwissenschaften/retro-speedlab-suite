@@ -36,6 +36,9 @@ theme:
 extra_css:
   - stylesheets/brand.css
 
+extra_javascript:
+  - javascripts/oracle.js
+
 extra:
   social:
     - icon: fontawesome/brands/twitch
@@ -77,6 +80,7 @@ nav:
       - Backend: code/backend.md
       - Lake: code/lake.md
       - Maintainer: code/maintainer.md
+      - Articles: code/articles.md
       - Web: code/web.md
   - Operate:
       - Deploy: deploy.md
@@ -85,4 +89,5 @@ nav:
       - Contributing: contributing.md
       - Licence and credits: licence.md
   - Play: https://games.retrospeedlab.com
+  - Ask me anything: https://ask.retrospeedlab.com
   - Watch: https://www.twitch.tv/retrospeedlab

@@ -1,0 +1,19 @@
+from agentic_data_analyst import Domain
+
+DOMAIN = Domain(
+    about=(
+        "RetroSpeedLab, a game studio run by AI agents: an AI speedruns RetroSpeedLab24, its own collection of "
+        "original 8-bit games, live on Twitch, humans race it on the website's highscore boards, and the docs explain "
+        "how the games, the speedrun search, the lab, the data platform and the operations work"
+    ),
+    mode="data_and_docs",
+    sql_rules=(
+        "- Lower seconds and frames are better; frames / 60 = seconds.\n"
+        "- Join on the game slug (games.slug = runs.game) and name games by their title, not their slug.\n"
+        "- Human highscores compare with each other and with the AI only within one major version.\n"
+        "- The data has no player names; say so when someone asks who set a time."
+    ),
+    review_rules=(
+        "- seconds and frames mixed up, or treated as higher is better;\n- highscores compared across major versions."
+    ),
+)

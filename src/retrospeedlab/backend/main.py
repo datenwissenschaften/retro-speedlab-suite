@@ -41,6 +41,7 @@ from .config import (
     KOFI_VERIFICATION_TOKEN,
     KUMA_WEBHOOK_TOKEN,
     OPENROUTER,
+    ORACLE_FEED_KEY,
     RESTREAM,
     SSO,
     STAGE,
@@ -75,6 +76,8 @@ from .oauth.router import oauth_router
 from .oauth.session import OAuthSession
 from .oauth.store import seed_refresh_token
 from .observability import init_error_reporting
+from .oracle.feed import SHOWN_ANSWERS, OracleFeed
+from .oracle.router import oracle_router
 from .perks.desk import Apply, PerkDesk
 from .perks.emote_rain import rain_emotes
 from .perks.game_pick import pick_game
@@ -310,6 +313,10 @@ if KOFI_VERIFICATION_TOKEN is None:
     logger.info("Ko-fi thanks are off: set KOFI_VERIFICATION_TOKEN")
 else:
     app.include_router(kofi_router(KOFI_VERIFICATION_TOKEN, DISCORD))
+if ORACLE_FEED_KEY is None:
+    logger.info("The Oracle on stream is off: set ORACLE_FEED_KEY")
+else:
+    app.include_router(oracle_router(OracleFeed(SHOWN_ANSWERS), ORACLE_FEED_KEY))
 if KUMA_WEBHOOK_TOKEN is None:
     logger.info("Uptime Kuma alerts are off: set KUMA_WEBHOOK_TOKEN")
 else:
