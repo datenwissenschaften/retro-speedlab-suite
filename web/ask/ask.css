@@ -1,0 +1,177 @@
+@import url('https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Limelight&family=Silkscreen:wght@400;700&display=swap');
+@import 'tailwindcss/preflight.css' layer(base);
+
+/* The website's palette and fonts, from web/site/index.css. */
+:root {
+  color-scheme: dark;
+  --ink: #120f12;
+  --velvet: #1d171c;
+  --brass: #e6b85c;
+  --brass-light: #fff0b8;
+  --mint: #61e7cf;
+  --ivory: #fff8e8;
+  --muted: #c8bda9;
+  --rule: rgba(230, 184, 92, 0.35);
+  --font-body: 'Josefin Sans', sans-serif;
+  --font-display: 'Limelight', Georgia, serif;
+  --font-pixel: 'Silkscreen', monospace;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--ivory);
+  background: radial-gradient(ellipse at 50% -15%, rgba(230, 184, 92, 0.18), transparent 42%), var(--ink);
+}
+
+.page {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 2.5rem 1rem 3rem;
+}
+
+.pixel {
+  font-family: var(--font-pixel);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.masthead {
+  display: grid;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.brand {
+  display: inline-flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-self: center;
+  color: var(--mint);
+  text-decoration: none;
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+  color: var(--brass);
+}
+
+.lead {
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.panel {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background: var(--velvet);
+  border: 1px solid var(--rule);
+}
+
+textarea {
+  width: 100%;
+  padding: 0.75rem;
+  font: inherit;
+  color: var(--ivory);
+  resize: vertical;
+  background: var(--ink);
+  border: 1px solid var(--rule);
+}
+
+textarea:focus {
+  outline: 2px solid var(--mint);
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+button {
+  padding: 0.6rem 1rem;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  background: var(--brass);
+  border: 1px solid var(--brass);
+}
+
+button:hover:not(:disabled) {
+  background: var(--brass-light);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.examples button {
+  color: var(--mint);
+  background: transparent;
+  border-color: var(--rule);
+}
+
+.examples button:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--mint);
+}
+
+.answer p {
+  font-size: 1.1rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.query summary {
+  color: var(--mint);
+  cursor: pointer;
+}
+
+.query pre {
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  overflow-x: auto;
+  color: var(--brass-light);
+  background: var(--ink);
+}
+
+.table {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--rule);
+}
+
+th {
+  color: var(--brass);
+}
+
+footer {
+  font-size: 0.9rem;
+  text-align: center;
+}

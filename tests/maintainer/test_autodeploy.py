@@ -30,8 +30,9 @@ DOCS = "retro-speedlab-docs"
 SITE = "retro-speedlab-games"
 LAKEHOUSE = "retro-speedlab-lakehouse"
 MAINTAINER = "retro-speedlab-maintainer"
-MAIN_APPS = [BACKEND, WWW, STREAM, DOCS, SITE]
-PYTHON_APPS = {RUNNER, BACKEND, DOCS, SITE, LAKEHOUSE, MAINTAINER}
+ASK = "retro-speedlab-ask"
+MAIN_APPS = [BACKEND, WWW, STREAM, DOCS, SITE, ASK]
+PYTHON_APPS = {RUNNER, BACKEND, DOCS, SITE, LAKEHOUSE, MAINTAINER, ASK}
 PASSING_CI = """
 read_token() { echo read-token; }
 ci_passed() { [[ "$1" == read-token ]]; }
@@ -111,8 +112,10 @@ def changed_apps(host: Host, deployed: str, wanted: str) -> set[str]:
     [
         ("web/site/App.vue", {WWW}),
         ("web/stream/main.js", {STREAM}),
-        ("web/shared/api.js", {WWW, STREAM}),
-        ("web/package-lock.json", {WWW, STREAM}),
+        ("web/shared/api.js", {WWW, STREAM, ASK}),
+        ("web/package-lock.json", {WWW, STREAM, ASK}),
+        ("web/ask/AskView.vue", {ASK}),
+        ("src/retrospeedlab/ask/app.py", {ASK}),
         ("docs-site/pages/deploy.md", {DOCS}),
         ("src/retrospeedlab/docs_site/macros.py", {DOCS}),
         ("src/retrospeedlab/games/collection.yaml", {RUNNER, BACKEND, DOCS, SITE, LAKEHOUSE}),
