@@ -20,6 +20,7 @@ from retrospeedlab.maintainer.limits import UsageLimit, codex_limit
 from retrospeedlab.maintainer.settings import CODEX_HOME, ArticleSettings, redacted, secret
 
 PROMPT = Path(__file__).with_name("ARTICLE.md")
+WRITING = Path(__file__).with_name("WRITING.md")
 FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
 NOT_SLUG = re.compile(r"[^a-z0-9]+")
 LONGEST_SLUG = 64
@@ -60,10 +61,21 @@ def slug_of(title: str) -> str:
     return slug if len(slug) <= LONGEST_SLUG else slug[:LONGEST_SLUG].rsplit("-", 1)[0]
 
 
+# the shared rules go in first, so their own placeholders are filled with the rest
+def filled(template: Path, values: dict[str, str]) -> str:
+    text = template.read_text(encoding="utf-8")
+    shared = {"writing": WRITING.read_text(encoding="utf-8").rstrip(), "figure_style": FIGURE_STYLE}
+    for name, value in {**shared, **values}.items():
+        text = text.replace(f"{{{name}}}", value)
+    return text
+
+
+def titles_list(published: list[str]) -> str:
+    return "\n".join(f"- {title}" for title in published) or "- none yet"
+
+
 def prompt(published: list[str], facts: str, log: str, days: int) -> str:
-    listed = "\n".join(f"- {title}" for title in published) or "- none yet"
-    filled = PROMPT.read_text(encoding="utf-8").replace("{published}", listed).replace("{facts}", facts)
-    return filled.replace("{days}", str(days)).replace("{history}", log).replace("{figure_style}", FIGURE_STYLE)
+    return filled(PROMPT, {"days": str(days), "published": titles_list(published), "facts": facts, "history": log})
 
 
 def drafted(answer: str) -> Draft:

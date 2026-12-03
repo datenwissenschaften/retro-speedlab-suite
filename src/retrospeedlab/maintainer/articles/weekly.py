@@ -1,6 +1,8 @@
 import json
 from base64 import b64encode
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from loguru import logger
 
@@ -21,6 +23,15 @@ FILES_NOTE = (
 )
 
 
+@dataclass(slots=True, frozen=True)
+class Drafting:
+    settings: Settings
+    api: ArticleApi
+    channel: Channel
+    mirror: Path
+    cwd: Path
+
+
 def body(draft: Draft, files: dict[str, bytes]) -> dict[str, object]:
     return {
         "title": draft.title,
@@ -39,14 +50,20 @@ def checked_text(draft: Draft) -> str:
     )
 
 
-def draft_article(settings: Settings, api: ArticleApi, channel: Channel, mirror: Path, cwd: Path) -> str:
-    brand = brand_of(mirror)
+def draft_article(drafting: Drafting) -> str:
+    settings = drafting.settings
     facts = gathered(settings.signals.api, settings.articles.facts)
-    log = history(mirror, settings.articles.history_days)
-    request = prompt(api.titles(), facts_text(facts), log, settings.articles.history_days)
-    draft = written(settings.articles, cwd, request)
-    if numbers := unverified(checked_text(draft), known(facts, log)):
-        raise ValueError(f"The draft {draft.slug} holds numbers found in neither the facts nor the history: {numbers}")
+    log = history(drafting.mirror, settings.articles.history_days)
+    request = prompt(drafting.api.titles(), facts_text(facts), log, settings.articles.history_days)
+    return upload_draft(drafting, request, facts, log)
+
+
+def upload_draft(drafting: Drafting, request: str, facts: dict[str, Any], sources: str) -> str:
+    settings, api, channel = drafting.settings, drafting.api, drafting.channel
+    brand = brand_of(drafting.mirror)
+    draft = written(settings.articles, drafting.cwd, request)
+    if numbers := unverified(checked_text(draft), known(facts, sources)):
+        raise ValueError(f"The draft {draft.slug} holds numbers found in none of its sources: {numbers}")
     figures = {name: rendered(svg) for name, svg in draft.figures.items()}
     files = {COVER: cover(draft.cover_prompt, brand), **figures}
     api.upload(draft.slug, body(draft, files))

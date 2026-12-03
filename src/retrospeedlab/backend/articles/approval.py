@@ -9,11 +9,15 @@ from ..autonomy.critic import JPEG, Critic, Image, Item
 from .model import APPROVED, DISMISSED, DRAFT, FAILED, PUBLISHED, RENDERED, Article
 from .settings import COVER
 
-WEEKLY_ARTICLES = 1
+# the weekly article and two open-source launches
+WEEKLY_ARTICLES = 3
 WEEK = timedelta(days=7)
 GONE_OUT = (APPROVED, RENDERED, PUBLISHED, FAILED)
 ARTICLE_ITEM = "blog article with its LinkedIn post and cover image"
-ARTICLE_FACTS = "Every number above ten in it was found in the studio's data or its git history before upload."
+ARTICLE_FACTS = (
+    "Every number above ten in it was found in the studio's data, its git history or the README of the repository it "
+    "launches before upload."
+)
 
 
 def article_item(article: Article) -> Item:

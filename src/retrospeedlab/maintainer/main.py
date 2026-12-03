@@ -22,7 +22,8 @@ from retrospeedlab.maintainer.articles.api import ArticleApi
 from retrospeedlab.maintainer.articles.art import redo_art
 from retrospeedlab.maintainer.articles.board import ARTICLES_DIR, ArticleBoard
 from retrospeedlab.maintainer.articles.brand import brand_of
-from retrospeedlab.maintainer.articles.weekly import draft_article
+from retrospeedlab.maintainer.articles.launches import Launch, draft_launch, launch_next, public_readme
+from retrospeedlab.maintainer.articles.weekly import Drafting, draft_article
 from retrospeedlab.maintainer.bugsink import ALLOWED_TOOLS, SERVER_NAME, Bugsink, bugsink_server
 from retrospeedlab.maintainer.discord import Channel
 from retrospeedlab.maintainer.drift import Drift
@@ -291,11 +292,19 @@ def reported(what: str, work: Callable[[], None]) -> None:
         raise
 
 
-def write_article(settings: Settings) -> None:
+def drafting(settings: Settings) -> Drafting:
     mirror = article_mirror(settings)
     api = ArticleApi(settings.signals.api, secret(UPLOAD_KEY))
     channel = Channel(secret(DISCORD_TOKEN), secret(DISCORD_PROMOTION_CHANNEL))
-    draft_article(settings, api, channel, mirror, settings.workspace / AGENT_DIR / REPOS_DIR)
+    return Drafting(settings, api, channel, mirror, settings.workspace / AGENT_DIR / REPOS_DIR)
+
+
+def write_article(settings: Settings) -> None:
+    draft_article(drafting(settings))
+
+
+def write_launch(settings: Settings, launch: Launch, readme: str) -> str:
+    return draft_launch(drafting(settings), launch, readme)
 
 
 def redraw_art(settings: Settings, slug: str, out: Path) -> None:
@@ -308,6 +317,15 @@ def article() -> None:
     settings = load_settings()
     article_logging(settings)
     reported("The weekly article", partial(write_article, settings))
+
+
+@app.command()
+def launch() -> None:
+    settings = load_settings()
+    article_logging(settings)
+    today = datetime.now(UTC).date()
+    write = partial(write_launch, settings)
+    reported("The launch article", partial(launch_next, settings.workspace / ARTICLES_DIR, today, public_readme, write))
 
 
 @app.command()

@@ -7,6 +7,10 @@
     {
       "command": "python -m retrospeedlab.maintainer article",
       "schedule": "0 6 * * 1"
+    },
+    {
+      "command": "python -m retrospeedlab.maintainer launch",
+      "schedule": "0 8 * * 1,4"
     }
   ],
   "formation": {
