@@ -17,7 +17,7 @@ from retrospeedlab.lake.lake.tables import exists, read
 from retrospeedlab.lake.lake.write import replace_counted
 from retrospeedlab.lake.quality.gate import Gate
 from retrospeedlab.lake.settings import LakeSettings
-from retrospeedlab.lake.sources.bronze import latest
+from retrospeedlab.lake.sources.bronze import latest, stream_of
 from retrospeedlab.lake.sources.catalog import (
     SILVER_BLUESKY_POSTS,
     SILVER_DROPOFF,
@@ -128,10 +128,6 @@ def parsed(records: DataFrame, schema: StructType) -> DataFrame:
     return records.select(F.from_json("body", schema).alias("item"), F.col("fetched_at").alias("measured_at")).select(
         "item.*", "measured_at"
     )
-
-
-def stream_of(records: DataFrame, source: str, stream: str) -> DataFrame:
-    return records.where((F.col("source") == source) & (F.col("stream") == stream))
 
 
 def build_source_silver(spark: SparkSession, lake: LakeSettings, gate: Gate) -> int:

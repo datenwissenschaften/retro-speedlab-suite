@@ -11,7 +11,7 @@ from retrospeedlab.lake.sources.settings import Sources
 from retrospeedlab.lake.sources.streamelements import streamelements_numbers
 from retrospeedlab.lake.sources.tempo import tempo_days, tempo_lab_costs, tempo_numbers
 from retrospeedlab.lake.sources.twitch import twitch_numbers
-from retrospeedlab.lake.sources.umami import GAMES_WEBSITE, ITCH_WEBSITE, umami_numbers
+from retrospeedlab.lake.sources.umami import GAMES_WEBSITE, ITCH_WEBSITE, umami_days, umami_numbers
 from retrospeedlab.lake.sources.uptime import uptime_numbers
 from retrospeedlab.lake.sources.youtube import youtube_days, youtube_numbers
 
@@ -33,6 +33,7 @@ def each_run_sources(sources: Sources) -> list[Source]:
         SnapshotSource("umami", NUMBERS, lambda now: umami_numbers(sources.umami, now)),
         SnapshotSource("umami", PLAYS, lambda now: umami_plays(sources.umami, GAMES_WEBSITE, now)),
         SnapshotSource("umami", DROPOFF, lambda now: umami_dropoff(sources.umami, now)),
+        SnapshotSource("umami", DAILY, lambda now: umami_days(sources.umami, now)),
         SnapshotSource("itch", NUMBERS, lambda now: itch_numbers(sources.umami, now)),
         SnapshotSource("itch", PLAYS, lambda now: umami_plays(sources.umami, ITCH_WEBSITE, now)),
         SnapshotSource("itch", DAILY, lambda now: itch_days(sources.umami, now)),

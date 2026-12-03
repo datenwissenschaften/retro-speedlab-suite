@@ -38,6 +38,7 @@ from .config import (
     BUGSINK_ALERTS_DSN,
     BUGSINK_API_BASE,
     BUGSINK_API_TOKEN,
+    CONSOLE_API_KEY,
     DECISIONS,
     DISCORD,
     DISCORD_LOGIN,
@@ -69,6 +70,7 @@ from .hosts.router import router as hosts_router
 from .kofi.router import kofi_router, thanks_router
 from .kuma.router import kuma_router
 from .lab_runs.router import router as lab_runs_router
+from .lakehouse.daily_router import daily_numbers_router
 from .lakehouse.outbox import prune_events_regularly
 from .lakehouse.router import router as lakehouse_router
 from .live.router import commentary, overlay, perks, questions, store
@@ -322,6 +324,10 @@ if ORACLE_FEED_KEY is None:
     logger.info("The Oracle on stream is off: set ORACLE_FEED_KEY")
 else:
     app.include_router(oracle_router(OracleFeed(SHOWN_ANSWERS), ORACLE_FEED_KEY))
+if CONSOLE_API_KEY is None:
+    logger.info("Yesterday's numbers for the owner's console are off: set CONSOLE_API_KEY")
+else:
+    app.include_router(daily_numbers_router(CONSOLE_API_KEY))
 if KUMA_WEBHOOK_TOKEN is None:
     logger.info("Uptime Kuma alerts are off: set KUMA_WEBHOOK_TOKEN")
 else:
