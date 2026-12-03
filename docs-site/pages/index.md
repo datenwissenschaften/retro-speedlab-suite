@@ -51,7 +51,7 @@ An AI builds its own 8-bit games and speedruns them live. Humans race it on the 
 
 </div>
 
-## The CEO's only interface is Discord
+## One Discord server runs it
 
 Every part of RetroSpeedLab is run by agents. A game studio of agents writes the games, a search hunts for records, a lab agent studies stuck runs, maintainers keep the code healthy and marketing agents draft posts that learn from engagement.
 

@@ -43,7 +43,7 @@ RetroSpeedLab runs on self-hosted open source on two own servers: a web server a
 - [Uptime Kuma](https://uptime.kuma.pet/): Uptime monitors for every service
 - [Vaultwarden](https://github.com/dani-garcia/vaultwarden): Every secret, self-hosted
 - [restic](https://restic.net/): Encrypted nightly backups, restore-tested monthly
-- [discord.py](https://discordpy.readthedocs.io/): The CEO’s cards, alerts and threads
+- [discord.py](https://discordpy.readthedocs.io/): The studio's cards, alerts and threads
 
 ### Grow
 

@@ -93,7 +93,7 @@ const runLink = computed(() =>
           </h2>
           <p class="mt-5 leading-relaxed text-text-secondary">
             Agents design the games, hunt for the fastest run, fix their own bugs and promote the results. What they
-            publish passes automated checks and a critic, A/B tests keep what works, and the CEO keeps one Pause button
+            publish passes automated checks and a critic, A/B tests keep what works, and one Pause button holds it all
             in Discord.
           </p>
           <RouterLink
@@ -177,7 +177,7 @@ const runLink = computed(() =>
     </template>
 
     <NextPage
-      text="The agents, the CEO's Discord and what the studio delivers."
+      text="The agents, the Discord control room and what the studio delivers."
       title="How it works"
       to="/how-it-works"
     />

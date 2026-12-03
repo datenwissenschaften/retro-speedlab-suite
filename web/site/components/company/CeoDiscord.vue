@@ -6,7 +6,7 @@ import { CEO_DESK } from '@/company/company'
 <template>
   <section aria-labelledby="ceo-title" class="panel grid gap-6 p-6 md:grid-cols-2 md:p-8">
     <div>
-      <p class="eyebrow">The CEO</p>
+      <p class="eyebrow">The control room</p>
       <h2 id="ceo-title" class="display-type mt-2 text-2xl tracking-wide text-text-primary md:text-3xl">
         One interface: Discord
       </h2>

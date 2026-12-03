@@ -102,7 +102,7 @@ export const OFFERS: Offer[] = [
       'Nightly encrypted backups, restore-tested every month',
       'Uptime and error alerts in Discord',
       'Secrets in a self-hosted vault',
-      'Risky server actions only after the CEO signs them off',
+      'Risky server actions only after a person signs them off',
     ],
   },
 ]
