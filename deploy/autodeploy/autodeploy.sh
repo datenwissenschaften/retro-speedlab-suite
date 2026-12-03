@@ -22,7 +22,7 @@ declare -rA FOLDERS=(
     [retro-speedlab-stream]="${VITE} web/stream deploy/stream"
     [retro-speedlab-docs]="${DOCS} docs-site deploy/docs"
     [retro-speedlab-games]="${GAMES} src/retrospeedlab/arcade deploy/site"
-    [retro-speedlab-lakehouse]="${SEARCH} src/retrospeedlab/lake deploy/lake"
+    [retro-speedlab-lakehouse]="${SEARCH} src/retrospeedlab/lake deploy/lake docs-site/pages"
     [retro-speedlab-maintainer]="${PYTHON} src/retrospeedlab/maintainer deploy/maintainer"
     [retro-speedlab-ask]="${PYTHON} ${VITE} src/retrospeedlab/ask src/retrospeedlab/lake/ask/transport.py web/ask deploy/ask"
 )

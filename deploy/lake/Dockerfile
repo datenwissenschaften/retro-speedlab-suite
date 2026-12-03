@@ -18,3 +18,5 @@ COPY . /lakehouse/
 RUN uv pip install --no-deps --no-index --find-links "${WHEELHOUSE}/" --editable .
 RUN useradd --uid 10002 --create-home lakehouse
 USER lakehouse
+# The ask export indexes the docs with DuckDB's full-text search; installed at build, the nightly job downloads nothing.
+RUN python -c "import duckdb; duckdb.install_extension('fts')"

@@ -2,9 +2,11 @@ from agentic_data_analyst import Domain
 
 DOMAIN = Domain(
     about=(
-        "RetroSpeedLab's public data: an AI speedruns RetroSpeedLab24, its own collection of original 8-bit games, "
-        "live on Twitch, and humans race it on the website's highscore boards"
+        "RetroSpeedLab, a game studio run by AI agents: an AI speedruns RetroSpeedLab24, its own collection of "
+        "original 8-bit games, live on Twitch, humans race it on the website's highscore boards, and the docs explain "
+        "how the games, the speedrun search, the lab, the data platform and the operations work"
     ),
+    mode="data_and_docs",
     sql_rules=(
         "- Lower seconds and frames are better; frames / 60 = seconds.\n"
         "- Join on the game slug (games.slug = runs.game) and name games by their title, not their slug.\n"

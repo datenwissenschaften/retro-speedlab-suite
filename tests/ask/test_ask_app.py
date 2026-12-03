@@ -1,12 +1,13 @@
 import asyncio
 import json
-from datetime import date
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import duckdb
 import httpx2
 import pytest
+from agentic_data_analyst import Page, index_docs
 from fastapi.testclient import TestClient
 from pyarrow import fs
 from pytest_bdd import given, parsers, scenarios, then, when
@@ -19,7 +20,8 @@ from tests.ask.claude import MODEL, ScriptedClaude, text, tool_call
 
 scenarios("features/ask_app.feature")
 
-TODAY = date(2026, 12, 3)
+NOW = datetime(2026, 12, 3, 12, tzinfo=UTC)
+VISITOR = ("203.0.113.7", 50000)
 PAGE = "<!doctype html><title>Ask me anything | RetroSpeedLab</title>"
 SNAPSHOT_SQL = """
 CREATE TABLE games AS SELECT 'comet_courier' AS slug, 'Pip Express' AS title;
@@ -27,12 +29,17 @@ CREATE TABLE runs AS SELECT 'comet_courier' AS game, 301.5 AS record_seconds;
 COMMENT ON TABLE games IS 'RetroSpeedLab24''s games.';
 COMMENT ON TABLE runs IS 'The AI''s current speedrun of each game.';
 """
+SEARCH_PAGE = Page(
+    "https://docs.retrospeedlab.com/code/search.html",
+    "# Search\n\nThe speedrun search tries inputs from save states.\n\n## Proof\n\nEvery run replays from power-on.",
+)
 
 
 def export(path: Path) -> None:
     path.unlink(missing_ok=True)
     with duckdb.connect(str(path)) as snapshot:
         snapshot.execute(SNAPSHOT_SQL)
+    index_docs(path, [SEARCH_PAGE], "porter")
 
 
 @pytest.fixture
@@ -55,8 +62,8 @@ def claude() -> ScriptedClaude:
 
 
 def desk_for(claude: ScriptedClaude, exported: Path, state: Path) -> Desk:
-    snapshot = Snapshot(fs.LocalFileSystem(), str(exported), state / exported.name)
-    return Desk(claude.client(), MODEL, snapshot, state, lambda: TODAY)
+    snapshot = Snapshot(fs.LocalFileSystem(), str(exported), state / "snapshots")
+    return Desk(claude.client(), MODEL, snapshot, state, lambda: NOW)
 
 
 @pytest.fixture
@@ -74,7 +81,7 @@ def page(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def client(desk: Desk, page: Path) -> TestClient:
-    return TestClient(create_app(desk, page))
+    return TestClient(create_app(desk, page), client=VISITOR)
 
 
 @pytest.fixture
@@ -87,6 +94,11 @@ def analyst_queries(sql: str, reply: str) -> ScriptedClaude:
     return ScriptedClaude([tool_call("run_sql", {"sql": sql}), text(reply)])
 
 
+@given(parsers.parse('the analyst searches the docs for "{words}" and answers "{reply}"'), target_fixture="claude")
+def analyst_searches(words: str, reply: str) -> ScriptedClaude:
+    return ScriptedClaude([tool_call("search_docs", {"query": words}), text(reply)])
+
+
 @given(parsers.parse('the analyst answers "{reply}" to every question'), target_fixture="claude")
 def analyst_answers(reply: str) -> ScriptedClaude:
     return ScriptedClaude([text(reply)])
@@ -95,7 +107,7 @@ def analyst_answers(reply: str) -> ScriptedClaude:
 @given(parsers.parse("today's budget of ${spent:f} is spent"))
 def budget_spent(state: Path, spent: float) -> None:
     state.mkdir(parents=True, exist_ok=True)
-    (state / BUDGET_FILE).write_text(json.dumps({"day": TODAY.isoformat(), "spent_usd": spent}), encoding="utf-8")
+    (state / BUDGET_FILE).write_text(json.dumps({"day": NOW.date().isoformat(), "spent_usd": spent}), encoding="utf-8")
 
 
 @given("the lake has not exported a snapshot")
@@ -170,6 +182,11 @@ def shows_query(replies: list[httpx2.Response], row: str) -> None:
     [query] = reply(replies[-1])["queries"]
     assert query["sql"].startswith("SELECT g.title")
     assert [str(value) for value in query["rows"][0]] == row.split(", ")
+
+
+@then(parsers.parse('the reply cites the page "{title}" at "{url}" once'))
+def cites_page(replies: list[httpx2.Response], title: str, url: str) -> None:
+    assert reply(replies[-1])["pages"] == [{"title": title, "url": url}]
 
 
 @then(parsers.parse('the page says "{words}"'))
