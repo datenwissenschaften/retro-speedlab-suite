@@ -32,7 +32,7 @@ search = [
     "sentry-sdk==2.73.0",
 ]
 vision = ["torch==2.15.0", "stable-baselines3==2.9.2"]
-runner = ["retrospeedlab[search,vision]"]
+runner = ["retrospeedlab[search,vision]", "experimentation-toolkit==0.3.0"]
 backend = [
     "anthropic==2.8.0",
     "atproto==0.0.75",
@@ -40,6 +40,7 @@ backend = [
     "cachetools==8.0.2",
     "deltalake==1.6.6",
     "discord-py==2.7.1",
+    "experimentation-toolkit==0.3.0",
     "fastapi==0.136.3",
     "imageio-ffmpeg==0.8.1",
     "itsdangerous==2.2.0",
@@ -78,7 +79,7 @@ lake = [
     "confluent-kafka==2.16.0",
     "delta-spark==4.4.1",
     "duckdb==2.0.0",
-    "experimentation-toolkit==0.2.0",
+    "experimentation-toolkit==0.3.0",
     "psycopg[binary]==3.3.8",
     "pyarrow==26.0.0",
     "pydantic==2.14.1",

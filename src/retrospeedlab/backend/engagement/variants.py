@@ -1,6 +1,7 @@
 from collections.abc import Callable
 from datetime import datetime
 
+from experimentation_toolkit import hashed_variant, switchback_block, switchback_variant
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -8,7 +9,6 @@ from retrospeedlab.experiments import BLOCK_MINUTES, EXPERIMENTS, Experiment, Sc
 
 from ..database import engine
 from ..lakehouse.lake import EXPERIMENT_PLAN, rows
-from .assignment import block_at, block_variant, visit_variant
 from .settings import SCOPE_SWITCHES, EngagementSettings
 from .shipped import shipped
 
@@ -42,13 +42,21 @@ def assigned(settings: EngagementSettings, scope: Scope, pick: Callable[[str, Ex
 
 
 def visit_variants(settings: EngagementSettings, visit: str) -> VisitVariants:
-    variants = assigned(settings, Scope.VISIT, lambda name, experiment: visit_variant(name, experiment.variants, visit))
+    variants = assigned(
+        settings,
+        Scope.VISIT,
+        lambda name, experiment: hashed_variant(experiment=name, variants=experiment.variants, unit=visit),
+    )
     return VisitVariants(variants=variants)
 
 
 def stream_variants(settings: EngagementSettings, now: datetime) -> StreamVariants:
-    block = block_at(now, BLOCK_MINUTES)
-    variants = assigned(settings, Scope.TIME, lambda name, experiment: block_variant(name, experiment.variants, block))
+    block = switchback_block(now, minutes=BLOCK_MINUTES)
+    variants = assigned(
+        settings,
+        Scope.TIME,
+        lambda name, experiment: switchback_variant(experiment=name, variants=experiment.variants, block=block),
+    )
     return StreamVariants(variants=variants, until=block.end)
 
 

@@ -968,16 +968,16 @@ wheels = [
 
 [[package]]
 name = "experimentation-toolkit"
-version = "0.2.0"
+version = "0.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
     { name = "pydantic" },
     { name = "scipy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c0/d4/10afb0d349468b76230384e94c06f80712ab0bd8f22e52490184be077c51/experimentation_toolkit-0.2.0.tar.gz", hash = "sha256:63af25acc041d24613f988a2cb70feca397e21294a3e0f00a3ee21f786d1ab13", size = 24943, upload-time = "2026-11-16T10:41:28.46Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/11/5c/8831bf81642593aa3a32ca9c2d0d73cc1f0b6ced8849b07bad8e6faee741/experimentation_toolkit-0.3.0.tar.gz", hash = "sha256:38df29ed2026f23b413282f5d0734be16f53e6b2aee5cb31236b0311295d1b44", size = 37429, upload-time = "2026-12-03T12:21:42.32Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/86/73/d772f096ce733545f0dc09430204c4ef649103074ad4296ef0a6f8b61ca2/experimentation_toolkit-0.2.0-py3-none-any.whl", hash = "sha256:3b831471d5b69196e81cb852d544e9a6ccb0238d548b9d4c3480e05f31c8dd48", size = 30851, upload-time = "2026-11-16T10:41:26.927Z" },
+    { url = "https://files.pythonhosted.org/packages/e0/9c/93a60811b7e2a15891366aff721f58a3b44117916624da8d7ea1f2885eda/experimentation_toolkit-0.3.0-py3-none-any.whl", hash = "sha256:04e7e4d8d1e93f0cbeabc253f19a1569df8e0702542217f55fb5f443b51d1c35", size = 52954, upload-time = "2026-12-03T12:21:40.617Z" },
 ]
 
 [[package]]
@@ -3013,6 +3013,7 @@ backend = [
     { name = "cachetools" },
     { name = "deltalake" },
     { name = "discord-py" },
+    { name = "experimentation-toolkit" },
     { name = "fastapi" },
     { name = "imageio-ffmpeg" },
     { name = "itsdangerous" },
@@ -3063,6 +3064,7 @@ media = [
 runner = [
     { name = "cachetools" },
     { name = "confluent-kafka" },
+    { name = "experimentation-toolkit" },
     { name = "opencv-python" },
     { name = "opentelemetry-exporter-otlp-proto-http" },
     { name = "opentelemetry-sdk" },
@@ -3116,7 +3118,9 @@ requires-dist = [
     { name = "deltalake", marker = "extra == 'backend'", specifier = "==1.6.6" },
     { name = "discord-py", marker = "extra == 'backend'", specifier = "==2.7.1" },
     { name = "duckdb", marker = "extra == 'lake'", specifier = "==2.0.0" },
-    { name = "experimentation-toolkit", marker = "extra == 'lake'", specifier = "==0.2.0" },
+    { name = "experimentation-toolkit", marker = "extra == 'backend'", specifier = "==0.3.0" },
+    { name = "experimentation-toolkit", marker = "extra == 'lake'", specifier = "==0.3.0" },
+    { name = "experimentation-toolkit", marker = "extra == 'runner'", specifier = "==0.3.0" },
     { name = "fastapi", marker = "extra == 'ask'", specifier = "==0.136.3" },
     { name = "fastapi", marker = "extra == 'backend'", specifier = "==0.136.3" },
     { name = "faster-whisper", marker = "extra == 'media'", specifier = "==1.2.1" },

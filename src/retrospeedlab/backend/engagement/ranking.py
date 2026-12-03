@@ -1,12 +1,13 @@
 from datetime import datetime, timedelta
 from enum import StrEnum
 
+from experimentation_toolkit import in_holdout
 from pydantic import BaseModel
 
 from retrospeedlab.experiments import HOLDOUT_SHARE
 
 from ..lakehouse.lake import CONTENT_RANKING, Row, rows
-from .assignment import in_holdout, seeded
+from .assignment import seeded
 from .settings import EngagementSettings
 
 LEARNED = "learned order"
@@ -65,7 +66,7 @@ def ranking(settings: EngagementSettings, surface: str, unit: str, now: datetime
     computed_at = stale(found, settings, now)
     if computed_at is not None:
         return fixed(surface, f"the ranking of {computed_at:%Y-%m-%d %H:%M} UTC is stale")
-    if in_holdout(surface, unit, HOLDOUT_SHARE):
+    if in_holdout(surface=surface, unit=unit, share=HOLDOUT_SHARE):
         return holdout(surface, unit, [row["item"] for row in found])
     ranked = [RankedItem(item=row["item"], share=row["share"]) for row in found]
     return RankingAnswer(surface=surface, mode=Mode.ADAPTIVE, reason=LEARNED, items=ranked)

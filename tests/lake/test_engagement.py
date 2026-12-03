@@ -5,10 +5,11 @@ from typing import Any
 
 import numpy as np
 import pytest
+from experimentation_toolkit import in_holdout
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql.types import LongType, StringType, StructField, StructType, TimestampType
 
-from retrospeedlab.backend.engagement.assignment import in_holdout, period_of
+from retrospeedlab.backend.engagement.assignment import period_of
 from retrospeedlab.experiments import HOLDOUT_SHARE, Experiment, Scope
 from retrospeedlab.lake.engagement import plan
 from retrospeedlab.lake.engagement.analysis import (
@@ -462,7 +463,10 @@ def test_a_stream_holding_out_its_hours_is_judged_at_the_holdout_share_although_
 ) -> None:
     start = datetime(2026, 11, 1, tzinfo=UTC)
     hours = [start + timedelta(hours=index) for index in range(SIMULATED_HOURS)]
-    arms = [HOLDOUT if in_holdout("stream_scenes", period_of(hour), HOLDOUT_SHARE) else "adaptive" for hour in hours]
+    arms = [
+        HOLDOUT if in_holdout(surface="stream_scenes", unit=period_of(hour), share=HOLDOUT_SHARE) else "adaptive"
+        for hour in hours
+    ]
     rows = [
         row
         for index, (hour, arm) in enumerate(zip(hours, arms, strict=True))
@@ -497,7 +501,7 @@ def test_twitch_channel_turns_in_both_arms_are_judged_as_the_channel_holdout(
         (
             "twitch_channel",
             "science_proof",
-            HOLDOUT if in_holdout("twitch_channel", period_of(start), HOLDOUT_SHARE) else "adaptive",
+            HOLDOUT if in_holdout(surface="twitch_channel", unit=period_of(start), share=HOLDOUT_SHARE) else "adaptive",
             start,
             float(TURN_HOURS),
             float(index % 3),
