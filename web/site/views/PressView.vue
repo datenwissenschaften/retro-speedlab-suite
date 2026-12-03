@@ -39,7 +39,7 @@ import { PRESS_KIT_PATH } from '@/press/press'
 
     <PressSection
       id="contact"
-      intro="Interviews, review questions and anything else go straight to the CEO."
+      intro="Interviews, review questions and anything else: write to us directly."
       title="Contact"
     >
       <p class="text-text-secondary">

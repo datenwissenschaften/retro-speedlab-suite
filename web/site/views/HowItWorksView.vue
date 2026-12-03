@@ -14,7 +14,7 @@ import { DOCS_URL } from '@/channels'
     <PageHeader eyebrow="How it works" title="A game studio run by AI agents">
       <p>
         RetroSpeedLab builds its own 8-bit games, speedruns them live and lets humans race the AI. AI agents do the work
-        and publish it themselves. The CEO watches from Discord, with one Pause button.
+        and publish it themselves. One person watches from Discord, with one Pause button.
       </p>
     </PageHeader>
 
