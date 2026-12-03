@@ -15,13 +15,28 @@ The profile github.com/datenwissenschaften tells one story: **AI agents running 
 
 ## Steps
 
-1. (owner) **ops-gate:** signed, single-use approvals and a verb allowlist for an agent's root commands, with the sudoers drop-in generated from the same table and signed table updates. Next action: finish the repo in `Products/ops-gate` (tests, README with the RetroSpeedLab table, CI, PyPI release), then the suite installs the package on its servers (`deploy/ops/setup.sh`) and the backend signs with `ops_gate.approval`; `maintainer/gate.py` and `maintainer/updater.py` go.
-2. (owner) **Plan runner in kanso:** `kanso run` works `docs/*-implementation-plan.md` step by step through pull requests (`maintainer/plans.py` without the suite's constants). Then the maintainer uses it and its copy goes.
+1. (owner) **ops-gate on the servers:** the suite depends on `ops-gate==0.1.0`, the backend signs with `ops_gate.approval`, and `maintainer/gate.py` and `maintainer/updater.py` are gone. Next action: merge the `deploy/ops/` changes, then run `deploy/ops/setup.sh` once (it needs Python 3.12 with `venv` on both servers). It installs ops-gate from PyPI into `/opt/ops-gate`, forces `ops-gate serve`, renames `backend.pub` to `approver.pub`, writes `/etc/ops-gate/approvals-url` and runs `ops-gate update` from `ops-updater.service`. Then check that the maintainer's `disk` tool answers on main and home-lab.
+2. (owner) **kanso-runner in the maintainer:** `maintainer/plans.py` picks steps with `kanso-runner==0.1.0` and its own parsing is gone. Next action: merge the change, then check that the next plan pull request still names its plan and step.
 3. (owner) **Maintainer harness:** the Discord inbox, Claude and Codex cross-review, CI-gated merges, usage-limit pauses and the owner paths as one package and Claude Code plugin, with the RetroSpeedLab setup as its example. Then the suite's maintainer runs on it.
 4. (owner) **Agentic A/B in experimentation-toolkit:** switchback assignment, the portfolio and power planner, SRM-gated judging, Thompson allocation and the deploy-impact test, then the agent layer of decision 4. Then the suite pins the release and deletes its copies.
 5. (owner) **agentic-data-analyst in the suite:** players and viewers ask the lake on docs.retrospeedlab.com; the analyst reads the gold tables the backend already serves.
 6. (owner) **Profile:** pin the six repos, archive `spark-asammdf`, rewrite the org profile README around the lead story, and make every pinned README concise with the business value first.
 7. (owner) **Knotbase** (once it is open source): the chat on www.retrospeedlab.com and docs.retrospeedlab.com, grounded in both sites. It lives in its own `knotbase-io` organisation, so it is not a profile pin. Before it goes public, remove the chat export in its repository root.
+
+## Launch schedule
+
+The maintainer's `launch` command drafts one launch article per repository, Mondays and Thursdays at 08:00, in this order (`LAUNCHES` in `maintainer/articles/launches.py`). A launch goes out at the first run on or after its date once GitHub serves its README publicly; until then it waits and the next public launch due takes the run. The critic and the usual publishing to the blog, LinkedIn and dev.to follow.
+
+| Repository              | URL                                                            | Earliest   |
+| ----------------------- | -------------------------------------------------------------- | ---------- |
+| ops-gate                | https://github.com/datenwissenschaften/ops-gate                | 2026-12-07 |
+| kanso-runner            | https://github.com/datenwissenschaften/kanso/tree/HEAD/runner  | 2026-12-10 |
+| knotbase                | https://github.com/datenwissenschaften/knotbase                | 2026-12-14 |
+| repo-steward            | https://github.com/datenwissenschaften/repo-steward            | 2026-12-17 |
+| experimentation-toolkit | https://github.com/datenwissenschaften/experimentation-toolkit | 2026-12-21 |
+| agentic-data-analyst    | https://github.com/datenwissenschaften/agentic-data-analyst    | 2026-12-24 |
+
+The dates assume the change merges before Monday 7 December 2026; if it merges later, move them to start on the Monday after the merge.
 
 ## Open
 
