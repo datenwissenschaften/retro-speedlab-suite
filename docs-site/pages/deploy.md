@@ -24,6 +24,7 @@ A rented OBS host broadcasts the stream view to Twitch.
 | `docs/`       | These docs, built with Zensical and served by nginx; rebuilt hourly for fresh numbers                                                   | Web    |
 | `site/`       | The games site, built by `retrospeedlab.arcade.site` and served by nginx                                                                | Web    |
 | `maintainer/` | repo-steward with its sandbox users; `inbox` and the article board run always, `run`, `article` and `launch` from cron                  | GPU    |
+| `ask/`        | Ask me anything: `uvicorn retrospeedlab.ask.main:app` serves the page and the analyst on `/api`                                         | Web    |
 | `lake/`       | The lakehouse processes (`stream`, `relay`, `chat`, `airflow`), Kafka, Grafana, Tempo, the object store and the host metrics collectors | Both   |
 
 The nginx apps send a Content Security Policy, a referrer policy and `nosniff` with every response.
@@ -32,16 +33,17 @@ The nginx apps send a Content Security Policy, a referrer policy and `nosniff` w
 
 `deploy/autodeploy/` runs every five minutes on the GPU server. It fetches `main` into one mirror of this repository and deploys each app **one at a time**, only when the app's folders changed since its last deploy and only after the commit's CI run passed. The shared Python is `pyproject.toml`, `uv.lock` and the modules directly in `src/retrospeedlab/`.
 
-| App         | Deploys when these change                                                             | Server |
-| ----------- | ------------------------------------------------------------------------------------- | ------ |
-| Runner      | The shared Python, engine, games, search, runner, `deploy/runner/`                    | GPU    |
-| Backend     | The shared Python, engine, games, backend, `deploy/backend/`                          | Web    |
-| Website     | `web/` with `site/` and `shared/`, `deploy/www/`                                      | Web    |
-| Stream view | `web/` with `stream/` and `shared/`, `deploy/stream/`                                 | Web    |
-| Docs        | The shared Python, engine, docs code, `collection.yaml`, `docs-site/`, `deploy/docs/` | Web    |
-| Games site  | The shared Python, engine, games, arcade, `deploy/site/`                              | Web    |
-| Lakehouse   | The shared Python, engine, games, search, lake, `deploy/lake/`                        | GPU    |
-| Maintainer  | The shared Python, `src/retrospeedlab/articles/`, `deploy/maintainer/`                | GPU    |
+| App             | Deploys when these change                                                                         | Server |
+| --------------- | ------------------------------------------------------------------------------------------------- | ------ |
+| Runner          | The shared Python, engine, games, search, runner, `deploy/runner/`                                | GPU    |
+| Backend         | The shared Python, engine, games, backend, `deploy/backend/`                                      | Web    |
+| Website         | `web/` with `site/` and `shared/`, `deploy/www/`                                                  | Web    |
+| Stream view     | `web/` with `stream/` and `shared/`, `deploy/stream/`                                             | Web    |
+| Docs            | The shared Python, engine, docs code, `collection.yaml`, `docs-site/`, `deploy/docs/`             | Web    |
+| Games site      | The shared Python, engine, games, arcade, `deploy/site/`                                          | Web    |
+| Lakehouse       | The shared Python, engine, games, search, lake, `deploy/lake/`                                    | GPU    |
+| Maintainer      | The shared Python, `src/retrospeedlab/articles/`, `deploy/maintainer/`                            | GPU    |
+| Ask me anything | The shared Python, `web/` with `ask/` and `shared/`, ask, the lake's ask transport, `deploy/ask/` | Web    |
 
 The web server's apps and the maintainer build the pushed commit with the Dockerfile in their `deploy/` folder; the runner and the lakehouse build through their `deploy.sh`. On top:
 
@@ -70,6 +72,8 @@ Every secret lives in the self-hosted Vaultwarden, in the organisation **RetroSp
 | `DISCORD_OWNER_ID`                                                                                                                                                                                                                                                                                                                                                                                                   | Backend, maintainer                                     |
 | `UMAMI_PASSWORD`, `AIRFLOW__API_AUTH__JWT_SECRET`, `YOUTUBE_REFRESH_TOKEN`                                                                                                                                                                                                                                                                                                                                           | Lakehouse                                               |
 | `GARAGE_RPC_SECRET`                                                                                                                                                                                                                                                                                                                                                                                                  | Object store                                            |
+| `ASK_ANTHROPIC_API_KEY`                                                                                                                                                                                                                                                                                                                                                                                              | Ask me anything                                         |
+| `ASK_DISCORD_KEY`                                                                                                                                                                                                                                                                                                                                                                                                    | Backend, Ask me anything                                |
 
 ## Setup scripts
 
@@ -94,7 +98,7 @@ The setup scripts run once from a workstation. They read server names, folders a
 | `lake/dokku/lan-setup.sh`                     | `UMAMI_URL`, `BUGSINK_URL`, `UPTIME_URL`, `VAULT_HOST`, `DISCORD_GUILD_ID`, `LAN_DNS_SERVER` and the server names |
 | `certs/setup.sh`                              | `MAIN_SERVER`, `OWNER_EMAIL`                                                                                      |
 
-The backend's start command needs `TRUSTED_PROXY_IPS`; the host metrics collector needs `HOST_NAME`, `GPU`, `UPLOAD_API_KEY` and `BACKEND_URL`.
+The backend's and Ask me anything's start commands need `TRUSTED_PROXY_IPS`, Ask me anything also `ASK_MODEL` and its own read-only `LAKE_ACCESS_KEY_ID` and `LAKE_SECRET_ACCESS_KEY`; the host metrics collector needs `HOST_NAME`, `GPU`, `UPLOAD_API_KEY` and `BACKEND_URL`.
 
 ## Backups
 

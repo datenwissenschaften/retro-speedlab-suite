@@ -24,9 +24,10 @@ declare -rA FOLDERS=(
     [retro-speedlab-games]="${GAMES} src/retrospeedlab/arcade deploy/site"
     [retro-speedlab-lakehouse]="${SEARCH} src/retrospeedlab/lake deploy/lake"
     [retro-speedlab-maintainer]="${PYTHON} src/retrospeedlab/articles deploy/maintainer"
+    [retro-speedlab-ask]="${PYTHON} ${VITE} src/retrospeedlab/ask src/retrospeedlab/lake/ask/transport.py web/ask deploy/ask"
 )
 readonly MAIN_APPS=(retro-speedlab-backend retro-speedlab-frontend retro-speedlab-stream retro-speedlab-docs
-    retro-speedlab-games)
+    retro-speedlab-games retro-speedlab-ask)
 readonly DOCS_APP="retro-speedlab-docs"
 readonly DOCS_NUMBERS_STAMP="${HOME_DIR}/.${DOCS_APP}.numbers"
 readonly DOCS_NUMBERS_MINUTES=60

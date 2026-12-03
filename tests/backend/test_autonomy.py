@@ -37,7 +37,7 @@ def posted(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, object]]:
 
 def press(user: str, action: str) -> dict:
     app = FastAPI()
-    app.include_router(interactions_router(SETTINGS))
+    app.include_router(interactions_router(SETTINGS, None))
     interaction = {"type": 3, "member": {"user": {"id": user}}, "data": {"custom_id": f"autonomy:{action}"}}
     return clicked(TestClient(app), interaction, "1")
 

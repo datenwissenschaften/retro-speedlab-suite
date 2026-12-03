@@ -80,7 +80,7 @@ def proposes(clicks: DiscordClicks, step: str, host: str) -> Proposal:
 @when("the owner clicks the steward's Approve button")
 def owner_approves(proposal: Proposal) -> None:
     discord = FastAPI()
-    discord.include_router(interactions_router(SETTINGS))
+    discord.include_router(interactions_router(SETTINGS, None))
     custom_id = button(SURFACE, proposal_button(proposal), "Approve", PRIMARY)["custom_id"]
     clicked(TestClient(discord), interaction(APPROVER, str(custom_id)), "30")
 

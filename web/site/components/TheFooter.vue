@@ -1,8 +1,17 @@
 <script lang="ts" setup>
-import { BookOpen, Coffee, Gamepad2, Github, MessageCircle, Twitch, Youtube } from 'lucide-vue-next'
+import {
+  BookOpen,
+  Coffee,
+  Gamepad2,
+  Github,
+  MessageCircle,
+  MessageCircleQuestion,
+  Twitch,
+  Youtube,
+} from 'lucide-vue-next'
 import { RouterLink } from 'vue-router'
 import { track } from '@/tracking/analytics'
-import { DISCORD_URL, DOCS_URL, GAMES_URL, GITHUB_URL, KOFI_URL, TWITCH_URL, YOUTUBE_URL } from '@/channels'
+import { ASK_URL, DISCORD_URL, DOCS_URL, GAMES_URL, GITHUB_URL, KOFI_URL, TWITCH_URL, YOUTUBE_URL } from '@/channels'
 
 const appVersion = import.meta.env.APP_VERSION
 const legalLinkClass =
@@ -20,6 +29,12 @@ const socialLinks = [
     href: DOCS_URL,
     event: 'docs-click',
     icon: BookOpen,
+  },
+  {
+    label: 'Ask me anything',
+    href: ASK_URL,
+    event: 'ask-click',
+    icon: MessageCircleQuestion,
   },
   {
     label: 'GitHub',

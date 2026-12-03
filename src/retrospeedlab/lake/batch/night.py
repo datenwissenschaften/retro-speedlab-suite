@@ -4,6 +4,7 @@ NIGHT_JOBS = frozenset(
     {
         "api-nightly",
         "experiments",
+        "ask-export",
         "search-allocation",
         "search-bandit",
         "engagement-nightly",
