@@ -2,24 +2,33 @@ import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Any
 
 from agentic_data_analyst import network_key
-from fastapi import FastAPI, HTTPException, Request, status
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, Response, status
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from loguru import logger
 from pydantic import BaseModel, ConfigDict
 
+from retrospeedlab.addresses import DOCS_URL, WWW_URL
 from retrospeedlab.ask.desk import Desk
+from retrospeedlab.ask.feed import StreamFeed
+from retrospeedlab.ask.proof import ProofOfWork
 from retrospeedlab.ask.reply import ReplyShown, shown
 
 # The lake exports at night; an hourly look picks the new snapshot up within the hour.
 REFRESH_SECONDS = 3600
+# The Oracle overlay on the website and the docs loads its script from here and asks across origins.
+EMBEDDING_ORIGINS = [WWW_URL, DOCS_URL]
 
 
 class Question(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     question: str
+    # The visitor's ALTCHA solution, base64 as the widget hands it over.
+    altcha: str
 
 
 async def refresh(desk: Desk) -> None:
@@ -37,7 +46,7 @@ async def keep_fresh(desk: Desk) -> None:
             logger.warning(f"Ask me anything: the snapshot stays as it was: {error!r}")
 
 
-def create_app(desk: Desk, page: Path) -> FastAPI:
+def create_app(desk: Desk, proof: ProofOfWork, feed: StreamFeed, page: Path) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         refresher = asyncio.create_task(keep_fresh(desk))
@@ -45,19 +54,31 @@ def create_app(desk: Desk, page: Path) -> FastAPI:
         refresher.cancel()
 
     app = FastAPI(title="Ask me anything", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(
+        CORSMiddleware, allow_origins=EMBEDDING_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["Content-Type"]
+    )
 
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    async def ask(question: Question, request: Request) -> ReplyShown:
+    async def challenge(response: Response) -> dict[str, Any]:
+        response.headers["Cache-Control"] = "no-store"
+        return proof.challenge()
+
+    async def ask(question: Question, request: Request, background: BackgroundTasks) -> ReplyShown:
         if request.client is None:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="The visitor's address is unknown")
+        refusal = proof.refusal(question.altcha)
+        if refusal is not None:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=refusal)
         address = request.client.host
         reply = await desk.guarded.ask(question.question, desk.visitors, address, network_key(address))
         logger.info(f"Ask me anything: a question was {reply.outcome}")
+        background.add_task(feed.tell, question.question, reply)
         return shown(reply)
 
     app.add_api_route("/health", health, methods=["GET"])
+    app.add_api_route("/api/challenge", challenge, methods=["GET"])
     app.add_api_route("/api/ask", ask, methods=["POST"])
     app.mount("/", StaticFiles(directory=page, html=True), name="page")
     return app

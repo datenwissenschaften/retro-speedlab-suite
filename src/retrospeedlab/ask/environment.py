@@ -6,6 +6,8 @@ NAMES = {
     "model": "ASK_MODEL",
     "lake_access_key": "LAKE_ACCESS_KEY_ID",
     "lake_secret_key": "LAKE_SECRET_ACCESS_KEY",
+    "altcha_key": "ASK_ALTCHA_KEY",
+    "feed_key": "ORACLE_FEED_KEY",
 }
 
 
@@ -16,6 +18,10 @@ class AskEnvironment:
     model: str
     lake_access_key: str
     lake_secret_key: str
+    # Signs the proof-of-work challenges.
+    altcha_key: str
+    # Shared with the backend, which shows the Oracle's answers on stream.
+    feed_key: str
 
 
 def ask_environment(environment: Mapping[str, str]) -> AskEnvironment:
