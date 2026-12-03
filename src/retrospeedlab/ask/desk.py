@@ -10,7 +10,6 @@ from retrospeedlab.ask.costs import (
     CACHE_SECONDS,
     CACHE_SIZE,
     DAILY_BUDGET_USD,
-    DISCORD_RATE,
     EFFORT,
     LIMITS,
     VISITOR_RATE,
@@ -22,7 +21,7 @@ BUDGET_FILE = "budget.json"
 
 
 class Desk:
-    """Everything a question needs: the snapshot, the guarded analyst and one rate limit per front end."""
+    """Everything a question needs: the snapshot, the guarded analyst and the visitors' rate limit."""
 
     def __init__(
         self, client: anthropic.AsyncAnthropic, model: str, snapshot: Snapshot, state: Path, today: Callable[[], date]
@@ -34,7 +33,6 @@ class Desk:
         budget = DailyBudget(state / BUDGET_FILE, DAILY_BUDGET_USD, ANSWER_BUDGET_USD, today)
         self.guarded = GuardedAnalyst(self.analyst(), budget, AnswerCache(CACHE_SIZE, CACHE_SECONDS))
         self.visitors = RateLimit(VISITOR_RATE)
-        self.discord = RateLimit(DISCORD_RATE)
 
     def analyst(self) -> Analyst:
         return Analyst(self.client, connect(self.snapshot.path), self.models, LIMITS, DOMAIN)

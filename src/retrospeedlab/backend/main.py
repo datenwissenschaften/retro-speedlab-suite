@@ -23,7 +23,6 @@ from .alerts.watch import AlertWatch, watch_alerts
 from .articles.metrics import measure_articles
 from .articles.publisher import publish_articles
 from .articles.router import articles_router
-from .ask.command import register as register_ask
 from .autonomy.router import router as autonomy_router
 from .autonomy.switch import set_up_switch
 from .badges.herald import watch_badges
@@ -33,7 +32,6 @@ from .commentary.commentator import Commentator
 from .config import (
     APP_VERSION,
     ARTICLE_KEYS,
-    ASK_DISCORD_KEY,
     BADGES,
     BUGSINK_ALERTS_DSN,
     BUGSINK_API_BASE,
@@ -225,8 +223,6 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     Base.metadata.create_all(engine)
     if PROMOTED is not None:
         await set_up_switch(PROMOTED.token, PROMOTED.settings.channel)
-        if ASK_DISCORD_KEY is not None:
-            await register_ask(PROMOTED.token)
     observers = _observers()
     runs = [watch(store, observers)] if observers else []
     runs += _redemption_runs()
@@ -318,10 +314,8 @@ if KUMA_WEBHOOK_TOKEN is None:
     logger.info("Uptime Kuma alerts are off: set KUMA_WEBHOOK_TOKEN")
 else:
     app.include_router(kuma_router(KUMA_WEBHOOK_TOKEN, bugsink_alerts))
-if ASK_DISCORD_KEY is None:
-    logger.info("/ask on Discord is off: set ASK_DISCORD_KEY")
 if PROMOTED is not None:
-    app.include_router(interactions_router(PROMOTED.settings, ASK_DISCORD_KEY))
+    app.include_router(interactions_router(PROMOTED.settings))
 if DISCORD_LOGIN is None:
     logger.info("Saving highscores is off: set DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET")
 else:

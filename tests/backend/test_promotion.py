@@ -307,7 +307,7 @@ def clicked(client: TestClient, interaction: dict, timestamp: str) -> dict:
 
 def test_discord_interactions_are_signed_and_refuse_unknown_buttons() -> None:
     app = FastAPI()
-    app.include_router(interactions_router(SETTINGS, None))
+    app.include_router(interactions_router(SETTINGS))
     client = TestClient(app)
     unknown = json.dumps({"type": 3, "member": {"user": {"id": APPROVER}}, "data": {"custom_id": "promotion:x:1"}})
 

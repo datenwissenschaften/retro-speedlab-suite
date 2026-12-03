@@ -20,7 +20,6 @@ from tests.ask.claude import MODEL, ScriptedClaude, text, tool_call
 scenarios("features/ask_app.feature")
 
 TODAY = date(2026, 12, 3)
-DISCORD_KEY = "backend-key"
 PAGE = "<!doctype html><title>Ask me anything | RetroSpeedLab</title>"
 SNAPSHOT_SQL = """
 CREATE TABLE games AS SELECT 'comet_courier' AS slug, 'Pip Express' AS title;
@@ -75,7 +74,7 @@ def page(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def client(desk: Desk, page: Path) -> TestClient:
-    return TestClient(create_app(desk, DISCORD_KEY, page))
+    return TestClient(create_app(desk, page))
 
 
 @pytest.fixture
@@ -108,14 +107,6 @@ def ask(client: TestClient, question: str) -> httpx2.Response:
     return client.post("/api/ask", json={"question": question})
 
 
-def ask_for(client: TestClient, user: str, question: str) -> httpx2.Response:
-    return client.post(
-        "/api/discord",
-        json={"question": question, "user": user},
-        headers={"Authorization": f"Bearer {DISCORD_KEY}"},
-    )
-
-
 @given(parsers.parse('a visitor asked "{question}" on the page'))
 @when(parsers.parse('a visitor asks "{question}" on the page'))
 def visitor_asks(client: TestClient, replies: list[httpx2.Response], question: str) -> None:
@@ -135,22 +126,6 @@ def visitor_asks_many(client: TestClient, replies: list[httpx2.Response], count:
 @when("a visitor opens the page", target_fixture="opened")
 def opens_page(client: TestClient) -> httpx2.Response:
     return client.get("/")
-
-
-@when(parsers.parse('someone asks for the Discord user "{user}" without the backend\'s key'))
-def asks_without_key(client: TestClient, replies: list[httpx2.Response], user: str) -> None:
-    replies.append(
-        client.post(
-            "/api/discord",
-            json={"question": "How many games?", "user": user},
-            headers={"Authorization": "Bearer guess"},
-        )
-    )
-
-
-@when(parsers.parse('the Discord user "{user}" asks {count:d} different questions'))
-def discord_user_asks(client: TestClient, replies: list[httpx2.Response], user: str, count: int) -> None:
-    replies.extend(ask_for(client, user, f"How many runs were there in month {number}?") for number in range(count))
 
 
 @when("the lake exports a new snapshot")
@@ -208,16 +183,6 @@ def try_again(replies: list[httpx2.Response]) -> None:
     last = reply(replies[-1])
     assert last["outcome"] == "rate_limited"
     assert "try again in" in last["text"]
-
-
-@then(parsers.parse('the Discord user "{user}" still gets an answer'))
-def other_user_answered(client: TestClient, user: str) -> None:
-    assert reply(ask_for(client, user, "How many games are there?"))["outcome"] == "answered"
-
-
-@then("they are turned away")
-def turned_away(replies: list[httpx2.Response]) -> None:
-    assert replies[-1].status_code == 401
 
 
 @then("the model was not called")

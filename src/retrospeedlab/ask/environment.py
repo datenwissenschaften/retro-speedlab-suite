@@ -6,7 +6,6 @@ NAMES = {
     "model": "ASK_MODEL",
     "lake_access_key": "LAKE_ACCESS_KEY_ID",
     "lake_secret_key": "LAKE_SECRET_ACCESS_KEY",
-    "discord_key": "ASK_DISCORD_KEY",
 }
 
 
@@ -17,8 +16,6 @@ class AskEnvironment:
     model: str
     lake_access_key: str
     lake_secret_key: str
-    # Shared with the backend, which asks on behalf of Discord users.
-    discord_key: str
 
 
 def ask_environment(environment: Mapping[str, str]) -> AskEnvironment:

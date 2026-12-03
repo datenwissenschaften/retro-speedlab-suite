@@ -25,4 +25,4 @@ def app() -> FastAPI:
     store = object_store(environment.lake_access_key, environment.lake_secret_key)
     snapshot = Snapshot(store, SNAPSHOT_OBJECT, STATE / ASK_SNAPSHOT)
     client = anthropic.AsyncAnthropic(api_key=environment.anthropic_key)
-    return create_app(Desk(client, environment.model, snapshot, STATE, utc_today), environment.discord_key, PAGE)
+    return create_app(Desk(client, environment.model, snapshot, STATE, utc_today), PAGE)

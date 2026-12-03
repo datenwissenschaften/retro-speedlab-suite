@@ -8,7 +8,6 @@ MAX_QUERIES = 3
 ANSWER_BUDGET_USD = 0.05
 DAILY_BUDGET_USD = 2.00
 VISITOR_RATE = "5/hour"
-DISCORD_RATE = "5/hour"
 CACHE_SIZE = 500
 # Answers change only with a new snapshot, which clears the cache; the expiry bounds the memory of rare questions.
 CACHE_SECONDS = 24 * 3600

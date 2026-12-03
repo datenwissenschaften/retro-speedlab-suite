@@ -1,12 +1,10 @@
 import asyncio
-import secrets
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated
 
-from agentic_data_analyst import RateLimit, Reply
-from fastapi import FastAPI, Header, HTTPException, Request, status
+from agentic_data_analyst import Reply
+from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.staticfiles import StaticFiles
 from loguru import logger
 from pydantic import BaseModel, ConfigDict
@@ -15,17 +13,12 @@ from retrospeedlab.ask.desk import Desk
 
 # The lake exports at night; an hourly look picks the new snapshot up within the hour.
 REFRESH_SECONDS = 3600
-BEARER = "Bearer "
 
 
 class Question(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     question: str
-
-
-class DiscordQuestion(Question):
-    user: str
 
 
 class QueryShown(BaseModel):
@@ -70,7 +63,7 @@ async def keep_fresh(desk: Desk) -> None:
             logger.warning(f"Ask me anything: the snapshot stays as it was: {error!r}")
 
 
-def create_app(desk: Desk, discord_key: str, page: Path) -> FastAPI:
+def create_app(desk: Desk, page: Path) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         refresher = asyncio.create_task(keep_fresh(desk))
@@ -79,26 +72,17 @@ def create_app(desk: Desk, discord_key: str, page: Path) -> FastAPI:
 
     app = FastAPI(title="Ask me anything", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
-    async def asked(question: str, rate: RateLimit, front: str, asker: str) -> ReplyShown:
-        reply = await desk.guarded.ask(question, rate, f"{front}:{asker}")
-        logger.info(f"Ask me anything: a {front} question was {reply.outcome}")
-        return shown(reply)
-
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
     async def ask(question: Question, request: Request) -> ReplyShown:
         if request.client is None:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="The visitor's address is unknown")
-        return await asked(question.question, desk.visitors, "web", request.client.host)
-
-    async def discord(question: DiscordQuestion, authorization: Annotated[str, Header()]) -> ReplyShown:
-        if not secrets.compare_digest(authorization, f"{BEARER}{discord_key}"):
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Only the backend asks for Discord")
-        return await asked(question.question, desk.discord, "discord", question.user)
+        reply = await desk.guarded.ask(question.question, desk.visitors, request.client.host)
+        logger.info(f"Ask me anything: a question was {reply.outcome}")
+        return shown(reply)
 
     app.add_api_route("/health", health, methods=["GET"])
     app.add_api_route("/api/ask", ask, methods=["POST"])
-    app.add_api_route("/api/discord", discord, methods=["POST"])
     app.mount("/", StaticFiles(directory=page, html=True), name="page")
     return app

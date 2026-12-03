@@ -1,5 +1,5 @@
 Feature: Ask me anything
-  As a RetroSpeedLab visitor or Discord member
+  As a RetroSpeedLab visitor
   I want to ask about RetroSpeedLab's public data in plain language
   So that I get answers with the SQL behind them, while the owner's costs stay capped
 
@@ -31,18 +31,6 @@ Feature: Ask me anything
     Given the analyst answers "One game." to every question
     When a visitor asks 6 different questions on the page
     Then the last reply asks to try again in some minutes
-
-  Scenario: Only the backend may ask for Discord users
-    Given the analyst answers "One game." to every question
-    When someone asks for the Discord user "42" without the backend's key
-    Then they are turned away
-    And the model was not called
-
-  Scenario: Each Discord user has a rate limit of their own
-    Given the analyst answers "One game." to every question
-    When the Discord user "42" asks 6 different questions
-    Then the last reply asks to try again in some minutes
-    And the Discord user "43" still gets an answer
 
   Scenario: At the daily budget the analyst says politely that today's questions are used up
     Given the analyst answers "One game." to every question
