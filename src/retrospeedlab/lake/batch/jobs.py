@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from loguru import logger
 from pyspark.sql import SparkSession
 
+from retrospeedlab.lake.ask.job import export_ask
 from retrospeedlab.lake.bandit.allocation import build_allocation
 from retrospeedlab.lake.bandit.holdout import build_bandit_comparison
 from retrospeedlab.lake.batch.api import ingest_api_hourly, ingest_api_nightly
@@ -133,6 +134,7 @@ JOBS: dict[str, Job] = {
     "engagement-hourly": engagement_hourly,
     "engagement-nightly": engagement_nightly,
     "experiments-export": experiments_export,
+    "ask-export": export_ask,
     "platform": platform,
     "maintenance": maintenance,
     "mine-records": mine_records,
