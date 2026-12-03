@@ -27,8 +27,8 @@ const base = {
   resolve: { alias: { '@': directory('./site'), '@shared': directory('./shared') } },
 }
 
-// The Oracle is one custom element, <rsl-oracle>, that the ask app serves as /oracle.js to its own page, the
-// website and the docs. Its components keep their styles in its shadow root; the cabinet and ALTCHA load on opening.
+// The Oracle is one custom element, <rsl-oracle>, that the ask app serves as /oracle.js to the website and
+// the docs. Its components keep their styles in its shadow root; the cabinet and ALTCHA load on opening.
 const oracle = {
   ...base,
   plugins: [vue({ customElement: true, template: { compilerOptions: { isCustomElement: (tag) => tag === ALTCHA } } })],

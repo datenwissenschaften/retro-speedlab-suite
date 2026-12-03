@@ -24,7 +24,7 @@ A rented OBS host broadcasts the stream view to Twitch.
 | `docs/`       | These docs, built with Zensical and served by nginx; rebuilt hourly for fresh numbers                                                   | Web    |
 | `site/`       | The games site, built by `retrospeedlab.arcade.site` and served by nginx                                                                | Web    |
 | `maintainer/` | repo-steward with its sandbox users; `inbox` with the owner's console and the article board run always, `run`, `article` and `launch` from cron; `console-setup.sh` carries `steward.retrospeedlab.com` from Main through an ssh tunnel                  | GPU    |
-| `ask/`        | Ask me anything: `uvicorn retrospeedlab.ask.main:app` serves the page and the analyst on `/api`                                         | Web    |
+| `ask/`        | Ask me anything: `uvicorn retrospeedlab.ask.main:app` serves the jar's script and the analyst on `/api`, and sends its own address to the website                                         | Web    |
 | `lake/`       | The lakehouse processes (`stream`, `relay`, `chat`, `airflow`), Kafka, Grafana, Tempo, the object store and the host metrics collectors | Both   |
 
 The nginx apps send a Content Security Policy, a referrer policy and `nosniff` with every response.

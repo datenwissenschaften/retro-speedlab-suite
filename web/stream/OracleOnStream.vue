@@ -27,7 +27,7 @@ const { typed, typing, shown } = useTypewriter(
         <OracleJar :src="JAR" :mood="typing ? 'speaking' : 'idle'" :beat="shown" />
       </div>
       <div class="oracle-on-stream-text">
-        <span class="oracle-on-stream-kicker">A visitor asks · ask.retrospeedlab.com</span>
+        <span class="oracle-on-stream-kicker">A visitor asks · retrospeedlab.com</span>
         <strong>{{ answer.question }}</strong>
         <p>{{ typed }}</p>
       </div>

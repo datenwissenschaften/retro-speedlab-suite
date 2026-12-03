@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { defineAsyncComponent, onMounted, ref, useTemplateRef } from 'vue'
+import { defineAsyncComponent, ref, useTemplateRef } from 'vue'
 import OracleJar from './OracleJar.vue'
+import { musicWanted } from './music'
 import { ASK_ORIGIN } from './origin'
 import { warp, type Direction } from './warp'
 import { warpSound } from './warpSound'
@@ -10,22 +11,19 @@ const OracleCabinet = defineAsyncComponent(() => import('./OracleCabinet.vue'))
 const JAR = `${ASK_ORIGIN}/images/branding/logo-192.png`
 const LESS_MOTION = '(prefers-reduced-motion: reduce)'
 
-const props = defineProps<{ page: boolean }>()
-
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
-const stage = useTemplateRef<HTMLDivElement>('stage')
 const launcher = useTemplateRef<HTMLButtonElement>('launcher')
 const noise = useTemplateRef<SVGFETurbulenceElement>('noise')
 const shift = useTemplateRef<SVGFEDisplacementMapElement>('shift')
-const opened = ref(props.page)
-const visible = ref(props.page)
+const opened = ref(false)
+const visible = ref(false)
 const warping = ref<Direction | null>(null)
 let audio: AudioContext | null = null
 
-async function warped(sheet: HTMLElement | null, direction: Direction, heard: boolean): Promise<void> {
+async function warped(sheet: HTMLElement | null, direction: Direction): Promise<void> {
   if (sheet === null || noise.value === null || shift.value === null) return
-  if (heard) {
-    // Browsers allow sound only after a click; opening and closing are one.
+  // The warp sounds only for visitors who turned the speaker on; opening and closing are clicks, so browsers allow it.
+  if (musicWanted(window.localStorage)) {
     audio ??= new AudioContext()
     warpSound(audio, direction)
   }
@@ -38,12 +36,12 @@ function open(): void {
   opened.value = true
   visible.value = true
   dialog.value?.showModal()
-  void warped(dialog.value, 'in', true)
+  void warped(dialog.value, 'in')
 }
 
 async function close(): Promise<void> {
   if (warping.value !== null) return
-  await warped(dialog.value, 'out', true)
+  await warped(dialog.value, 'out')
   dialog.value?.close()
 }
 
@@ -60,10 +58,6 @@ function escaped(event: Event): void {
 function backdrop(event: MouseEvent): void {
   if (event.target === dialog.value) void close()
 }
-
-onMounted(() => {
-  if (props.page) void warped(stage.value, 'in', false)
-})
 </script>
 
 <template>
@@ -87,31 +81,26 @@ onMounted(() => {
       />
     </filter>
   </svg>
-  <div v-if="page" ref="stage" class="stage">
-    <OracleCabinet :open="true" :closable="false" />
-  </div>
-  <template v-else>
-    <button
-      ref="launcher"
-      class="launcher"
-      type="button"
-      aria-label="Ask me anything"
-      aria-haspopup="dialog"
-      @click="open"
-    >
-      <OracleJar :src="JAR" mood="idle" :beat="0" />
-    </button>
-    <dialog
-      ref="dialog"
-      :class="['sheet', warping === null ? '' : `warp-${warping}`]"
-      aria-label="Ask me anything"
-      @cancel="escaped"
-      @click="backdrop"
-      @close="closed"
-    >
-      <OracleCabinet v-if="opened" :open="visible" :closable="true" @close="close" />
-    </dialog>
-  </template>
+  <button
+    ref="launcher"
+    class="launcher"
+    type="button"
+    aria-label="Ask me anything"
+    aria-haspopup="dialog"
+    @click="open"
+  >
+    <OracleJar :src="JAR" mood="idle" :beat="0" />
+  </button>
+  <dialog
+    ref="dialog"
+    :class="['sheet', warping === null ? '' : `warp-${warping}`]"
+    aria-label="Ask me anything"
+    @cancel="escaped"
+    @click="backdrop"
+    @close="closed"
+  >
+    <OracleCabinet v-if="opened" :open="visible" @close="close" />
+  </dialog>
 </template>
 
 <style src="./OracleElement.css"></style>

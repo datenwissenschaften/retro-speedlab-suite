@@ -23,7 +23,7 @@ NOW = datetime(2026, 12, 3, 12, tzinfo=UTC)
 VISITOR = ("203.0.113.7", 50000)
 ALTCHA_KEY = "altcha-test-key"
 FEED_KEY = "feed-test-key"
-PAGE = "<!doctype html><title>Ask me anything | RetroSpeedLab</title>"
+SCRIPT = "customElements.define('rsl-oracle', class extends HTMLElement {})"
 SNAPSHOT_SQL = """
 CREATE TABLE games AS SELECT 'comet_courier' AS slug, 'Pip Express' AS title;
 CREATE TABLE runs AS SELECT 'comet_courier' AS game, 301.5 AS record_seconds;
@@ -104,10 +104,10 @@ def desk(claude: ScriptedClaude, exported: Path, state: Path) -> Desk:
 
 
 @pytest.fixture
-def page(tmp_path: Path) -> Path:
-    directory = tmp_path / "page"
+def files(tmp_path: Path) -> Path:
+    directory = tmp_path / "files"
     directory.mkdir()
-    (directory / "index.html").write_text(PAGE, encoding="utf-8")
+    (directory / "oracle.js").write_text(SCRIPT, encoding="utf-8")
     return directory
 
 
@@ -117,9 +117,9 @@ def stream() -> Stream:
 
 
 @pytest.fixture
-def client(desk: Desk, page: Path, stream: Stream) -> TestClient:
+def client(desk: Desk, files: Path, stream: Stream) -> TestClient:
     feed = StreamFeed(httpx.AsyncClient(transport=httpx.MockTransport(stream.receive)), FEED_KEY)
-    return TestClient(create_app(desk, ProofOfWork(ALTCHA_KEY), feed, page), client=VISITOR)
+    return TestClient(create_app(desk, ProofOfWork(ALTCHA_KEY), feed, files), client=VISITOR)
 
 
 @pytest.fixture

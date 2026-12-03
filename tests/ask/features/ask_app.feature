@@ -18,9 +18,13 @@ Feature: Ask me anything
     Then the reply is "It searches from save states."
     And the reply cites the page "Search" at "https://docs.retrospeedlab.com/code/search.html" once
 
-  Scenario: The page is served from the same app
-    When a visitor opens the page
-    Then the page says "Ask me anything"
+  Scenario: The ask app's address sends visitors to the website, where the jar lives
+    When a visitor opens the ask app's address
+    Then they are sent to "https://www.retrospeedlab.com/"
+
+  Scenario: The website loads the jar's script from the ask app
+    When the website loads "/oracle.js" from the ask app
+    Then the script arrives
 
   Scenario: A too long question costs nothing
     Given the analyst answers "One game." to every question

@@ -79,17 +79,6 @@
   backdrop-filter: blur(2px);
 }
 
-.stage {
-  display: grid;
-  place-items: center;
-  min-height: 100dvh;
-  padding: 24px 12px;
-}
-.stage > * {
-  width: min(640px, 100%);
-  height: min(920px, calc(100dvh - 48px));
-}
-
 @keyframes page-tears {
   0% {
     background-color: transparent;

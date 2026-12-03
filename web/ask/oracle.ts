@@ -1,5 +1,5 @@
 import { defineCustomElement } from 'vue'
 import OracleElement from './OracleElement.vue'
 
-// <rsl-oracle> floats the Oracle's jar at the bottom right; <rsl-oracle page> shows the cabinet as the whole page.
+// <rsl-oracle> floats the jar at the bottom right of the website and the docs; clicking it opens the cabinet.
 customElements.define('rsl-oracle', defineCustomElement(OracleElement))

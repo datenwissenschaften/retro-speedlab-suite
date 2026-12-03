@@ -4,7 +4,6 @@ export const GITHUB_URL = 'https://github.com/datenwissenschaften/retro-speedlab
 export const DISCORD_URL = 'https://discord.gg/hUgbGhh4w'
 export const GAMES_URL = 'https://games.retrospeedlab.com'
 export const DOCS_URL = 'https://docs.retrospeedlab.com'
-export const ASK_URL = 'https://ask.retrospeedlab.com'
 export const CONTACT_EMAIL = 'martin.franke@datenwissenschaften.com'
 export const KOFI_URL = 'https://ko-fi.com/retrospeedlab'
 export const YOUTUBE_URL = 'https://www.youtube.com/@retrospeedlab'
