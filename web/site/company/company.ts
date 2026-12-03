@@ -51,7 +51,7 @@ export const AGENTS: Agent[] = [
   {
     role: 'Maintainer',
     portrait: '/images/agents/agent-maintainer.webp',
-    text: 'Claude and Codex fix reported errors, review each other’s commits and merge once CI passes.',
+    text: 'Claude fixes reported errors, Codex reviews every commit, and it merges once CI passes.',
   },
   {
     role: 'Marketing',

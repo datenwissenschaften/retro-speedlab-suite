@@ -1,13 +1,13 @@
 # Maintainer
 
-The automated development team is [repo-steward](https://github.com/datenwissenschaften/repo-steward): Claude and Codex work the Bugsink issues, the owner's requests from its console and the implementation plans, review each other's commits, open pull requests and merge them once CI passes. Its README describes how a session, the review, the plans, the sandbox and the ops tools work. The suite pins it in `pyproject.toml` (`repo-steward==0.2.0`) and only holds RetroSpeedLab's setup, in `deploy/maintainer/`:
+The automated development team is [repo-steward](https://github.com/datenwissenschaften/repo-steward): Claude works the Bugsink issues, the owner's requests from its console and the implementation plans and builds every change, Codex reviews every commit, and only a commit Codex approves becomes a pull request, merged once CI passes. Its README describes how a session, the review, the plans, the sandbox and the ops tools work. The suite pins it in `pyproject.toml` (`repo-steward==0.2.1`) and only holds RetroSpeedLab's setup, in `deploy/maintainer/`:
 
 | File                   | What it holds                                                                                                                      |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `steward.yaml`         | The repository, the owner paths, the models, the lab window, the backend, the console and its colours, Bugsink and the ops verb table |
 | `brief.md`             | What RetroSpeedLab is, what to measure first, what comes next, the ratings and the product rules                                   |
 | `skills/`              | The product skills beside repo-steward's own: `platform`, `lakehouse`, `speedrun`, `music-round`, `failure-patterns` and `servers` |
-| `Dockerfile`           | repo-steward with its agent sandbox and the suite's toolchain (Java for Spark, ffmpeg, Node, Codex)                                |
+| `Dockerfile`           | repo-steward with its agent sandbox and the suite's toolchain (Java for Spark, ffmpeg, Node, Codex for the reviews)                |
 | `Procfile`, `app.json` | `repo-steward inbox` as the worker with the console, `repo-steward run` every three hours, and the [articles](articles.md)        |
 | `console-setup.sh`, `console/` | `steward.retrospeedlab.com`: the name and certificate on Main, the tunnel from the Home Lab and the unbuffered proxy |
 
