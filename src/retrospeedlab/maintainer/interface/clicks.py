@@ -2,9 +2,9 @@ from dataclasses import dataclass
 
 import httpx
 from loguru import logger
+from ops_gate.approval import APPROVAL
 
 from retrospeedlab.maintainer.discord import API_URL
-from retrospeedlab.maintainer.gate import APPROVAL
 from retrospeedlab.maintainer.proposals import Proposal
 
 ACTIONS = "/maintainer/actions"

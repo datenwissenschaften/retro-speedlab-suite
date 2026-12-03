@@ -50,7 +50,7 @@ Players rate each game in five categories on games.retrospeedlab.com. Every sess
 
 ## The ops gate
 
-The maintainer never gets a shell on a server. Each server runs the ops gate (`maintainer/gate.py`) as the only command its SSH key may run, with the fixed verbs of `deploy/ops/verbs.toml`:
+The maintainer never gets a shell on a server. Each server runs [ops-gate](https://github.com/datenwissenschaften/ops-gate) (`ops-gate serve`) as the only command its SSH key may run, with the fixed verbs of `deploy/ops/verbs.toml`:
 
 | Class          | Verbs                                                                                   | Limit      |
 | -------------- | --------------------------------------------------------------------------------------- | ---------- |
@@ -60,7 +60,7 @@ The maintainer never gets a shell on a server. Each server runs the ops gate (`m
 
 The maintainer can only **propose** an approval verb. The owner sees it as a card with Approve and Deny; on Approve the backend signs a single-use approval for exactly those words on that server, valid for 14 minutes, and the gate checks the signature and the nonce before it runs. Deny means it never runs.
 
-A new verb is one entry in `verbs.toml`, a line in `maintainer/skills/ops/SKILL.md` and tests; when it runs a program the gate does not run yet, that program also joins `gate.py`'s program allowlist. It reaches the servers only after the owner approves an "enable" card for that commit; a timer on each server installs the signed table.
+A new verb is one entry in `verbs.toml`, a line in `maintainer/skills/ops/SKILL.md` and tests; when it runs a program the gate does not run yet, that program also joins `programs` in `verbs.toml`. It reaches the servers only after the owner approves an "enable" card for that commit; a timer on each server installs the signed table.
 
 ## The sandbox
 

@@ -5,6 +5,6 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/bin/ops-updater
+ExecStart=/usr/local/bin/ops-gate update
 PrivateTmp=yes
 ProtectHome=yes

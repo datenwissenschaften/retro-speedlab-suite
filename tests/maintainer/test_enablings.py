@@ -2,8 +2,9 @@ import hashlib
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from ops_gate.table import load_table
+
 from retrospeedlab.maintainer.enablings import CHANGED, ENABLED_NOTE, ENABLING_NOTE, MISSED_NOTE, Enablings, enabling
-from retrospeedlab.maintainer.gate import load_table
 from retrospeedlab.maintainer.ops import TABLE, Ops
 from tests.maintainer.test_ops import FakeSsh
 

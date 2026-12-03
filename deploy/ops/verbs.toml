@@ -1,3 +1,7 @@
+# The verb table RetroSpeedLab's maintainer agent runs on its two Dokku servers.
+user = "maintainer-ops"
+purpose = "retro-speedlab-ops"
+programs = ["/usr/bin/df", "/usr/bin/docker", "/usr/bin/dokku", "/usr/bin/du", "/usr/bin/journalctl", "/usr/bin/sha256sum"]
 hosts = ["main", "home-lab"]
 approval_seconds = 900
 output_characters = 12000
@@ -5,6 +9,8 @@ step_seconds = 600
 
 [apps]
 list = ["/usr/bin/dokku", "apps:list"]
+header = "=====>"
+pattern = "[a-z0-9-]+"
 never = ["retro-speedlab-maintainer"]
 guarded = ["bugs", "retro-speedlab-experiments-postgres"]
 

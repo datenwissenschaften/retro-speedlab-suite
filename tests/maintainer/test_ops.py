@@ -5,9 +5,10 @@ from typing import Any
 
 import pytest
 from claude_agent_sdk import SdkMcpTool
+from ops_gate.sudoers import sudoers
+from ops_gate.table import load_table
 
 from retrospeedlab.maintainer.discord import Channel
-from retrospeedlab.maintainer.gate import load_table
 from retrospeedlab.maintainer.interface.clicks import DiscordClicks
 from retrospeedlab.maintainer.ops import NO_THREAD, PROPOSED, TABLE, Ops, propose_tool, tool_names, verb_tool
 from retrospeedlab.maintainer.proposals import Proposal, Proposals
@@ -82,6 +83,13 @@ def test_approval_verbs_have_no_tool_and_only_propose_reaches_them() -> None:
 
     assert {"mcp__ops__disk", "mcp__ops__prune_builder", "mcp__ops__propose_action"} <= set(names)
     assert not {"mcp__ops__retire", "mcp__ops__vacuum_journal", "mcp__ops__restart_guarded"} & set(names)
+
+
+def test_the_suite_table_passes_ops_gate_and_lets_maintainer_ops_run_only_fixed_programs() -> None:
+    lines = sudoers(load_table(TABLE)).splitlines()
+
+    assert "maintainer-ops ALL=(root) NOPASSWD: /usr/bin/dokku ^ps\\:restart [a-z0-9-]+$" in lines
+    assert all(line.startswith("maintainer-ops ALL=(root) NOPASSWD: /usr/bin/") for line in lines)
 
 
 def test_an_approved_step_sends_the_backend_approval_and_never_shows_it() -> None:

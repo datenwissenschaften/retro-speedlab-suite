@@ -1,10 +1,12 @@
 import asyncio
 import hashlib
+import time
 
 import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from nacl.signing import SigningKey
+from ops_gate.approval import verify_run, verify_table
 from sqlalchemy import event
 from sqlalchemy.orm import Session
 
@@ -12,12 +14,14 @@ from retrospeedlab.backend.config import OPS_SIGNING_KEY
 from retrospeedlab.backend.database import Base, engine
 from retrospeedlab.backend.main import app
 from retrospeedlab.backend.maintainer import ops
-from retrospeedlab.backend.maintainer.ops import run_message, signed_message
+from retrospeedlab.backend.maintainer.ops import PURPOSE
 from retrospeedlab.backend.promotion.router import interactions_router
 from retrospeedlab.backend.tech_stack.maintainer import read_maintainer_analytics
 from tests.backend.test_promotion import APPROVER, SETTINGS, clicked
 
 UPLOAD = {"X-API-Key": "upload-key"}
+GATE_KEY = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(OPS_SIGNING_KEY)).public_key().public_bytes_raw()
+GATE_SECONDS = 900
 RUN = {"finished_at": "2026-10-30T21:00:00Z", "pull_requests": 1, "resolved_issues": 3}
 
 client = TestClient(app)
@@ -126,11 +130,9 @@ def test_the_owners_enable_click_signs_the_merged_table_for_each_host(monkeypatc
     assert reply == "Signed that ops table for main, home-lab."
     [approval] = client.get("/maintainer/ops-approvals/main").json()
     digest = hashlib.sha256(TABLE.encode()).hexdigest()
-    message = signed_message("main", COMMIT, digest, approval["expiry"], approval["nonce"])
 
     assert (approval["commit"], approval["digest"], approval["table"]) == (COMMIT, digest, TABLE)
-    verify_key = SigningKey(bytes.fromhex(OPS_SIGNING_KEY)).verify_key
-    assert verify_key.verify(message, bytes.fromhex(approval["signature"])) == message
+    assert verify_table(GATE_KEY, PURPOSE, "main", approval, int(time.time()), GATE_SECONDS) == TABLE
     assert len(client.get("/maintainer/ops-approvals/home-lab").json()) == 1
     assert client.get("/maintainer/ops-approvals/elsewhere").json() == []
 
@@ -205,11 +207,11 @@ def test_the_owners_approve_signs_exactly_the_proposed_step_once() -> None:
 
     reply = clicked(discord, enable_button("approve_0a1b2c3d"), "9")["data"]["content"]
     signed = client.get("/maintainer/ops-proposals/0a1b2c3d/approval", headers=UPLOAD).json()
-    message = run_message("main", ["vacuum-journal", "500M"], signed["expiry"], signed["nonce"])
+    token = f"approval={signed['expiry']}.{signed['nonce']}.{signed['signature']}"
+    words = ("vacuum-journal", "500M")
 
     assert reply == "Approved `vacuum-journal 500M` on main; it runs once within 14 minutes."
-    verify_key = SigningKey(bytes.fromhex(OPS_SIGNING_KEY)).verify_key
-    assert verify_key.verify(message, bytes.fromhex(signed["signature"])) == message
+    assert verify_run(GATE_KEY, PURPOSE, "main", words, token, int(time.time()), GATE_SECONDS)[0] == signed["nonce"]
     again = clicked(discord, enable_button("approve_0a1b2c3d"), "10")["data"]["content"]
     assert again == "Nothing changed: 0a1b2c3d is approved already"
     assert client.get("/maintainer/ops-proposals/0a1b2c3d/approval", headers=UPLOAD).json() == signed

@@ -21,7 +21,7 @@ One public monorepo for all of RetroSpeedLab, worked by automated developers fro
    - Maintainer: Codex is signed in (`codex-as-agent login --device-auth`); the plan runner opens its first plan pull request within an hour of an idle maintainer (Discord: `resume plans` if paused; promotion Pause holds plans too); the AGENTS.md checks pass in its container; an egress allowlist for its container.
    - Runner: `sudo -n -u agent` with the sudoers `env_keep`; Claude runs with `HOME=/home/agent`; the agent cannot read the runner's environment or the deploy key; the lab workspace is `working/.lab/agent/` (mode 1777).
    - Backend: replays of all 24 games with the read guard; the pool (10 + 20 overflow) fits `max_connections`; the database clean-up (`ALTER TABLE host_reports DROP COLUMN disk_percent, DROP COLUMN fullest_disk`; stale `publishing` YouTube drafts to `failed`).
-   - Ops gate: `gate.py` installed before `updater.py`; the live table passes `ops-gate --sudoers`. Backups: the first nightly run logs `restic unlock`.
+   - Ops gate: see step 1 of the open-source plan. Backups: the first nightly run logs `restic unlock`.
    - Lake: stream holdouts lose their sample ratio mismatch; the stream writes `gold.stream_quality_*` and the batch `silver.deleted_lab_runs`; the nightly maintenance no longer fails on the stream's tables.
    - Docs: `autodeploy.log` shows the hourly rebuild and `/analytics` names the hour it read the API.
 4. **Any time (not blocking):**

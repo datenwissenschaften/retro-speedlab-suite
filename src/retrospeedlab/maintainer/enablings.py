@@ -7,7 +7,8 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from retrospeedlab.maintainer.gate import Table
+from ops_gate.table import Table
+
 from retrospeedlab.maintainer.ops import Ops
 from retrospeedlab.maintainer.proposals import ENABLE, Proposal, new_id
 from retrospeedlab.maintainer.state import loaded, saved

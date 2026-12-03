@@ -5,9 +5,10 @@ from typing import Any
 
 from claude_agent_sdk import McpSdkServerConfig, SdkMcpTool, create_sdk_mcp_server, tool
 from loguru import logger
+from ops_gate.gate import WORD
+from ops_gate.table import Table, load_table
 
 from retrospeedlab.maintainer.bugsink import answer
-from retrospeedlab.maintainer.gate import WORD, Table, load_table
 from retrospeedlab.maintainer.interface.clicks import DiscordClicks
 from retrospeedlab.maintainer.interface.lifecycle import OWNER_NOTE
 from retrospeedlab.maintainer.proposals import Proposal, Proposals, new_id
