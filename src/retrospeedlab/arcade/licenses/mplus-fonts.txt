@@ -1,0 +1,21 @@
+Fonts shipped as Pyxel example assets inside the Pyxel wheel (not used by the RetroSpeedLab24 games)
+
+PixelMplus10-Regular.ttf, PixelMplus12-Regular.ttf: Copyright (C) 2013 M+ Font Project
+umplus_j10r.bdf, umplus_j12r.bdf: Copyright (C) 2002-2004 COZ, a Unicode encoding of the M+ bitmap fonts
+
+M+ FONTS                                Copyright (C) 2002-2013 M+ FONTS PROJECT
+
+-
+
+LICENSE_E
+
+
+
+
+These fonts are free software.
+Unlimited permission is granted to use, copy, and distribute them, with
+or without modification, either commercially or noncommercially.
+THESE FONTS ARE PROVIDED "AS IS" WITHOUT WARRANTY.
+
+
+http://mplus-fonts.sourceforge.jp/mplus-outline-fonts/

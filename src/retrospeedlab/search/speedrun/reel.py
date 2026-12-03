@@ -1,0 +1,55 @@
+from functools import partial
+
+import msgspec
+
+from retrospeedlab.search.settings import SearchConfig
+from retrospeedlab.search.speedrun.feed import SpeedrunFeed
+from retrospeedlab.search.speedrun.footage import MOVIE_MEMORY, movie_field, render_movie
+from retrospeedlab.search.speedrun.movie import pieces_pressed, recorded, verified_segments
+from retrospeedlab.search.speedrun.paths import tas_dir
+from retrospeedlab.search.speedrun.routes import Part, Routes
+from retrospeedlab.search.speedrun.run import video_upload
+from retrospeedlab.search.speedrun.runner import SegmentRunner, Start
+from retrospeedlab.search.speedrun.screen import Cut, Screen
+
+REEL_DIR = "levels"
+
+
+def level_video(number: int) -> str:
+    return f"{REEL_DIR}/{number}.mp4"
+
+
+class Reel:
+    def __init__(self, settings: SearchConfig, feed: SpeedrunFeed, runner: SegmentRunner, routes: Routes) -> None:
+        self.feed = feed
+        self.runner = runner
+        self.routes = routes
+        self.directory = tas_dir(settings) / REEL_DIR
+        self.screens: dict[str, tuple[int, Screen]] = {}
+        for number, part in enumerate(routes.parts[1:], 1):
+            folder = self.directory / str(number)
+            folder.mkdir(parents=True, exist_ok=True)
+            render = partial(render_movie, settings.paths, settings.video, folder)
+            upload = video_upload(settings, level_video(number))
+            shown = Screen(level_video(number), render, upload, partial(feed.reeled, part.name))
+            shown.start()
+            self.screens[part.name] = (number, shown)
+
+    def show(self) -> None:
+        for part in self.routes.parts[1:]:
+            segments = self.routes.segments(part.name)
+            number, shown = self.screens[part.name]
+            key = msgspec.msgpack.encode([segment.pressed for segment in segments])
+            if not segments:
+                self.feed.unreeled(part.name)
+            elif key != shown.queued:
+                shown.queue(self.cut(part, number, key))
+
+    def cut(self, part: Part, number: int, key: bytes) -> Cut:
+        segments = self.routes.segments(part.name)
+        start = Start(part.entry_state, self.routes.routes[part.name].entry, None)
+        replay = verified_segments(self.runner, start, segments)
+        movie = recorded(self.runner, start, pieces_pressed(segments))
+        field = movie_field(start.state, self.feed.course.frame_rate, segments)
+        shown = {**field, "part": part.name, "number": number, "video": level_video(number)}
+        return Cut(key, (movie,), shown, {MOVIE_MEMORY: replay.memory})

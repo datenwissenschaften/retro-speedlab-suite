@@ -1,0 +1,13 @@
+{
+  "scripts": {
+    "dokku": {
+      "predeploy": "python -m retrospeedlab.runner power-on src/retrospeedlab/runner/config.yaml"
+    }
+  },
+  "cron": [
+    {
+      "command": "python -m retrospeedlab.runner lab src/retrospeedlab/runner/config.yaml",
+      "schedule": "35 1 */3 * *"
+    }
+  ]
+}

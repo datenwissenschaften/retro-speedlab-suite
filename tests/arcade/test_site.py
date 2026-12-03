@@ -1,0 +1,293 @@
+import json
+import shutil
+import subprocess
+from datetime import date
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Any
+
+import msgspec
+import pytest
+
+from retrospeedlab.arcade import site
+from retrospeedlab.arcade.console import cartridge
+from retrospeedlab.arcade.site import cut, genre_chips, index, panel, rating, record_movie, site_games, versioned
+from retrospeedlab.engine.collection import CollectionGame
+from retrospeedlab.engine.pad import packed
+from retrospeedlab.engine.route import parse_route
+from retrospeedlab.engine.verify import won_at
+from retrospeedlab.games.speedrun.routes import RUNS, load_route, route_frames
+
+ARCADE = Path(site.__file__).parent
+ENGAGEMENT = ARCADE / "engagement.js"
+UNSAVED_RUN = ARCADE / "unsaved_run.js"
+RELEASE = ARCADE / "release.js"
+ACCOUNT = ARCADE / "account.js"
+GHOST = ARCADE / "ghost.js"
+RATING = ARCADE / "rating.js"
+RECORD_MOVIE = RUNS / "comet_courier" / "full.route"
+STORAGE = """globalThis.localStorage = {
+  items: new Map(),
+  get length() { return this.items.size },
+  key(index) { return [...this.items.keys()][index] ?? null },
+  getItem(key) { return this.items.get(key) ?? null },
+  setItem(key, value) { this.items.set(key, String(value)) },
+  removeItem(key) { this.items.delete(key) },
+};
+globalThis.sessionStorage = {
+  items: new Map(),
+  getItem(key) { return this.items.get(key) ?? null },
+  setItem(key, value) { this.items.set(key, String(value)) },
+};
+const fiveMinutesOfInputs = 'A'.repeat(24000);"""
+FIVE_MINUTES_OF_INPUTS = "A" * 24000
+GAMES = site_games()
+SURFACE = "games_cards"
+RELEASED = date(2026, 11, 14)
+CURRENT = ["comet_courier", "drumfort", "hushbeat"]
+UNAVAILABLE = {
+    "network error": "async () => { throw new TypeError('network error') }",
+    "timeout": "async () => { throw new DOMException('timed out', 'TimeoutError') }",
+    "non-200": "async () => ({ ok: false, status: 503 })",
+    "unknown mode": "async () => ({ ok: true, json: async () => ({ mode: 'random', items: [] }) })",
+}
+NO_NODE = "the site tests need node on the PATH"
+
+
+class RankItems(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.surfaces: list[str] = []
+        self.items: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = dict(attrs)
+        if "data-rank-surface" in attributes:
+            self.surfaces.append(str(attributes["data-rank-surface"]))
+        if "data-rank-item" in attributes:
+            self.items.append(str(attributes["data-rank-item"]))
+
+
+def node(script: str) -> object:
+    executable = shutil.which("node")
+    if executable is None:
+        pytest.skip(NO_NODE)
+    prelude = (
+        f"import {{ merged, ranking }} from '{ENGAGEMENT.as_uri()}';"
+        f"import {{ dropUnsaved, keepUnsaved, unsavedRun }} from '{UNSAVED_RUN.as_uri()}';"
+        f"import {{ isNew }} from '{RELEASE.as_uri()}';"
+        f"import {{ accountLink, signedInPlayer }} from '{ACCOUNT.as_uri()}';"
+        f"import {{ hasBest, routeInputs }} from '{GHOST.as_uri()}';"
+        f"import {{ NO_RUN, complete, firstAsk, followed, keepsKeys, leaving, sent }} from '{RATING.as_uri()}';"
+        f"console.info = () => {{}}; {STORAGE}"
+    )
+    command = [executable, "--input-type=module", "-e", f"{prelude} console.log(JSON.stringify(await {script}))"]
+    return json.loads(subprocess.run(command, check=True, capture_output=True, text=True).stdout)
+
+
+def merged(current: list[str], served: list[str]) -> object:
+    return node(f"merged({json.dumps(current)}, {json.dumps(served)})")
+
+
+def ranking(fetch: str) -> object:
+    return node(f"(globalThis.fetch = {fetch}, ranking('{SURFACE}'))")
+
+
+def test_without_node_the_site_tests_skip(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("PATH", str(tmp_path))
+    with pytest.raises(pytest.skip.Exception, match=NO_NODE):
+        node("true")
+
+
+def test_the_index_carries_every_game_as_a_rank_item_in_the_current_order() -> None:
+    parser = RankItems()
+    parser.feed(index(GAMES))
+    assert parser.surfaces == [SURFACE]
+    assert parser.items == [game.slug for game in GAMES]
+
+
+def test_genre_chips_list_only_the_genre_words_two_games_share() -> None:
+    genres = ["Momentum platformer", "Vertical shooter", "Gravity-flip platformer"]
+    games = [
+        CollectionGame(number, f"game_{number}", "Game", "1.0.0", RELEASED, genre, "Pitch", {})
+        for number, genre in enumerate(genres)
+    ]
+    chips = genre_chips(games)
+    assert 'data-genre="platformer"' in chips
+    assert "Platformer <span>2</span>" in chips
+    assert "shooter" not in chips
+
+
+def test_a_game_released_on_no_iso_date_is_refused() -> None:
+    dotted: dict[str, Any] = {**msgspec.structs.asdict(GAMES[0]), "released": "14.11.2026"}
+    with pytest.raises(msgspec.ValidationError, match="released"):
+        msgspec.convert(dotted, CollectionGame)
+
+
+def test_a_game_is_new_for_fourteen_days_after_its_release() -> None:
+    assert node("isNew('2026-11-14', Date.parse('2026-11-27T23:59Z'))") is True
+    assert node("isNew('2026-11-14', Date.parse('2026-11-28T00:00Z'))") is False
+
+
+def test_a_fixed_answer_keeps_the_current_order() -> None:
+    answer: dict[str, object] = {"surface": SURFACE, "mode": "fixed", "reason": "switched off", "items": []}
+    fetch = f"async () => ({{ ok: true, json: async () => ({json.dumps(answer)}) }})"
+    assert ranking(fetch) == answer
+    assert merged(CURRENT, []) == CURRENT
+
+
+@pytest.mark.parametrize("failure", UNAVAILABLE)
+def test_an_unavailable_ranking_is_fixed(failure: str) -> None:
+    fixed: dict[str, object] = {"surface": SURFACE, "mode": "fixed", "reason": "ranking unavailable", "items": []}
+    assert ranking(UNAVAILABLE[failure]) == fixed
+
+
+def test_the_served_order_comes_first_and_missing_cards_follow_in_the_current_order() -> None:
+    assert merged(CURRENT, ["hushbeat", "comet_courier"]) == ["hushbeat", "comet_courier", "drumfort"]
+
+
+def test_unknown_and_repeated_served_items_are_ignored() -> None:
+    assert merged(CURRENT, ["zenith_rush", "drumfort", "drumfort"]) == ["drumfort", "comet_courier", "hushbeat"]
+
+
+def run(version: str, frames: int) -> str:
+    return f"{{ version: '{version}', frames: {frames}, inputs: fiveMinutesOfInputs, won: true }}"
+
+
+def test_an_unsaved_win_survives_for_its_game_and_version_and_only_its_replay_data_is_kept() -> None:
+    kept = node(f"(keepUnsaved('caromfist', {run('1.0.0', 18000)}), unsavedRun('caromfist', '1.0.0'))")
+    assert kept == {"version": "1.0.0", "frames": 18000, "inputs": FIVE_MINUTES_OF_INPUTS}
+    assert node(f"(keepUnsaved('caromfist', {run('1.0.0', 18000)}), unsavedRun('floeporter', '1.0.0'))") is None
+
+
+def test_a_newer_win_replaces_the_unsaved_one_and_a_new_version_drops_it() -> None:
+    newer = f"keepUnsaved('caromfist', {run('1.0.0', 18000)}), keepUnsaved('caromfist', {run('1.0.0', 17000)})"
+    assert node(f"({newer}, unsavedRun('caromfist', '1.0.0').frames)") == 17000
+    dropped = f"keepUnsaved('caromfist', {run('1.0.0', 18000)}), unsavedRun('caromfist', '1.1.0')"
+    assert node(f"({dropped}, [unsavedRun('caromfist', '1.0.0'), localStorage.length])") == [None, 0]
+
+
+def test_a_saved_or_dismissed_win_is_dropped_and_blocked_storage_keeps_nothing() -> None:
+    assert (
+        node(f"(keepUnsaved('caromfist', {run('1.0.0', 18000)}), dropUnsaved('caromfist'), localStorage.length)") == 0
+    )
+    blocked = "localStorage.getItem = () => { throw new DOMException('blocked', 'SecurityError') }"
+    assert node(f"({blocked}, unsavedRun('caromfist', '1.0.0'))") is None
+
+
+def test_a_signed_out_visitor_gets_a_discord_sign_in_that_returns_to_the_page() -> None:
+    link = node("accountLink(null, 'https://games.retrospeedlab.com/caromfist/')")
+    assert link == {
+        "text": "Sign in with Discord",
+        "href": "https://api.retrospeedlab.com/auth/discord/login?rd=https%3A%2F%2Fgames.retrospeedlab.com%2Fcaromfist%2F",
+    }
+    signed_in = node("accountLink({ name: 'Ada' }, 'https://games.retrospeedlab.com/')")
+    assert signed_in == {"text": "Ada · My runs", "href": "https://www.retrospeedlab.com/me"}
+
+
+def test_an_unreachable_or_signed_out_session_reads_as_no_player() -> None:
+    assert node(f"(globalThis.fetch = {UNAVAILABLE['network error']}, signedInPlayer())") is None
+    assert node(f"(globalThis.fetch = {UNAVAILABLE['non-200']}, signedInPlayer())") is None
+    signed_out = "async () => ({ ok: true, json: async () => null })"
+    assert node(f"(globalThis.fetch = {signed_out}, signedInPlayer())") is None
+
+
+def test_the_ghost_reads_the_record_movie_into_the_inputs_the_engine_replays() -> None:
+    expected = [packed(buttons) for buttons in route_frames(load_route(RECORD_MOVIE))]
+    assert node(f"Array.from(routeInputs({json.dumps(RECORD_MOVIE.read_text(encoding='utf-8'))}))") == expected
+
+
+def test_the_ghost_unlocks_with_a_verified_run_of_the_signed_in_player() -> None:
+    bests = "{ bests: [{ game: 'keytooth' }] }"
+    assert node(f"[hasBest(null, 'keytooth'), hasBest({bests}, 'caromfist'), hasBest({bests}, 'keytooth')]") == [
+        False,
+        False,
+        True,
+    ]
+
+
+def test_the_published_movie_ends_on_the_frame_its_route_wins() -> None:
+    assert cut((("START", 1), ("RIGHT", 90), ("A", 5)), 50) == (("START", 1), ("RIGHT", 49))
+    inputs = bytes(packed(buttons) for buttons in route_frames(parse_route(record_movie("comet_courier"))))
+    assert won_at(cartridge("comet_courier"), inputs) == len(inputs)
+
+
+def progress(playing: bool, endless: bool, won: bool) -> dict[str, object]:
+    return {"version": "1.0.0", "playing": playing, "endless": endless, "won": won, "level": 0, "frames": 1}
+
+
+def asked(*progresses: dict[str, object]) -> object:
+    step = "(shown) => { const next = followed(run, shown); run = next.run; return next.ask }"
+    return node(f"((run) => {json.dumps(progresses)}.map({step}))(NO_RUN)")
+
+
+TITLE, CAMPAIGN, ENDLESS = progress(False, False, False), progress(True, False, False), progress(True, True, False)
+WON = progress(True, False, True)
+
+
+def test_a_won_campaign_run_asks_for_a_rating_when_the_win_shows() -> None:
+    assert asked(TITLE, CAMPAIGN, WON, TITLE) == [False, False, True, False]
+
+
+def test_a_campaign_run_that_ends_without_a_win_or_is_restarted_asks_for_a_rating() -> None:
+    assert asked(TITLE, CAMPAIGN, TITLE, CAMPAIGN, {**TITLE, "frames": 0}) == [False, False, True, False, True]
+
+
+def test_an_endless_run_asks_for_nothing() -> None:
+    assert asked(TITLE, ENDLESS, TITLE) == [False, False, False]
+
+
+def test_the_mouse_leaving_through_the_top_of_the_window_asks_for_a_rating() -> None:
+    events = [{"relatedTarget": None, "clientY": 0}, {"relatedTarget": None, "clientY": 200}]
+    inside = "{ relatedTarget: {}, clientY: 0 }"
+    assert node(f"[...{json.dumps(events)}, {inside}].map(leaving)") == [True, False, False]
+
+
+def test_the_card_shows_once_per_game_and_visit_and_not_at_all_with_blocked_storage() -> None:
+    assert node("[firstAsk('hushbeat'), firstAsk('hushbeat'), firstAsk('windrung')]") == [True, False, True]
+    blocked = "sessionStorage.getItem = () => { throw new DOMException('blocked', 'SecurityError') }"
+    assert node(f"({blocked}, firstAsk('hushbeat'))") is False
+
+
+def test_send_waits_for_stars_in_every_category() -> None:
+    full = "{ gameplay: 5, graphics: 4, sound: 3, controls: 2, fun: 1 }"
+    assert node(f"complete({full})") is True
+    assert node("complete({ gameplay: 5, graphics: 4, sound: 3, controls: 2 })") is False
+    assert node(f"complete({{ ...{full}, fun: 0 }})") is False
+    assert node(f"complete({{ ...{full}, fun: 4.5 }})") is False
+
+
+def test_a_click_on_the_card_leaves_the_keyboard_with_the_game() -> None:
+    button = "{ addEventListener(name, listener) { this.listener = listener } }"
+    event = "{ prevented: false, preventDefault() { this.prevented = true } }"
+    script = f"((button, event) => (keepsKeys(button), button.listener(event), event.prevented))({button}, {event})"
+    assert node(script) is True
+
+
+def test_a_rating_sends_the_version_the_visit_every_score_and_no_take_yet() -> None:
+    scores = {"gameplay": 5, "graphics": 4, "sound": 3, "controls": 2, "fun": 1}
+    body = "{ ...JSON.parse(options.body), visit: typeof JSON.parse(options.body).visit }"
+    capture = f"async (url, options) => (globalThis.posted = [url, options.credentials, {body}], {{ ok: true }})"
+    posted = node(f"(globalThis.fetch = {capture}, sent('hushbeat', '1.0.0', {json.dumps(scores)}).then(() => posted))")
+    assert posted == [
+        "https://api.retrospeedlab.com/games/hushbeat/ratings",
+        "include",
+        {"version": "1.0.0", "visit": "string", **scores, "take": None},
+    ]
+    assert node(f"(globalThis.fetch = {UNAVAILABLE['non-200']}, sent('hushbeat', '1.0.0', {{}}))") is False
+    assert node(f"(globalThis.fetch = {UNAVAILABLE['network error']}, sent('hushbeat', '1.0.0', {{}}))") is False
+
+
+def test_the_card_sits_in_the_controls_column_beside_the_game_and_hides_the_controls_while_open() -> None:
+    column = "left:20px;width:calc(50vw - 53.4vh - 40px)"
+    card = rating(GAMES[0])
+    assert column in card and column in panel(GAMES[0], "../")
+    assert f'data-game="{GAMES[0].slug}"' in card and " hidden>" in card
+    assert ".lab24-rating:not([hidden])~.lab24-controls{display:none!important}" in card
+
+
+def test_every_script_url_names_the_scripts_version_so_browsers_never_mix_old_and_new_files() -> None:
+    assert versioned('<script src="../rating.js"></script>', "abc") == '<script src="../rating.js?v=abc"></script>'
+    assert versioned('<script src="tracking.js"></script>', "abc") == '<script src="tracking.js?v=abc"></script>'
+    assert versioned("from './engagement.js'", "abc") == "from './engagement.js?v=abc'"
+    assert versioned("'./engagement.json'", "abc") == "'./engagement.json'"

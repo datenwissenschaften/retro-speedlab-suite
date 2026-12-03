@@ -1,0 +1,11 @@
+title: DEMO
+games:
+  - number: 1
+    slug: walk
+    title: Walk
+    version: 1.0.0
+    released: 2026-11-14
+    genre: Demo walk
+    pitch: A dot walks right to its goal.
+    controls:
+      PAD: walk

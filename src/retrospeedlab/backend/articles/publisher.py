@@ -1,0 +1,107 @@
+import asyncio
+from base64 import b64decode
+from datetime import datetime, timedelta
+from itertools import count
+from typing import Any
+
+import httpx
+from loguru import logger
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from ..autonomy.critic import Critic
+from ..autonomy.switch import paused
+from ..database import as_utc, engine, utc_now
+from . import blog, devto, linkedin
+from .approval import approve_drafts, retry_failed
+from .model import APPROVED, FAILED, PUBLISHED, RENDERED, Article, LinkedInGrant
+from .settings import WEBSITE_BRANCH, WEBSITE_REPOSITORY, ArticleKeys, post_url
+
+PUBLISH_EVERY_SECONDS = 60
+RETRY_ROUNDS = 60
+KEY_NAMES = "WEBSITE_GITHUB_TOKEN, LINKEDIN_CLIENT_ID, LINKEDIN_CLIENT_SECRET and DEVTO_API_KEY"
+LIVE_WITHIN = timedelta(minutes=30)
+UNKNOWN_PERSON = "urn:li:person:{the owner's id from the LinkedIn sign-in}"
+UNKNOWN_IMAGE = "urn:li:image:{returned by initializeUpload}"
+FAILURES = (httpx.HTTPError, LookupError, TimeoutError)
+
+
+def payloads(article: Article, person: str) -> dict[str, Any]:
+    files = blog.website_files(article, as_utc(article.approved).date())
+    markdown = next(path for path in files if path.endswith(".md"))
+    return {
+        "website": {
+            "repository": WEBSITE_REPOSITORY,
+            "branch": WEBSITE_BRANCH,
+            "message": blog.commit_message(article),
+            "files": {path: f"{len(b64decode(content))} bytes" for path, content in files.items()},
+            markdown: b64decode(files[markdown]).decode(),
+        },
+        "linkedin": linkedin.post_body(article, person, UNKNOWN_IMAGE),
+        "devto": devto.article_body(article),
+    }
+
+
+def current_grant(session: Session, now: datetime) -> LinkedInGrant:
+    grant = session.scalars(select(LinkedInGrant).order_by(LinkedInGrant.id.desc())).first()
+    if grant is None or as_utc(grant.expires) <= now:
+        raise LookupError("LinkedIn is not connected: open /articles/linkedin/connect from the Renew card")
+    return grant
+
+
+async def advance(session: Session, article: Article, keys: ArticleKeys, now: datetime) -> None:
+    if article.blog_url is None:
+        files = blog.website_files(article, as_utc(article.approved).date())
+        await blog.commit(keys.website_token, files, blog.commit_message(article))
+        article.blog_url = post_url(article.slug)
+        session.commit()
+    if not article.live:
+        if not await blog.is_live(article.slug):
+            if now - as_utc(article.approved) > LIVE_WITHIN:
+                raise TimeoutError(f"{article.blog_url} is not live; check the website's Deploy to Dokku run")
+            return
+        article.live = True
+        session.commit()
+    if article.linkedin_url is None:
+        grant = current_grant(session, now)
+        article.linkedin_url = await linkedin.post(article, grant.access_token, grant.person)
+        session.commit()
+    if article.devto_url is None:
+        article.devto_id, article.devto_url = await devto.post(article, keys.devto_key)
+    article.status, article.published = PUBLISHED, now
+    session.commit()
+    logger.success(f"Articles: {article.title} is on the blog, LinkedIn and dev.to")
+
+
+async def publish_approved(keys: ArticleKeys | None) -> None:
+    with Session(engine) as session:
+        for article in session.scalars(select(Article).where(Article.status == APPROVED)):
+            if keys is None:
+                article.payloads, article.status = payloads(article, UNKNOWN_PERSON), RENDERED
+                session.commit()
+                logger.info(f"Articles: {article.slug} rendered in dry run; nothing was sent")
+                continue
+            try:
+                await advance(session, article, keys, utc_now())
+            except FAILURES as error:
+                article.status, article.error = FAILED, str(error)
+                session.commit()
+                logger.error(f"Articles: publishing {article.slug} stopped: {error!r}")
+
+
+async def publish_round(keys: ArticleKeys | None, critic: Critic, now: datetime, retry: bool) -> None:
+    with Session(engine) as session:
+        if paused(session):
+            return
+        if retry:
+            retry_failed(session)
+        await approve_drafts(session, critic, now)
+    await publish_approved(keys)
+
+
+async def publish_articles(keys: ArticleKeys | None, critic: Critic) -> None:
+    if keys is None:
+        logger.info(f"Articles publish in dry run: set {KEY_NAMES}")
+    for round_number in count():
+        await publish_round(keys, critic, utc_now(), round_number % RETRY_ROUNDS == 0)
+        await asyncio.sleep(PUBLISH_EVERY_SECONDS)

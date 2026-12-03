@@ -1,0 +1,84 @@
+import asyncio
+from datetime import datetime, timedelta
+from pathlib import Path
+
+from deltalake.exceptions import DeltaError
+from loguru import logger
+from sqlalchemy import String, select
+from sqlalchemy.orm import Mapped, Session, mapped_column
+
+from ..database import Base, engine, utc_now
+from ..lakehouse.lake import GAME_PLAYS, GAME_SUMMARY, rows
+from ..lakehouse.serving import collection
+from ..narration.moment import Moment
+from .desk import PromotionDesk
+from .event import PromotionEvent
+from .facts import lab_event, moment_events, new_game_event, weekly_event
+
+RECAP_WEEKDAY = 6
+RECAP_HOUR_UTC = 17
+WEEK = timedelta(days=7)
+NEW_GAMES_EVERY_SECONDS = 1800
+LAKE_ERRORS = (DeltaError, OSError, KeyError, ValueError)
+
+
+class PromotedGame(Base):
+    __tablename__ = "promotion_games"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    slug: Mapped[str] = mapped_column(String(200), unique=True)
+
+
+def next_recap(now: datetime) -> datetime:
+    days = (RECAP_WEEKDAY - now.weekday()) % 7
+    at = (now + timedelta(days=days)).replace(hour=RECAP_HOUR_UTC, minute=0, second=0, microsecond=0)
+    return at if at > now else at + WEEK
+
+
+class PromotionScout:
+    def __init__(self, desk: PromotionDesk, games: Path, frontend: str, games_url: str) -> None:
+        self.desk = desk
+        self.games = games
+        self.frontend = frontend
+        self.games_url = games_url
+
+    def game_page(self, slug: str) -> str:
+        return f"{self.frontend}/progress?game={slug}"
+
+    async def observe(self, previous: Moment | None, current: Moment, kind: str | None) -> None:
+        for event in moment_events(previous, current, kind, self.games, self.game_page(current.slug)):
+            self.desk.submit(event)
+
+    async def lab_progressed(self, game: str, title: str, stamp: str, hours: float, moved: float) -> None:
+        self.desk.submit(lab_event(game, title, stamp, hours, moved, self.game_page(game)))
+
+    def new_games(self) -> list[PromotionEvent]:
+        games = collection()
+        with Session(engine) as session:
+            seen = set(session.scalars(select(PromotedGame.slug)))
+            fresh = [game for game in games if game.slug not in seen]
+            session.add_all(PromotedGame(slug=game.slug) for game in fresh)
+            session.commit()
+        if not seen:
+            logger.info(f"Promotion: {len(fresh)} known games are remembered without posts")
+            return []
+        return [new_game_event(game, self.games_url) for game in fresh]
+
+    async def watch_new_games(self) -> None:
+        while True:
+            try:
+                for event in await asyncio.to_thread(self.new_games):
+                    self.desk.submit(event)
+            except LAKE_ERRORS as error:
+                logger.error(f"Promotion: the new games were not read: {error!r}")
+            await asyncio.sleep(NEW_GAMES_EVERY_SECONDS)
+
+    async def recap_weekly(self) -> None:
+        while True:
+            at = next_recap(utc_now())
+            await asyncio.sleep((at - utc_now()).total_seconds())
+            try:
+                week = f"{at.isocalendar().year}-W{at.isocalendar().week:02d}"
+                self.desk.submit(weekly_event(week, rows(GAME_SUMMARY), rows(GAME_PLAYS), f"{self.frontend}/progress"))
+            except LAKE_ERRORS as error:
+                logger.error(f"Promotion: the weekly recap was not read: {error!r}")

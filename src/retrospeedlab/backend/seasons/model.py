@@ -1,0 +1,62 @@
+from datetime import datetime
+from typing import Any
+
+from pydantic import BaseModel
+from sqlalchemy import JSON, DateTime, String, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column
+
+from ..database import Base
+from ..highscores.model import NAME_LENGTH, Board
+
+
+class SeasonRun(Base):
+    __tablename__ = "season_runs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    game: Mapped[str] = mapped_column(String(200))
+    version: Mapped[str] = mapped_column(String(32))
+    discord_id: Mapped[str] = mapped_column(String(32))
+    name: Mapped[str] = mapped_column(String(NAME_LENGTH))
+    frames: Mapped[int]
+    set_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class ArchivedBoard(Base):
+    __tablename__ = "season_boards"
+    __table_args__ = (UniqueConstraint("season", "game"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    season: Mapped[str] = mapped_column(String(7))
+    game: Mapped[str] = mapped_column(String(200))
+    board: Mapped[dict[str, Any]] = mapped_column(JSON)
+
+
+class AnnouncedChallenge(Base):
+    __tablename__ = "announced_challenges"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    week: Mapped[str] = mapped_column(String(8), unique=True)
+
+
+class Season(BaseModel):
+    season: str
+    starts: datetime
+    ends: datetime
+    boards: list[Board]
+
+
+class Winner(BaseModel):
+    week: str
+    game: str
+    title: str
+    name: str
+    seconds: float
+    ai_seconds: float | None
+
+
+class Challenge(BaseModel):
+    week: str
+    starts: datetime
+    ends: datetime
+    board: Board
+    previous: Winner | None

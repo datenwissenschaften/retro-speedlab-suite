@@ -1,0 +1,4 @@
+stream: python -m retrospeedlab.lake stream src/retrospeedlab/lake/config.yaml
+relay: python -m retrospeedlab.lake relay src/retrospeedlab/lake/config.yaml
+chat: python -m retrospeedlab.lake chat src/retrospeedlab/lake/config.yaml
+airflow: bash deploy/lake/airflow/start.sh

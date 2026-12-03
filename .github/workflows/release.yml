@@ -1,0 +1,134 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      notes: ${{ steps.plan.outputs.notes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Release when a game version changed since the last release
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          # the old games repository's last pack release, which the suite's first release counts on from
+          FIRST_TAG: v2.0.2
+        run: |
+          last=$(git tag --list "v*" --sort=-v:refname | head -n 1)
+          released=""
+          if [ -n "$last" ]; then
+            released=$(gh release view "$last" --repo "$GITHUB_REPOSITORY" --json body --jq .body)
+          else
+            last=$FIRST_TAG
+          fi
+          notes=$(uv run python -m retrospeedlab.arcade.itch notes)
+          if [ "$EVENT" != workflow_dispatch ] && [ "$notes" = "$released" ]; then
+            echo "No game version changed since $last."
+            exit 0
+          fi
+          IFS=. read -r major minor patch <<< "${last#v}"
+          version="$major.$minor.$((patch + 1))"
+          echo "Releasing $version after $last:"
+          echo "$notes"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          { echo "notes<<NOTES"; echo "$notes"; echo "NOTES"; } >> "$GITHUB_OUTPUT"
+
+  html5:
+    needs: plan
+    if: needs.plan.outputs.version != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Wait for this commit's CI to pass
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for _ in $(seq 30); do
+            run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --event push \
+              --json databaseId --jq '.[0].databaseId')
+            [ -n "$run_id" ] && break
+            sleep 10
+          done
+          : "${run_id:?CI never ran on $GITHUB_SHA}"
+          gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: uv run python -m retrospeedlab.arcade.itch build build/html5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: html5
+          path: build/html5
+          if-no-files-found: error
+
+  publish:
+    needs: [plan, html5]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    env:
+      BUTLER_VERSION: 15.32.0
+      BUTLER_SHA256: 2335971394ef6596f95ded0833e85ee28755e13761716ef4c91d6b11f69162f5
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - name: Check the itch.io settings
+        env:
+          ITCH_USER: ${{ vars.ITCH_USER }}
+          ITCH_GAME: ${{ vars.ITCH_GAME }}
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          for name in ITCH_USER ITCH_GAME BUTLER_API_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is not set in the release environment."
+              exit 1
+            fi
+          done
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: html5
+          path: html5
+      - name: Install butler
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/butler.zip" \
+            "https://broth.itch.zone/butler/linux-amd64/$BUTLER_VERSION/archive/default"
+          echo "$BUTLER_SHA256  $RUNNER_TEMP/butler.zip" | sha256sum --check --strict
+          unzip -q "$RUNNER_TEMP/butler.zip" -d "$RUNNER_TEMP/butler"
+          echo "$RUNNER_TEMP/butler" >> "$GITHUB_PATH"
+      - name: Push to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          TARGET: ${{ vars.ITCH_USER }}/${{ vars.ITCH_GAME }}
+        run: butler push html5 "$TARGET:html5" --userversion "$VERSION"
+      - name: Tag the release on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ needs.plan.outputs.notes }}
+        run: |
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "RetroSpeedLab24 v$VERSION" --notes "$NOTES"

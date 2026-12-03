@@ -1,0 +1,60 @@
+check_seconds: 60
+hosts:
+  - main
+  - home-lab
+uptime:
+  page: retrospeedlab
+rules:
+  runner_silent:
+    title: Runner silent
+    severity: critical
+    minutes: 5
+  stream_lag:
+    title: Spark stream lag
+    severity: critical
+    minutes: 20
+  airflow_failed:
+    title: Airflow job failed
+    severity: warning
+  quality_failed:
+    title: Quality gate failed
+    severity: warning
+    hours: 1
+  host_silent:
+    title: Host metrics missing
+    severity: warning
+    minutes: 5
+  monitor_down:
+    title: Monitor down
+    severity: critical
+  lab_cost_spike:
+    title: Lab cost spike
+    severity: warning
+    factor: 2
+    days: 7
+    min_usd: 1
+  relay_stopped:
+    title: Outbox relay stopped
+    severity: critical
+    minutes: 10
+  stream_frozen:
+    title: Stream frozen
+    severity: critical
+    minutes: 3
+  stream_reloaded:
+    title: Stream overlay reloaded
+    severity: warning
+    minutes: 10
+  search_crash_loop:
+    title: Search crash loop
+    severity: critical
+    minutes: 120
+  ci_failed:
+    title: CI failing on main
+    severity: critical
+  security_alert:
+    title: GitHub security alert
+    severity: warning
+  kuma_alert:
+    title: Uptime Kuma monitor down
+    severity: critical

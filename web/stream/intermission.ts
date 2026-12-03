@@ -1,0 +1,169 @@
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { API_BASE_URL } from '@shared/api'
+import { getJson, REQUEST_TIMEOUT_MS } from './liveApi'
+import { rankedOrder, type Ranking } from '@shared/ranking'
+import type { GameSpeedrun, Speedrun } from '@shared/types'
+
+export const INTERMISSION_AFTER_MS = 30_000
+const REPLAY_REFRESH_MS = 60_000
+const GAME_STORAGE = 'stream-live-game'
+
+export interface GameEntry {
+  slug: string
+  released: string
+  live: boolean
+  run: { updated_at: string; won: boolean } | null
+}
+
+export interface Replay {
+  game: string
+  run: GameSpeedrun
+}
+
+export type ReplayKind = 'run' | 'movie'
+
+export interface ReplayVideo {
+  kind: ReplayKind
+  source: string
+}
+
+export const silent = (heardAt: number, now: number) => now - heardAt >= INTERMISSION_AFTER_MS
+
+export const lastSearchedGame = (games: GameEntry[]) => {
+  const live = games.find((game) => game.live)
+  if (live) return live.slug
+  const reported = games.flatMap((game) => (game.run ? [{ slug: game.slug, at: game.run.updated_at }] : []))
+  const latest = reported.reduce<(typeof reported)[number] | null>(
+    (best, game) => (best === null || game.at > best.at ? game : best),
+    null,
+  )
+  return latest === null ? null : latest.slug
+}
+
+const gamePath = (game: string, path: string) => `/games/${encodeURIComponent(game)}/${path}`
+
+export const replayVideo = (replay: Replay): ReplayVideo | null => {
+  if (replay.run.run_video !== null)
+    return { kind: 'run', source: `${API_BASE_URL}${gamePath(replay.game, 'run.mp4')}?v=${replay.run.run_video}` }
+  if (replay.run.movie_video !== null)
+    return { kind: 'movie', source: `${API_BASE_URL}${gamePath(replay.game, 'movie.mp4')}?v=${replay.run.movie_video}` }
+  return null
+}
+
+export const restartReplay = (video: Pick<HTMLVideoElement, 'load' | 'play'>) => {
+  video.load()
+  return video.play()
+}
+
+export const releaseReplay = (video: Pick<HTMLVideoElement, 'pause' | 'removeAttribute' | 'load'>) => {
+  video.pause()
+  video.removeAttribute('src')
+  video.load()
+}
+
+export const intermissionLine = (title: string | null, kind: ReplayKind | null) => {
+  const game = title === null ? '' : ` of ${title}`
+  if (kind === 'run') return `The AI's search is restarting, replaying its fastest full run${game} so far`
+  if (kind === 'movie') return `The AI's search is restarting, replaying its best attempt${game} so far`
+  return "The AI's search is restarting"
+}
+
+export const bestRunsLine = (title: string | null, kind: ReplayKind | null) => {
+  const game = title === null ? '' : ` of ${title}`
+  if (kind === 'run') return `Replays of verified records: the fastest full run${game}`
+  if (kind === 'movie') return `Replays of verified records: the best attempt${game}`
+  return 'Replays of verified records'
+}
+
+export const bestRunsReel = (ranking: Ranking, games: readonly GameEntry[]) =>
+  rankedOrder(
+    ranking,
+    games.flatMap((entry) => (entry.run !== null ? [entry.slug] : [])),
+  )
+
+export const clipOrder = (ranking: Ranking, shown: string, games: readonly GameEntry[]) =>
+  ranking.mode === 'fixed'
+    ? [shown]
+    : rankedOrder(ranking, [
+        shown,
+        ...games.flatMap((entry) => (entry.run !== null && entry.slug !== shown ? [entry.slug] : [])),
+      ])
+
+export const rotated = (reel: readonly string[], start: number) => [...reel.slice(start), ...reel.slice(0, start)]
+
+export const fetchGames = () => getJson<GameEntry[]>('/games', REQUEST_TIMEOUT_MS)
+
+const fetchGameSpeedrun = (game: string) => getJson<GameSpeedrun>(gamePath(game, 'speedrun'), REQUEST_TIMEOUT_MS)
+
+const firstPlayable = async (reel: readonly string[]): Promise<Replay> => {
+  const [game, ...rest] = reel
+  const replay = { game, run: await fetchGameSpeedrun(game) }
+  return replayVideo(replay) !== null || rest.length === 0 ? replay : firstPlayable(rest)
+}
+
+export const useIntermission = (
+  speedrun: () => Speedrun | null,
+  now: () => Date,
+  ranking: () => Ranking,
+  bestRuns: () => boolean,
+) => {
+  const heardAt = ref(Date.now())
+  const game = ref(window.sessionStorage.getItem(GAME_STORAGE))
+  const replay = ref<Replay | null>(null)
+  const reel = ref<string[]>([])
+  const active = computed(() => bestRuns() || silent(heardAt.value, now().getTime()))
+  let turn = 0
+  let timer: number | undefined
+
+  const showReel = async () => {
+    if (bestRuns()) return bestRunsReel(ranking(), await fetchGames())
+    const games = game.value === null || ranking().mode !== 'fixed' ? await fetchGames() : []
+    const shown = game.value === null ? lastSearchedGame(games) : game.value
+    return shown === null ? [] : clipOrder(ranking(), shown, games)
+  }
+  const load = async () => {
+    const shownReel = await showReel()
+    if (shownReel.length === 0) return
+    reel.value = shownReel
+    replay.value = await firstPlayable(rotated(reel.value, turn % reel.value.length))
+    turn = reel.value.indexOf(replay.value.game)
+  }
+  const refresh = () => {
+    if (active.value) load().catch((error) => console.error(error))
+  }
+  const advance = () => {
+    turn += 1
+    refresh()
+  }
+
+  watch(
+    () => speedrun()?.updated_at,
+    (reported) => {
+      if (reported !== undefined) heardAt.value = Date.now()
+    },
+  )
+  watch(
+    () => speedrun()?.game?.id,
+    (id) => {
+      if (!id) return
+      game.value = id
+      window.sessionStorage.setItem(GAME_STORAGE, id)
+    },
+  )
+  watch(active, (shown) => {
+    if (!shown) turn = 0
+  })
+  watch([active, game, bestRuns], refresh)
+  onMounted(() => {
+    timer = window.setInterval(refresh, REPLAY_REFRESH_MS)
+  })
+  onBeforeUnmount(() => window.clearInterval(timer))
+
+  return {
+    active,
+    replay,
+    video: computed(() => (replay.value ? replayVideo(replay.value) : null)),
+    loop: computed(() => reel.value.length <= 1),
+    advance,
+  }
+}

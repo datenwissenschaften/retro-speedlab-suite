@@ -1,0 +1,21 @@
+const VARIANTS = {
+  cta_copy: ['watch_live', 'beat_the_ai'],
+  hero_text: ['current', 'challenge'],
+  play_button: ['current', 'race'],
+  board_cta: ['current', 'beat'],
+} as const
+
+export type Experiment = keyof typeof VARIANTS
+export type VariantOf<E extends Experiment> = (typeof VARIANTS)[E][number]
+
+const isVariant = <E extends Experiment>(experiment: E, variant: string): variant is VariantOf<E> =>
+  (VARIANTS[experiment] as readonly string[]).includes(variant)
+
+export const controlOf = <E extends Experiment>(experiment: E): VariantOf<E> => VARIANTS[experiment][0]
+
+export const variantOf = <E extends Experiment>(variants: Record<string, string>, experiment: E) => {
+  if (!(experiment in variants)) return null
+  const variant = variants[experiment]
+  if (!isVariant(experiment, variant)) throw new Error(`Unknown ${experiment} variant: ${variant}`)
+  return variant
+}

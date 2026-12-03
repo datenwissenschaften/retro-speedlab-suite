@@ -1,0 +1,21 @@
+<style>
+.lab24-controls{display:none;position:fixed;z-index:1;top:20px;left:20px;width:calc(50vw - 53.4vh - 40px);max-width:300px;color:#ece8f4;font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;pointer-events:none}
+.lab24-controls a{pointer-events:auto;color:#a49fb4;text-decoration:none}
+.lab24-controls a:hover{color:#e6b85c}
+.lab24-controls h1{margin:14px 0 10px;font-size:16px;color:#e6b85c}
+.lab24-controls dl{margin:0}
+.lab24-controls dt{margin-top:10px}
+.lab24-controls dt span{color:#5fd4c4;font-size:12px}
+.lab24-controls dd{margin:2px 0 0;color:#a49fb4}
+.lab24-controls p{margin:14px 0 0;color:#a49fb4}
+.lab24-controls kbd{font:12px ui-monospace,monospace;color:#ece8f4;border:1px solid rgba(230,184,92,.3);border-bottom-width:2px;padding:0 5px;border-radius:3px}
+@media (pointer:fine) and (min-aspect-ratio:8/5) and (min-width:1100px){.lab24-controls{display:block}}
+</style>
+<aside class="lab24-controls">
+<a href="$home">← RetroSpeedLab24</a>
+<h1>$title</h1>
+<dl>
+$rows
+</dl>
+<p>$pause pauses · $mute music on/off · $restart restarts from power-on</p>
+</aside>

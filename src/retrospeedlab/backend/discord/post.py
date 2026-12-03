@@ -1,0 +1,66 @@
+import json
+from dataclasses import dataclass
+from typing import Any
+
+import httpx
+
+from retrospeedlab.retry import transient_retry
+
+DISCORD_API = "https://discord.com/api/v10"
+REQUEST_TIMEOUT_SECONDS = 10.0
+UPLOAD_TIMEOUT_SECONDS = 120.0
+BRASS = 0xE6B85C
+
+
+@dataclass(slots=True, frozen=True)
+class Announcement:
+    channel: str
+    role: str | None
+    title: str
+    text: str
+    link: str
+
+
+def message(announcement: Announcement) -> dict[str, object]:
+    embed = {"title": announcement.title, "description": announcement.text, "url": announcement.link, "color": BRASS}
+    if announcement.role is None:
+        return {"allowed_mentions": {"parse": []}, "embeds": [embed]}
+    return {
+        "content": f"<@&{announcement.role}>",
+        "allowed_mentions": {"roles": [announcement.role]},
+        "embeds": [embed],
+    }
+
+
+@transient_retry
+async def post(token: str, channel: str, body: dict[str, object]) -> None:
+    async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS) as client:
+        response = await client.post(
+            f"{DISCORD_API}/channels/{channel}/messages", headers={"Authorization": f"Bot {token}"}, json=body
+        )
+        response.raise_for_status()
+
+
+@transient_retry
+async def post_message(token: str, channel: str, body: dict[str, object], attachment: tuple[str, bytes] | None) -> str:
+    url, headers = f"{DISCORD_API}/channels/{channel}/messages", {"Authorization": f"Bot {token}"}
+    async with httpx.AsyncClient(timeout=UPLOAD_TIMEOUT_SECONDS) as client:
+        if attachment is None:
+            response = await client.post(url, headers=headers, json=body)
+        else:
+            files = {"files[0]": attachment}
+            response = await client.post(url, headers=headers, data={"payload_json": json.dumps(body)}, files=files)
+        response.raise_for_status()
+    return response.json()["id"]
+
+
+@transient_retry
+async def fetch(token: str, path: str, params: dict[str, str]) -> Any:
+    async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS) as client:
+        response = await client.get(f"{DISCORD_API}{path}", headers={"Authorization": f"Bot {token}"}, params=params)
+        response.raise_for_status()
+    return response.json()
+
+
+async def announce(token: str, announcement: Announcement) -> None:
+    await post(token, announcement.channel, message(announcement))

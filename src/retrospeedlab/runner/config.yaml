@@ -1,0 +1,46 @@
+collection: ../games
+working: ../../../working
+turn_minutes: 120
+slots: 3
+policy_slots: 1
+search_restarts: 3
+
+search:
+  agent:
+    traces: http://retro-speedlab-tempo:4318
+  events:
+    kafka: retro-speedlab-kafka.web:9092
+  ui:
+    enable: true
+    release: lab24
+  video:
+    encoder: h264_nvenc
+    max_encoders: 3
+  speedrun:
+    scouts: 2
+    backtrackers: 1
+    beam_scouts: 1
+    vision_scouts: 0
+    polishers: 2
+    segment_seconds: 240
+    policy_emulators: 2
+
+bandit:
+  enabled: true
+  holdout: 0.2
+
+lab:
+  model: opus
+  minutes: 45
+  wrap_up_minutes: 10
+  check_minutes: 40
+  stagnant_hours: 3
+  git_name: Speedlab lab
+  git_email: lab@retrospeedlab.com
+  checks:
+    - uv sync --locked
+    - uv run --locked ruff check
+    - uv run --locked ruff format --check
+    - uv run --locked pyright
+    - uv run --locked pytest -q tests/games tests/arcade
+    - gitleaks dir . --redact

@@ -1,0 +1,108 @@
+export interface Explanation {
+  title: string
+  image: string
+  alt: string
+  paragraphs: { title: string; text: string }[]
+}
+
+export interface Agent {
+  role: string
+  portrait: string
+  text: string
+}
+
+export interface Offer {
+  title: string
+  lines: string[]
+}
+
+export const IDEA: Explanation = {
+  title: 'An AI races you at its own games',
+  image: '/images/how-it-works/how-memory.webp',
+  alt: 'A brass cartridge reader transforms glowing game memory into simple data cards',
+  paragraphs: [
+    {
+      title: '24 original games',
+      text: 'AI agents build RetroSpeedLab24: 24 original 8-bit games of about five minutes each. Then an AI speedruns them live on Twitch.',
+    },
+    {
+      title: 'Humans vs the AI',
+      text: 'Humans race the AI on the same boards. A run counts only after the server replays it frame by frame, human or AI.',
+    },
+  ],
+}
+
+export const AGENTS: Agent[] = [
+  {
+    role: 'Game studio',
+    portrait: '/images/agents/agent-engineer.webp',
+    text: 'Design and development agents write every game, its levels and its music.',
+  },
+  {
+    role: 'Speedrun search',
+    portrait: '/images/agents/agent-scout.webp',
+    text: 'A TAS search and a PPO policy on a GPU hunt for the fastest run, day and night.',
+  },
+  {
+    role: 'Lab',
+    portrait: '/images/agents/agent-researcher.webp',
+    text: 'When a run gets stuck, a lab agent studies the game and gives the search a way out.',
+  },
+  {
+    role: 'Maintainer',
+    portrait: '/images/agents/agent-maintainer.webp',
+    text: 'Claude and Codex fix reported errors, review each other’s commits and merge once CI passes.',
+  },
+  {
+    role: 'Marketing',
+    portrait: '/images/agents/agent-lead.webp',
+    text: 'Agents draft posts, Shorts and articles, and learn from what people engage with.',
+  },
+]
+
+export const CEO_DESK = [
+  { title: 'Control', text: 'One Pause button for everything that goes out' },
+  { title: 'Alerts', text: 'Each one with its own thread' },
+  { title: 'Winners', text: 'One line when an A/B test ships' },
+]
+
+export const OFFERS: Offer[] = [
+  {
+    title: 'Live stream',
+    lines: ['The AI’s runs on Twitch, around the clock', 'Viewer rewards on channel points'],
+  },
+  {
+    title: 'Humans vs the AI',
+    lines: ['One verified board per game', 'Monthly seasons and a weekly challenge'],
+  },
+  {
+    title: 'Releases',
+    lines: ['The game pack ships itself to itch.io', 'Played in the browser, nothing to install'],
+  },
+  {
+    title: 'Promotion',
+    lines: [
+      'Bluesky posts publish themselves and learn',
+      'YouTube Shorts arrive as ready packages',
+      'A weekly article for the blog, LinkedIn and dev.to',
+    ],
+  },
+  {
+    title: 'Experiments',
+    lines: [
+      'A/B tests on site and stream, corrected for multiple testing',
+      'A Thompson-sampling bandit steers the search',
+      'A Twitch title and category loop with a holdout',
+    ],
+  },
+  {
+    title: 'Operations',
+    lines: [
+      'Autodeploy from every merge',
+      'Nightly encrypted backups, restore-tested every month',
+      'Uptime and error alerts in Discord',
+      'Secrets in a self-hosted vault',
+      'Risky server actions only after the CEO signs them off',
+    ],
+  },
+]

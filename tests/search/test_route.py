@@ -1,0 +1,86 @@
+import json
+import os
+from collections.abc import Sequence
+from pathlib import Path
+
+import numpy as np
+
+from retrospeedlab.search.policy.prior import PolicyPrior
+from retrospeedlab.search.route.position import Position
+from retrospeedlab.search.route.route_map import RouteMap
+from retrospeedlab.search.route.rows import route_rows
+from retrospeedlab.search.speedrun.archives import Archive
+from retrospeedlab.search.speedrun.exploration import Exploration
+from retrospeedlab.search.speedrun.novelty import RamNovelty
+from retrospeedlab.search.speedrun.preferences import Preferences
+from retrospeedlab.search.speedrun.prior import ActionPrior
+from retrospeedlab.search.speedrun.runner import SegmentRunner, Start, route_cell
+from retrospeedlab.search.speedrun.search import Cell
+from tests.search.fakes import SAVING_SCRIPT, FakeWrapper, SavingEmulator
+
+
+def at(x: int, y: int) -> Position:
+    return Position(1, x, y, 0, False)
+
+
+def write_route(path: Path, rows: Sequence[Sequence[object]]) -> None:
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(rows), encoding="utf-8")
+
+
+def test_a_cell_on_the_route_tells_how_many_frames_are_left(tmp_path: Path):
+    write_route(tmp_path / "reference" / "route.json", [[1, 0, 0, 0, 2], [1, 1, 0, 1, 1]])
+    routes = RouteMap(tmp_path / "reference" / "route.json")
+
+    assert routes.remaining(at(3, 5), ()) == 2
+    assert routes.remaining(at(17, 0), ()) == 1
+    assert routes.remaining(at(40, 0), ()) is None
+    assert routes.remaining(None, ()) is None
+
+
+def test_a_cell_counts_only_when_the_snake_has_what_the_route_needs_there(tmp_path: Path):
+    write_route(tmp_path / "reference" / "route.json", [[1, 0, 0, 10, 300, 0, 0, 0], [1, 0, 0, 90, 5, 9, 4, 1]])
+    routes = RouteMap(tmp_path / "reference" / "route.json")
+
+    assert routes.remaining(at(0, 0), (0, 0, 0)) == 300
+    assert routes.remaining(at(0, 0), (9, 4, 0)) == 300
+    assert routes.remaining(at(0, 0), (12, 4, 1)) == 5
+    assert routes.remaining(at(0, 0), (12, 4)) is None
+    assert routes.remaining(at(0, 0), ()) is None
+
+
+def test_without_a_route_file_there_is_no_route(tmp_path: Path):
+    assert RouteMap(tmp_path / "route.json").remaining(at(0, 0), ()) is None
+
+
+def test_the_route_counts_the_frames_left_until_its_level_ends_and_keeps_the_fastest(tmp_path: Path):
+    steps = [(0, 1, 0, 0), (1, 1, 16, 0), (2, 1, 0, 0), (3, 1, 32, 0), (200, 2, 0, 0), (201, 2, 16, 0)]
+    write_route(tmp_path / "reference" / "route.json", list(route_rows(steps)))
+    routes = RouteMap(tmp_path / "reference" / "route.json")
+
+    assert [routes.remaining(at(x, 0), ()) for x in (0, 16, 32)] == [1, 2, 0]
+    assert routes.remaining(Position(2, 0, 0, 0, False), ()) == 1
+
+
+def test_a_positioned_cell_key_names_its_route_cell_and_other_keys_none():
+    assert route_cell(("Play", 1, 5, 3, 0, False, (2, 1))) == (1, 2, 1)
+    assert route_cell(("Play", 2, 4, 1, 1, 0, 7)) is None
+    assert route_cell(("Play", 12)) is None
+
+
+def test_archived_cells_take_their_distance_from_the_newest_route_map(tmp_path: Path):
+    path = tmp_path / "reference" / "route.json"
+    write_route(path, [[1, 0, 0, 0, 5]])
+    runner = SegmentRunner(FakeWrapper(SavingEmulator(SAVING_SCRIPT), RouteMap(path)))
+    key = ("Survive", 1, 1, 1, 0, False, ())
+    start = Start("Survive", bytes([0]), None)
+    archive = Archive({key: Cell(start, None, 0, 0, None, 0.0, 0)}, RamNovelty(np.zeros(1, dtype=np.uint8)))
+    preferences = Preferences(ActionPrior(tmp_path / "prior.msgpack"), PolicyPrior(tmp_path / "policy.npz"))
+    exploration = Exploration(runner, start, 100, 0.0, None, preferences, archive)
+
+    exploration.guide()
+    assert [cell.remaining for cell in exploration.archive.values()] == [5]
+    path.write_text(json.dumps([[1, 0, 0, 0, 2]]), encoding="utf-8")
+    os.utime(path, ns=(path.stat().st_atime_ns, path.stat().st_mtime_ns + 1_000_000_000))
+    exploration.guide()
+    assert [cell.remaining for cell in exploration.archive.values()] == [2]

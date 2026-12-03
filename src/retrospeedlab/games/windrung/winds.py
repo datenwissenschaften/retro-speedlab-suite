@@ -1,0 +1,5 @@
+CALM = 0
+LIGHT = 6
+BREEZE = 12
+STRONG = 20
+GALE = 32

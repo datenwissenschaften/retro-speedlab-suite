@@ -1,0 +1,1637 @@
+[
+ {
+  "section": "Intro",
+  "text": "Power on, the screen comes alive",
+  "words": [
+   {
+    "word": "Power",
+    "start": 4.64,
+    "end": 5.72
+   },
+   {
+    "word": "on,",
+    "start": 5.72,
+    "end": 6.8
+   },
+   {
+    "word": "the",
+    "start": 7.24,
+    "end": 7.72
+   },
+   {
+    "word": "screen",
+    "start": 7.72,
+    "end": 8.22
+   },
+   {
+    "word": "comes",
+    "start": 8.22,
+    "end": 8.7
+   },
+   {
+    "word": "alive",
+    "start": 8.7,
+    "end": 9.78
+   }
+  ],
+  "start": 4.64,
+  "end": 9.78
+ },
+ {
+  "section": "Intro",
+  "text": "One clean start, one chance to fly",
+  "words": [
+   {
+    "word": "One",
+    "start": 10.46,
+    "end": 10.64
+   },
+   {
+    "word": "clean",
+    "start": 10.64,
+    "end": 11.04
+   },
+   {
+    "word": "start,",
+    "start": 11.04,
+    "end": 11.62
+   },
+   {
+    "word": "one",
+    "start": 11.88,
+    "end": 12.16
+   },
+   {
+    "word": "chance",
+    "start": 12.16,
+    "end": 13.26
+   },
+   {
+    "word": "to",
+    "start": 13.26,
+    "end": 14.3
+   },
+   {
+    "word": "fly",
+    "start": 14.3,
+    "end": 14.96
+   }
+  ],
+  "start": 10.46,
+  "end": 14.96
+ },
+ {
+  "section": "Verse 1",
+  "text": "From the first frame, the route begins",
+  "words": [
+   {
+    "word": "From",
+    "start": 39.52,
+    "end": 40.4
+   },
+   {
+    "word": "the",
+    "start": 40.4,
+    "end": 40.7
+   },
+   {
+    "word": "first",
+    "start": 40.7,
+    "end": 40.98
+   },
+   {
+    "word": "frame,",
+    "start": 40.98,
+    "end": 41.56
+   },
+   {
+    "word": "the",
+    "start": 42.48,
+    "end": 42.62
+   },
+   {
+    "word": "route",
+    "start": 42.62,
+    "end": 42.84
+   },
+   {
+    "word": "begins",
+    "start": 42.84,
+    "end": 44.08
+   }
+  ],
+  "start": 39.52,
+  "end": 44.08
+ },
+ {
+  "section": "Verse 1",
+  "text": "A thousand doors, a thousand wins",
+  "words": [
+   {
+    "word": "A",
+    "start": 44.08,
+    "end": 44.86
+   },
+   {
+    "word": "thousand",
+    "start": 44.86,
+    "end": 45.22
+   },
+   {
+    "word": "doors,",
+    "start": 45.22,
+    "end": 46.82
+   },
+   {
+    "word": "a",
+    "start": 47.1,
+    "end": 47.22
+   },
+   {
+    "word": "thousand",
+    "start": 47.16,
+    "end": 47.56
+   },
+   {
+    "word": "wins",
+    "start": 47.56,
+    "end": 48.147
+   }
+  ],
+  "start": 44.08,
+  "end": 48.147
+ },
+ {
+  "section": "Verse 1",
+  "text": "Save states open every line",
+  "words": [
+   {
+    "word": "Save",
+    "start": 48.147,
+    "end": 48.733
+   },
+   {
+    "word": "states",
+    "start": 49.32,
+    "end": 49.86
+   },
+   {
+    "word": "open",
+    "start": 49.86,
+    "end": 50.66
+   },
+   {
+    "word": "every",
+    "start": 50.66,
+    "end": 51.64
+   },
+   {
+    "word": "line",
+    "start": 51.64,
+    "end": 52.08
+   }
+  ],
+  "start": 48.147,
+  "end": 52.08
+ },
+ {
+  "section": "Verse 1",
+  "text": "We test the turn, we shave the time",
+  "words": [
+   {
+    "word": "We",
+    "start": 52.66,
+    "end": 53.12
+   },
+   {
+    "word": "test",
+    "start": 53.12,
+    "end": 53.52
+   },
+   {
+    "word": "the",
+    "start": 53.52,
+    "end": 53.9
+   },
+   {
+    "word": "turn,",
+    "start": 53.9,
+    "end": 54.76
+   },
+   {
+    "word": "we",
+    "start": 55.22,
+    "end": 55.34
+   },
+   {
+    "word": "shave",
+    "start": 55.32,
+    "end": 55.88
+   },
+   {
+    "word": "the",
+    "start": 55.88,
+    "end": 56.3
+   },
+   {
+    "word": "time",
+    "start": 56.3,
+    "end": 57.78
+   }
+  ],
+  "start": 52.66,
+  "end": 57.78
+ },
+ {
+  "section": "Pre-Chorus",
+  "text": "Every input, measured tight",
+  "words": [
+   {
+    "word": "Every",
+    "start": 57.78,
+    "end": 58.66
+   },
+   {
+    "word": "input,",
+    "start": 58.66,
+    "end": 59.2
+   },
+   {
+    "word": "measured",
+    "start": 59.2,
+    "end": 59.54
+   },
+   {
+    "word": "tight",
+    "start": 59.54,
+    "end": 60.02
+   }
+  ],
+  "start": 57.78,
+  "end": 60.02
+ },
+ {
+  "section": "Pre-Chorus",
+  "text": "Every choice brought into light",
+  "words": [
+   {
+    "word": "Every",
+    "start": 60.02,
+    "end": 60.92
+   },
+   {
+    "word": "choice",
+    "start": 60.92,
+    "end": 61.16
+   },
+   {
+    "word": "brought",
+    "start": 61.16,
+    "end": 61.42
+   },
+   {
+    "word": "into",
+    "start": 61.42,
+    "end": 61.82
+   },
+   {
+    "word": "light",
+    "start": 61.82,
+    "end": 62.24
+   }
+  ],
+  "start": 60.02,
+  "end": 62.24
+ },
+ {
+  "section": "Pre-Chorus",
+  "text": "Run it back, let proof unfold",
+  "words": [
+   {
+    "word": "Run",
+    "start": 62.24,
+    "end": 63.06
+   },
+   {
+    "word": "it",
+    "start": 63.06,
+    "end": 63.2
+   },
+   {
+    "word": "back,",
+    "start": 63.2,
+    "end": 63.38
+   },
+   {
+    "word": "let",
+    "start": 63.48,
+    "end": 63.68
+   },
+   {
+    "word": "proof",
+    "start": 63.68,
+    "end": 63.88
+   },
+   {
+    "word": "unfold",
+    "start": 63.88,
+    "end": 64.46
+   }
+  ],
+  "start": 62.24,
+  "end": 64.46
+ },
+ {
+  "section": "Pre-Chorus",
+  "text": "Then find the frame we couldn't hold",
+  "words": [
+   {
+    "word": "Then",
+    "start": 64.46,
+    "end": 64.61
+   },
+   {
+    "word": "find",
+    "start": 64.76,
+    "end": 65.06
+   },
+   {
+    "word": "the",
+    "start": 65.06,
+    "end": 65.28
+   },
+   {
+    "word": "frame",
+    "start": 65.28,
+    "end": 65.58
+   },
+   {
+    "word": "we",
+    "start": 65.58,
+    "end": 65.94
+   },
+   {
+    "word": "couldn't",
+    "start": 65.94,
+    "end": 66.4
+   },
+   {
+    "word": "hold",
+    "start": 66.4,
+    "end": 68.48
+   }
+  ],
+  "start": 64.46,
+  "end": 68.48
+ },
+ {
+  "section": "Chorus",
+  "text": "RetroSpeedLab, take the line",
+  "words": [
+   {
+    "word": "RetroSpeedLab,",
+    "start": 69.52,
+    "end": 70.3
+   },
+   {
+    "word": "take",
+    "start": 70.36,
+    "end": 70.56
+   },
+   {
+    "word": "the",
+    "start": 70.56,
+    "end": 70.88
+   },
+   {
+    "word": "line",
+    "start": 70.88,
+    "end": 71.16
+   }
+  ],
+  "start": 69.52,
+  "end": 71.16
+ },
+ {
+  "section": "Chorus",
+  "text": "Find the fastest route in time",
+  "words": [
+   {
+    "word": "Find",
+    "start": 71.42,
+    "end": 71.68
+   },
+   {
+    "word": "the",
+    "start": 71.68,
+    "end": 71.92
+   },
+   {
+    "word": "fastest",
+    "start": 71.92,
+    "end": 72.38
+   },
+   {
+    "word": "route",
+    "start": 72.38,
+    "end": 72.76
+   },
+   {
+    "word": "in",
+    "start": 72.76,
+    "end": 73.02
+   },
+   {
+    "word": "time",
+    "start": 73.02,
+    "end": 73.38
+   }
+  ],
+  "start": 71.42,
+  "end": 73.38
+ },
+ {
+  "section": "Chorus",
+  "text": "Frame by frame, the proof is clear",
+  "words": [
+   {
+    "word": "Frame",
+    "start": 73.38,
+    "end": 73.78
+   },
+   {
+    "word": "by",
+    "start": 73.78,
+    "end": 74.06
+   },
+   {
+    "word": "frame,",
+    "start": 74.06,
+    "end": 74.48
+   },
+   {
+    "word": "the",
+    "start": 74.56,
+    "end": 74.74
+   },
+   {
+    "word": "proof",
+    "start": 74.74,
+    "end": 74.98
+   },
+   {
+    "word": "is",
+    "start": 74.98,
+    "end": 75.2
+   },
+   {
+    "word": "clear",
+    "start": 75.2,
+    "end": 75.64
+   }
+  ],
+  "start": 73.38,
+  "end": 75.64
+ },
+ {
+  "section": "Chorus",
+  "text": "Run it once, then disappear",
+  "words": [
+   {
+    "word": "Run",
+    "start": 75.64,
+    "end": 76.08
+   },
+   {
+    "word": "it",
+    "start": 76.08,
+    "end": 76.34
+   },
+   {
+    "word": "once,",
+    "start": 76.34,
+    "end": 76.6
+   },
+   {
+    "word": "then",
+    "start": 76.7,
+    "end": 76.98
+   },
+   {
+    "word": "disappear",
+    "start": 76.98,
+    "end": 77.74
+   }
+  ],
+  "start": 75.64,
+  "end": 77.74
+ },
+ {
+  "section": "Chorus",
+  "text": "RetroSpeedLab, chase it through",
+  "words": [
+   {
+    "word": "RetroSpeedLab,",
+    "start": 78.56,
+    "end": 79.12
+   },
+   {
+    "word": "chase",
+    "start": 79.24,
+    "end": 79.38
+   },
+   {
+    "word": "it",
+    "start": 79.38,
+    "end": 79.6
+   },
+   {
+    "word": "through",
+    "start": 79.6,
+    "end": 80.04
+   }
+  ],
+  "start": 78.56,
+  "end": 80.04
+ },
+ {
+  "section": "Chorus",
+  "text": "One less frame, a breakthrough",
+  "words": [
+   {
+    "word": "One",
+    "start": 80.04,
+    "end": 80.4
+   },
+   {
+    "word": "less",
+    "start": 80.4,
+    "end": 80.72
+   },
+   {
+    "word": "frame,",
+    "start": 80.72,
+    "end": 81.4
+   },
+   {
+    "word": "a",
+    "start": 81.44,
+    "end": 81.6
+   },
+   {
+    "word": "breakthrough",
+    "start": 81.6,
+    "end": 82.14
+   }
+  ],
+  "start": 80.04,
+  "end": 82.14
+ },
+ {
+  "section": "Chorus",
+  "text": "One less frame, a breakthrough",
+  "words": [
+   {
+    "word": "One",
+    "start": 85.44,
+    "end": 86.0
+   },
+   {
+    "word": "less",
+    "start": 86.0,
+    "end": 86.3
+   },
+   {
+    "word": "frame,",
+    "start": 86.3,
+    "end": 86.68
+   },
+   {
+    "word": "a",
+    "start": 86.7,
+    "end": 86.94
+   },
+   {
+    "word": "breakthrough",
+    "start": 86.94,
+    "end": 87.8
+   }
+  ],
+  "start": 85.44,
+  "end": 87.8
+ },
+ {
+  "section": "Verse 2",
+  "text": "Millions of tries, each path explored",
+  "words": [
+   {
+    "word": "Millions",
+    "start": 94.78,
+    "end": 95.98
+   },
+   {
+    "word": "of",
+    "start": 95.98,
+    "end": 96.26
+   },
+   {
+    "word": "tries,",
+    "start": 96.26,
+    "end": 96.77
+   },
+   {
+    "word": "each",
+    "start": 97.28,
+    "end": 97.54
+   },
+   {
+    "word": "path",
+    "start": 97.54,
+    "end": 98.2
+   },
+   {
+    "word": "explored",
+    "start": 98.2,
+    "end": 99.1
+   }
+  ],
+  "start": 94.78,
+  "end": 99.1
+ },
+ {
+  "section": "Verse 2",
+  "text": "The cleanest sequence, restored",
+  "words": [
+   {
+    "word": "The",
+    "start": 99.1,
+    "end": 100.04
+   },
+   {
+    "word": "cleanest",
+    "start": 100.04,
+    "end": 100.74
+   },
+   {
+    "word": "sequence,",
+    "start": 100.74,
+    "end": 101.44
+   },
+   {
+    "word": "restored",
+    "start": 102.14,
+    "end": 103.56
+   }
+  ],
+  "start": 99.1,
+  "end": 103.56
+ },
+ {
+  "section": "Verse 2",
+  "text": "No lucky guess can claim the crown",
+  "words": [
+   {
+    "word": "No",
+    "start": 103.56,
+    "end": 104.52
+   },
+   {
+    "word": "lucky",
+    "start": 104.52,
+    "end": 104.94
+   },
+   {
+    "word": "guess",
+    "start": 104.94,
+    "end": 105.21
+   },
+   {
+    "word": "can",
+    "start": 105.48,
+    "end": 106.12
+   },
+   {
+    "word": "claim",
+    "start": 106.12,
+    "end": 106.72
+   },
+   {
+    "word": "the",
+    "start": 106.72,
+    "end": 107.26
+   },
+   {
+    "word": "crown",
+    "start": 107.26,
+    "end": 107.86
+   }
+  ],
+  "start": 103.56,
+  "end": 107.86
+ },
+ {
+  "section": "Verse 2",
+  "text": "The replay lays the whole run down",
+  "words": [
+   {
+    "word": "The",
+    "start": 107.86,
+    "end": 108.92
+   },
+   {
+    "word": "replay",
+    "start": 108.92,
+    "end": 109.4
+   },
+   {
+    "word": "lays",
+    "start": 109.4,
+    "end": 110.04
+   },
+   {
+    "word": "the",
+    "start": 110.04,
+    "end": 110.56
+   },
+   {
+    "word": "whole",
+    "start": 110.56,
+    "end": 111.16
+   },
+   {
+    "word": "run",
+    "start": 111.16,
+    "end": 111.66
+   },
+   {
+    "word": "down",
+    "start": 111.66,
+    "end": 113.3
+   }
+  ],
+  "start": 107.86,
+  "end": 113.3
+ },
+ {
+  "section": "Pre-Chorus",
+  "text": "Every split and every turn",
+  "words": [
+   {
+    "word": "Every",
+    "start": 113.3,
+    "end": 113.78
+   },
+   {
+    "word": "split",
+    "start": 113.78,
+    "end": 114.18
+   },
+   {
+    "word": "and",
+    "start": 114.18,
+    "end": 114.52
+   },
+   {
+    "word": "every",
+    "start": 114.52,
+    "end": 114.82
+   },
+   {
+    "word": "turn",
+    "start": 114.82,
+    "end": 115.34
+   }
+  ],
+  "start": 113.3,
+  "end": 115.34
+ },
+ {
+  "section": "Pre-Chorus",
+  "text": "Leaves a little more to learn",
+  "words": [
+   {
+    "word": "Leaves",
+    "start": 115.34,
+    "end": 115.82
+   },
+   {
+    "word": "a",
+    "start": 115.82,
+    "end": 116.18
+   },
+   {
+    "word": "little",
+    "start": 116.18,
+    "end": 116.48
+   },
+   {
+    "word": "more",
+    "start": 116.48,
+    "end": 116.88
+   },
+   {
+    "word": "to",
+    "start": 116.88,
+    "end": 117.12
+   },
+   {
+    "word": "learn",
+    "start": 117.12,
+    "end": 117.5
+   }
+  ],
+  "start": 115.34,
+  "end": 117.5
+ },
+ {
+  "section": "Pre-Chorus",
+  "text": "When the finish meets the start",
+  "words": [
+   {
+    "word": "When",
+    "start": 117.5,
+    "end": 117.98
+   },
+   {
+    "word": "the",
+    "start": 117.98,
+    "end": 118.36
+   },
+   {
+    "word": "finish",
+    "start": 118.36,
+    "end": 118.72
+   },
+   {
+    "word": "meets",
+    "start": 118.72,
+    "end": 119.04
+   },
+   {
+    "word": "the",
+    "start": 119.04,
+    "end": 119.3
+   },
+   {
+    "word": "start",
+    "start": 119.3,
+    "end": 119.72
+   }
+  ],
+  "start": 117.5,
+  "end": 119.72
+ },
+ {
+  "section": "Pre-Chorus",
+  "text": "We refine the smallest part",
+  "words": [
+   {
+    "word": "We",
+    "start": 119.72,
+    "end": 120.2
+   },
+   {
+    "word": "refine",
+    "start": 120.2,
+    "end": 120.76
+   },
+   {
+    "word": "the",
+    "start": 120.76,
+    "end": 121.06
+   },
+   {
+    "word": "smallest",
+    "start": 121.06,
+    "end": 121.5
+   },
+   {
+    "word": "part",
+    "start": 121.5,
+    "end": 123.02
+   }
+  ],
+  "start": 119.72,
+  "end": 123.02
+ },
+ {
+  "section": "Chorus",
+  "text": "RetroSpeedLab, take the line",
+  "words": [
+   {
+    "word": "RetroSpeedLab,",
+    "start": 124.7,
+    "end": 125.42
+   },
+   {
+    "word": "take",
+    "start": 125.48,
+    "end": 125.72
+   },
+   {
+    "word": "the",
+    "start": 125.72,
+    "end": 126.02
+   },
+   {
+    "word": "line",
+    "start": 126.02,
+    "end": 126.36
+   }
+  ],
+  "start": 124.7,
+  "end": 126.36
+ },
+ {
+  "section": "Chorus",
+  "text": "Find the fastest route in time",
+  "words": [
+   {
+    "word": "Find",
+    "start": 126.62,
+    "end": 126.9
+   },
+   {
+    "word": "the",
+    "start": 126.9,
+    "end": 127.1
+   },
+   {
+    "word": "fastest",
+    "start": 127.1,
+    "end": 127.56
+   },
+   {
+    "word": "route",
+    "start": 127.56,
+    "end": 127.94
+   },
+   {
+    "word": "in",
+    "start": 127.94,
+    "end": 128.2
+   },
+   {
+    "word": "time",
+    "start": 128.2,
+    "end": 128.56
+   }
+  ],
+  "start": 126.62,
+  "end": 128.56
+ },
+ {
+  "section": "Chorus",
+  "text": "Frame by frame, the proof is clear",
+  "words": [
+   {
+    "word": "Frame",
+    "start": 128.56,
+    "end": 128.94
+   },
+   {
+    "word": "by",
+    "start": 128.94,
+    "end": 129.22
+   },
+   {
+    "word": "frame,",
+    "start": 129.22,
+    "end": 129.64
+   },
+   {
+    "word": "the",
+    "start": 129.76,
+    "end": 129.88
+   },
+   {
+    "word": "proof",
+    "start": 129.88,
+    "end": 130.12
+   },
+   {
+    "word": "is",
+    "start": 130.12,
+    "end": 130.34
+   },
+   {
+    "word": "clear",
+    "start": 130.34,
+    "end": 130.7
+   }
+  ],
+  "start": 128.56,
+  "end": 130.7
+ },
+ {
+  "section": "Chorus",
+  "text": "Run it once, then disappear",
+  "words": [
+   {
+    "word": "Run",
+    "start": 130.7,
+    "end": 131.22
+   },
+   {
+    "word": "it",
+    "start": 131.22,
+    "end": 131.46
+   },
+   {
+    "word": "once,",
+    "start": 131.46,
+    "end": 131.74
+   },
+   {
+    "word": "then",
+    "start": 131.74,
+    "end": 132.14
+   },
+   {
+    "word": "disappear",
+    "start": 132.14,
+    "end": 132.5
+   }
+  ],
+  "start": 130.7,
+  "end": 132.5
+ },
+ {
+  "section": "Chorus",
+  "text": "RetroSpeedLab, chase it through",
+  "words": [
+   {
+    "word": "RetroSpeedLab,",
+    "start": 133.54,
+    "end": 134.26
+   },
+   {
+    "word": "chase",
+    "start": 134.36,
+    "end": 134.52
+   },
+   {
+    "word": "it",
+    "start": 134.52,
+    "end": 134.74
+   },
+   {
+    "word": "through",
+    "start": 134.74,
+    "end": 135.1
+   }
+  ],
+  "start": 133.54,
+  "end": 135.1
+ },
+ {
+  "section": "Chorus",
+  "text": "One less frame, a breakthrough",
+  "words": [
+   {
+    "word": "One",
+    "start": 135.1,
+    "end": 135.54
+   },
+   {
+    "word": "less",
+    "start": 135.54,
+    "end": 135.84
+   },
+   {
+    "word": "frame,",
+    "start": 135.84,
+    "end": 136.52
+   },
+   {
+    "word": "a",
+    "start": 136.6,
+    "end": 136.78
+   },
+   {
+    "word": "breakthrough",
+    "start": 136.78,
+    "end": 137.38
+   }
+  ],
+  "start": 135.1,
+  "end": 137.38
+ },
+ {
+  "section": "Bridge",
+  "text": "Reset, breathe, begin again",
+  "words": [
+   {
+    "word": "Reset,",
+    "start": 142.4,
+    "end": 143.0
+   },
+   {
+    "word": "breathe,",
+    "start": 143.22,
+    "end": 143.34
+   },
+   {
+    "word": "begin",
+    "start": 143.7,
+    "end": 143.82
+   },
+   {
+    "word": "again",
+    "start": 143.8,
+    "end": 144.54
+   }
+  ],
+  "start": 142.4,
+  "end": 144.54
+ },
+ {
+  "section": "Bridge",
+  "text": "Cut one beat, improve the plan",
+  "words": [
+   {
+    "word": "Cut",
+    "start": 144.54,
+    "end": 144.94
+   },
+   {
+    "word": "one",
+    "start": 144.94,
+    "end": 145.24
+   },
+   {
+    "word": "beat,",
+    "start": 145.24,
+    "end": 145.54
+   },
+   {
+    "word": "improve",
+    "start": 145.62,
+    "end": 146.06
+   },
+   {
+    "word": "the",
+    "start": 146.06,
+    "end": 146.34
+   },
+   {
+    "word": "plan",
+    "start": 146.34,
+    "end": 146.6
+   }
+  ],
+  "start": 144.54,
+  "end": 146.6
+ },
+ {
+  "section": "Bridge",
+  "text": "The run is real, the record shown",
+  "words": [
+   {
+    "word": "The",
+    "start": 146.6,
+    "end": 146.96
+   },
+   {
+    "word": "run",
+    "start": 146.96,
+    "end": 147.16
+   },
+   {
+    "word": "is",
+    "start": 147.16,
+    "end": 147.42
+   },
+   {
+    "word": "real,",
+    "start": 147.42,
+    "end": 147.72
+   },
+   {
+    "word": "the",
+    "start": 147.84,
+    "end": 148.08
+   },
+   {
+    "word": "record",
+    "start": 148.08,
+    "end": 148.36
+   },
+   {
+    "word": "shown",
+    "start": 148.36,
+    "end": 148.8
+   }
+  ],
+  "start": 146.6,
+  "end": 148.8
+ },
+ {
+  "section": "Bridge",
+  "text": "A perfect path, carved frame by frame",
+  "words": [
+   {
+    "word": "A",
+    "start": 148.8,
+    "end": 149.16
+   },
+   {
+    "word": "perfect",
+    "start": 149.16,
+    "end": 149.58
+   },
+   {
+    "word": "path,",
+    "start": 149.58,
+    "end": 149.94
+   },
+   {
+    "word": "carved",
+    "start": 149.94,
+    "end": 150.08
+   },
+   {
+    "word": "frame",
+    "start": 150.22,
+    "end": 150.52
+   },
+   {
+    "word": "by",
+    "start": 150.52,
+    "end": 150.74
+   },
+   {
+    "word": "frame",
+    "start": 150.74,
+    "end": 151.44
+   }
+  ],
+  "start": 148.8,
+  "end": 151.44
+ },
+ {
+  "section": "Final Chorus",
+  "text": "RetroSpeedLab, take the line",
+  "words": [
+   {
+    "word": "RetroSpeedLab,",
+    "start": 168.76,
+    "end": 169.36
+   },
+   {
+    "word": "take",
+    "start": 169.42,
+    "end": 169.66
+   },
+   {
+    "word": "the",
+    "start": 169.66,
+    "end": 169.94
+   },
+   {
+    "word": "line",
+    "start": 169.94,
+    "end": 170.3
+   }
+  ],
+  "start": 168.76,
+  "end": 170.3
+ },
+ {
+  "section": "Final Chorus",
+  "text": "Find the fastest route in time",
+  "words": [
+   {
+    "word": "Find",
+    "start": 170.6,
+    "end": 170.8
+   },
+   {
+    "word": "the",
+    "start": 170.8,
+    "end": 171.02
+   },
+   {
+    "word": "fastest",
+    "start": 171.02,
+    "end": 171.44
+   },
+   {
+    "word": "route",
+    "start": 171.44,
+    "end": 171.84
+   },
+   {
+    "word": "in",
+    "start": 171.84,
+    "end": 172.14
+   },
+   {
+    "word": "time",
+    "start": 172.14,
+    "end": 172.5
+   }
+  ],
+  "start": 170.6,
+  "end": 172.5
+ },
+ {
+  "section": "Final Chorus",
+  "text": "Frame by frame, the proof is clear",
+  "words": [
+   {
+    "word": "Frame",
+    "start": 172.5,
+    "end": 172.86
+   },
+   {
+    "word": "by",
+    "start": 172.86,
+    "end": 173.14
+   },
+   {
+    "word": "frame,",
+    "start": 173.14,
+    "end": 173.52
+   },
+   {
+    "word": "the",
+    "start": 173.68,
+    "end": 173.8
+   },
+   {
+    "word": "proof",
+    "start": 173.8,
+    "end": 174.02
+   },
+   {
+    "word": "is",
+    "start": 174.02,
+    "end": 174.24
+   },
+   {
+    "word": "clear",
+    "start": 174.24,
+    "end": 174.64
+   }
+  ],
+  "start": 172.5,
+  "end": 174.64
+ },
+ {
+  "section": "Final Chorus",
+  "text": "Every input brought us here",
+  "words": [
+   {
+    "word": "Every",
+    "start": 174.64,
+    "end": 175.3
+   },
+   {
+    "word": "input",
+    "start": 175.3,
+    "end": 175.86
+   },
+   {
+    "word": "brought",
+    "start": 175.86,
+    "end": 176.2
+   },
+   {
+    "word": "us",
+    "start": 176.2,
+    "end": 176.48
+   },
+   {
+    "word": "here",
+    "start": 176.48,
+    "end": 176.94
+   }
+  ],
+  "start": 174.64,
+  "end": 176.94
+ },
+ {
+  "section": "Final Chorus",
+  "text": "RetroSpeedLab, chase it through",
+  "words": [
+   {
+    "word": "RetroSpeedLab,",
+    "start": 176.94,
+    "end": 178.12
+   },
+   {
+    "word": "chase",
+    "start": 178.28,
+    "end": 178.4
+   },
+   {
+    "word": "it",
+    "start": 178.4,
+    "end": 178.62
+   },
+   {
+    "word": "through",
+    "start": 178.62,
+    "end": 178.98
+   }
+  ],
+  "start": 176.94,
+  "end": 178.98
+ },
+ {
+  "section": "Final Chorus",
+  "text": "One less frame, a breakthrough",
+  "words": [
+   {
+    "word": "One",
+    "start": 178.98,
+    "end": 179.44
+   },
+   {
+    "word": "less",
+    "start": 179.44,
+    "end": 179.72
+   },
+   {
+    "word": "frame,",
+    "start": 179.72,
+    "end": 180.38
+   },
+   {
+    "word": "a",
+    "start": 180.54,
+    "end": 180.72
+   },
+   {
+    "word": "breakthrough",
+    "start": 180.72,
+    "end": 181.14
+   }
+  ],
+  "start": 178.98,
+  "end": 181.14
+ },
+ {
+  "section": "Final Chorus",
+  "text": "One less frame, and then we do",
+  "words": [
+   {
+    "word": "One",
+    "start": 184.36,
+    "end": 184.96
+   },
+   {
+    "word": "less",
+    "start": 184.96,
+    "end": 185.26
+   },
+   {
+    "word": "frame,",
+    "start": 185.26,
+    "end": 185.64
+   },
+   {
+    "word": "and",
+    "start": 185.66,
+    "end": 185.9
+   },
+   {
+    "word": "then",
+    "start": 185.9,
+    "end": 186.08
+   },
+   {
+    "word": "we",
+    "start": 186.08,
+    "end": 186.36
+   },
+   {
+    "word": "do",
+    "start": 186.36,
+    "end": 187.54
+   }
+  ],
+  "start": 184.36,
+  "end": 187.54
+ },
+ {
+  "section": "Final Chorus",
+  "text": "One more run to see it through",
+  "words": [
+   {
+    "word": "One",
+    "start": 190.88,
+    "end": 191.92
+   },
+   {
+    "word": "more",
+    "start": 191.92,
+    "end": 192.96
+   },
+   {
+    "word": "run",
+    "start": 192.96,
+    "end": 193.48
+   },
+   {
+    "word": "to",
+    "start": 193.48,
+    "end": 193.9
+   },
+   {
+    "word": "see",
+    "start": 193.9,
+    "end": 194.6
+   },
+   {
+    "word": "it",
+    "start": 194.6,
+    "end": 195.16
+   },
+   {
+    "word": "through",
+    "start": 195.16,
+    "end": 195.42
+   }
+  ],
+  "start": 190.88,
+  "end": 195.42
+ },
+ {
+  "section": "Outro",
+  "text": "Power on, the search goes on",
+  "words": [
+   {
+    "word": "Power",
+    "start": 195.42,
+    "end": 195.86
+   },
+   {
+    "word": "on,",
+    "start": 195.86,
+    "end": 196.32
+   },
+   {
+    "word": "the",
+    "start": 197.3,
+    "end": 197.72
+   },
+   {
+    "word": "search",
+    "start": 197.72,
+    "end": 197.98
+   },
+   {
+    "word": "goes",
+    "start": 197.98,
+    "end": 198.4
+   },
+   {
+    "word": "on",
+    "start": 198.4,
+    "end": 198.92
+   }
+  ],
+  "start": 195.42,
+  "end": 198.92
+ },
+ {
+  "section": "Outro",
+  "text": "Frame by frame, we're moving on",
+  "words": [
+   {
+    "word": "Frame",
+    "start": 198.92,
+    "end": 200.08
+   },
+   {
+    "word": "by",
+    "start": 200.08,
+    "end": 200.5
+   },
+   {
+    "word": "frame,",
+    "start": 200.5,
+    "end": 201.06
+   },
+   {
+    "word": "we're",
+    "start": 201.46,
+    "end": 201.76
+   },
+   {
+    "word": "moving",
+    "start": 201.76,
+    "end": 202.98
+   },
+   {
+    "word": "on",
+    "start": 202.98,
+    "end": 206.14
+   }
+  ],
+  "start": 198.92,
+  "end": 206.14
+ }
+]

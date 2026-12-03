@@ -1,0 +1,55 @@
+# AGENTS.md
+
+RetroSpeedLab is one closed product: an AI that builds its own 8-bit games and speedruns them live, with the website, the stream, the data platform and the automated developers that keep it running. Nothing outside this repository builds on it, so there are no published packages, no compatibility layers and no interfaces with a single implementation.
+
+## Kanso
+
+On every user prompt, use the kanso skill or read `.agents/skills/kanso/SKILL.md`.
+Apply the guidance relevant to the task while respecting higher-priority
+instructions and repository contracts.
+
+## Principles
+
+- The brand is written **RetroSpeedLab** everywhere in text; only domains, package and repository names stay lowercase (`retrospeedlab.com`, `retrospeedlab`, `retro-speedlab-suite`).
+- KISS, DRY, YAGNI; SOLID where it improves clarity; composition over inheritance; explicit over implicit.
+- Extreme Programming: small increments, every commit leaves the repository working, continuous refactoring, collective ownership, sustainable pace.
+- Readability over cleverness. Write the fewest lines that stay readable. No wrappers or abstractions without a second real use.
+- Prefer mature open-source libraries over own code. No freemium tools.
+- Remove code nothing reaches. Never keep superseded code, compatibility aliases, fallbacks or old config shapes; reject unsupported input and fail fast.
+- Fail fast: raise instead of ignoring problems, catch only expected exceptions, never `except Exception: pass` or an empty `catch`.
+- No default parameters and no hidden defaults: every caller passes every argument, a missing required value raises.
+- Code explains how. A comment only says why, in one line. No docs inside code, no commented-out code.
+- Constants live once, next to the feature that owns them. No magic numbers or repeated literals.
+- Organise by feature. No `helpers/`, `utils/`, `misc/` or `common/`. No logic in `__init__.py`.
+- Classes and components stay under 100 lines, functions small with early returns.
+- Changed behaviour gets a test first (Kanso: Gherkin acceptance scenarios with pytest-bdd or Vitest, red, green, refactor).
+- No internals in the repository: no IPs, hostnames, server paths, emails or account IDs in code or docs. They come from configuration that Vaultwarden fills.
+- Hardcode product facts as plain module constants (public URLs and domains, the game list and slugs from `collection.yaml`, repository paths, frame rate, palette, tuning values, Kafka topics, ports of our own services) and remove config keys, settings fields, CLI options and environment lookups that only ever held one value. Only secrets and private infrastructure details (host names, IPs, server paths, personal emails, account IDs) stay out of the code: they come from the environment or configuration that Vaultwarden fills, required and without defaults.
+
+## Python
+
+- Python 3.12, uv, one `pyproject.toml` and one `uv.lock` for the whole repository; package `retrospeedlab` under `src/`.
+- Fully typed; `pathlib` only; `@dataclass(slots=True)` for data; loguru, never `print()`.
+- Libraries: pydantic (validation; configuration as strict settings models, loaded once from YAML), typer (CLI), httpx (HTTP), tenacity (retries), msgspec (serialization), rich (console), cachetools (caching).
+- The `.venv` is a Linux environment: run Python commands in WSL.
+
+## TypeScript
+
+- `web/`: Vue 3 with `<script setup lang="ts">`, Vite, Tailwind CSS, axios, Vitest, ESLint, Prettier.
+- Strict mode; no `any`, no non-null assertions, no `@ts-ignore`; every export, prop and event typed.
+- No `??`, `||` or optional-chaining fallbacks for required values; optional data is `T | null` and handled where shown.
+- No `console.log` in committed code. Logic lives in small tested modules, components stay thin.
+- Never commit `node_modules` or build output.
+
+## Checks
+
+All must pass before a commit; run Python in WSL:
+
+- `uv run --locked ruff check`
+- `uv run --locked ruff format --check`
+- `uv run --locked pyright`
+- `uv run --locked pytest -q`
+- `uv run --locked vulture`
+- `uv run --locked zensical build --config-file docs-site/mkdocs.yml --clean --strict`
+- `npm --prefix web ci`, `npm --prefix web run lint`, `npm --prefix web run format:check`, `npm --prefix web test`, `npm --prefix web run build`, `npm --prefix web run knip`
+- `gitleaks dir . --redact`

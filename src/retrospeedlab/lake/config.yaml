@@ -1,0 +1,72 @@
+kafka:
+  bootstrap: retro-speedlab-kafka.web:9092
+  retention_hours: 168
+
+relay:
+  poll_seconds: 1
+  batch: 200
+  cursor: /lake/state/relay-cursor
+
+lake:
+  bronze: /lake/bronze
+  serving: s3a://retro-speedlab-lake
+  checkpoints: /lake/checkpoints
+
+spark:
+  master: local[2]
+  driver_memory: 1400m
+  shuffle_partitions: 4
+  jars_dir: /opt/spark-jars
+  packages: []
+
+stream:
+  live_trigger_seconds: 30
+  silver_trigger_seconds: 300
+  search_trigger_seconds: 300
+  status_seconds: 60
+
+mining:
+  working: /runner
+  min_available_mb: 3000
+
+bandit:
+  min_share: 0.1
+  days: 14
+  draws: 20000
+
+engagement:
+  window_days: 28
+  backfill_hours: 48
+  prior_weight: 10
+  min_visibility: 0.3
+  draws: 4000
+  min_exposures: 200
+  min_hours: 12
+  min_blocks: 12
+  plan: {horizon_weeks: 4, minimum_effect: 0.2, power: 0.8, switch_speedup: 2}
+  surfaces:
+    home_games: {family: beta, metric: click_rate, holdout: true, catalog: true}
+    home_sections: {family: beta, metric: click_rate, holdout: true, catalog: false}
+    games_cards: {family: beta, metric: click_rate, holdout: true, catalog: true}
+    stream_scenes: {family: gamma, metric: chat_per_minute, holdout: true, catalog: false}
+    stream_clips: {family: gamma, metric: chat_per_minute, holdout: true, catalog: true}
+    stream_games: {family: gamma, metric: chat_per_minute, holdout: false, catalog: true}
+    promotion: {family: gamma, metric: interactions_per_post, holdout: false, catalog: false}
+    promotion_variants: {family: beta, metric: approval_rate, holdout: false, catalog: false}
+    bluesky_hook: {family: gamma, metric: interactions_per_post, holdout: false, catalog: false}
+    bluesky_length: {family: gamma, metric: interactions_per_post, holdout: false, catalog: false}
+    bluesky_media: {family: gamma, metric: interactions_per_post, holdout: false, catalog: false}
+    bluesky_tags: {family: gamma, metric: interactions_per_post, holdout: false, catalog: false}
+    bluesky_cta: {family: gamma, metric: interactions_per_post, holdout: false, catalog: false}
+    youtube_hook: {family: gamma, metric: views_per_short, holdout: false, catalog: false}
+    twitch_channel: {family: gamma, metric: follows_per_hour, holdout: true, catalog: false}
+
+sources:
+  umami:
+    dropoff_since: 2026-11-16T10:00:00Z
+
+experiments_database:
+  host: retro-speedlab-experiments-postgres
+  port: 5432
+  name: experiments
+  user: lakehouse

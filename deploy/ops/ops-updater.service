@@ -1,0 +1,10 @@
+[Unit]
+Description=Install the backend-signed ops table of the maintainer gate
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ops-updater
+PrivateTmp=yes
+ProtectHome=yes

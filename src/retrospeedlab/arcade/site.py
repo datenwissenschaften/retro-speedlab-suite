@@ -1,0 +1,317 @@
+import hashlib
+import html
+import re
+import shutil
+import subprocess
+import sys
+from collections import Counter
+from collections.abc import Callable
+from dataclasses import dataclass
+from itertools import repeat
+from pathlib import Path
+from string import Template
+
+import msgspec
+import typer
+from loguru import logger
+
+from retrospeedlab.addresses import UMAMI_URL
+from retrospeedlab.arcade.console import cartridge, frames, save_png
+from retrospeedlab.engine.collection import GAMES_COLLECTION, CollectionGame, cartridge_name, load_collection
+from retrospeedlab.engine.launcher import install_launcher
+from retrospeedlab.engine.pad import packed
+from retrospeedlab.engine.player import CONTROLS, MOVE_KEYS, MOVE_PAD, MUTE_LABEL, PAUSE_LABEL, RESTART_LABEL
+from retrospeedlab.engine.route import Route
+from retrospeedlab.engine.screen import HEADLESS
+from retrospeedlab.engine.verify import won_at
+from retrospeedlab.engine.web import build_web
+from retrospeedlab.experiments import EXPERIMENTS
+from retrospeedlab.games.speedrun.routes import RUNS, format_route, load_route, route_frames
+
+PAGE_TEMPLATE = Path(__file__).with_name("site.html")
+PANEL_TEMPLATE = Path(__file__).with_name("controls.html")
+TRACKING_SCRIPT = "tracking.js"
+LAUNCHER = "pyxel"
+HOME = "../"
+HIGHSCORE_TEMPLATE = Path(__file__).with_name("highscore.html")
+RATING_TEMPLATE = Path(__file__).with_name("rating.html")
+NOTICE_TEMPLATE = Path(__file__).with_name("notice.html")
+NOTICES = Path(__file__).with_name("licenses")
+LICENSE = Path(__file__).parents[3] / "LICENSE"
+LICENSE_TEXT = "LICENSE.txt"
+SCRIPTS = (
+    TRACKING_SCRIPT,
+    "highscore.js",
+    "ghost.js",
+    "account.js",
+    "unsaved_run.js",
+    "win_dialog.js",
+    "music.js",
+    "engagement.js",
+    "ranking.js",
+    "browse.js",
+    "release.js",
+    "rating.js",
+)
+TITLE_END = "</title>"
+VERSION_DIGITS = 10
+COVER = "cover.png"
+COVER_FRAMES = 150
+COVER_SCALE = 2
+ROUTES = RUNS
+RECORD_ROUTE = "full.route"
+MOVIE_FILE = "movie.route"
+FILMSTRIP_FILE = "filmstrip.png"
+IDLE = (False,) * 9
+MOVE = "PAD"
+CONTROL_ORDER = (MOVE, "A", "B", "SELECT", "START")
+SHARED_GENRE = 2
+CHIP = Template('<button type="button" data-genre="$word" aria-pressed="false">$label <span>$count</span></button>')
+CARD = Template("""<a class="card" href="$slug/" data-rank-item="$slug" data-number="$number" data-released="$released"
+  data-genres="$genres"
+  data-umami-event="Play game" data-umami-event-game="$slug">
+  <img src="$slug/$cover" alt="Title screen of $title" width="512" height="480" loading="lazy" decoding="async">
+  <span class="number">RetroSpeedLab24 #$number <span class="new" hidden>NEW</span></span>
+  <h2>$title</h2>
+  <p class="genre">$genre · v$version</p>
+  <p class="pitch">$pitch</p>
+  <p class="controls">$controls</p>
+  <p class="times" data-board="$slug">Loading the highscore…</p>
+  <p class="plays" data-plays="$slug"></p>
+  <span class="play">Play in the browser</span>
+</a>""")
+
+MUSIC_ROUND = r"music_{slug}_r\d+"
+
+app = typer.Typer()
+
+
+@dataclass(slots=True, frozen=True)
+class Tracking:
+    website: str
+    host: str
+
+    def tag(self, folder: str, game: str) -> str:
+        return (
+            f'<script src="{folder}{TRACKING_SCRIPT}" data-website="{self.website}" data-host="{self.host}"'
+            f' data-tracker="{UMAMI_URL}" data-game="{game}"></script>'
+        )
+
+
+SITE_TRACKING = Tracking("5a373581-adde-48eb-a9d1-dd4955f108a7", "games.retrospeedlab.com")
+
+
+def music_round(slug: str) -> str | None:
+    pattern = MUSIC_ROUND.format(slug=re.escape(slug))
+    rounds = [name for name in EXPERIMENTS if re.fullmatch(pattern, name)]
+    if len(rounds) > 1:
+        raise ValueError(f"{slug} runs {len(rounds)} music rounds at once: {', '.join(rounds)}")
+    return rounds[0] if rounds else None
+
+
+def checked_controls(game: CollectionGame) -> CollectionGame:
+    unknown = set(game.controls) - set(CONTROL_ORDER)
+    if unknown:
+        raise ValueError(f"{game.slug} lists unknown controls {sorted(unknown)}, not {CONTROL_ORDER}")
+    return game
+
+
+def site_games() -> list[CollectionGame]:
+    games = load_collection(GAMES_COLLECTION).games
+    return sorted((checked_controls(game) for game in games), key=lambda game: game.number)
+
+
+def labels(control: str) -> tuple[tuple[str, ...], str]:
+    if control == MOVE:
+        return MOVE_KEYS, MOVE_PAD
+    return CONTROLS[control].keys, CONTROLS[control].pad
+
+
+def game_controls(game: CollectionGame) -> list[tuple[tuple[str, ...], str, str]]:
+    listed = [control for control in CONTROL_ORDER if control in game.controls]
+    return [(*labels(control), html.escape(game.controls[control])) for control in listed]
+
+
+def key_caps(keys: tuple[str, ...]) -> str:
+    return " ".join(f"<kbd>{html.escape(key)}</kbd>" for key in keys)
+
+
+def genre_words(game: CollectionGame) -> set[str]:
+    return set(game.genre.lower().split())
+
+
+def genre_chips(games: list[CollectionGame]) -> str:
+    counts = Counter(word for game in games for word in genre_words(game))
+    shared = sorted((word for word in counts if counts[word] >= SHARED_GENRE), key=lambda word: (-counts[word], word))
+    return "\n".join(
+        CHIP.substitute(word=html.escape(word), label=html.escape(word.capitalize()), count=counts[word])
+        for word in shared
+    )
+
+
+def card_fields(game: CollectionGame) -> dict[str, str]:
+    fields = {
+        name: html.escape(str(value)) for name, value in msgspec.structs.asdict(game).items() if name != "controls"
+    }
+    controls = " · ".join(f"{key_caps(keys[:1])} {meaning}" for keys, _, meaning in game_controls(game))
+    return {**fields, "cover": COVER, "controls": controls}
+
+
+def card(game: CollectionGame) -> str:
+    genres = html.escape(" ".join(sorted(genre_words(game))))
+    return CARD.substitute(card_fields(game), genres=genres)
+
+
+def panel(game: CollectionGame, home: str) -> str:
+    rows = "\n".join(
+        f"<dt>{key_caps(keys)} <span>{html.escape(pad)}</span></dt><dd>{meaning}</dd>"
+        for keys, pad, meaning in game_controls(game)
+    )
+    template = Template(PANEL_TEMPLATE.read_text(encoding="utf-8"))
+    pause, mute, restart = key_caps((PAUSE_LABEL,)), key_caps((MUTE_LABEL,)), key_caps((RESTART_LABEL,))
+    return template.substitute(
+        title=html.escape(game.title), rows=rows, pause=pause, mute=mute, restart=restart, home=home
+    )
+
+
+def highscore(game: CollectionGame) -> str:
+    template = Template(HIGHSCORE_TEMPLATE.read_text(encoding="utf-8"))
+    found = music_round(game.slug)
+    return template.substitute(
+        slug=game.slug,
+        title=html.escape(game.title),
+        restart=key_caps((RESTART_LABEL,)),
+        round="" if found is None else found,
+    )
+
+
+def rating(game: CollectionGame) -> str:
+    return Template(RATING_TEMPLATE.read_text(encoding="utf-8")).substitute(
+        slug=game.slug, title=html.escape(game.title)
+    )
+
+
+def controls() -> str:
+    buttons = [(CONTROLS[button].keys, button) for button in CONTROL_ORDER if button != MOVE]
+    rows = [
+        (MOVE_KEYS, "move"),
+        *buttons,
+        ((PAUSE_LABEL,), "pause"),
+        ((MUTE_LABEL,), "music"),
+        ((RESTART_LABEL,), "restart"),
+    ]
+    return " · ".join(f"{key_caps(keys)} {meaning}" for keys, meaning in rows)
+
+
+def notice() -> str:
+    return NOTICE_TEMPLATE.read_text(encoding="utf-8").strip()
+
+
+def copy_notices(output: Path) -> None:
+    shutil.copytree(NOTICES, output / NOTICES.name)
+    shutil.copyfile(LICENSE, output / NOTICES.name / LICENSE_TEXT)
+
+
+def inserted(page: Path, addition: str) -> None:
+    html_page = page.read_text(encoding="utf-8")
+    if TITLE_END not in html_page:
+        raise ValueError(f"{page} has no {TITLE_END} to put the additions after")
+    page.write_text(html_page.replace(TITLE_END, f"{TITLE_END}\n{addition}", 1), encoding="utf-8")
+
+
+def index(games: list[CollectionGame]) -> str:
+    page = Template(PAGE_TEMPLATE.read_text(encoding="utf-8"))
+    cards = "\n".join(card(game) for game in games)
+    tracking = SITE_TRACKING.tag("", "")
+    return page.substitute(
+        cards=cards, controls=controls(), count=len(games), chips=genre_chips(games), notice=notice(), tracking=tracking
+    )
+
+
+@app.command()
+def cover(slug: str, output: Path) -> None:
+    output = output.resolve()
+    module = cartridge(slug)
+    HEADLESS.stage(slug, module)
+    *_, ram = frames(module, False, repeat(IDLE, COVER_FRAMES))
+    module.draw(ram)
+    save_png(output, COVER_SCALE)
+
+
+def cut(route: Route, frames: int) -> Route:
+    steps: list[tuple[str, int]] = []
+    for names, count in route:
+        if frames <= 0:
+            break
+        steps.append((names, min(count, frames)))
+        frames -= count
+    return tuple(steps)
+
+
+def record_movie(slug: str) -> str:
+    route = load_route(ROUTES / slug / RECORD_ROUTE)
+    won = won_at(cartridge(slug), bytes(packed(buttons) for buttons in route_frames(route)))
+    if won is None:
+        raise ValueError(f"{slug}'s {RECORD_ROUTE} does not win the current version")
+    return format_route(cut(route, won))
+
+
+def build_games(output: Path, games: list[CollectionGame], additions: Callable[[CollectionGame], str]) -> None:
+    launcher = install_launcher(output / LAUNCHER).relative_to(output).as_posix()
+    for game in games:
+        page = build_web(
+            GAMES_COLLECTION, cartridge_name(GAMES_COLLECTION, game.slug), output / game.slug, f"../{launcher}"
+        )
+        inserted(page, additions(game))
+        command = [
+            sys.executable,
+            "-m",
+            "retrospeedlab.arcade.site",
+            "cover",
+            game.slug,
+            str(output / game.slug / COVER),
+        ]
+        subprocess.run(command, check=True)
+        route = ROUTES / game.slug / RECORD_ROUTE
+        (output / game.slug / MOVIE_FILE).write_text(record_movie(game.slug), encoding="utf-8")
+        filmstrip = [sys.executable, "-m", "retrospeedlab.arcade.preview", "filmstrip", game.slug, str(route)]
+        subprocess.run([*filmstrip, str(output / game.slug / FILMSTRIP_FILE)], check=True)
+
+
+def scripts_version() -> str:
+    digest = hashlib.sha256()
+    for script in SCRIPTS:
+        digest.update(Path(__file__).with_name(script).read_bytes())
+    return digest.hexdigest()[:VERSION_DIGITS]
+
+
+# browsers cache a module by its URL, so every script URL names the scripts' version and a new site never mixes files
+def versioned(text: str, version: str) -> str:
+    names = "|".join(re.escape(script) for script in SCRIPTS)
+    return re.sub(rf"(['\"])((?:\.{{1,2}}/|/)?)({names})(['\"])", rf"\1\2\3?v={version}\4", text)
+
+
+def version_scripts(output: Path) -> None:
+    version = scripts_version()
+    for file in [*output.glob("*.html"), *output.glob("*/index.html"), *(output / script for script in SCRIPTS)]:
+        file.write_text(versioned(file.read_text(encoding="utf-8"), version), encoding="utf-8")
+
+
+@app.command()
+def build(output: Path) -> None:
+    games = site_games()
+    build_games(
+        output,
+        games,
+        lambda game: f"{SITE_TRACKING.tag(HOME, game.slug)}{rating(game)}{panel(game, HOME)}{highscore(game)}",
+    )
+    (output / "index.html").write_text(index(games), encoding="utf-8")
+    for script in SCRIPTS:
+        shutil.copyfile(Path(__file__).with_name(script), output / script)
+    version_scripts(output)
+    copy_notices(output)
+    logger.info(f"Built {len(games)} games into {output}")
+
+
+if __name__ == "__main__":
+    app()

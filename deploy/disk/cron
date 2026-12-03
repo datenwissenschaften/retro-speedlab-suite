@@ -1,0 +1,1 @@
+*/10 * * * * root systemd-cat --identifier=disk-watch /usr/local/lib/disk-watch/disk-watch.sh {{HOST}}

@@ -1,0 +1,26 @@
+name: Set up Python
+description: Installs the locked environment with the CPU build of torch in place of the CUDA build.
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      with:
+        version: "0.13.0"
+
+    - name: Install the locked environment without torch and its CUDA packages
+      shell: bash
+      run: |
+        grep -oP '^name = "\K(torch|triton|nvidia-[^"]+|cuda-[^"]+)(?=")' uv.lock \
+          | sed 's/^/--no-install-package=/' \
+          | xargs uv sync --locked
+
+    - name: Install the CPU build of torch
+      shell: bash
+      run: |
+        uv pip install --no-deps --index-url https://download.pytorch.org/whl/cpu \
+          "$(grep -oP '"\Ktorch==[^"]+' pyproject.toml)"
+
+    - name: Keep uv run from syncing the CUDA build back
+      shell: bash
+      run: echo "UV_NO_SYNC=1" >> "$GITHUB_ENV"

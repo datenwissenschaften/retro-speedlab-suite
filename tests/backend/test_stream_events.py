@@ -1,0 +1,60 @@
+from unittest.mock import patch
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+from retrospeedlab.backend.main import app
+from retrospeedlab.backend.streamelements import events
+
+STREAM_KEY = {"X-API-Key": "stream-key"}
+CHANNEL_PATH = "/kappa/v2/channels/me"
+SESSION_PATH = "/kappa/v2/sessions/channel"
+
+
+@pytest.mark.parametrize("timeout_once", [True, False])
+def test_stream_events_retries_a_channel_connect_timeout(timeout_once: bool) -> None:
+    paths: list[str] = []
+
+    def upstream(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        paths.append(path)
+        if path == CHANNEL_PATH:
+            if paths == [CHANNEL_PATH] or not timeout_once:
+                raise httpx.ConnectTimeout("channel connection timed out", request=request)
+            return httpx.Response(200, json={"_id": "channel"})
+        assert path == SESSION_PATH
+        return httpx.Response(
+            200,
+            json={
+                "data": {
+                    "follower-latest": {"name": "player"},
+                    "subscriber-latest": {"name": ""},
+                    "raid-latest": {"name": ""},
+                    "cheer-latest": {"name": ""},
+                    "follower-total": {"count": 38},
+                    "subscriber-total": {"count": 0},
+                }
+            },
+        )
+
+    client = TestClient(app, raise_server_exceptions=timeout_once)
+    upstream_client = httpx.AsyncClient(transport=httpx.MockTransport(upstream))
+
+    with patch.object(events.httpx, "AsyncClient", return_value=upstream_client):
+        response = client.get("/live/stream-events", headers=STREAM_KEY)
+
+    if timeout_once:
+        assert paths == [CHANNEL_PATH, CHANNEL_PATH, SESSION_PATH]
+        assert response.status_code == 200
+        assert response.json() == {
+            "follower": "player",
+            "subscriber": None,
+            "raid": None,
+            "cheer": None,
+            "followers": 38,
+            "subscribers": 0,
+        }
+    else:
+        assert paths == [CHANNEL_PATH, CHANNEL_PATH]
+        assert response.status_code == 500

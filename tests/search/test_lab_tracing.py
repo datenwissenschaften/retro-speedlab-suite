@@ -1,0 +1,146 @@
+import json
+from collections.abc import Mapping
+from pathlib import Path
+
+import pytest
+from opentelemetry.sdk.trace import ReadableSpan, TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+from opentelemetry.trace import SpanContext, StatusCode
+from opentelemetry.util.types import AttributeValue
+
+from retrospeedlab.search.lab.progress import progress_scores
+from retrospeedlab.search.lab.record import summary
+from retrospeedlab.search.lab.timeline import timeline
+from retrospeedlab.search.lab.tracing import KIND, SCORES_NAME, TRACE_SESSION, LabRun, run_scores, send_trace, trace_run
+from retrospeedlab.search.lab.transcript import AGENT, GENERATION, TOOL, Round, read_transcript
+
+REAL_LOG = Path(__file__).with_name("claude_team.jsonl")
+RUN = LabRun("game", "2026-11-04T1000", "abc1234", "deployed", 2)
+
+
+def message(identifier: str, stamp: str, *content: dict[str, object]) -> dict[str, object]:
+    body = {"id": identifier, "model": "claude-opus-5-5", "usage": {"input_tokens": 3, "output_tokens": 5}}
+    return {
+        "type": "assistant",
+        "parent_tool_use_id": None,
+        "timestamp": stamp,
+        "message": {**body, "content": list(content)},
+    }
+
+
+def result(cost: float) -> dict[str, object]:
+    return {"type": "result", "session_id": "s", "total_cost_usd": cost, "is_error": False, "result": "done"}
+
+
+def two_rounds(tmp_path: Path) -> Path:
+    events = [
+        message("m1", "2026-11-04T10:00:00.000Z", {"type": "tool_use", "id": "t1", "name": "Bash", "input": {}}),
+        {
+            "type": "user",
+            "timestamp": "2026-11-04T10:00:05.000Z",
+            "message": {
+                "content": [
+                    {"type": "tool_result", "tool_use_id": "t1", "content": "boom", "is_error": True},
+                ]
+            },
+        },
+        result(1.5),
+        message("m2", "2026-11-04T10:01:00.000Z", {"type": "text", "text": "again"}),
+        result(2.0),
+    ]
+    log = tmp_path / "lab.jsonl"
+    log.write_text("not json\n" + "\n".join(json.dumps(event) for event in events) + "\n", encoding="utf-8")
+    return log
+
+
+def spans_of(rounds: list[Round]) -> list[ReadableSpan]:
+    memory = InMemorySpanExporter()
+    provider = TracerProvider()
+    provider.add_span_processor(SimpleSpanProcessor(memory))
+    trace_run(provider.get_tracer("test"), RUN, rounds)
+    return list(memory.get_finished_spans())
+
+
+def attributes(span: ReadableSpan) -> Mapping[str, AttributeValue]:
+    assert span.attributes is not None
+    return span.attributes
+
+
+def context(span: ReadableSpan) -> SpanContext:
+    assert span.context is not None
+    return span.context
+
+
+def duration(span: ReadableSpan) -> int:
+    assert span.start_time is not None and span.end_time is not None
+    return span.end_time - span.start_time
+
+
+def test_rounds_cost_what_the_session_added(tmp_path: Path) -> None:
+    rounds = read_transcript(two_rounds(tmp_path))
+    assert [lab_round.cost for lab_round in rounds] == [1.5, 0.5]
+    assert [step.kind for step in rounds[0].steps] == [GENERATION, TOOL]
+    assert rounds[0].steps[1].failed and rounds[0].steps[1].output == "boom"
+
+
+def test_scores_measure_the_run(tmp_path: Path) -> None:
+    scores = run_scores(RUN, read_transcript(two_rounds(tmp_path)))
+    assert scores["accepted"] == scores["deployed"] == 1.0
+    assert scores["cost_usd"] == 2.0 and scores["tool_errors"] == 1.0
+    assert scores["turns"] == 2.0 and scores["commits"] == 2.0 and scores["minutes"] == 1.0
+
+
+def test_subagent_work_is_nested_under_its_agent() -> None:
+    spans = spans_of(read_transcript(REAL_LOG))
+    agent = next(span for span in spans if span.name == "reader")
+    nested = [span for span in spans if span.parent is not None and span.parent.span_id == context(agent).span_id]
+    assert attributes(agent)[KIND] == AGENT
+    assert {span.name for span in nested} == {"claude-haiku-4-5-20251001", "Read"}
+    assert all(duration(span) >= 0 for span in spans)
+
+
+def test_a_run_without_a_traces_endpoint_is_not_traced(tmp_path: Path) -> None:
+    send_trace(None, RUN, read_transcript(two_rounds(tmp_path)))
+
+
+def test_every_round_is_a_trace_in_the_session_of_its_run(tmp_path: Path) -> None:
+    spans = spans_of(read_transcript(two_rounds(tmp_path)))
+    roots = [span for span in spans if span.parent is None]
+    assert [span.name for span in roots] == ["lab round 1", "lab round 2", SCORES_NAME]
+    assert [attributes(span)[TRACE_SESSION] for span in roots] == ["lab-run 2026-11-04T1000"] * 3
+    assert len({context(span).trace_id for span in roots}) == 3
+    scores, first = attributes(roots[-1]), attributes(roots[0])
+    assert scores["score.cost_usd"] == 2.0 and scores["score.tokens"] == 16.0
+    assert first["lab.usage.input"] == 3 and first["lab.tool_calls"] == 1
+    assert first["gen_ai.response.model"] == "claude-opus-5-5"
+    failed = next(span for span in spans if span.name == "Bash")
+    assert failed.status.status_code is StatusCode.ERROR
+
+
+def test_the_timeline_puts_each_subagent_in_its_own_lane() -> None:
+    drawn = timeline(read_transcript(REAL_LOG))
+    assert drawn["lanes"] == ["lead", "reader"]
+    assert [block["lane"] for block in drawn["blocks"]] == [1]
+    assert drawn["handoffs"][0]["source"] == 0 and drawn["handoffs"][0]["target"] == 1
+
+
+def test_the_published_summary_counts_whole_numbers(tmp_path: Path) -> None:
+    rounds = read_transcript(two_rounds(tmp_path))
+    published = summary(RUN, rounds)
+    assert published["outcome"] == "deployed" and published["turns"] == 2 and published["cost_usd"] == 2.0
+    assert published["timeline"] == timeline(rounds)
+    assert timeline(rounds)["blocks"][0]["failed"]
+
+
+def test_an_unknown_outcome_fails() -> None:
+    with pytest.raises(ValueError, match="outcome"):
+        LabRun("game", "stamp", "base", "claude", 0)
+
+
+def test_progress_after_a_run_becomes_session_scores() -> None:
+    progressed = {"progressed": True, "hours": 1.5, "seconds": -2.25}
+    stalled = {"progressed": False, "hours": None, "seconds": 0.0}
+
+    assert progress_scores(progressed) == {"progressed": 1.0, "run_seconds_change": -2.25, "hours_to_progress": 1.5}
+    assert progress_scores(stalled) == {"progressed": 0.0, "run_seconds_change": 0.0}

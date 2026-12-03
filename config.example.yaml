@@ -1,0 +1,34 @@
+paths:
+  collection: src/retrospeedlab/games
+  models: working/models
+  cache: working/cache
+  lab_run: working/.lab-run
+
+training:
+  game: comet_courier
+
+agent:
+  traces: null
+
+events:
+  kafka: null
+
+ui:
+  enable: true
+  live: true
+  release: local
+
+video:
+  encoder: libx264
+  max_encoders: 2
+
+speedrun:
+  scouts: 3
+  backtrackers: 2
+  beam_scouts: 2
+  vision_scouts: 1
+  polishers: 2
+  segment_seconds: 240
+  policy: false
+  policy_emulators: 3
+  turn: null

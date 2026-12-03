@@ -1,0 +1,26 @@
+<style>
+.lab24-rating{position:fixed;z-index:1;top:20px;left:20px;width:calc(50vw - 53.4vh - 40px);max-width:300px;color:#ece8f4;font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.lab24-rating[hidden],.lab24-rating:not([hidden])~.lab24-controls{display:none!important}
+.lab24-rating h2{margin:14px 0 4px;font-size:16px;color:#e6b85c}
+.lab24-rating>p{margin:0 0 10px;color:#a49fb4}
+.lab24-stars{display:flex;flex-wrap:wrap;align-items:center;margin:6px 0}
+.lab24-stars span{flex:1 0 5.5em;color:#a49fb4;text-transform:capitalize}
+.lab24-stars button{padding:0 2px;border:0;background:none;color:#4a4458;font-size:20px;line-height:1.2;cursor:pointer}
+.lab24-stars button[data-lit=true]{color:#e6b85c}
+.lab24-rating-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lab24-rating-actions button{font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px 12px;border:1px solid #e6b85c;cursor:pointer}
+.lab24-rating-send{background:#e6b85c;color:#14121a}
+.lab24-rating-send:disabled{opacity:.45;cursor:default}
+.lab24-rating-later{background:none;color:#e6b85c}
+</style>
+<aside class="lab24-rating" data-game="$slug" aria-labelledby="lab24-rating-title" hidden>
+<h2 id="lab24-rating-title">Rate $title</h2>
+<p>One to five stars each. We keep the game, its version and your stars, with your player id while you are signed in.</p>
+<div data-rating="rows"></div>
+<p data-rating="status" aria-live="polite" hidden></p>
+<div class="lab24-rating-actions">
+<button type="button" class="lab24-rating-send" data-rating="send" disabled>Send</button>
+<button type="button" class="lab24-rating-later" data-rating="later">Not now</button>
+</div>
+</aside>
+<script type="module" src="../rating.js"></script>

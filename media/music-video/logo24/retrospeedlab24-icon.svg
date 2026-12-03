@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 256 256" role="img" aria-label="RetroSpeedLab24 icon">
+<defs>
+<mask id="rivet-clearance" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+<rect width="256" height="256" fill="#fff"/>
+<g fill="#000">
+<circle cx="128" cy="24" r="12.5"/>
+<circle cx="232" cy="128" r="12.5"/>
+<circle cx="128" cy="232" r="12.5"/>
+<circle cx="24" cy="128" r="12.5"/>
+</g>
+</mask>
+</defs>
+<g fill="#E6B85C">
+<path d="M128 16a112 112 0 1 1 0 224 112 112 0 1 1 0 -224ZM128 33a95 95 0 1 0 0 190 95 95 0 1 0 0 -190Z" fill-rule="evenodd" mask="url(#rivet-clearance)"/>
+<circle cx="128" cy="24" r="8.5"/>
+<circle cx="232" cy="128" r="8.5"/>
+<circle cx="128" cy="232" r="8.5"/>
+<circle cx="24" cy="128" r="8.5"/>
+</g>
+<path d="M111 214.3A88 88 0 0 0 145 214.3" fill="none" stroke="#3FE6D4" stroke-width="4"/>
+<g transform="translate(50.39 78.08) scale(.78)">
+<g transform="translate(0 0)">
+<path d="M0 16 16 0H74L90 16V48L24 108H90V128H0V101L68 39V25L63 20H26L21 25V35H0Z" fill="#FFF8E8" fill-rule="evenodd"/>
+</g>
+<g transform="translate(102 0)">
+<path d="M52 0H78V80H97V101H78V128H56V101H0V80ZM24.5 80H56V31.5Z" fill="#FFF8E8" fill-rule="evenodd"/>
+</g>
+</g>
+</svg>

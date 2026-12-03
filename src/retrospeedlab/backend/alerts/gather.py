@@ -1,0 +1,132 @@
+from datetime import date, datetime, timedelta
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from ..database import as_utc, engine
+from ..games.runs import latest_report
+from ..hosts.model import HostReport
+from ..lakehouse.lake import (
+    PLATFORM_JOBS,
+    QUALITY_FAILURES,
+    STREAM_QUALITY_FAILURES,
+    STREAM_STATUS,
+    TRACE_DAILY,
+    Row,
+    rows,
+)
+from ..lakehouse.outbox import RUNS_LIVE, oldest_after, relay_polls
+from ..live.overlay import OverlayBoard, Received
+from ..live.store import SNAPSHOT, LiveStore
+from .airflow import failed_tasks
+from .ci import ci_failures
+from .crash_loops import crash_loops
+from .readings import (
+    HostReading,
+    OverlayReading,
+    OverlayReload,
+    QualityFailure,
+    Readings,
+    RelayReading,
+    StreamReading,
+)
+from .rules import AlertSettings
+from .uptime import fetch_monitors
+
+SPEEDRUN = "speedrun"
+UPDATED_AT = "updated_at"
+FAILED = "failed"
+QUALITY_WINDOW = timedelta(days=1)
+
+
+def runner_reported_at(store: LiveStore, started: datetime) -> datetime:
+    if SNAPSHOT not in store.documents or SPEEDRUN not in store.metadata():
+        return started
+    return datetime.fromisoformat(store.metadata()[SPEEDRUN][UPDATED_AT])
+
+
+def stream_reading(session: Session, found: list[Row]) -> StreamReading | None:
+    if not found:
+        return None
+    return StreamReading(found[0]["lag_seconds"], oldest_after(session, RUNS_LIVE, found[0]["last_event_at"]))
+
+
+def job_errors() -> dict[tuple[str, str, str], str]:
+    return {
+        (row["dag"], row["run_id"], row["job"]): row["error"]
+        for row in rows(PLATFORM_JOBS)
+        if row["status"] == FAILED and row["error"] is not None
+    }
+
+
+def quality_failures(now: datetime) -> list[QualityFailure]:
+    return [
+        QualityFailure(row["table"], row["failed"], row["checks"], row["checked_at"])
+        for row in [*rows(QUALITY_FAILURES), *rows(STREAM_QUALITY_FAILURES)]
+        if row["checked_at"] >= now - QUALITY_WINDOW
+    ]
+
+
+def host_readings(session: Session) -> list[HostReading]:
+    reports = session.scalars(select(HostReport))
+    return [HostReading(report.host, as_utc(report.measured_at)) for report in reports]
+
+
+def lab_cost_days() -> dict[date, float] | None:
+    found = rows(TRACE_DAILY)
+    return None if not found else {row["date"]: row["cost_usd"] for row in found}
+
+
+def relay_reading(session: Session) -> RelayReading:
+    waiting, oldest = relay_polls.waiting(session)
+    return RelayReading(relay_polls.at, waiting, None if oldest is None else as_utc(oldest))
+
+
+def overlay_reading(received: Received) -> OverlayReading:
+    beat = received.beat
+    reload = (
+        None
+        if beat.reloaded_at is None or beat.reload_reason is None
+        else OverlayReload(beat.reloaded_at, beat.reload_reason, beat.reloads)
+    )
+    stale = max(beat.frame_age_seconds, beat.data_age_seconds)
+    return OverlayReading(received.at, beat.on_air, stale, reload)
+
+
+class Gatherer:
+    def __init__(self, settings: AlertSettings, store: LiveStore, overlay: OverlayBoard, started: datetime) -> None:
+        self.settings = settings
+        self.store = store
+        self.overlay = overlay
+        self.started = started
+
+    def __call__(self, now: datetime) -> Readings:
+        stream_status = rows(STREAM_STATUS)
+        errors = job_errors()
+        quality = quality_failures(now)
+        monitors = fetch_monitors(self.settings.uptime)
+        lab_costs = lab_cost_days()
+        live = runner_reported_at(self.store, self.started)
+        with Session(engine) as session:
+            search = latest_report(session, live)
+            stream = stream_reading(session, stream_status)
+            airflow = failed_tasks(session, errors)
+            hosts = host_readings(session)
+            relay = relay_reading(session)
+            ci = ci_failures(session)
+        return Readings(
+            now=now,
+            started=self.started,
+            runner_reported_at=live,
+            search_reported_at=search,
+            overlays=[overlay_reading(received) for received in self.overlay.received()],
+            stream=stream,
+            airflow=airflow,
+            quality=quality,
+            hosts=hosts,
+            monitors=monitors,
+            lab_costs=lab_costs,
+            relay=relay,
+            crash_loops=crash_loops.reported(),
+            ci=ci,
+        )

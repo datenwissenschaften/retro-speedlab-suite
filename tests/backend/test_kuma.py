@@ -1,0 +1,50 @@
+import httpx
+import respx
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from retrospeedlab.backend.alerts.bugsink import BugsinkAlerts
+from retrospeedlab.backend.kuma.router import kuma_router
+
+TOKEN = "kuma-token"
+API = "https://bugs.example.com/api"
+app = FastAPI()
+app.include_router(kuma_router(TOKEN, BugsinkAlerts(API, "token", "https://alerts-key@bugs.example.com/12")))
+client = TestClient(app)
+
+
+def beat(status: int, name: str) -> dict[str, object]:
+    return {"heartbeat": {"status": status, "msg": "timeout", "time": "2026-11-25 10:00:00"}, "monitor": {"name": name}}
+
+
+def deliver(body: dict[str, object], token: str) -> httpx.Response:
+    return client.post("/kuma/webhook", params={"token": token}, json=body)
+
+
+@respx.mock
+def test_a_down_monitor_is_one_bugsink_issue_per_monitor() -> None:
+    stored = respx.post(f"{API}/12/store/").mock(return_value=httpx.Response(200, json={}))
+    assert deliver(beat(0, "Backup nightly"), TOKEN).status_code == 204
+    event = stored.calls.last.request.read().decode()
+    assert "kuma_alert" in event
+    assert "Backup nightly" in event
+    assert "timeout" in event
+
+
+@respx.mock
+def test_an_up_heartbeat_resolves_the_monitors_issue() -> None:
+    issue = {"id": "k1", "transaction": "kuma_alert:Website", "is_resolved": False}
+    respx.get(f"{API}/issues/", params={"project": "12"}).mock(
+        return_value=httpx.Response(200, json={"results": [issue], "next": None})
+    )
+    resolved = respx.post(f"{API}/issues/k1/resolve/").mock(return_value=httpx.Response(200, json={}))
+    assert deliver(beat(1, "Website"), TOKEN).status_code == 204
+    assert resolved.called
+
+
+@respx.mock
+def test_a_wrong_token_and_a_message_without_a_heartbeat_do_nothing() -> None:
+    stored = respx.post(f"{API}/12/store/")
+    assert deliver(beat(0, "Website"), "wrong").status_code == 401
+    assert deliver({"msg": "Testing"}, TOKEN).status_code == 204
+    assert not stored.called

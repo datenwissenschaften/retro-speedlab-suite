@@ -1,0 +1,30 @@
+from retrospeedlab.engine.cartridge import RAM_SIZE, load_cartridge
+from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
+from retrospeedlab.games.hushbeat import cartridge
+from retrospeedlab.games.hushbeat.codes import TITLE
+from retrospeedlab.games.hushbeat.layout import MODE
+
+COLLECTION = GAMES_COLLECTION
+SLUG = "hushbeat"
+BANK_SIZE = 256
+
+
+def test_the_engine_loads_the_cartridge() -> None:
+    loaded = load_cartridge(COLLECTION, cartridge_name(COLLECTION, SLUG))
+
+    assert loaded.TITLE == "Hushbeat"
+    assert loaded.RAM_SIZE == RAM_SIZE
+
+
+def test_reset_shows_the_title_screen() -> None:
+    ram = bytearray(cartridge.RAM_SIZE)
+    cartridge.reset(ram, False)
+
+    assert ram[MODE] == TITLE
+
+
+def test_every_sprite_sits_inside_its_image_bank() -> None:
+    for name, (bank, x, y, width, height) in cartridge.SPRITES.items():
+        assert 0 <= bank <= 2, name
+        assert width > 0 and height > 0, name
+        assert x + width <= BANK_SIZE and y + height <= BANK_SIZE, name

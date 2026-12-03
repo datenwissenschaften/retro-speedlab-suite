@@ -1,0 +1,45 @@
+{
+  "name": "retrospeedlab-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:site": "vite --mode site",
+    "dev:stream": "vite --mode stream",
+    "mock:stream": "node stream/mock.mjs",
+    "build": "vue-tsc && vite build --mode site && vite build --mode stream",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "knip": "knip"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@sentry/vue": "^10.53.1",
+    "axios": "^1.21.1",
+    "lucide-vue-next": "^0.471.0",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "@tailwindcss/postcss": "^4.3.0",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "@vitest/coverage-v8": "4.1.12",
+    "eslint": "^9.17.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-vue": "^9.32.0",
+    "fflate": "^0.8.3",
+    "globals": "^17.6.0",
+    "knip": "^6.48.0",
+    "prettier": "^3.8.3",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.73.0",
+    "vite": "^6.0.7",
+    "vitest": "^4.1.12",
+    "vue-tsc": "^3.3.14"
+  }
+}

@@ -1,0 +1,270 @@
+from retrospeedlab.games.drumfort.pixels import framed, replaced
+
+PIM = framed(
+    12,
+    (
+        "...kkkkk....",
+        "..kuuuuuk...",
+        ".kuuyuuuuk..",
+        ".kkkkkkkkkk.",
+        "..kwwkwwk...",
+        "..kwkwwkw...",
+        "..kwwwwwk...",
+        "...kkkkk....",
+        "..kuuuuuk...",
+        ".kuuyuuuuk..",
+        ".kwuuuuukbk.",
+        ".kkuuuuuknk.",
+        "..knnnnnk.k.",
+        "..kgk.kgk...",
+        "..kgk.kgk...",
+        ".kkk..kkk...",
+    ),
+)
+PIM_CRANK = replaced(
+    PIM,
+    8,
+    framed(
+        12,
+        (
+            "..kuuuuukbk.",
+            ".kuuyuuuuknk",
+            ".kwuuuuuk.k.",
+            ".kkuuuuuk...",
+        ),
+    ),
+)
+PIM_FRAMES = (PIM, PIM_CRANK)
+
+GEAR = framed(
+    18,
+    (
+        ".......kkkk.......",
+        "...kk..kbbk..kk...",
+        "..kbbkkbbbbkkbbk..",
+        "..kbbbbbyybbbbbk..",
+        "...kbbyyyyyybbk...",
+        ".kkbbyybbbbyybbkk.",
+        "kbbbybbnkknbbybbbk",
+        "kbbbybnk..knbybbbk",
+        "kbbbybnk..knbybbbk",
+        "kbbbybbnkknbbybbbk",
+        ".kkbbybbbbbbybbkk.",
+        "...kbbybbbbybbk...",
+        "..kbbbbnnnnbbbbk..",
+        "..kbbkknbbnkkbbk..",
+        "...kk..kbbk..kk...",
+        ".......kkkk.......",
+    ),
+)
+GEAR_TURNED = framed(
+    18,
+    (
+        ".....kk....kk.....",
+        "....kbbk..kbbk....",
+        "..k.kbbbkkbbbk.k..",
+        ".kbkkbbyyyybbkkbk.",
+        ".kbbbyybbbbyybbbk.",
+        "..kbybbbnnbbbybk..",
+        "..kbybbnkknbbybk..",
+        "kkbybbnk..knbbybkk",
+        "kbbybbnk..knbbybbk",
+        "kkbybbbnkknbbybbkk",
+        "..kbybbbnnbbbybk..",
+        ".kbbbyybbbbyybbbk.",
+        ".kbkkbbyyyybbkkbk.",
+        "..k.kbbbkkbbbk.k..",
+        "....kbbk..kbbk....",
+        ".....kk....kk.....",
+    ),
+)
+GEAR_FRAMES = (GEAR, GEAR_TURNED)
+
+SOCKET = (
+    "..kkkkkkkkkk..",
+    ".knbbbbbbbbnk.",
+    "knnnnnnnnnnnnk",
+    ".kkkkkkkkkkkk.",
+)
+CORK = (
+    ".kkkk.",
+    "kwoook",
+    "knooon",
+    ".kkkk.",
+)
+COG = (
+    "...kkk...",
+    ".kkyyykk.",
+    ".kyybyyk.",
+    "kyybkbyyk",
+    "kybk.kbyk",
+    "kyybkbyyk",
+    ".kyybyyk.",
+    ".kkyyykk.",
+    "...kkk...",
+)
+MINI_COG = (
+    ".kyk.",
+    "kybyk",
+    "yb.by",
+    "kybyk",
+    ".kyk.",
+)
+LOCK = (
+    "..kkkk..",
+    ".ks..sk.",
+    ".ks..sk.",
+    "kkkkkkkk",
+    "kyyyyyyk",
+    "kybkkbyk",
+    "kyybbyyk",
+    "kybbbbyk",
+    "kkkkkkkk",
+)
+LOCK_BROKEN = (
+    "........",
+    "........",
+    ".ks.....",
+    "kk...sk.",
+    "kggg.kkk",
+    "kgkkgggk",
+    "kggkgggk",
+    "kgggggk.",
+    "kkkkkkk.",
+)
+ARROW = (
+    "..kk..",
+    ".krrk.",
+    "krrrrk",
+    "kkrrkk",
+    ".krrk.",
+    ".krrk.",
+)
+ARROW_DOWN = tuple(reversed(ARROW))
+
+BOOM_FRAMES = (
+    (
+        "................",
+        "................",
+        "................",
+        "......yyy.......",
+        ".....ywwwy......",
+        "....ywwwwwy.....",
+        "....ywwwwwy.....",
+        "....ywwwwwy.....",
+        ".....ywwwy......",
+        "......yyy.......",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ),
+    (
+        "................",
+        ".....o...o......",
+        "...o.ooyoo..o...",
+        "....oyyyyyoo....",
+        "..ooyywwwyyoo...",
+        "...oywwwwwyyo...",
+        "..oyywwwwwwyoo..",
+        "...oywwwwwyyo...",
+        "..ooyywwwyyoo...",
+        "....oyyyyyoo....",
+        "...o.ooyoo..o...",
+        ".....o...o......",
+        "................",
+        "................",
+        "................",
+        "................",
+    ),
+    (
+        "..r.....r.....r.",
+        "....r.......r...",
+        ".r...rr...rr....",
+        "....r..oo...r...",
+        "...r..o..o...r..",
+        "r....o....o.....",
+        "....o......o..r.",
+        "..r.o......o....",
+        "....o......o....",
+        ".....o....o..r..",
+        "..r...o..o......",
+        "....r..oo...r...",
+        ".r...rr...rr....",
+        "....r.......r...",
+        "..r.....r.....r.",
+        "................",
+    ),
+)
+PUFF_FRAMES = (
+    (
+        "...ss.....",
+        "..swws.s..",
+        ".swwwwssw.",
+        "swwwwwwws.",
+        ".swwwwwws.",
+        "..ssswss..",
+        "....ss....",
+    ),
+    (
+        ".s.....s..",
+        "...s..s...",
+        "s.......s.",
+        "..s...s...",
+        "s.......s.",
+        "...s.s....",
+        ".s.....s..",
+    ),
+)
+TINK_FRAMES = (
+    (
+        "..w..",
+        ".www.",
+        "wwyww",
+        ".www.",
+        "..w..",
+    ),
+    (
+        "w...w",
+        ".y.y.",
+        ".....",
+        ".y.y.",
+        "w...w",
+    ),
+)
+SHARD_FRAMES = (
+    (
+        ".s...s..",
+        "..s.s...",
+        "s.wsw.s.",
+        "..sws...",
+        ".s.s.s..",
+        "s.....s.",
+    ),
+    (
+        "s......s",
+        "...s....",
+        ".s....s.",
+        "....s...",
+        "s.s...s.",
+        "........",
+    ),
+)
+DUST_FRAMES = (
+    (
+        "..........",
+        "..........",
+        "....nn....",
+        "..nnoonn..",
+        ".noooooon.",
+    ),
+    (
+        "..........",
+        ".n......n.",
+        "n..n..n..n",
+        "..........",
+        "n........n",
+    ),
+)

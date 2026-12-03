@@ -1,0 +1,309 @@
+title: RetroSpeedLab24
+games:
+  - number: 1
+    slug: comet_courier
+    title: Pip Express
+    version: 2.0.5
+    released: 2026-11-14
+    genre: Momentum platformer
+    pitch: Pip runs parcels over the rooftops with no brakes; run hot enough and her comet tail smashes through rock, bots and the furnace boss.
+    controls:
+      PAD: run, and aim the dash
+      A: jump, hold to jump higher; starts the game
+      B: dash the way you hold
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title
+  - number: 2
+    slug: blinkwisp
+    title: Blinkwisp
+    version: 3.0.3
+    released: 2026-11-14
+    genre: Top-down action puzzle
+    pitch: Nell throws her wisp of light across the dark keep and blinks to wherever it lands. No jumps, no swords, just aim.
+    controls:
+      PAD: walk
+      A: throw the wisp, press again to blink to it; starts the game
+      B: hold to aim in place, press to recall the wisp
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title
+  - number: 3
+    slug: zenith_rush
+    title: Parry Swift
+    version: 1.2.6
+    released: 2026-11-14
+    genre: Vertical shooter
+    pitch: Your gun is a peashooter. Your parry ring is not. Catch the sky's bullets and fling them home, and the kill chain speeds the whole climb.
+    controls:
+      PAD: fly
+      A: parry ring, flings bullets back; starts the game
+      B: fire, hold for rapid fire
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title
+  - number: 4
+    slug: drumfort
+    title: Drumfort
+    version: 2.0.4
+    released: 2026-11-14
+    genre: Lane defense
+    pitch: The guns never move. The keep does. Crank the drum and swing a whole garrison onto the lane the rust is chewing through.
+    controls:
+      PAD: move the cursor
+      A: plant the selected defender; starts the game
+      B: hold and press UP or DOWN to turn the drum that way
+      SELECT: next defender card; on the title, endless mode once you have won
+      START: start, call the next wave early for bonus cogs; after a win, back to the title
+  - number: 5
+    slug: sumspire
+    title: Sumspire
+    version: 2.0.4
+    released: 2026-11-14
+    genre: Power-climb platformer
+    pitch: Glub swallows anything with a smaller number than hers and gets heavier for it. Eat just enough to climb, not enough to sink.
+    controls:
+      PAD: run
+      A: jump, hold to jump higher; starts the game
+      B: lunge the way you face
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title
+  - number: 6
+    slug: counterfall
+    title: Counterfall
+    version: 2.0.4
+    released: 2026-11-14
+    genre: Gravity-flip platformer
+    pitch: Kit can't jump, so she flips which way is down, and every iron weight in the room falls with her.
+    controls:
+      PAD: run; UP or DOWN flips gravity that way from a floor or ceiling
+      A: flip gravity from a floor or ceiling; starts the game
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title
+  - number: 7
+    slug: cinderhook
+    title: Cinderhook
+    version: 2.0.4
+    released: 2026-11-14
+    genre: Grappling-hook swing platformer
+    pitch: Flick swings across festival rooftops on a rope that is also her fuse. Hang around and it burns out.
+    controls:
+      PAD: run, and aim the hook (UP steeper, DOWN flatter)
+      A: fire the hook, hold to swing, let go to fling
+      B: jump
+      SELECT: endless mode from the title, once you have won
+      START: start
+  - number: 8
+    slug: deepset
+    title: Deepset
+    version: 2.0.4
+    released: 2026-11-14
+    genre: Descent shooter
+    pitch: Tam fires wet mortar down a bottomless bore. Whatever it hits sets solid, spikes and monsters included, and becomes her next step.
+    controls:
+      PAD: move
+      A: jump, and in the air fire mortar straight down, hold for rapid fire
+      B: hold to dive, smashing cracked floors and soft foes
+      SELECT: endless mode from the title, once you have won
+      START: start
+  - number: 9
+    slug: hushbeat
+    title: Hushbeat
+    version: 2.0.3
+    released: 2026-11-14
+    genre: Rhythm-stealth heist
+    pitch: Juno robs a city that moves to one song. Each thing she steals makes the song faster, guards and spotlights too.
+    controls:
+      PAD: step one tile, on the beat
+      A: hold while stepping to dash two tiles
+      SELECT: endless mode from the title, once you have won
+      START: start
+  - number: 10
+    slug: sluicewell
+    title: Lockkeeper Wren
+    version: 2.0.4
+    released: 2026-11-16
+    genre: Falling-block puzzle
+    pitch: Wren stacks stone into a canal lock as the water climbs; stone that lands wet sinks slow, and three rows at once open the sluice.
+    controls:
+      PAD: LEFT and RIGHT shift the stone, DOWN drops it faster, UP plunges it
+      A: turn the stone clockwise
+      B: turn the stone counter-clockwise
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title
+  - number: 11
+    slug: saltskid
+    title: Saltskid
+    version: 1.1.3
+    released: 2026-11-16
+    genre: Top-down drift racer
+    pitch: Salt-flat skiff racing where the sail only fills while you slide sideways. Drift the bend, straighten up, let it rip.
+    controls:
+      PAD: steer with LEFT and RIGHT
+      A: hold to sail forward; starts the game
+      B: hold while steering to drift and fill the sail, let go to fire it
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title
+  - number: 12
+    slug: keytooth
+    title: Keytooth
+    version: 2.0.4
+    released: 2026-11-16
+    genre: Roguelite dungeon run
+    pitch: A living key in a locked keep, where each door she opens costs a tooth, and her teeth are all the health she has.
+    controls:
+      PAD: walk in eight directions
+      A: bite, a short lunge; starts the game
+      B: dash, untouchable for a moment
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title
+  - number: 13
+    slug: embercairn
+    title: Embercairn
+    version: 2.0.4
+    released: 2026-11-16
+    genre: Survivor-lite arena
+    pitch: Wick lights cairns on the night moors and lures the dark into their circling fire, then carries the embers home before dawn.
+    controls:
+      PAD: walk in eight directions; on a level-up, UP and DOWN choose an upgrade
+      A: light a cairn where you stand, free once the last one burns out; take the chosen upgrade; starts the game
+      B: dash, untouchable for a moment
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title
+  - number: 14
+    slug: scarabogey
+    title: Scarabogey
+    version: 2.0.4
+    released: 2026-11-16
+    genre: Top-down mini golf
+    pitch: Mini golf where the beetle rides the ball, and once per shot she can hop it over a hedge, a puddle or a pond.
+    controls:
+      PAD: LEFT and RIGHT turn the aim, UP and DOWN fine-tune it
+      A: start the power meter, press again to shoot; starts the game
+      B: hop the rolling ball once per shot; cancels the power meter
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title
+  - number: 15
+    slug: hailward
+    title: Hailward
+    version: 1.0.2
+    released: 2026-11-19
+    genre: Lighthouse defense
+    pitch: One lighthouse beam melts the hail and steers the herring boats home through the storm, and it can only point one way at a time.
+    controls:
+      PAD: UP and DOWN swing the beam
+      A: hold to focus the beam into a hot, narrow lance
+      B: flash the whole lamp once the meter is full
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title
+  - number: 16
+    slug: quilt_night
+    title: Quilt Night
+    version: 1.0.2
+    released: 2026-11-19
+    genre: Territory sewing
+    pitch: Gran dozed off mid-quilt, so her needle Bodkin sews on by moonlight; close a seam and the smaller piece is sewn, moths and all.
+    controls:
+      PAD: walk the seams, and steer a stitch across the open cloth
+      A: hold with a direction to push off the seam and stitch; starts the game
+      B: hold to reel the open stitch back to the seam
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title
+  - number: 17
+    slug: caromfist
+    title: Caromfist
+    version: 2.0.4
+    released: 2026-11-17
+    genre: Side-scrolling beat 'em up
+    pitch: Punch a dock crewman hard enough and he becomes the weapon, bouncing off crates, walls and his own mates.
+    controls:
+      PAD: walk, with UP and DOWN for depth; hold UP or DOWN on the launcher to aim it
+      A: punch; the third punch in a row launches the foe; in the air, a flying kick that launches
+      B: jump
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title
+  - number: 18
+    slug: floeporter
+    title: Floeporter
+    version: 2.0.3
+    released: 2026-11-16
+    genre: Push-block puzzle
+    pitch: Push crates home across drifting ice. Cargo slides until something stops it, and thin ice sinks the moment you step off.
+    controls:
+      PAD: walk, and push a crate the way you walk
+      A: undo the last move; the clock keeps running
+      B: hold to restart the room
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title
+  - number: 19
+    slug: goose_joust
+    title: Goose Joust
+    version: 1.0.2
+    released: 2026-11-19
+    genre: Single-screen flap arena
+    pitch: Tap to flap and come down on top. Knock a rider off and they drop an egg; grab it before it hatches another rider.
+    controls:
+      PAD: steer with LEFT and RIGHT
+      A: flap, tap it again and again to climb; starts the game
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title
+  - number: 20
+    slug: fusehop
+    title: Kickback
+    version: 1.0.5
+    released: 2026-11-17
+    genre: Top-down bomb maze
+    pitch: Drop a clay fuse jar, stand next to it, and the blast throws Ottie over pits and crawlers instead of hurting her.
+    controls:
+      PAD: walk tile by tile
+      A: drop a fuse jar; stand on it or beside it to ride its blast
+      B: kick the jar you face
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title
+  - number: 21
+    slug: milkhop
+    title: Milkhop
+    version: 1.0.4
+    released: 2026-11-17
+    genre: Lane-crossing hopper
+    pitch: Mila pogos milk across a canal town of trams, barges and swans, and each bottle she drops off flips the traffic in every lane.
+    controls:
+      PAD: hop one tile
+      A: long hop over two tiles after a short wind-up
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title
+  - number: 22
+    slug: tiltknight
+    title: Tiltknight
+    version: 1.0.4
+    released: 2026-11-17
+    genre: Pinball adventure
+    pitch: Sir Tatu curls into the pinball and climbs a seven-table tower to crack the Bell Tyrant; drain a ball and you drop a floor, not a life.
+    controls:
+      PAD: LEFT works the left flipper; hold DOWN and let go to plunge
+      A: right flipper
+      B: nudge the table; nudge too often and the flippers lock
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title
+  - number: 23
+    slug: windrung
+    title: Windrung
+    version: 1.0.4
+    released: 2026-11-17
+    genre: Physics flyer
+    pitch: Brisa's balloon only goes up or down, so she reads which way each altitude blows and rides the right wind to every mailbox.
+    controls:
+      PAD: LEFT and RIGHT nudge the balloon with a weak fan
+      A: hold the burner to rise
+      B: hold the vent to sink
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title
+  - number: 24
+    slug: duskstep
+    title: Duskstep
+    version: 1.0.3
+    released: 2026-11-17
+    genre: Auto-runner
+    pitch: Vesper sprints one street at noon in front and midnight behind, stepping between the two to keep pace with a parcel-stealing magpie.
+    controls:
+      A: jump, hold to jump higher
+      B: step between the noon and the midnight street
+      SELECT: endless mode from the title, once you have won
+      START: start; after a win, back to the title

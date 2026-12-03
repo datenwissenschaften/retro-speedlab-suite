@@ -1,0 +1,26 @@
+TITLE, INTRO, PLAY, DYING, CLEAR, DEFEATED, WIN, GAME_OVER = range(8)
+WON = (DEFEATED, WIN)
+TIMED = frozenset({INTRO, PLAY, DYING, CLEAR})
+WORLD = frozenset({PLAY, DYING, CLEAR, DEFEATED})
+
+JUMP = 1 << 0
+DASH = 1 << 1
+STOMP = 1 << 2
+GEM = 1 << 3
+HURT = 1 << 4
+SMASH = 1 << 5
+SPRING = 1 << 6
+ORB = 1 << 7
+CHECKPOINT = 1 << 8
+BOSS_HIT = 1 << 9
+SHOOT = 1 << 10
+BLAZE = 1 << 11
+MUSIC = 1 << 12
+DIE = 1 << 13
+ONE_UP = 1 << 14
+KICK = 1 << 15
+
+WALKER, DRONE, ORB_FOE, TURRET = 1, 2, 3, 4
+HOSTILE = frozenset({WALKER, DRONE, TURRET})
+
+DUST, STAR, BOOM, FLAME, CHIP = 1, 2, 3, 4, 5

@@ -1,0 +1,9 @@
+[Unit]
+Description=Issue and renew the wildcard certificates of the unknown subdomains' 404 page
+After=network-online.target nsd.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=LEGO_PATH={{LEGO_PATH}} LEGO_EMAIL={{OWNER_EMAIL}} EXEC_PATH={{HOOK}} EXEC_PROPAGATION_TIMEOUT=300
+ExecStart={{RENEW}} {{DOMAINS}}

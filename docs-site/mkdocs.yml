@@ -1,0 +1,88 @@
+site_name: RetroSpeedLab
+site_url: https://docs.retrospeedlab.com/
+site_description: "A game studio run by AI agents: original 8-bit games, a speedrun AI and everything that keeps it live."
+copyright: Released under the MIT licence. © 2026 Dr. Franke Datenwissenschaften OÜ
+docs_dir: pages
+site_dir: site
+use_directory_urls: false
+strict: true
+
+theme:
+  name: material
+  language: en
+  logo: assets/logo.png
+  favicon: assets/favicon.png
+  font: false
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: lucide/moon
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: lucide/sun
+        name: Light mode
+  features:
+    - navigation.sections
+    - navigation.footer
+    - search.highlight
+
+extra_css:
+  - stylesheets/brand.css
+
+extra:
+  social:
+    - icon: fontawesome/brands/twitch
+      link: https://www.twitch.tv/retrospeedlab
+      name: RetroSpeedLab on Twitch
+
+plugins:
+  - search
+  - macros:
+      module_name: retrospeedlab.docs_site.macros
+      render_by_default: false
+      on_error_fail: true
+      on_undefined: strict
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - Introduction:
+      - How it fits together: overview.md
+      - Getting started: getting-started.md
+      - Run your own AI: own-ai.md
+      - Tech stack: tech-stack.md
+      - Analytics: analytics.md
+  - The code:
+      - Engine: code/engine.md
+      - Games: code/games.md
+      - Arcade: code/arcade.md
+      - Search: code/search.md
+      - Runner: code/runner.md
+      - Backend: code/backend.md
+      - Lake: code/lake.md
+      - Maintainer: code/maintainer.md
+      - Web: code/web.md
+  - Operate:
+      - Deploy: deploy.md
+      - Running it: operations.md
+  - Project:
+      - Contributing: contributing.md
+      - Licence and credits: licence.md
+  - Play: https://games.retrospeedlab.com
+  - Watch: https://www.twitch.tv/retrospeedlab

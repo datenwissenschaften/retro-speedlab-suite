@@ -1,0 +1,59 @@
+# Running it
+
+Day to day, RetroSpeedLab runs itself, including what it publishes: Shorts, posts and articles go out once they pass the automated checks, a critic and the daily caps, and A/B tests ship their winners on their own. The owner's interface is Discord, with one control over all of it: **Pause**.
+
+## A day in Discord
+
+| What arrives             | What the owner does                                                                |
+| ------------------------ | ---------------------------------------------------------------------------------- |
+| **Alert card**           | Nothing, usually: the maintainer picks it up in the card's thread and reports back |
+| **Needs the owner**      | Do the one step on its first line, then press Done — check again                   |
+| **Pull request**         | Nothing: reviewed by the other model, merged once CI is green                      |
+| **Ops approval**         | Approve or Deny a proposed server action; an approval runs once within 14 minutes  |
+| **Enable verbs**         | Approve a new ops-gate verb table before the servers install it                    |
+| **Pause card**           | Pause holds every upload, post, article and A/B winner until Resume                |
+| **Weekly article**       | Nothing: it publishes once the critic passes it, one a week                        |
+| **A/B winner**           | Nothing: one line says which variant now runs for everyone                         |
+| **Release announcement** | Nothing: every new game version is announced and shipped to itch.io automatically  |
+| **Daily recap**          | Nothing: the recap learns what the community likes from its reactions and replies  |
+
+A message or a thread reply in the maintainer channel is a request: the maintainer turns it into a session and, when code changes, a reviewed pull request.
+
+Every maintainer text is short: the first line is the state or the one thing the owner must do, followed by at most three bullets, at most 300 characters. On a card that needs the owner, **✅ Done — check again** sends the maintainer to re-run what failed: the card shows Checking… and then the result, ✅ when it holds or the one step still missing. A ✅ on a code issue resolves it in Bugsink and closes the card; ops alerts still close when their signal clears.
+
+When it has nothing else to do, the maintainer works through the implementation plans in `docs/` one step per session. Three messages steer it: `work on <plan>` (for example `work on music-ab`) moves that plan first, `pause plans` stops the plan work and `resume plans` starts it again. A finished plan gets one line in the channel; a step that fails twice pauses its plan and opens a thread.
+
+## What runs when
+
+All times are UTC.
+
+| When                  | What                                                                    |
+| --------------------- | ----------------------------------------------------------------------- |
+| Every 2 hours         | A new search turn: the next games take the slots, slot 1 goes on stream |
+| Every 5 minutes       | Autodeploy of whatever `main` changed, once its CI passed               |
+| Every 10 minutes      | The disk watch on both servers                                          |
+| Every 15 minutes      | Secrets sync from the vault; the vault watch                            |
+| Every 3 hours         | A scheduled maintainer session                                          |
+| Hourly, minute 10     | The lakehouse's hourly DAG (not 02:00–05:59)                            |
+| Daily 02:30 and 03:30 | The nightly lakehouse rebuild and the replay mining                     |
+| Daily 16:00–20:00     | The daily recap in Discord and stream chat, at the hour it learned      |
+| Daily 20:30           | The encrypted backup                                                    |
+| Every third day 01:35 | The lab session on the most stagnant game                               |
+| Monday 00:00          | A new weekly challenge                                                  |
+| Monday 06:00          | The weekly technical article draft                                      |
+| Sunday 17:00          | The weekly promotion recap                                              |
+| 1st of the month      | A new season; the restore test at 10:30                                 |
+
+## When something breaks
+
+1. **Signal.** A rule in `alerts.yaml` fires, Uptime Kuma sees a monitor down, a job fails or an app raises.
+2. **Issue.** It becomes a Bugsink issue, and Bugsink resolves it again once the signal clears.
+3. **Card.** The maintainer posts the issue as a card in Discord with a summary and a thread.
+4. **Fix.** The maintainer investigates with the read-only ops verbs and the code. A code fix becomes a reviewed pull request that merges and deploys itself. A server repair runs through the ops gate; a destructive one waits for the owner's Approve.
+5. **Owner.** Only server actions and changes to the deployment, CI or the maintainer itself reach the owner: an approval, a denial, a merge, or a reply in the thread.
+
+When the maintainer itself is unhealthy after a deploy, the autodeploy rolls it back to the last good commit and reports that to Bugsink.
+
+## Break glass
+
+The owner's dashboards (Bugsink, Uptime Kuma, Umami, Grafana and the vault's admin page) sit behind the single sign-on with the owner's Discord account. They are never linked from the public site.

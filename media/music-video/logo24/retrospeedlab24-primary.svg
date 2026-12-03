@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="494" viewBox="0 0 1544 254" role="img" aria-label="RETROSPEEDLAB24">
+<g transform="translate(16 63)">
+<path d="M0 0H68L86 18V53L72 67H57L91 128H66L33 69H22V128H0ZM22 20V49H58L64 43V26L58 20Z" fill="#E6B85C" fill-rule="evenodd"/>
+<path d="M63 5H5V123" fill="none" stroke="#FFF0B8" stroke-width="2" stroke-linejoin="bevel"/>
+</g>
+<g transform="translate(120 63)">
+<path d="M0 0H76V20H22V53H67V74H22V108H76V128H0Z" fill="#E6B85C" fill-rule="evenodd"/>
+<path d="M70 5H5V123H70" fill="none" stroke="#FFF0B8" stroke-width="2" stroke-linejoin="bevel"/>
+</g>
+<g transform="translate(209 63)">
+<path d="M0 0H86V21H54V128H32V21H0Z" fill="#E6B85C" fill-rule="evenodd"/>
+<path d="M5 5H81M37 24V123" fill="none" stroke="#FFF0B8" stroke-width="2" stroke-linejoin="bevel"/>
+</g>
+<g transform="translate(308 63)">
+<path d="M0 0H68L86 18V53L72 67H57L91 128H66L33 69H22V128H0ZM22 20V49H58L64 43V26L58 20Z" fill="#E6B85C" fill-rule="evenodd"/>
+<path d="M63 5H5V123" fill="none" stroke="#FFF0B8" stroke-width="2" stroke-linejoin="bevel"/>
+</g>
+<g transform="translate(412 63)">
+<path d="M18 0H70L88 18V110L70 128H18L0 110V18ZM27 20 22 25V103L27 108H61L66 103V25L61 20Z" fill="#E6B85C" fill-rule="evenodd"/>
+<path d="M64 5H20L5 20V108L20 123H64" fill="none" stroke="#FFF0B8" stroke-width="2" stroke-linejoin="bevel"/>
+</g>
+<g transform="translate(513 63)">
+<path d="M17 0H66L83 17V35H62V25L57 20H27L22 25V45L27 50H67L84 67V111L67 128H16L0 112V93H21V103L26 108H57L62 103V77L57 72H17L0 55V17Z" fill="#E6B85C" fill-rule="evenodd"/>
+<path d="M62 5H19L5 19V53L19 67H65M5 98V110L18 123H62" fill="none" stroke="#FFF0B8" stroke-width="2" stroke-linejoin="bevel"/>
+</g>
+<g transform="translate(610 63)">
+<path d="M0 0H67L85 18V57L67 75H22V128H0ZM22 20V55H57L63 49V26L57 20Z" fill="#E6B85C" fill-rule="evenodd"/>
+<path d="M64 5H5V123" fill="none" stroke="#FFF0B8" stroke-width="2" stroke-linejoin="bevel"/>
+</g>
+<g transform="translate(708 63)">
+<path d="M0 0H76V20H22V53H67V74H22V108H76V128H0Z" fill="#E6B85C" fill-rule="evenodd"/>
+<path d="M70 5H5V123H70" fill="none" stroke="#FFF0B8" stroke-width="2" stroke-linejoin="bevel"/>
+</g>
+<g transform="translate(797 63)">
+<path d="M0 0H76V20H22V53H67V74H22V108H76V128H0Z" fill="#E6B85C" fill-rule="evenodd"/>
+<path d="M70 5H5V123H70" fill="none" stroke="#FFF0B8" stroke-width="2" stroke-linejoin="bevel"/>
+</g>
+<g transform="translate(886 63)">
+<path d="M0 0H62L88 26V102L62 128H0ZM22 20V108H52L66 94V34L52 20Z" fill="#E6B85C" fill-rule="evenodd"/>
+<path d="M59 5H5V123H59" fill="none" stroke="#FFF0B8" stroke-width="2" stroke-linejoin="bevel"/>
+</g>
+<g transform="translate(987 63)">
+<path d="M0 0H22V108H73V113H78V128H0Z" fill="#E6B85C" fill-rule="evenodd"/>
+<path d="M5 5V123H72" fill="none" stroke="#FFF0B8" stroke-width="2" stroke-linejoin="bevel"/>
+</g>
+<g transform="translate(1078 63)">
+<path d="M0 128 34 0H66L100 128H77L69.5 99H30.5L23 128ZM35.5 79H64.5L51 24H49Z" fill="#E6B85C" fill-rule="evenodd"/>
+<path d="M6.5 123 37.8 5H62.2" fill="none" stroke="#FFF0B8" stroke-width="2" stroke-linejoin="bevel"/>
+</g>
+<g transform="translate(1191 63)">
+<path d="M0 0H69L85 16V49L74 60 92 78V110L74 128H0ZM22 20V50H58L64 44V26L58 20ZM22 70V108H64L70 102V77L63 70Z" fill="#E6B85C" fill-rule="evenodd"/>
+<path d="M65 5H5V123H70" fill="none" stroke="#FFF0B8" stroke-width="2" stroke-linejoin="bevel"/>
+</g>
+<g transform="translate(1288 -1)">
+<defs>
+<mask id="rivet-clearance" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+<rect width="256" height="256" fill="#fff"/>
+<g fill="#000">
+<circle cx="128" cy="24" r="12.5"/>
+<circle cx="232" cy="128" r="12.5"/>
+<circle cx="128" cy="232" r="12.5"/>
+<circle cx="24" cy="128" r="12.5"/>
+</g>
+</mask>
+</defs>
+<g fill="#E6B85C">
+<path d="M128 16a112 112 0 1 1 0 224 112 112 0 1 1 0 -224ZM128 33a95 95 0 1 0 0 190 95 95 0 1 0 0 -190Z" fill-rule="evenodd" mask="url(#rivet-clearance)"/>
+<circle cx="128" cy="24" r="8.5"/>
+<circle cx="232" cy="128" r="8.5"/>
+<circle cx="128" cy="232" r="8.5"/>
+<circle cx="24" cy="128" r="8.5"/>
+</g>
+<g fill="none" stroke="#FFF0B8" stroke-width="2">
+<path d="M32.8 96.5A100.3 100.3 0 0 1 96.5 32.8M223.2 159.5A100.3 100.3 0 0 1 159.5 223.2"/>
+<path d="M123.8 24a4.2 4.2 0 0 1 4.2 -4.2"/>
+<path d="M227.8 128a4.2 4.2 0 0 1 4.2 -4.2"/>
+<path d="M123.8 232a4.2 4.2 0 0 1 4.2 -4.2"/>
+<path d="M19.8 128a4.2 4.2 0 0 1 4.2 -4.2"/>
+</g>
+<path d="M111 214.3A88 88 0 0 0 145 214.3" fill="none" stroke="#3FE6D4" stroke-width="4"/>
+<g transform="translate(50.39 78.08) scale(.78)">
+<g transform="translate(0 0)">
+<path d="M0 16 16 0H74L90 16V48L24 108H90V128H0V101L68 39V25L63 20H26L21 25V35H0Z" fill="#FFF8E8" fill-rule="evenodd"/>
+</g>
+<g transform="translate(102 0)">
+<path d="M52 0H78V80H97V101H78V128H56V101H0V80ZM24.5 80H56V31.5Z" fill="#FFF8E8" fill-rule="evenodd"/>
+</g>
+</g>
+</g>
+</svg>

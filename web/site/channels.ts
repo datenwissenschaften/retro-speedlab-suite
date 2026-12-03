@@ -1,0 +1,12 @@
+export const TWITCH_CHANNEL = 'retrospeedlab'
+export const TWITCH_URL = `https://www.twitch.tv/${TWITCH_CHANNEL}`
+export const GITHUB_URL = 'https://github.com/datenwissenschaften/retro-speedlab-suite'
+export const DISCORD_URL = 'https://discord.gg/hUgbGhh4w'
+export const GAMES_URL = 'https://games.retrospeedlab.com'
+export const DOCS_URL = 'https://docs.retrospeedlab.com'
+export const CONTACT_EMAIL = 'martin.franke@datenwissenschaften.com'
+export const KOFI_URL = 'https://ko-fi.com/retrospeedlab'
+export const YOUTUBE_URL = 'https://www.youtube.com/@retrospeedlab'
+export const BLUESKY_URL = 'https://bsky.app/profile/retrospeedlab.bsky.social'
+export const ITCH_URL = 'https://retrospeedlab.itch.io/lab24'
+export const SITE_URL = 'https://www.retrospeedlab.com'

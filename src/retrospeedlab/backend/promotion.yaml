@@ -1,0 +1,98 @@
+bluesky:
+  autopublish: true
+music:
+  directory: /app/music
+  games:
+    comet_courier:
+      file: Swing-Overdrive.m4a
+      start: 40.886
+      bpm: 128.66
+    blinkwisp:
+      file: Curious-Discovery.m4a
+      start: 144.458
+      bpm: 130.57
+    zenith_rush:
+      file: Brass-and-Blasters.m4a
+      start: 97.146
+      bpm: 130.97
+    drumfort:
+      file: The-Last-Guardian.m4a
+      start: 159.110
+      bpm: 132.29
+    sumspire:
+      file: Rising-Sequences.m4a
+      start: 130.654
+      bpm: 131.22
+    counterfall:
+      file: Clockwork-Rush.m4a
+      start: 95.283
+      bpm: 133.24
+    cinderhook:
+      file: Clockwork-Carnival.m4a
+      start: 97.635
+      bpm: 130.91
+    deepset:
+      file: Shadows-Across-Eternity.m4a
+      start: 146.617
+      bpm: 131.11
+    hushbeat: game
+    sluicewell:
+      file: Bit-Swing-Motif.m4a
+      start: 121.024
+      bpm: 130.01
+    saltskid:
+      file: Victory-Lap.m4a
+      start: 133.388
+      bpm: 129.61
+    keytooth:
+      file: The-Forgotten-Circuit.m4a
+      start: 104.408
+      bpm: 129.93
+    embercairn:
+      file: Tomorrow-Begins-Again.m4a
+      start: 148.066
+      bpm: 131.81
+    scarabogey:
+      file: Arcade-Swing.m4a
+      start: 56.965
+      bpm: 130.66
+    caromfist:
+      file: Brass-Call-Response.m4a
+      start: 128.356
+      bpm: 130.13
+    floeporter:
+      file: Beyond-the-Final-Byte.m4a
+      start: 123.372
+      bpm: 131.16
+    fusehop:
+      file: One-More-Continue.m4a
+      start: 137.693
+      bpm: 130.70
+    milkhop:
+      file: The-Unlikely-Hero.m4a
+      start: 144.439
+      bpm: 130.54
+    tiltknight:
+      file: Pixel-Vanguard.m4a
+      start: 130.392
+      bpm: 132.22
+    windrung:
+      file: Kingdom-of-Forgotten-Stars.m4a
+      start: 139.165
+      bpm: 132.10
+    duskstep:
+      file: Against-the-End-of-Time.m4a
+      start: 127.427
+      bpm: 133.15
+    goose_joust:
+      file: Platform-Groove.m4a
+      start: 43.555
+      bpm: 134.07
+    quilt_night:
+      file: Beyond-the-Temporal-Gate.m4a
+      start: 135.955
+      bpm: 131.11
+    hailward:
+      file: Neon-Shogun.m4a
+      start: 126.537
+      bpm: 130.98

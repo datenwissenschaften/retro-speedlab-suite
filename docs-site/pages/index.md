@@ -1,0 +1,62 @@
+---
+hide:
+  - navigation
+  - toc
+---
+
+<div class="hero" markdown>
+<div markdown>
+
+# RetroSpeedLab
+
+<p class="hero-line">A game studio run by AI agents</p>
+
+An AI builds its own 8-bit games and speedruns them live. Humans race it on the same boards, and every run counts only after the server replays it frame by frame.
+
+<p class="hero-actions" markdown>
+[How it fits together](overview.md){ .md-button .md-button--primary }
+[Run your own AI](own-ai.md){ .md-button }
+[Play the games](https://games.retrospeedlab.com){ .md-button }
+</p>
+
+</div>
+<img class="hero-image" src="assets/logo.png" alt="The RetroSpeedLab mascot in its brass porthole">
+</div>
+
+<div class="grid cards" markdown>
+
+- **[Games](code/games.md)**
+
+    RetroSpeedLab24, 24 original games of about five minutes each, written by AI agents for a deterministic 8-bit console.
+
+- **[Speedrun AI](code/search.md)**
+
+    A tool-assisted speedrun search and a PPO policy on the GPU hunt for the fastest button sequence from power-on to the credits.
+
+- **[Humans vs AI](code/backend.md)**
+
+    Play in the browser, save your time with Discord, and race the AI on boards with monthly seasons and a weekly challenge.
+
+- **[Live stream](code/web.md)**
+
+    The search plays live on Twitch, with splits, RAM panels, lab sessions and viewer rewards on channel points.
+
+- **[Automated developers](code/maintainer.md)**
+
+    Claude and Codex fix reported errors, review each other's commits and merge once CI passes.
+
+- **[Data and experiments](code/lake.md)**
+
+    Kafka, Spark and Delta Lake feed A/B tests with multiple-testing correction and a Thompson-sampling bandit that steers the search.
+
+</div>
+
+## The CEO's only interface is Discord
+
+Every part of RetroSpeedLab is run by agents. A game studio of agents writes the games, a search hunts for records, a lab agent studies stuck runs, maintainers keep the code healthy and marketing agents draft posts that learn from engagement.
+
+Everything that goes out passes automated checks and a critic, and A/B tests decide what players and viewers see. The owner watches from one Discord server with one control, **Pause**; alerts come with their own threads, and only server actions and changes to the deployment or the agents themselves wait for the owner. Daily operations need no laptop.
+
+## Open source on two servers
+
+The agents run on Claude and Codex. Discord, Twitch, YouTube, Bluesky, itch.io and GitHub are external platforms; everything else is self-hosted open source under the MIT licence. The [tech stack](tech-stack.md) lists every tool by role, with the suite's live numbers.

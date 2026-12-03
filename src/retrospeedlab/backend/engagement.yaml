@@ -1,0 +1,27 @@
+switches:
+  home: true
+  games_site: true
+  stream: true
+  runner: true
+  promotion: true
+  site_experiments: true
+  stream_experiments: true
+  stream_signals: true
+  twitch_channel: true
+featured_floor: 0.5
+stale_hours: 6
+surfaces:
+  home_games: {switch: home, scope: visit}
+  home_sections: {switch: home, scope: visit}
+  games_cards: {switch: games_site, scope: visit}
+  stream_scenes: {switch: stream, scope: period}
+  stream_clips: {switch: stream, scope: period}
+  stream_games: {switch: runner, scope: period}
+  promotion: {switch: promotion, scope: period}
+  bluesky_hook: {switch: promotion, scope: period}
+  bluesky_length: {switch: promotion, scope: period}
+  bluesky_media: {switch: promotion, scope: period}
+  bluesky_tags: {switch: promotion, scope: period}
+  bluesky_cta: {switch: promotion, scope: period}
+  youtube_hook: {switch: promotion, scope: period}
+  twitch_channel: {switch: twitch_channel, scope: turn}

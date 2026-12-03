@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "useDefineForClassFields": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "jsx": "preserve",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "@/*": ["./site/*"],
+      "@shared/*": ["./shared/*"]
+    }
+  },
+  "include": [
+    "site/**/*.ts",
+    "site/**/*.vue",
+    "stream/**/*.ts",
+    "stream/**/*.vue",
+    "shared/**/*.ts",
+    "shared/**/*.vue"
+  ],
+  "exclude": ["**/*.test.ts"]
+}

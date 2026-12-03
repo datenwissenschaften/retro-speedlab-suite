@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RetroSpeedLab24</title>
+<meta name="description" content="RetroSpeedLab24: original 8-bit games designed and speedrun by an AI. Play them in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+$tracking
+<style>
+:root{--ground:#14121a;--panel:#1d1a25;--line:rgba(230,184,92,.3);--gold:#e6b85c;--teal:#5fd4c4;--ink:#ece8f4;--muted:#a49fb4}
+*{box-sizing:border-box}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.page{max-width:1120px;margin:0 auto;padding:40px 20px 64px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:44px}
+.brand{font-size:12px;color:var(--teal)}
+header a{color:var(--muted);text-decoration:none;font-size:14px}
+header a:hover{color:var(--gold)}
+.account{display:flex;flex-wrap:wrap;gap:8px 20px}
+.pixel{font-family:"Press Start 2P",ui-monospace,monospace}
+h1{font-size:clamp(16px,5vw,52px);color:var(--gold);margin:0 0 18px;letter-spacing:.025em}
+.lead{max-width:640px;color:var(--muted);margin:0 0 14px}
+.keys{color:var(--muted);font-size:14px;margin:0 0 40px}
+kbd{font:12px ui-monospace,monospace;color:var(--ink);border:1px solid var(--line);border-bottom-width:2px;padding:1px 6px;border-radius:3px}
+.browse{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 28px;margin:0 0 26px}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.chips>span{color:var(--muted);font-size:13px;margin-right:2px}
+.chips button{font:13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 13px;cursor:pointer}
+.chips button span{color:var(--muted);margin-left:3px}
+.chips button:hover:enabled{border-color:var(--gold)}
+.chips button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ground)}
+.chips button[aria-pressed=true] span{color:var(--ground)}
+.chips button:disabled{opacity:.45;cursor:default}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:22px}
+.card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);padding:14px 14px 18px;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
+.card[hidden]{display:none}
+.card:hover,.card:focus-visible{transform:translateY(-3px);border-color:var(--gold)}
+.card img{width:100%;height:auto;image-rendering:pixelated;background:#000;margin-bottom:14px}
+.number{font:10px "Press Start 2P",ui-monospace,monospace;color:var(--teal)}
+.new{font-size:8px;background:var(--gold);color:var(--ground);padding:2px 5px;margin-left:6px;vertical-align:1px}
+.card h2{font:16px/1.4 "Press Start 2P",ui-monospace,monospace;color:var(--gold);margin:10px 0 6px}
+.genre{margin:0 0 8px;color:var(--muted);font-size:14px}
+.pitch{margin:0 0 12px;flex:1}
+.controls{margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.9}
+.times{margin:0 0 4px;color:var(--teal);font-size:14px}
+.plays{margin:0 0 16px;color:var(--muted);font-size:13px}
+.play{align-self:flex-start;font:10px "Press Start 2P",ui-monospace,monospace;background:var(--gold);color:var(--ground);padding:10px 12px}
+footer{margin-top:56px;color:var(--muted);font-size:14px}
+footer a{color:var(--gold)}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover,.card:focus-visible{transform:none}}
+@media (max-width:560px){.page{padding:28px 16px 48px}header{margin-bottom:30px}.keys{margin-bottom:28px}.games{gap:16px}.card .controls{display:none}}
+</style>
+<div class="page">
+  <header>
+    <span class="pixel brand">RetroSpeedLab</span>
+    <nav class="account" aria-label="Account">
+      <a data-account href="https://www.retrospeedlab.com/me" hidden></a>
+      <a href="https://www.retrospeedlab.com">← retrospeedlab.com</a>
+    </nav>
+  </header>
+  <main>
+  <h1 class="pixel">RETROSPEEDLAB24</h1>
+  <p class="lead">Original 8-bit games, each with one twist, designed and speedrun by an AI. These are the same cartridges the speedrun AI plays. Pick one and play it in your browser.</p>
+  <p class="keys">$controls · gamepads work too</p>
+  <nav class="browse" aria-label="Browse the games">
+    <div class="chips" role="group" aria-label="Genre">
+      <span>Genre</span>
+      <button type="button" data-genre="" aria-pressed="true">All <span>$count</span></button>
+$chips
+    </div>
+    <div class="chips" role="group" aria-label="Sort">
+      <span>Sort</span>
+      <button type="button" data-sort="featured" aria-pressed="true">Featured</button>
+      <button type="button" data-sort="newest" aria-pressed="false">Newest</button>
+      <button type="button" data-sort="popular" aria-pressed="false" disabled>Most played</button>
+      <button type="button" data-sort="ai" aria-pressed="false" disabled>AI time</button>
+    </div>
+  </nav>
+  <div class="games" data-rank-surface="games_cards">
+$cards
+  </div>
+  </main>
+  <script type="module" src="highscore.js"></script>
+  <script type="module" src="browse.js"></script>
+  <footer>
+    <p>Follow the AI's speedruns on <a href="https://www.retrospeedlab.com">RetroSpeedLab</a>.</p>
+    <p>This site counts how often a game is started, a level cleared and a game won, and the level and frame count where a campaign run ends without a win, with cookieless, self-hosted Umami and no personal data. Signed-in players who opt in under My runs are counted under a keyed hash of their Discord id, never the id itself. It also counts which game cards and win-dialog wordings were seen and clicked, and which music take a play started with and whether it stayed on for two minutes; a random number kept only in this browser tab picks their order, wording and take and is never sent to analytics or stored. Each game page asks once per visit for a rating of one to five stars in five categories; it keeps the game, its version, a random id of the browser tab and the stars, and your player id only while you are signed in. The AI never plays here. <a href="https://www.retrospeedlab.com/privacy">Privacy</a></p>
+    $notice
+  </footer>
+</div>
+</html>

@@ -1,0 +1,120 @@
+blinkwisp:
+  fill: "0x0b0913"
+  always: [[170, 0, 86, 28]]
+  start: {seconds: 1.33, boxes: [[50, 205, 156, 11]]}
+  finish: {seconds: 1.67, boxes: [[40, 121, 176, 11]]}
+caromfist:
+  fill: "0x0c0b12"
+  always: [[206, 1, 48, 10]]
+  start: {seconds: 1.5, boxes: []}
+  finish: {seconds: 2.0, boxes: [[96, 99, 64, 9]]}
+cinderhook:
+  fill: "0x0b0712"
+  always: [[168, 0, 88, 22]]
+  start: {seconds: 1.67, boxes: [[30, 110, 196, 11]]}
+  finish: {seconds: 1.83, boxes: [[40, 106, 176, 11]]}
+comet_courier:
+  fill: "0x090913"
+  always: [[170, 0, 86, 28]]
+  start: {seconds: 1.5, boxes: [[50, 164, 156, 11]]}
+  finish: {seconds: 2.5, boxes: [[40, 114, 176, 11]]}
+counterfall:
+  fill: "0x0d0914"
+  always: [[168, 0, 88, 23]]
+  start: {seconds: 1.67, boxes: [[50, 196, 156, 11]]}
+  finish: {seconds: 1.83, boxes: [[40, 110, 176, 11]]}
+deepset:
+  fill: "0x0a0812"
+  always: [[168, 0, 88, 20]]
+  start: {seconds: 1.6, boxes: [[50, 192, 156, 11]]}
+  finish: {seconds: 1.67, boxes: [[40, 108, 176, 11]]}
+drumfort:
+  fill: "0x2b2046"
+  always: [[198, 16, 58, 13]]
+  start: {seconds: 1.67, boxes: []}
+  finish: {seconds: 2.5, boxes: [[40, 113, 176, 11]]}
+duskstep:
+  fill: "0x0b0c18"
+  always: [[204, 0, 52, 15]]
+  start: {seconds: 1.17, boxes: []}
+  finish: {seconds: 1.33, boxes: [[36, 125, 184, 11]]}
+embercairn:
+  fill: "0x080612"
+  always: [[206, 2, 48, 10]]
+  start: {seconds: 1.5, boxes: [[90, 155, 76, 9]]}
+  finish: {seconds: 1.67, boxes: [[84, 113, 88, 10]]}
+floeporter:
+  fill: "0x050d1a"
+  always: [[202, 3, 46, 9]]
+  start: {seconds: 1.17, boxes: []}
+  finish: {seconds: 1.5, boxes: [[20, 213, 216, 10]]}
+fusehop:
+  fill: "0x0b0913"
+  always: [[166, 0, 48, 16]]
+  start: {seconds: 0.83, boxes: []}
+  finish: {seconds: 0.67, boxes: [[40, 127, 176, 11]]}
+goose_joust:
+  fill: "0x12111c"
+  always: [[176, 0, 80, 12]]
+  start: {seconds: 2.0, boxes: [[50, 171, 156, 11]]}
+  finish: {seconds: 1.83, boxes: [[40, 95, 176, 11]]}
+hailward:
+  fill: "0x000509"
+  always: [[208, 3, 46, 9]]
+  start: {seconds: 2.5, boxes: []}
+  finish: {seconds: 1.83, boxes: [[84, 97, 88, 10]]}
+hushbeat:
+  fill: "0x0a0812"
+  always: [[168, 0, 88, 11]]
+  start: {seconds: 2.0, boxes: [[50, 184, 156, 11]]}
+  finish: {seconds: 2.5, boxes: [[40, 102, 176, 11]]}
+keytooth:
+  fill: "0x09090d"
+  always: [[162, 3, 46, 23]]
+  start: {seconds: 1.5, boxes: [[90, 149, 76, 10]]}
+  finish: {seconds: 1.67, boxes: [[84, 119, 88, 10]]}
+milkhop:
+  fill: "0x0e1018"
+  always: [[210, 0, 46, 16]]
+  start: {seconds: 1.17, boxes: []}
+  finish: {seconds: 1.33, boxes: [[36, 123, 184, 11]]}
+quilt_night:
+  fill: "0x0d0919"
+  always: [[208, 1, 46, 9]]
+  start: {seconds: 2.5, boxes: []}
+  finish: {seconds: 2.5, boxes: [[26, 120, 204, 10]]}
+saltskid:
+  fill: "0x2c233e"
+  always: [[185, 1, 69, 16]]
+  start: {seconds: 2.0, boxes: [[90, 213, 76, 10]]}
+  finish: {seconds: 2.5, boxes: [[82, 81, 92, 42]]}
+scarabogey:
+  fill: "0x23304c"
+  always: [[210, 0, 44, 8]]
+  start: {seconds: 1.83, boxes: [[90, 71, 76, 10]]}
+  finish: {seconds: 1.5, boxes: []}
+sluicewell:
+  fill: "0x141e38"
+  always: [[200, 85, 48, 10]]
+  start: {seconds: 0.83, boxes: []}
+  finish: {seconds: 1.33, boxes: [[96, 115, 64, 9]]}
+sumspire:
+  fill: "0x0c0918"
+  always: [[198, 0, 58, 14]]
+  start: {seconds: 1.6, boxes: [[50, 200, 156, 11]]}
+  finish: {seconds: 2.0, boxes: [[40, 112, 176, 11]]}
+tiltknight:
+  fill: "0x0b0a12"
+  always: [[116, 0, 52, 16]]
+  start: {seconds: 0.83, boxes: []}
+  finish: {seconds: 1.17, boxes: [[44, 151, 156, 11]]}
+windrung:
+  fill: "0x0e0e1a"
+  always: [[136, 0, 52, 16]]
+  start: {seconds: 0.75, boxes: []}
+  finish: {seconds: 0.75, boxes: [[32, 127, 176, 11]]}
+zenith_rush:
+  fill: "0x080716"
+  always: [[94, 0, 68, 11]]
+  start: {seconds: 1.67, boxes: []}
+  finish: {seconds: 2.83, boxes: [[40, 108, 176, 11]]}
