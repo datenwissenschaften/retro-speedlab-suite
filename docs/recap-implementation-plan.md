@@ -49,13 +49,13 @@ Each section is one fact with its numbers and a link, built only when the day ha
 
 ## Steps
 
-1. (owner) Give the bot's role **Read Message History** in the announcements channel (Server Settings, Channels). No developer-portal change: REST reads need no gateway intent.
+1. **The learner on the generic A/B mechanism:** the shared experiment chain (`retrospeedlab.experiments.EXPERIMENTS`, the lake's experiment plan, the backend's shipped winners) is on main. Next action: move `recap/learner.py`'s section scores onto it, so a winning recap variant ships and rolls back like every other experiment.
+2. (owner) Give the bot's role **Read Message History** in the announcements channel (Server Settings, Channels). No developer-portal change: REST reads need no gateway intent.
 
 ## Open
 
 - Ratings and new game versions are not sections yet: ratings carry no time, and releases are already announced on their own.
 - Learning is slow at one post a day; check after about 30 posts whether the section scores separate.
-- Move the learner onto the generic A/B mechanism when it is on main.
 
 ## Risks
 
