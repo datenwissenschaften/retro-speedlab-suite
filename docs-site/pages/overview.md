@@ -50,7 +50,7 @@ RetroSpeedLab is one repository and one product. A deterministic 8-bit console r
 | [Runner](code/runner.md)         | `src/retrospeedlab/runner`     | The rotation that searches every game in turn, the bandit split and the lab job    |
 | [Backend](code/backend.md)       | `src/retrospeedlab/backend`    | FastAPI: runs, boards, replays, Discord, Twitch, promotion and alerts              |
 | [Lake](code/lake.md)             | `src/retrospeedlab/lake`       | Kafka relay, Spark streaming, Delta tables, Airflow jobs and experiments           |
-| [Maintainer](code/maintainer.md) | `deploy/maintainer`            | The automated developers that work the suite from Discord and Bugsink              |
+| [Maintainer](code/maintainer.md) | `deploy/maintainer`            | The automated developers that work the suite from their console and Bugsink        |
 | [Articles](code/articles.md)     | `src/retrospeedlab/articles`   | The weekly technical article and the open-source launch articles                   |
 | [Web](code/web.md)               | `web/`                         | The website and the stream view                                                    |
 | [Deploy](deploy.md)              | `deploy/`                      | One folder per app, the autodeploy, backups, the ops gate and the vault            |
@@ -63,4 +63,4 @@ RetroSpeedLab is one repository and one product. A deterministic 8-bit console r
 4. The search relays the live run to the **backend** and publishes its events to **Kafka**.
 5. The **site** and the **stream** read the backend; the stream view is what goes out on Twitch.
 6. The **lake** turns the events into Delta tables, experiments and the bandit's worker shares for the next turn.
-7. When something breaks, an alert becomes a **Bugsink** issue and a **Discord** card, and the **maintainer** picks it up.
+7. When something breaks, an alert becomes a **Bugsink** issue and a card in the owner's **console**, and the **maintainer** picks it up.

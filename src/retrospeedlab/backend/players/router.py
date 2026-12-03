@@ -56,7 +56,7 @@ def players_router(login: DiscordLogin, sessions: PlayerSessions, claims: Claims
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="The return address is not ours")
         state = token_urlsafe(STATE_BYTES)
         response = RedirectResponse(
-            authorize_url(login, state, REDIRECT_URI, DISCORD_PROMPT), status.HTTP_303_SEE_OTHER
+            authorize_url(login, state, REDIRECT_URI, DISCORD_PROMPT, None), status.HTTP_303_SEE_OTHER
         )
         sessions.start(response, state, rd)
         return response
@@ -71,7 +71,7 @@ def players_router(login: DiscordLogin, sessions: PlayerSessions, claims: Claims
         if "code" not in query:
             return RedirectResponse(f"{target}#highscore=cancelled" if claim else target)
         try:
-            discord = await signed_in_player(login, query["code"], REDIRECT_URI)
+            discord = await signed_in_player(login, query["code"], REDIRECT_URI, None)
         except httpx.HTTPError as error:
             detail = "Discord did not confirm the sign-in"
             raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=detail) from error

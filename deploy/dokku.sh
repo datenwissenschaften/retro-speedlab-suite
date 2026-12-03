@@ -13,7 +13,7 @@ templated() {
     local file="$1" pair expressions=()
     shift
     for pair in "$@"; do
-        expressions+=(-e "s|{{${pair%%=*}}}|${pair#*=}|")
+        expressions+=(-e "s|{{${pair%%=*}}}|${pair#*=}|g")
     done
     sed "${expressions[@]}" "${file}"
 }

@@ -1,0 +1,14 @@
+[Unit]
+Description=RetroSpeedLab steward console: carry steward.retrospeedlab.com from the main server to the maintainer
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/ssh -N -i {{KEYS}}/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+    -o UserKnownHostsFile={{KEYS}}/known_hosts -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
+    -o ServerAliveCountMax=3 -R 127.0.0.1:{{TUNNEL_PORT}}:127.0.0.1:{{TUNNEL_PORT}} {{TUNNEL_USER}}@{{MAIN_ADDRESS}}
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

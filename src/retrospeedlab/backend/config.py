@@ -9,6 +9,7 @@ from .articles.settings import ArticleKeys
 from .badges.settings import BadgeSettings
 from .discord.settings import DiscordSettings
 from .highscores.settings import DiscordLogin
+from .maintainer.settings import DecisionSettings
 from .promotion.settings import SETTINGS_FILE as PROMOTION_FILE
 from .promotion.settings import promotion_file, promotion_setup
 from .restream.settings import RestreamSettings
@@ -123,6 +124,14 @@ def _discord_login() -> DiscordLogin | None:
     return None if settings is None else DiscordLogin(**settings)
 
 
+def _decisions(login: DiscordLogin | None) -> DecisionSettings | None:
+    if "DISCORD_OWNER_ID" not in os.environ:
+        return None
+    if login is None:
+        raise ValueError("DISCORD_OWNER_ID needs DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET")
+    return DecisionSettings(login=login, owner_id=os.environ["DISCORD_OWNER_ID"])
+
+
 def _sso(login: DiscordLogin | None) -> SsoSettings | None:
     names = {"url": "SSO_URL", "secret": "SSO_SECRET", "owner_id": "DISCORD_OWNER_ID", "hosts": "SSO_HOSTS"}
     settings = _optional_settings(names)
@@ -195,7 +204,8 @@ DISCORD = _discord()
 BADGES = BadgeSettings(guild=os.environ["DISCORD_GUILD_ID"], beat_ai_role=os.environ["DISCORD_BEAT_AI_ROLE"])
 DISCORD_LOGIN = _discord_login()
 SSO = _sso(DISCORD_LOGIN)
+DECISIONS = _decisions(DISCORD_LOGIN)
 ARTICLE_KEYS = _article_keys()
 PROMOTION_SETTINGS = promotion_file(PROMOTION_FILE)
-PROMOTION = promotion_setup(os.environ, DISCORD is not None, PROMOTION_SETTINGS)
+PROMOTION = promotion_setup(os.environ, PROMOTION_SETTINGS)
 MUSIC = PROMOTION_SETTINGS.music

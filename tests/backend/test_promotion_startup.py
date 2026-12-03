@@ -5,18 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMOTION_ENVIRONMENT = {
-    "DISCORD_BOT_TOKEN": "bot-token",
-    "DISCORD_RECORDS_CHANNEL": "1",
-    "DISCORD_LAB_CHANNEL": "2",
-    "DISCORD_CLIPS_CHANNEL": "3",
-    "DISCORD_ANNOUNCEMENTS_CHANNEL": "4",
-    "DISCORD_IDEAS_CHANNEL": "9",
-    "DISCORD_RECORD_ROLE": "5",
-    "DISCORD_LAB_ROLE": "6",
     "ANTHROPIC_API_KEY": "anthropic-key",
-    "DISCORD_PROMOTION_CHANNEL": "7",
-    "DISCORD_PUBLIC_KEY": "00" * 32,
-    "DISCORD_OWNER_ID": "8",
+    "CONSOLE_API_KEY": "console-key",
 }
 STARTUP = """
 import sys
@@ -30,7 +20,7 @@ sys.stdout.write(" ".join(sorted(path for path in routes if path.startswith("/pr
 """
 
 
-def test_the_backend_starts_with_promotion_on_and_takes_discord_clicks(tmp_path: Path) -> None:
+def test_the_backend_starts_with_promotion_on_and_no_discord_interactions_endpoint(tmp_path: Path) -> None:
     environment = os.environ | PROMOTION_ENVIRONMENT | {"DATABASE_URL": f"sqlite:///{tmp_path / 'startup.db'}"}
     started = subprocess.run(
         [sys.executable, "-c", STARTUP],
@@ -41,4 +31,4 @@ def test_the_backend_starts_with_promotion_on_and_takes_discord_clicks(tmp_path:
         check=False,
     )
     assert started.returncode == 0, started.stderr
-    assert started.stdout == "/promotion/interactions"
+    assert started.stdout == ""

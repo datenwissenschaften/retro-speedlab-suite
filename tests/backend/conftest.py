@@ -78,7 +78,7 @@ def autonomy_running(empty_outbox: None) -> None:
     from retrospeedlab.backend.database import engine
 
     with Session(engine) as session:
-        session.merge(AutonomySwitch(id=SWITCH_ID, paused=False, message="switch-card"))
+        session.merge(AutonomySwitch(id=SWITCH_ID, paused=False))
         session.commit()
 
 

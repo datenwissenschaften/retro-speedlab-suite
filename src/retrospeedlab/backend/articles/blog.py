@@ -10,7 +10,7 @@ from .settings import BOT_NOTE, COVER, WEBSITE_BRANCH, WEBSITE_REPOSITORY, file_
 GITHUB_API = "https://api.github.com"
 TIMEOUT_SECONDS = 60.0
 FILE_MODE = "100644"
-APPROVED_BY = "Approved by the owner in Discord."
+APPROVED_BY = "Passed by the critic of RetroSpeedLab's autonomous publishing."
 
 
 def blog_markdown(article: Article, day: date) -> str:

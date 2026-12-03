@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { ExternalLink } from 'lucide-vue-next'
-import CeoDiscord from '@/components/company/CeoDiscord.vue'
+import CeoConsole from '@/components/company/CeoConsole.vue'
 import ExplanationChapter from '@/components/ExplanationChapter.vue'
 import PipelineDiagram from '@/components/lab/PipelineDiagram.vue'
 import NextPage from '@/components/NextPage.vue'
@@ -14,7 +14,7 @@ import { DOCS_URL } from '@/channels'
     <PageHeader eyebrow="How it works" title="A game studio run by AI agents">
       <p>
         RetroSpeedLab builds its own 8-bit games, speedruns them live and lets humans race the AI. AI agents do the work
-        and publish it themselves. One person watches from Discord, with one Pause button.
+        and publish it themselves. One person watches from a web console, with one Pause button.
       </p>
     </PageHeader>
 
@@ -42,7 +42,7 @@ import { DOCS_URL } from '@/channels'
       <PipelineDiagram />
     </section>
 
-    <CeoDiscord />
+    <CeoConsole />
 
     <section aria-labelledby="offers-title" class="space-y-4">
       <h2 id="offers-title" class="section-title">What the studio delivers</h2>

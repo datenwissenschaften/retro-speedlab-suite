@@ -1,18 +1,14 @@
-import asyncio
 import time
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from fastapi.concurrency import run_in_threadpool
+from fastapi import APIRouter, Depends, HTTPException, status
 from loguru import logger
-from sqlalchemy import delete, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..database import get_session
 from ..upload_key import require_upload_key
 from .model import (
-    MaintainerClick,
-    MaintainerClickResult,
     MaintainerRun,
     MaintainerRunUpload,
     OpsApproval,
@@ -24,8 +20,6 @@ from .model import (
 )
 
 router = APIRouter(prefix="/maintainer", tags=["maintainer"])
-LONGEST_WAIT_SECONDS = 25
-CHECK_SECONDS = 0.5
 SessionDependency = Annotated[Session, Depends(get_session)]
 
 
@@ -42,40 +36,6 @@ def upsert_run(name: str, upload: MaintainerRunUpload, session: SessionDependenc
     logger.info(
         f"Maintainer run {name}: {upload.pull_requests} pull requests, {upload.resolved_issues} issues resolved"
     )
-
-
-def waiting_clicks(session: Session) -> list[MaintainerClickResult]:
-    clicks = session.scalars(select(MaintainerClick).order_by(MaintainerClick.id))
-    found = [
-        MaintainerClickResult(
-            id=click.id,
-            surface=click.surface,
-            component=click.component,
-            application=click.application,
-            token=click.token,
-            clicked=click.created,
-        )
-        for click in clicks
-    ]
-    session.rollback()
-    return found
-
-
-@router.get("/actions", dependencies=[Depends(require_upload_key)])
-async def read_actions(
-    session: SessionDependency, wait: Annotated[int, Query(ge=0, le=LONGEST_WAIT_SECONDS)]
-) -> list[MaintainerClickResult]:
-    deadline = time.monotonic() + wait
-    while not (clicks := await run_in_threadpool(waiting_clicks, session)) and time.monotonic() < deadline:
-        await asyncio.sleep(CHECK_SECONDS)
-    return clicks
-
-
-@router.delete("/actions/{action}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_upload_key)])
-def delete_action(action: int, session: SessionDependency) -> None:
-    if session.execute(delete(MaintainerClick).where(MaintainerClick.id == action)).rowcount == 0:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"No maintainer action {action}")
-    session.commit()
 
 
 @router.get("/ops-approvals/{host}")

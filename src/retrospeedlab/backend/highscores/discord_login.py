@@ -10,6 +10,7 @@ AUTHORIZE_URL = "https://discord.com/oauth2/authorize"
 TOKEN_URL = "https://discord.com/api/oauth2/token"
 USER_URL = "https://discord.com/api/users/@me"
 SCOPE = "identify"
+PKCE_METHOD = "S256"
 REQUEST_TIMEOUT_SECONDS = 10.0
 
 
@@ -20,7 +21,7 @@ class DiscordPlayer:
     avatar: str | None
 
 
-def authorize_url(login: DiscordLogin, state: str, redirect_uri: str, prompt: str) -> str:
+def authorize_url(login: DiscordLogin, state: str, redirect_uri: str, prompt: str, challenge: str | None) -> str:
     query = {
         "response_type": "code",
         "client_id": login.client_id,
@@ -29,6 +30,8 @@ def authorize_url(login: DiscordLogin, state: str, redirect_uri: str, prompt: st
         "state": state,
         "prompt": prompt,
     }
+    if challenge is not None:
+        query |= {"code_challenge": challenge, "code_challenge_method": PKCE_METHOD}
     return f"{AUTHORIZE_URL}?{urlencode(query, quote_via=quote)}"
 
 
@@ -39,8 +42,10 @@ def display_name(user: dict[str, str | None]) -> str:
     return name[:NAME_LENGTH]
 
 
-async def signed_in_player(login: DiscordLogin, code: str, redirect_uri: str) -> DiscordPlayer:
+async def signed_in_player(login: DiscordLogin, code: str, redirect_uri: str, verifier: str | None) -> DiscordPlayer:
     form = {"grant_type": "authorization_code", "code": code, "redirect_uri": redirect_uri}
+    if verifier is not None:
+        form["code_verifier"] = verifier
     async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS) as client:
         grant = await client.post(TOKEN_URL, data=form, auth=(login.client_id, login.client_secret))
         grant.raise_for_status()

@@ -8,8 +8,6 @@ RUN apt-get update \
     && apt-get install --yes --no-install-recommends git ca-certificates curl ffmpeg libgl1 libglib2.0-0 openssh-client procps sudo unzip \
         openjdk-21-jre-headless \
     && rm -rf /var/lib/apt/lists/* \
-    # the agent clones the steward's bare mirror, which the maintainer user owns; trust that one path only, never '*'
-    && git config --system --add safe.directory /workspace/mirrors/retro-speedlab-suite.git \
     && useradd --uid 10001 --create-home maintainer \
     && useradd --uid 10002 --create-home agent
 COPY --from=uv /uv /uvx /bin/

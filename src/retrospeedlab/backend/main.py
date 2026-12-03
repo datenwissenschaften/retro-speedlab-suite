@@ -11,6 +11,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from loguru import logger
+from sqlalchemy.orm import Session
 from starlette.routing import Host
 
 from retrospeedlab.addresses import GAMES_URL, STREAM_URL, WWW_URL
@@ -23,6 +24,7 @@ from .alerts.watch import AlertWatch, watch_alerts
 from .articles.metrics import measure_articles
 from .articles.publisher import publish_articles
 from .articles.router import articles_router
+from .autonomy.desk import follow_console
 from .autonomy.router import router as autonomy_router
 from .autonomy.switch import set_up_switch
 from .badges.herald import watch_badges
@@ -36,6 +38,7 @@ from .config import (
     BUGSINK_ALERTS_DSN,
     BUGSINK_API_BASE,
     BUGSINK_API_TOKEN,
+    DECISIONS,
     DISCORD,
     DISCORD_LOGIN,
     KOFI_VERIFICATION_TOKEN,
@@ -70,6 +73,7 @@ from .lakehouse.outbox import prune_events_regularly
 from .lakehouse.router import router as lakehouse_router
 from .live.router import commentary, overlay, perks, questions, store
 from .live.router import router as live_router
+from .maintainer.decisions import decisions_router
 from .maintainer.router import router as maintainer_router
 from .narration.watcher import Observer, watch
 from .oauth.router import oauth_router
@@ -89,7 +93,6 @@ from .players.router import players_router
 from .predictions.desk import PredictionDesk
 from .predictions.router import predict_router
 from .promotion.metrics import measure_regularly
-from .promotion.router import interactions_router
 from .promotion.schedule import publish_regularly
 from .promotion.service import PROMOTED
 from .promotion.shorts import prune_renders_regularly
@@ -182,7 +185,8 @@ def _promotion_runs() -> list[Coroutine[None, None, None]]:
         upload_regularly(PROMOTED.uploader),
         prune_renders_regularly(PROMOTED.desk.media),
         publish_articles(ARTICLE_KEYS, PROMOTED.desk.critic),
-        ship_regularly(PROMOTED.token, PROMOTED.settings.channel),
+        ship_regularly(PROMOTED.console),
+        follow_console(PROMOTED.console),
     ]
 
 
@@ -225,7 +229,8 @@ def started(run: Coroutine[None, None, None]) -> asyncio.Task[None]:
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     Base.metadata.create_all(engine)
     if PROMOTED is not None:
-        await set_up_switch(PROMOTED.token, PROMOTED.settings.channel)
+        with Session(engine) as session:
+            set_up_switch(session)
     observers = _observers()
     runs = [watch(store, observers)] if observers else []
     runs += _redemption_runs()
@@ -321,8 +326,12 @@ if KUMA_WEBHOOK_TOKEN is None:
     logger.info("Uptime Kuma alerts are off: set KUMA_WEBHOOK_TOKEN")
 else:
     app.include_router(kuma_router(KUMA_WEBHOOK_TOKEN, bugsink_alerts))
-if PROMOTED is not None:
-    app.include_router(interactions_router(PROMOTED.settings))
+if DECISIONS is None:
+    logger.info(
+        "The owner's decisions on ops steps are off: set DISCORD_OWNER_ID, DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET"
+    )
+else:
+    app.include_router(decisions_router(DECISIONS))
 if DISCORD_LOGIN is None:
     logger.info("Saving highscores is off: set DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET")
 else:

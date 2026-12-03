@@ -177,7 +177,7 @@ const runLink = computed(() =>
     </template>
 
     <NextPage
-      text="The agents, the Discord control room and what the studio delivers."
+      text="The agents, the owner's console and what the studio delivers."
       title="How it works"
       to="/how-it-works"
     />

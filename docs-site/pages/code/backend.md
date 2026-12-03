@@ -21,7 +21,7 @@ The database tables are created at start-up, and `GET /health` answers once it i
 | Lakehouse               | `/lakehouse`                                                           | Read-only numbers from the Delta tables                                       |
 | Promotion and sharing   | `/promotion`, `/share`, `/articles`                                    | Post results, share cards, technical article drafts                           |
 | Chat and Twitch         | `/chat`, `/live/clips`                                                 | Chat commands, predictions and clips                                          |
-| Operations              | `/alerts`, `/hosts`, `/maintainer`, `/github/webhook`, `/kuma/webhook` | Alert inputs, host metrics, the maintainer's cards and signed approvals       |
+| Operations              | `/alerts`, `/hosts`, `/maintainer`, `/github/webhook`, `/kuma/webhook` | Alert inputs, host metrics, the owner's decision page and signed approvals    |
 | Releases                | `/games/releases`                                                      | The latest announced game versions                                            |
 
 Machine clients authenticate with an API key header; players with a signed session cookie. With `STAGE=development` the interactive OpenAPI docs are at `/docs`.
@@ -59,8 +59,8 @@ A run that fails is rejected and never stored. A run saved while signed out is k
 - **Bluesky** posts are drafted with Claude for records, wins, new games, lab sessions and the weekly recap, at most two a day. They publish themselves at the hour that earned the most engagement, and the post style (hook, length, media, tags, call to action) is learned from what performed.
 - **YouTube Shorts** are rendered with music; the learner draws their hook style and weights it by the views each Short earns. A Claude critic reviews the copy and a still against the brand rule (nothing that imitates an existing game, console, character or brand), the facts and the tone; a Short it passes uploads through the YouTube Data API, scheduled for the best free slot. At most five Shorts upload per YouTube quota day; a spent quota holds the rest until the next day.
 - **Technical articles** publish to the blog, LinkedIn and dev.to once the same critic passes their text and cover, at most one a week; a failed step retries every hour.
-- **Pause:** one card in the promotion channel holds every upload, post, article and A/B winner until the owner presses Resume.
-- **A/B winners** ship on their own: the backend records each winner the lake names, serves it from then on, rolls it back when the data turns, and says so in one Discord line. A winner whose guardrail goal got worse is not shipped.
+- **Pause:** one card in the owner's console holds every upload, post, article and A/B winner until the owner presses Resume. The backend puts it there through the console's producer API with `CONSOLE_API_KEY` and long-polls the owner's presses.
+- **A/B winners** ship on their own: the backend records each winner the lake names, serves it from then on, rolls it back when the data turns, and says so on a card in the owner's console until the owner presses Seen. A winner whose guardrail goal got worse is not shipped.
 
 `promotion.yaml` and `engagement.yaml` hold the posting and experiment settings.
 
@@ -74,4 +74,4 @@ Environment variables only, read once at start-up; a missing required one stops 
 
 `STAGE`, `DATABASE_URL`, `VIDEO_DIR`, `UPLOAD_API_KEY`, `STREAM_API_KEY`, `CHAT_COMMAND_KEY`, `BUGSINK_API_BASE`, `BUGSINK_API_TOKEN`, `BUGSINK_ALERTS_DSN`, `UPTIME_URL`, `STREAM_ELEMENTS_JWT`, `GITHUB_TOKEN`, `GITHUB_WEBHOOK_SECRET`, `OPS_SIGNING_KEY`, `PLAYER_SESSION_KEY`, `LAKE_URL`, `LAKE_ENDPOINT`, `LAKE_ACCESS_KEY_ID`, `LAKE_SECRET_ACCESS_KEY`, `DISCORD_GUILD_ID`, `DISCORD_BEAT_AI_ROLE`. `deploy/backend/.env.example` lists them with the optional feature groups; the public addresses and the Twitch channel are constants in `src/retrospeedlab/addresses.py`.
 
-Optional groups are all or nothing: Discord bot, Discord sign-in, owner single sign-on, Twitch, Restream, OpenRouter, articles, and promotion with its Bluesky and YouTube credentials. [Deploy](../deploy.md#secrets) lists where each value comes from.
+Optional groups are all or nothing: Discord bot, Discord sign-in, owner single sign-on, the owner's decision page (`DISCORD_OWNER_ID` with the Discord sign-in), Twitch, Restream, OpenRouter, articles, and promotion (`ANTHROPIC_API_KEY` and `CONSOLE_API_KEY`) with its Bluesky and YouTube credentials. [Deploy](../deploy.md#secrets) lists where each value comes from.

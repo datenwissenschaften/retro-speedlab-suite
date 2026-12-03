@@ -23,7 +23,7 @@ A rented OBS host broadcasts the stream view to Twitch.
 | `stream/`     | The stream view, served by nginx with an uncached `index.html`                                                                          | Web    |
 | `docs/`       | These docs, built with Zensical and served by nginx; rebuilt hourly for fresh numbers                                                   | Web    |
 | `site/`       | The games site, built by `retrospeedlab.arcade.site` and served by nginx                                                                | Web    |
-| `maintainer/` | repo-steward with its sandbox users; `inbox` and the article board run always, `run`, `article` and `launch` from cron                  | GPU    |
+| `maintainer/` | repo-steward with its sandbox users; `inbox` with the owner's console and the article board run always, `run`, `article` and `launch` from cron; `console-setup.sh` carries `steward.retrospeedlab.com` from Main through an ssh tunnel                  | GPU    |
 | `ask/`        | Ask me anything: `uvicorn retrospeedlab.ask.main:app` serves the page and the analyst on `/api`                                         | Web    |
 | `lake/`       | The lakehouse processes (`stream`, `relay`, `chat`, `airflow`), Kafka, Grafana, Tempo, the object store and the host metrics collectors | Both   |
 
@@ -55,6 +55,11 @@ The web server's apps and the maintainer build the pushed commit with the Docker
 
 A failed fetch is retried three times; a failed deploy is retried at the next run.
 
+The autodeploy ships the apps, not itself. After a merge that changes them, run from WSL:
+
+- `deploy/autodeploy/setup.sh` when `autodeploy.sh`, `secrets.py` or `secrets.yaml` change: the Home Lab runs installed copies, so a new app or a new secret mapping waits for it.
+- `deploy/wheelhouse.sh` when `uv.lock` changes a pin of the `lake` or `runner` extra: the lakehouse and the runner build offline from the Home Lab's wheelhouse.
+
 ## Secrets
 
 Every secret lives in the self-hosted Vaultwarden, in the organisation **RetroSpeedLab**. Dokku configuration is only the sync target: `deploy/autodeploy/secrets.yaml` names every secret and the apps that get it, and `secrets.py` syncs the values every 15 minutes, restarting an app only when it is idle.
@@ -64,6 +69,8 @@ Every secret lives in the self-hosted Vaultwarden, in the organisation **RetroSp
 | `ANTHROPIC_API_KEY`, `BLUESKY_APP_PASSWORD`, `BUGSINK_ALERTS_DSN`, `CHAT_COMMAND_KEY`, `DEVTO_API_KEY`, `DISCORD_CLIENT_SECRET`, `GITHUB_WEBHOOK_SECRET`, `KOFI_VERIFICATION_TOKEN`, `KUMA_WEBHOOK_TOKEN`, `LINKEDIN_CLIENT_SECRET`, `OPENROUTER_API_KEY`, `OPS_SIGNING_KEY`, `PLAYER_SESSION_KEY`, `RESTREAM_CLIENT_SECRET`, `SSO_SECRET`, `STREAM_API_KEY`, `WEBSITE_GITHUB_TOKEN`, `YOUTUBE_UPLOAD_REFRESH_TOKEN` | Backend                                                 |
 | `STREAM_ELEMENTS_JWT`, `TWITCH_CLIENT_SECRET`, `UPTIME_URL`, `YOUTUBE_CLIENT_SECRET`, `LAKE_ACCESS_KEY_ID`, `LAKE_SECRET_ACCESS_KEY`                                                                                                                                                                                                                                                                                 | Backend, lakehouse                                      |
 | `BUGSINK_API_BASE`, `BUGSINK_API_TOKEN`, `DISCORD_BOT_TOKEN`                                                                                                                                                                                                                                                                                                                                                         | Backend, lakehouse, maintainer                          |
+| `CONSOLE_API_KEY` | Backend, maintainer |
+| `DISCORD_CLIENT_SECRET`, `CONSOLE_SESSION_SECRET`, `VAPID_PRIVATE_KEY` (the console) | Maintainer |
 | `GITHUB_TOKEN`                                                                                                                                                                                                                                                                                                                                                                                                       | Backend, lakehouse, maintainer, runner                  |
 | `UPLOAD_API_KEY`                                                                                                                                                                                                                                                                                                                                                                                                     | Backend, lakehouse, maintainer, runner, host collectors |
 | `BUGSINK_DSN`                                                                                                                                                                                                                                                                                                                                                                                                        | Backend, maintainer, runner                             |
@@ -96,6 +103,7 @@ The setup scripts run once from a workstation. They read server names, folders a
 | `lake/dokku/kafka-setup.sh`, `hosts-setup.sh` | `RUNNER_SERVER`, `RUNNER_DOKKU`, `FASTDATA_DIR`                                                                   |
 | `lake/dokku/grafana-setup.sh`                 | `RUNNER_SERVER`, `RUNNER_DOKKU`, `MAIN_SERVER`, `FASTDATA_DIR`                                                    |
 | `lake/dokku/gate-setup.sh`                    | `RUNNER_SERVER`, `RUNNER_DOKKU`, `MAIN_SERVER`, `DISCORD_OWNER_ID`                                                |
+| `maintainer/console-setup.sh` | `RUNNER_SERVER`, `RUNNER_DOKKU`, `MAIN_SERVER`, after `lake/dokku/gate-setup.sh` |
 | `lake/dokku/lan-setup.sh`                     | `UMAMI_URL`, `BUGSINK_URL`, `UPTIME_URL`, `VAULT_HOST`, `DISCORD_GUILD_ID`, `LAN_DNS_SERVER` and the server names |
 | `certs/setup.sh`                              | `MAIN_SERVER`, `OWNER_EMAIL`                                                                                      |
 

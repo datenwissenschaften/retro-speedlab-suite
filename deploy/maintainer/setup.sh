@@ -31,5 +31,6 @@ echo "Set the Claude token once: ssh ${DOKKU_HOST} config:set --no-restart ${APP
 echo "Enable device code login in the ChatGPT security settings, then sign Codex in once for the article covers: ssh -t ${DOKKU_HOST} run ${APP} codex login --device-auth"
 echo "Sign Codex in once more for the coding sessions and reviews: ssh -t ${DOKKU_HOST} run ${APP} codex-as-agent login --device-auth"
 echo "Set the GitHub token once: ssh ${DOKKU_HOST} config:set --no-restart ${APP} GITHUB_TOKEN=<token>"
-echo "Set the Discord inbox once: ssh ${DOKKU_HOST} config:set --no-restart ${APP} DISCORD_BOT_TOKEN=<token> DISCORD_MAINTAINER_CHANNEL=<channel id> DISCORD_OWNER_ID=<user id> DISCORD_PROMOTION_CHANNEL=<promotion channel id>"
-echo "Vaultwarden syncs BACKEND_API_KEY (the value of UPLOAD_API_KEY) for repo-steward; see deploy/autodeploy/secrets.yaml"
+echo "Set the console's Discord sign-in once, the client id of the backend's Discord app: ssh ${DOKKU_HOST} config:set --no-restart ${APP} DISCORD_CLIENT_ID=<client id>"
+echo "Vaultwarden syncs BACKEND_API_KEY (the value of UPLOAD_API_KEY), DISCORD_OWNER_ID, DISCORD_CLIENT_SECRET, CONSOLE_SESSION_SECRET, VAPID_PRIVATE_KEY and CONSOLE_API_KEY for repo-steward; see deploy/autodeploy/secrets.yaml"
+echo "Put the console on steward.retrospeedlab.com: bash deploy/maintainer/console-setup.sh"

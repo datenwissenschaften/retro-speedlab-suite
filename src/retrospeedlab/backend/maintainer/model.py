@@ -24,16 +24,6 @@ class MaintainerRunUpload(BaseModel):
     resolved_issues: int
 
 
-class MaintainerClick(Base):
-    __tablename__ = "maintainer_clicks"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    surface: Mapped[str] = mapped_column(String(100))
-    component: Mapped[str] = mapped_column(String(100))
-    application: Mapped[str] = mapped_column(String(32))
-    token: Mapped[str] = mapped_column(Text)
-
-
 class OpsApproval(Base):
     __tablename__ = "ops_approvals"
 
@@ -96,12 +86,3 @@ class OpsApprovalResult(BaseModel):
     nonce: str
     signature: str
     table: str
-
-
-class MaintainerClickResult(BaseModel):
-    id: int
-    surface: str
-    component: str
-    application: str
-    token: str
-    clicked: datetime
