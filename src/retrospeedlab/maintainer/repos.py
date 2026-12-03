@@ -8,7 +8,7 @@ from pathlib import Path
 from loguru import logger
 
 from retrospeedlab.addresses import SUITE_REPOSITORY
-from retrospeedlab.maintainer.github import MAIN, clone_url, git_auth
+from retrospeedlab.github import MAIN, clone_url, git_auth
 
 AS_AGENT = ("sudo", "--non-interactive", "--user=agent", "--")
 ORIGIN_MAIN = f"origin/{MAIN}"

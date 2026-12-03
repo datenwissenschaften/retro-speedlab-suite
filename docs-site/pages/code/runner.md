@@ -40,9 +40,9 @@ Every third day at 01:35 UTC the lab job picks the most stagnant game: games wit
 1. clones the public repository as the unprivileged `agent` user and runs a Claude Code session, also as `agent`, on the game's package for `minutes`, with a team of scout, researcher, engineer and verifier subagents and a wrap-up at the end;
 2. keeps only commits that touch `src/retrospeedlab/games/` and `tests/games/`;
 3. rebases them on `main`, runs every check in `lab.checks` and replays the movie from power-on;
-4. pushes them only when all of that passes, then searches the game's barred states again.
+4. only when all of that passes, pushes them to a branch `lab/<slug>-<stamp>` and opens a pull request with the run's report that auto-merges (squash) once CI passes, then searches the game's barred states again.
 
-The session itself can never push: the runner fetches the session's commits as a bundle and pushes from its own repository with its deploy key. Its outcome (notes only, rejected or deployed), its reports and its timeline go to the backend and to Kafka as `lab.events`.
+The session itself can never push: the runner fetches the session's commits as a bundle and pushes from its own repository with `GITHUB_TOKEN`, a fine-grained token for the suite (Contents and Pull requests: read and write) that the agent never sees. Its outcome (notes only, rejected or deployed), its reports and its timeline go to the backend and to Kafka as `lab.events`.
 
 ## Configuration
 

@@ -1,7 +1,5 @@
 import os
 import subprocess
-from collections.abc import Iterator
-from contextlib import contextmanager
 from pathlib import Path
 from typing import IO
 
@@ -30,6 +28,7 @@ SUDO = agent.AS_AGENT
 AS_AGENT = ("as-agent",)
 IDENTITY = {"GIT_AUTHOR_NAME": "lab", "GIT_AUTHOR_EMAIL": "lab@test", "GIT_COMMITTER_NAME": "lab"}
 ENVIRONMENT = {**os.environ, **IDENTITY, "GIT_COMMITTER_EMAIL": "lab@test"}
+BRANCH = "lab/walk-2026-12-03T0135"
 
 
 def test_the_lab_switches_to_the_agent_user_without_a_password_and_with_a_reset_environment(
@@ -101,14 +100,7 @@ def commit(clone: Path, name: str) -> str:
 def remote(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     bare = tmp_path / "remote.git"
     subprocess.run(["git", "init", "--quiet", "--bare", "--initial-branch=main", str(bare)], check=True)
-    monkeypatch.setattr(workspace, "PUSH_URL", str(bare))
-    monkeypatch.setattr(ship, "PUSH_URL", str(bare))
-
-    @contextmanager
-    def deploy_key() -> Iterator[dict[str, str]]:
-        yield dict(os.environ)
-
-    monkeypatch.setattr(ship, "deploy_key", deploy_key)
+    monkeypatch.setattr(ship, "SUITE_URL", str(bare))
     return bare
 
 
@@ -118,7 +110,7 @@ def lab_clone(tmp_path: Path) -> Path:
     return clone
 
 
-def test_the_runner_pushes_the_checked_commit_from_its_own_repository_and_never_runs_git_in_the_lab_clone(
+def test_the_runner_pushes_the_checked_commit_to_a_lab_branch_and_never_runs_git_in_the_lab_clone(
     tmp_path: Path, remote: Path
 ) -> None:
     clone = lab_clone(tmp_path)
@@ -126,9 +118,10 @@ def test_the_runner_pushes_the_checked_commit_from_its_own_repository_and_never_
     (clone / ".git" / "hooks" / "pre-push").write_text("#!/bin/sh\ntouch hooked\n", encoding="utf-8")
     (clone / ".git" / "hooks" / "pre-push").chmod(0o755)
 
-    assert pushed(clone, checked)
+    assert pushed(clone, checked, BRANCH, "token") == "cartridge.py"
 
-    assert git(remote, ENVIRONMENT, "rev-parse", "main") == checked
+    assert git(remote, ENVIRONMENT, "rev-parse", BRANCH) == checked
+    assert subprocess.run(["git", "-C", str(remote), "rev-parse", "--verify", "main"], check=False).returncode != 0
     assert not (clone / "hooked").exists()
 
 
@@ -137,8 +130,8 @@ def test_a_lab_clone_that_moved_after_its_checks_is_not_pushed(tmp_path: Path, r
     checked = commit(clone, "cartridge.py")
     commit(clone, "unchecked.py")
 
-    assert not pushed(clone, checked)
-    assert subprocess.run(["git", "-C", str(remote), "rev-parse", "--verify", "main"], check=False).returncode != 0
+    assert pushed(clone, checked, BRANCH, "token") is None
+    assert subprocess.run(["git", "-C", str(remote), "rev-parse", "--verify", BRANCH], check=False).returncode != 0
 
 
 def test_the_stream_reads_the_lab_branch_as_the_agent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

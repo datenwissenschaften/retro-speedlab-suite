@@ -45,7 +45,10 @@ def progress_text(progress: LabRunProgress) -> str:
 DEPLOYED = "deployed"
 REJECTED = "rejected"
 OUTCOMES = {
-    DEPLOYED: ("🧪 The lab shipped a change", "The change passed every check and now runs in the search."),
+    DEPLOYED: (
+        "🧪 The lab opened a pull request",
+        "The change passed every check, and its pull request merges once CI passes.",
+    ),
     "notes": ("📝 The lab studied the game", "It saved its findings to the notes for the next run."),
     REJECTED: ("🔁 The lab's change was rejected", "It failed the checks, so the proven run stays as it was."),
 }
