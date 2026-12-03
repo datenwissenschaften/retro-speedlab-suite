@@ -12,6 +12,7 @@ import httpx
 import sentry_sdk
 import typer
 from claude_agent_sdk import McpServerConfig
+from kanso_runner.plans import read_plans
 from loguru import logger
 
 from retrospeedlab.github import open_pull_request
@@ -27,7 +28,7 @@ from retrospeedlab.maintainer.discord import Channel
 from retrospeedlab.maintainer.drift import Drift
 from retrospeedlab.maintainer.enablings import Enablings
 from retrospeedlab.maintainer.followups import Outcome
-from retrospeedlab.maintainer.github import BRANCH_PREFIX
+from retrospeedlab.maintainer.github import BRANCH_PREFIX, MAIN
 from retrospeedlab.maintainer.inbox import Inbox, listen
 from retrospeedlab.maintainer.interface.brief import brief
 from retrospeedlab.maintainer.interface.buttons import Buttons
@@ -39,7 +40,7 @@ from retrospeedlab.maintainer.limits import UsageLimit
 from retrospeedlab.maintainer.merges import Merges
 from retrospeedlab.maintainer.ops import SERVER_NAME as OPS_SERVER
 from retrospeedlab.maintainer.ops import host_ops, ops_server, tool_names
-from retrospeedlab.maintainer.plans import Plans, publishing_paused, read_plans
+from retrospeedlab.maintainer.plans import Plans, publishing_paused
 from retrospeedlab.maintainer.prompt import render
 from retrospeedlab.maintainer.proposals import ENABLE, Proposal, Proposals
 from retrospeedlab.maintainer.repos import (
@@ -352,7 +353,7 @@ def plan_texts(settings: Settings, token: str) -> dict[str, str]:
     with (settings.workspace / LOCK_FILE).open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         sync(repo, token)
-        return read_plans(repo)
+        return read_plans(repo.mirror, MAIN)
 
 
 @app.command()

@@ -34,7 +34,7 @@ Every Discord text passes `maintainer/interface/brief.py`: workspace paths go, r
 
 ## Plans
 
-When no request, Bugsink issue or session is waiting, outside the lab window and the usage limits, the inbox works through the implementation plans (`docs/*-implementation-plan.md` on `main`, `maintainer/plans.py`): one plan at a time, oldest first, one step per session.
+When no request, Bugsink issue or session is waiting, outside the lab window and the usage limits, the inbox works through the implementation plans (`docs/*-implementation-plan.md` on `main`): [kanso-runner](https://github.com/datenwissenschaften/kanso) picks the step and writes its prompt, and `maintainer/plans.py` runs the session, waits for its pull request and takes the owner's commands. One plan at a time, oldest first, one step per session.
 
 - **Steps** are the top-level items under `## Steps` or `## Open work`. A plan with a `## Design` and no steps gets a first session that splits the design into steps.
 - **`(owner)`** at the start of an item (`1. (owner) **Cutover** ...`) marks it as the owner's or as waiting for the owner's go; the maintainer never works it.

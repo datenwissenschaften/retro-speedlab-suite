@@ -1442,6 +1442,15 @@ wheels = [
 ]
 
 [[package]]
+name = "kanso-runner"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/05/a7/b5dc5d16d25fed352f72802877fd4a03a637b788bff07658b0146b09a831/kanso_runner-0.1.0.tar.gz", hash = "sha256:1b6235d5155e3791a82f8a48a7885a34f66f9b02c1c8c117156bfce49794725e", size = 4830, upload-time = "2026-12-03T11:25:37.907Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/88/89/181f5a81e190e98b2a417b10a626b366747b39b2dd7d25cba338da321305/kanso_runner-0.1.0-py3-none-any.whl", hash = "sha256:1fcd9e516cd3f5a7f10aa4dbac974dc63876576d43816f4e71e9ff9fc7cfa3f9", size = 5466, upload-time = "2026-12-03T11:25:36.702Z" },
+]
+
+[[package]]
 name = "lazy-loader"
 version = "0.6"
 source = { registry = "https://pypi.org/simple" }
@@ -2905,6 +2914,7 @@ lake = [
 maintainer = [
     { name = "cachetools" },
     { name = "claude-agent-sdk" },
+    { name = "kanso-runner" },
     { name = "markdown-it-py" },
     { name = "resvg-py" },
     { name = "sentry-sdk" },
@@ -2975,6 +2985,7 @@ requires-dist = [
     { name = "httpx", specifier = "==0.28.1" },
     { name = "imageio-ffmpeg", marker = "extra == 'backend'", specifier = "==0.8.1" },
     { name = "itsdangerous", marker = "extra == 'backend'", specifier = "==2.2.0" },
+    { name = "kanso-runner", marker = "extra == 'maintainer'", specifier = "==0.1.0" },
     { name = "librosa", marker = "extra == 'media'", specifier = "==1.0.1" },
     { name = "limits", marker = "extra == 'backend'", specifier = "==5.8.0" },
     { name = "loguru", specifier = "==0.7.3" },

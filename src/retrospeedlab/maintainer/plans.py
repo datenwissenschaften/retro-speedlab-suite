@@ -5,6 +5,7 @@ from concurrent.futures import Future
 from datetime import UTC, datetime, timedelta
 
 import httpx
+from kanso_runner.plans import PLAN_PATH, Progress, chosen, request
 from loguru import logger
 
 from retrospeedlab.maintainer.followups import AGAIN, Outcome
@@ -26,18 +27,11 @@ from retrospeedlab.maintainer.interface.components import note
 from retrospeedlab.maintainer.interface.lifecycle import REASON_LENGTH, reason_of
 from retrospeedlab.maintainer.limits import UsageLimit
 from retrospeedlab.maintainer.merges import WORK_AGAIN, failures
-from retrospeedlab.maintainer.repos import SUITE, Repo, mirror_git
+from retrospeedlab.maintainer.repos import SUITE
 from retrospeedlab.maintainer.sessions import RUN_FAILED, Sessions
 from retrospeedlab.maintainer.settings import LabWindows
 from retrospeedlab.maintainer.state import PlanWork, save_state
 
-PLAN_PATH = "docs/{name}-implementation-plan.md"
-PLAN_FILE = re.compile(r"docs/(?P<name>[\w-]+)-implementation-plan\.md")
-HEADING = re.compile(r"^#{1,2} ")
-STEPS = re.compile(r"^## (?:Steps|Open work)\b")
-DESIGN = "## Design"
-ITEM = re.compile(r"^(?:\d+\.|-) ")
-OWNER_ITEM = re.compile(r"^(?:\d+\.|-) \(owner\)")
 CHECK_EVERY = timedelta(minutes=5)
 FAILURES_ALLOWED = 2
 READ_FAILURES = (subprocess.CalledProcessError, BlockingIOError, httpx.HTTPError)
@@ -51,19 +45,6 @@ RESUMED = "▶️ Plans resume."
 FIRST = "📋 The {name} plan goes first."
 FINISHED = "✅ The {name} plan is finished."
 CLOSED = "{url} was closed without a merge"
-SPLIT = (
-    "Split the plan's Design into a `## Steps` list of numbered items, each small enough for one session and with "
-    "its next action, then implement the first of them."
-)
-REQUEST = """Work on the implementation plan {path} with the Kanso skill in .agents/skills/kanso, one step per
-session. Implement exactly this step of it and nothing else:
-
-{step}
-
-Keep every check green. In the same commit, remove the step from the plan, or narrow it to what is left with a new
-next action. When the step is too big for one session, split it in the plan into smaller steps and implement the
-first. When no open item is left, delete the plan and move the decisions that still matter into the project docs.
-Never work on an item tagged (owner): it is the owner's."""
 STOPPED = """⏸️ The {name} plan paused: a step failed twice
 {path}, the step:
 
@@ -72,45 +53,6 @@ STOPPED = """⏸️ The {name} plan paused: a step failed twice
 The last failure: {reason}
 
 Reply here to continue it, or say `work on {name}` to retry it."""
-
-
-def listed(lines: list[str]) -> list[str]:
-    found: list[str] = []
-    inside = False
-    for line in lines:
-        if HEADING.match(line):
-            inside = bool(STEPS.match(line))
-        elif inside and ITEM.match(line):
-            found.append(line)
-        elif inside and found and line.startswith(" "):
-            found[-1] += f"\n{line}"
-    return found
-
-
-def open_steps(text: str) -> list[str]:
-    lines = text.splitlines()
-    if not any(STEPS.match(line) for line in lines):
-        return [SPLIT] if DESIGN in lines else []
-    return [step for step in listed(lines) if not OWNER_ITEM.match(step)]
-
-
-def chosen(texts: dict[str, str], work: PlanWork) -> tuple[str, str] | None:
-    ready = {name: steps[0] for name, text in texts.items() if name not in work.stopped and (steps := open_steps(text))}
-    for name in (work.first, work.plan, *ready):
-        if name is not None and name in ready:
-            return name, ready[name]
-    return None
-
-
-def born(repo: Repo, path: str) -> int:
-    return int(mirror_git(repo, "log", "--diff-filter=A", "--format=%ct", MAIN, "--", path).split()[-1])
-
-
-def read_plans(repo: Repo) -> dict[str, str]:
-    entries = mirror_git(repo, "ls-tree", "--name-only", MAIN, "docs/").split()
-    names = {path: found["name"] for path in entries if (found := PLAN_FILE.fullmatch(path)) is not None}
-    oldest = sorted(names, key=lambda path: born(repo, path))
-    return {names[path]: mirror_git(repo, "show", f"{MAIN}:{path}") for path in oldest}
 
 
 def steered(work: PlanWork, said: str, exists: Callable[[str], bool]) -> str | None:
@@ -145,8 +87,8 @@ class PlanRecord:
         self.work.plan, self.work.step = name, step
         self.save()
         logger.info(f"Plan {name}: a session starts on {step.splitlines()[0]}")
-        request = REQUEST.format(path=PLAN_PATH.format(name=name), step=step)
-        return request if self.work.note is None else request + self.work.note
+        asked = request(name, step)
+        return asked if self.work.note is None else asked + self.work.note
 
     def opened(self, url: str) -> None:
         self.work.pull = url
@@ -224,7 +166,8 @@ class Plans:
             logger.warning(f"The plans were not read: {error!r}")
             return
         self.record.forget(texts)
-        if (found := chosen(texts, self.work)) is not None:
+        progress = Progress(self.work.first, self.work.plan, self.work.stopped)
+        if (found := chosen(texts, progress)) is not None:
             self.running = self.sessions.executor.submit(self.start, self.record.begin(*found))
 
     def idle(self, now: datetime) -> bool:

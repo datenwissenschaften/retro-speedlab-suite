@@ -1,11 +1,10 @@
-import os
-import subprocess
 from concurrent.futures import Future
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
+from kanso_runner.plans import SPLIT, open_steps
 
 from retrospeedlab.maintainer import plans
 from retrospeedlab.maintainer.discord import Channel
@@ -19,14 +18,10 @@ from retrospeedlab.maintainer.plans import (
     FIRST,
     PAUSED,
     RESUMED,
-    SPLIT,
     STOPPED,
     Plans,
-    chosen,
-    open_steps,
-    read_plans,
 )
-from retrospeedlab.maintainer.repos import SUITE, Repo
+from retrospeedlab.maintainer.repos import SUITE
 from retrospeedlab.maintainer.sessions import Sessions
 from retrospeedlab.maintainer.settings import LabWindows
 from retrospeedlab.maintainer.state import Request, load_state
@@ -65,7 +60,6 @@ The engine mutes.
 ## Open
 - Two minutes is a first guess.
 """
-OWNER_PLAN = "# Owner only\n\n## Steps\n- (owner) Flip the DNS record.\n"
 PULL = "https://github.com/datenwissenschaften/retro-speedlab-suite/pull/9"
 OPEN_PULL = {"number": 9, "html_url": PULL, "head": {"sha": "abc123", "ref": "maintainer/2026-12-02T1000"}}
 RED = {"name": "CI", "conclusion": "failure", "html_url": "https://github.com/x/runs/1"}
@@ -149,56 +143,19 @@ def sent(text: str) -> tuple[str, str, Any]:
     return ("POST", MESSAGES, {**note(text), "allowed_mentions": {"parse": []}})
 
 
-def test_the_open_steps_skip_owner_items_and_every_other_section() -> None:
-    steps = open_steps(SUITE_PLAN)
+def test_the_plan_in_work_goes_on_before_an_older_one_and_the_owners_choice_before_both(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    FakeDiscord(monkeypatch, [])
+    FakeGithub(monkeypatch)
+    runner = Runner(tmp_path, {"suite": SUITE_PLAN, "music-ab": DESIGN_PLAN}, NOTHING)
+    runner.plans.work.plan = "music-ab"
+    runner.poll()
+    runner.plans.work.first = "suite"
+    runner.poll()
 
-    assert steps == [
-        "2. **Media pipeline:** needs librosa.\n   Next action: add a `media` extra.",
-        "3. **Phase 3 leftovers:**\n   - **Typed backend:** pyright excludes the backend.",
-    ]
-
-
-def test_a_plan_with_a_design_and_no_steps_is_split_first() -> None:
-    assert open_steps(DESIGN_PLAN) == [SPLIT]
-
-
-def test_a_plan_with_only_owner_steps_or_no_design_has_nothing_open() -> None:
-    assert open_steps(OWNER_PLAN) == []
-    assert open_steps("# Notes\n\n## Open\n- A question.\n") == []
-
-
-def test_the_plan_in_work_goes_on_before_an_older_one_and_the_owners_choice_before_both(tmp_path: Path) -> None:
-    work = load_state(tmp_path / "missing.json").plans
-    texts = {"suite": SUITE_PLAN, "music-ab": DESIGN_PLAN, "owner": OWNER_PLAN}
-
-    assert chosen(texts, work) == ("suite", open_steps(SUITE_PLAN)[0])
-    work.plan = "music-ab"
-    assert chosen(texts, work) == ("music-ab", SPLIT)
-    work.first = "suite"
-    assert chosen(texts, work) == ("suite", open_steps(SUITE_PLAN)[0])
-    work.stopped = ["suite"]
-    assert chosen(texts, work) == ("music-ab", SPLIT)
-
-
-def test_the_plans_are_read_from_main_oldest_first(tmp_path: Path) -> None:
-    origin = tmp_path / "origin"
-    (origin / "docs").mkdir(parents=True)
-    git(origin, "init", "--quiet", "--initial-branch=main")
-    for name, day in (("zeta", "2026-11-01"), ("alpha", "2026-12-01")):
-        (origin / "docs" / f"{name}-implementation-plan.md").write_text(f"# {name}\n", encoding="utf-8")
-        git(origin, "add", ".")
-        git(origin, "commit", "--quiet", "-m", f"docs: {name}", "--date", f"{day}T10:00:00", day=day)
-    (origin / "docs" / "operations.md").write_text("# Ops\n", encoding="utf-8")
-
-    found = read_plans(Repo(SUITE, tmp_path / "work", origin, ()))
-
-    assert list(found.items()) == [("zeta", "# zeta\n"), ("alpha", "# alpha\n")]
-
-
-def git(path: Path, *arguments: str, day: str = "2026-11-01") -> None:
-    identity = ["-c", "user.name=maintainer", "-c", "user.email=maintainer@example.com"]
-    environment = {**os.environ, "GIT_COMMITTER_DATE": f"{day}T10:00:00"}
-    subprocess.run(["git", *identity, *arguments], cwd=path, check=True, capture_output=True, env=environment)
+    assert SPLIT in runner.requests[0]
+    assert open_steps(SUITE_PLAN)[0] in runner.requests[1]
 
 
 def test_an_idle_maintainer_works_the_next_step_and_waits_for_its_pull_request(

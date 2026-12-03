@@ -58,6 +58,7 @@ backend = [
 maintainer = [
     "cachetools==8.0.2",
     "claude-agent-sdk==0.2.175",
+    "kanso-runner==0.1.0",
     "markdown-it-py==4.2.0",
     "resvg-py==0.5.0",
     "sentry-sdk==2.73.0",
