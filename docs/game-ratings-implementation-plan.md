@@ -11,9 +11,13 @@ Built: the card on the games site (`arcade/rating.js`, `rating.html`), the API a
 3. Anyone can rate, without sign-in: one rating per game, version and visit, rate-limited per IP. A signed-in player's rating carries their player id.
 4. The maintainer ships the improvements on its own when the checks pass and every old run still replays.
 
+## Steps
+
+1. **Sound per take:** the card already sends the take that played (`playedTake()` in `arcade/rating.js` reads `playingTake()` from `arcade/music.js`) and the table keeps it. Next action: a Gherkin scenario in `tests/backend/ratings` with Sound ratings for two takes of one game, then let `GET /games/{slug}/ratings` return the Sound mean per take.
+
 ## Open
 
+
 - Thresholds are first guesses, named in `maintainer/ratings.py`: `MIN_RATINGS` (30), `BELOW_COLLECTION` (half a star) and `WORSE_BY` (a quarter star before a restore). Set them once the first weeks show how many ratings a game gets; the rate limit `RATINGS` (30 an hour per address) in `backend/ratings/router.py` too.
-- The take that played: the API and table already keep a nullable `take`. Once `arcade/music.js` exposes the take it plays, return it from `playedTake()` in `arcade/rating.js` (the one marked spot), and let `GET /games/{slug}/ratings` split the Sound mean per take.
 - Saved highscores before shipping: the suite's checks replay every route and movie, but the saved human highscores live only in the database, so the maintainer sees a broken one only after the deploy, in `/lakehouse/verification`, and restores the change in its next run. Replaying them before an improvement ships belongs in the self-approval gate of the autonomy plan.
 - The card shows only when the window has room beside the game (the same media query as the controls panel); a narrow window is never asked. Check in the first weeks whether that loses many ratings.

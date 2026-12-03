@@ -11,12 +11,11 @@ The suite holds no JavaScript, TypeScript or Vue sources and no Node toolchain o
 
 ## Steps
 
-1. (owner) **After the cutover only:** the steps below start once phase 5 of `docs/suite-implementation-plan.md` is verified.
-2. **Website on Reflex:** port `web/site` (home, games, The Run, records, my runs, press, privacy, imprint, the analytics the docs show) to a Reflex app in `src/retrospeedlab/www/`, same routes and 301s, same brand look (palette, fonts, robots), live numbers from the backend. Next action: a spike with the home page and one live table, measuring build time, image size, first-load size and SEO (pre-rendered HTML for crawlers).
-3. **Stream overlay on Reflex:** port `web/stream` to the same Reflex app or a second one, with the live state over Reflex's websocket; OBS browser source unchanged.
-4. **Arcade in Python:** move `arcade/*.js` (engagement, rating card, music votes, account, highscore submit, tracking) into the engine and cartridges in Python on Pyodide (`BrowserPage` already bridges the page); the rating card and the music vote become in-game screens.
-5. **Analytics without a script:** the backend sends Umami events server-side through Umami's API; the tracking script goes.
-6. **Remove Node:** delete `web/`, `package.json`, `package-lock.json`, the ESLint, Prettier, Vitest and knip setups, the `web` CI job, the npm Dependabot entry and the pre-commit hooks for them; update `AGENTS.md`, the README and the docs.
+1. **Website on Reflex:** port `web/site` (home, games, The Run, records, my runs, press, privacy, imprint, the analytics the docs show) to a Reflex app in `src/retrospeedlab/www/`, same routes and 301s, same brand look (palette, fonts, robots), live numbers from the backend. Next action: a spike with the home page and one live table, measuring build time, image size, first-load size and SEO (pre-rendered HTML for crawlers).
+2. **Stream overlay on Reflex:** port `web/stream` to the same Reflex app or a second one, with the live state over Reflex's websocket; OBS browser source unchanged.
+3. **Arcade in Python:** move `arcade/*.js` (engagement, rating card, music votes, account, highscore submit, tracking) into the engine and cartridges in Python on Pyodide (`BrowserPage` already bridges the page); the rating card and the music vote become in-game screens.
+4. **Analytics without a script:** the backend sends Umami events server-side through Umami's API; the tracking script goes.
+5. **Remove Node:** delete `web/`, `package.json`, `package-lock.json`, the ESLint, Prettier, Vitest and knip setups, the `web` CI job, the npm Dependabot entry and the pre-commit hooks for them; update `AGENTS.md`, the README and the docs.
 
 ## Risks
 
