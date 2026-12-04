@@ -135,7 +135,7 @@ class EngagementExperiment(msgspec.Struct, frozen=True):
 
 class PlannedExperiment(msgspec.Struct, frozen=True):
     experiment: str
-    surface: Literal["site", "stream"]
+    surface: Literal["site", "music", "stream"]
     status: str
     metric: str
     exposures_per_week: float
