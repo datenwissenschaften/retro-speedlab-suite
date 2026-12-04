@@ -1,10 +1,10 @@
 # Maintainer
 
-The automated development team is [repo-steward](https://github.com/datenwissenschaften/repo-steward): Claude works the Bugsink issues, the owner's requests from its console and the implementation plans and builds every change, Codex reviews every commit, and only a commit Codex approves becomes a pull request, merged once CI passes. Its README describes how a session, the review, the plans, the sandbox and the ops tools work. The suite pins it in `pyproject.toml` (`repo-steward==0.2.1`) and only holds RetroSpeedLab's setup, in `deploy/maintainer/`:
+The automated development team is [repo-steward](https://github.com/datenwissenschaften/repo-steward): Claude works the Bugsink issues, the owner's requests from its console and the implementation plans and builds every change, Codex reviews every commit, and only a commit Codex approves becomes a pull request, merged once CI passes. Its README describes how a session, the review, the plans, the sandbox and the ops tools work. The suite pins it in `pyproject.toml` (`repo-steward==0.3.0`) and only holds RetroSpeedLab's setup, in `deploy/maintainer/`:
 
 | File                   | What it holds                                                                                                                      |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `steward.yaml`         | The repository, the owner paths, the models, the lab window, the backend, the console and its colours, Bugsink and the ops verb table |
+| `steward.yaml`         | The repository, the owner paths, the models, the lab window, the backend, the console with its colours and shortcuts, Bugsink and the ops verb table |
 | `brief.md`             | What RetroSpeedLab is, what to measure first, what comes next, the ratings and the product rules                                   |
 | `skills/`              | The product skills beside repo-steward's own: `platform`, `lakehouse`, `speedrun`, `music-round`, `failure-patterns` and `servers` |
 | `Dockerfile`           | repo-steward with its agent sandbox and the suite's toolchain (Java for Spark, ffmpeg, Node, Codex for the reviews)                |
@@ -30,6 +30,8 @@ A new verb is one entry in `verbs.toml`, a line in `deploy/maintainer/skills/ser
 ## The console
 
 `repo-steward inbox` serves the owner's console on port 8000 of the `worker` container: requests, threads, plans, Bugsink alert cards, ops approvals and the cards other services put in through its producer API with `CONSOLE_API_KEY`, the [articles](articles.md) and the backend's Pause switch and A/B winners. It is public at `steward.retrospeedlab.com`: `deploy/maintainer/console-setup.sh` gives the name and its certificate to the `retro-speedlab-steward` app on Main, whose nginx carries every request, the event stream unbuffered, through an ssh tunnel that the Home Lab opens to the worker's `127.0.0.1:18195`. The console signs the owner in itself, so it sits behind no owner gate.
+
+Three shortcuts sit under the New request box. *Yesterday's numbers* and *Running A/B tests* fetch the backend's [console routes](backend.md#the-owners-console) with `CONSOLE_API_KEY` and show them as cards: each number beside its 7-day average with a green, red or grey change, and each test's variants with their visitors, goal rate and lift. *New A/B test* asks what to test, variant A, variant B and the goal, and sends a request that has the maintainer add the experiment the suite's way, to `EXPERIMENTS` in `src/retrospeedlab/experiments.py` with its web variant, as a pull request.
 
 The console and the backend's decision page use the backend's Discord app. Its redirects are `https://steward.retrospeedlab.com/auth/discord` and `https://api.retrospeedlab.com/maintainer/decisions/discord`.
 

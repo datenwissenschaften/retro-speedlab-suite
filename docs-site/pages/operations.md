@@ -18,7 +18,7 @@ Day to day, RetroSpeedLab runs itself, including what it publishes: Shorts, post
 
 The console signs the owner in with Discord and lets no other account in. A push reaches the phone when a request is answered, an approval waits or something fails. Approve, Deny and Enable open the backend's own decision page, which signs the owner in with Discord again before it signs anything, so the steward never holds the approver's key.
 
-A request in the console's form, or a reply in a thread, is a request: the maintainer turns it into a session and, when code changes, a reviewed pull request.
+A request in the console's form, or a reply in a thread, is a request: the maintainer turns it into a session and, when code changes, a reviewed pull request. Three shortcuts under the New request box answer the frequent questions in one tap: *Yesterday's numbers* and *Running A/B tests* show the backend's numbers as cards, and *New A/B test* asks for what to test, the two variants and the goal, and sends that as a request.
 
 Every maintainer text is short: the first line is the state or the one thing the owner must do, followed by at most three bullets, at most 300 characters. On a card that needs the owner, **✅ Done — check again** sends the maintainer to re-run what failed: the card shows Checking… and then the result, ✅ when it holds or the one step still missing. A ✅ on a code issue resolves it in Bugsink and closes the card; ops alerts still close when their signal clears.
 

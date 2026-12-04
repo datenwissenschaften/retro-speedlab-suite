@@ -4,9 +4,13 @@ from pathlib import Path
 
 import pytest
 import yaml
+from fastapi.routing import APIRoute
 from pytest_bdd import given, scenarios, then, when
-from repo_steward.config import Config, load_config
+from repo_steward.config import Config, FormShortcut, ReportShortcut, load_config
 from repo_steward.repos import listed_checks
+
+from retrospeedlab.backend.lakehouse.console_router import console_router
+from retrospeedlab.console import CONSOLE_KEY
 
 scenarios("features/steward.feature")
 
@@ -78,6 +82,22 @@ def brass_on_ink(config: Config) -> None:
     theme = config.console.theme
     assert theme is not None
     assert (theme.scheme, theme.accent, theme.background) == ("dark", BRASS, INK)
+
+
+@then("each report shortcut reads a console route of the backend with CONSOLE_API_KEY")
+def reports_read_console_routes(config: Config) -> None:
+    routes = {route.path for route in console_router("key").routes if isinstance(route, APIRoute)}
+    reports = [shortcut for shortcut in config.console.shortcuts if isinstance(shortcut, ReportShortcut)]
+    assert len(reports) == len(routes)
+    for report in reports:
+        assert report.url.removeprefix(config.backend.url) in routes and report.key_env == CONSOLE_KEY
+
+
+@then("the New A/B test form asks for what to test, both variants and the goal, and names experiments.py")
+def ab_test_form(config: Config) -> None:
+    [form] = [shortcut for shortcut in config.console.shortcuts if isinstance(shortcut, FormShortcut)]
+    assert (form.label, [field.name for field in form.fields]) == ("New A/B test", ["what", "a", "b", "goal"])
+    assert "EXPERIMENTS in src/retrospeedlab/experiments.py" in form.request and "pull request" in form.request
 
 
 @given("Main's nginx include for steward.retrospeedlab.com", target_fixture="include")

@@ -14,6 +14,12 @@ Feature: RetroSpeedLab's maintainer runs on repo-steward
     Then its console is served at https://steward.retrospeedlab.com for the owner from the vault
     And the console wears brass on ink
 
+  Scenario: The console's shortcuts read the backend's console routes and ask for A/B tests the suite's way
+    Given the vault fills the maintainer's environment
+    When repo-steward loads deploy/maintainer/steward.yaml
+    Then each report shortcut reads a console route of the backend with CONSOLE_API_KEY
+    And the New A/B test form asks for what to test, both variants and the goal, and names experiments.py
+
   Scenario: Main carries the console to the Home Lab unbuffered and without the owner gate
     Given Main's nginx include for steward.retrospeedlab.com
     Then it passes every request to the tunnel on Main's loopback with the event stream unbuffered
