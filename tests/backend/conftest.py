@@ -14,6 +14,7 @@ TEST_ENVIRONMENT = {
     "SSO_HOSTS": "tool.example.com, tool.example.org",
     "DATABASE_URL": f"sqlite:///{TEST_DIRECTORY / 'test.db'}",
     "UPLOAD_API_KEY": "upload-key",
+    "CONSOLE_API_KEY": "console-key",
     "STREAM_API_KEY": "stream-key",
     "VIDEO_DIR": str(TEST_DIRECTORY / "videos"),
     "BUGSINK_API_BASE": "https://bugs.example.com/api",

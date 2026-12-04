@@ -1,4 +1,7 @@
+import os
 import shutil
+import subprocess
+import sys
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
@@ -6,20 +9,22 @@ from typing import Any
 import pyarrow as pa
 import pytest
 from deltalake import write_deltalake
-from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pytest_bdd import given, parsers, scenarios, then, when
 
 from retrospeedlab.backend.config import LAKE_URL
 from retrospeedlab.backend.database import utc_now
 from retrospeedlab.backend.lakehouse import lake
-from retrospeedlab.backend.lakehouse.daily_router import daily_numbers_router
 from retrospeedlab.backend.lakehouse.lake import DAILY_NUMBERS
+from retrospeedlab.backend.main import app
+from retrospeedlab.console import CONSOLE_KEY
 from retrospeedlab.daily_numbers import GROUPS
 
 scenarios("features/daily_numbers.feature")
 
 KEY = "console-key"
+ROOT = Path(__file__).resolve().parents[2]
+STARTUP = "import retrospeedlab.backend.config"
 WEEK = 7
 CALLERS = {
     "the owner's console": {"Authorization": f"Bearer {KEY}"},
@@ -42,8 +47,6 @@ KEYS = {metric.label: metric.key for metrics in GROUPS.values() for metric in me
 def world() -> dict[str, Any]:
     shutil.rmtree(Path(LAKE_URL), ignore_errors=True)
     lake.served_rows.clear()
-    app = FastAPI()
-    app.include_router(daily_numbers_router(KEY))
     return {"client": TestClient(app), "days": {}}
 
 
@@ -157,3 +160,15 @@ def fields(world: dict[str, Any]) -> None:
 @then(parsers.parse("the answer is {status:d}"))
 def answer(world: dict[str, Any], status: int) -> None:
     assert world["response"].status_code == status
+
+
+@when("the backend starts without CONSOLE_API_KEY", target_fixture="started")
+def starts_without_key() -> subprocess.CompletedProcess[str]:
+    environment = {name: value for name, value in os.environ.items() if name != CONSOLE_KEY}
+    return subprocess.run([sys.executable, "-c", STARTUP], cwd=ROOT, env=environment, capture_output=True, text=True)
+
+
+@then("it stops and names CONSOLE_API_KEY")
+def stops(started: subprocess.CompletedProcess[str]) -> None:
+    assert started.returncode != 0
+    assert f"KeyError: '{CONSOLE_KEY}'" in started.stderr

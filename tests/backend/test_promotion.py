@@ -69,7 +69,6 @@ FACTS = "- Level: Stage 5\n- New level time: 22.48 s\n- Time saved: 8.64 s (abou
 TOLERANCE = 1e-9
 SETTINGS = PromotionSettings(
     anthropic_key="key",
-    console_key="console-key",
     bluesky_autopublish=True,
     channels={
         BLUESKY: {"handle": "retrospeedlab", "app_password": "secret"},
@@ -250,9 +249,9 @@ def test_a_level_record_and_a_first_clear_become_events() -> None:
 
 
 def test_promotion_stays_off_and_names_what_is_missing() -> None:
-    setup = promotion_setup({"ANTHROPIC_API_KEY": "key"}, promotion_file(SETTINGS_FILE))
+    setup = promotion_setup({}, promotion_file(SETTINGS_FILE))
     assert setup.settings is None
-    assert "CONSOLE_API_KEY" in setup.missing and "BLUESKY_APP_PASSWORD" in setup.missing
+    assert "ANTHROPIC_API_KEY" in setup.missing and "BLUESKY_APP_PASSWORD" in setup.missing
 
 
 def test_each_network_takes_two_posts_a_day_plus_the_weekly_recap() -> None:
