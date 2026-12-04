@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from functools import partial
 from time import perf_counter
 
+import httpx
 import sentry_sdk
 import uvicorn
 from fastapi import FastAPI, Request, Response
@@ -15,6 +16,7 @@ from sqlalchemy.orm import Session
 from starlette.routing import Host
 
 from retrospeedlab.addresses import GAMES_URL, STREAM_URL, WWW_URL
+from retrospeedlab.console import CONSOLE_URL, Console
 
 from .alerts.bugsink import BugsinkAlerts
 from .alerts.gather import Gatherer
@@ -143,6 +145,7 @@ clips = ClipMaker(twitch, DISCORD) if twitch is not None else None
 predictions = PredictionDesk(twitch, VIDEO_DIR / PREDICTION_FILE) if twitch is not None else None
 releases = ReleaseHerald(DISCORD, GAMES_URL)
 bugsink_alerts = BugsinkAlerts(BUGSINK_API_BASE, BUGSINK_API_TOKEN, BUGSINK_ALERTS_DSN)
+console = Console(CONSOLE_URL, CONSOLE_API_KEY, httpx.HTTPTransport())
 
 
 def _observers() -> list[Observer]:
@@ -187,8 +190,6 @@ def _promotion_runs() -> list[Coroutine[None, None, None]]:
         upload_regularly(PROMOTED.uploader),
         prune_renders_regularly(PROMOTED.desk.media),
         publish_articles(ARTICLE_KEYS, PROMOTED.desk.critic),
-        ship_regularly(PROMOTED.console),
-        follow_console(PROMOTED.console),
     ]
 
 
@@ -230,13 +231,12 @@ def started(run: Coroutine[None, None, None]) -> asyncio.Task[None]:
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     Base.metadata.create_all(engine)
-    if PROMOTED is not None:
-        with Session(engine) as session:
-            set_up_switch(session)
+    with Session(engine) as session:
+        set_up_switch(session)
     observers = _observers()
     runs = [watch(store, observers)] if observers else []
     runs += _redemption_runs()
-    runs += _promotion_runs()
+    runs += [*_promotion_runs(), ship_regularly(console), follow_console(console)]
     alerts = AlertWatch(ALERTS.rules, Gatherer(ALERTS, store, overlay, utc_now()), bugsink_alerts)
     runs += [watch_alerts(alerts, ALERTS.check_seconds), releases.watch(), watch_seasons(DISCORD)]
     runs += (
@@ -309,6 +309,7 @@ app.include_router(ghosts_router)
 app.include_router(ratings_router)
 app.include_router(seasons_router)
 app.include_router(lakehouse_router)
+app.include_router(daily_numbers_router(CONSOLE_API_KEY))
 app.include_router(alerts_router)
 app.include_router(hosts_router)
 app.include_router(engagement_router)
@@ -324,10 +325,6 @@ if ORACLE_FEED_KEY is None:
     logger.info("The Oracle on stream is off: set ORACLE_FEED_KEY")
 else:
     app.include_router(oracle_router(OracleFeed(SHOWN_ANSWERS), ORACLE_FEED_KEY))
-if CONSOLE_API_KEY is None:
-    logger.info("Yesterday's numbers for the owner's console are off: set CONSOLE_API_KEY")
-else:
-    app.include_router(daily_numbers_router(CONSOLE_API_KEY))
 if KUMA_WEBHOOK_TOKEN is None:
     logger.info("Uptime Kuma alerts are off: set KUMA_WEBHOOK_TOKEN")
 else:

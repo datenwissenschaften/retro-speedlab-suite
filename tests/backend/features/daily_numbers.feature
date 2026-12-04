@@ -80,6 +80,10 @@ Feature: Yesterday's numbers for the owner
     Then the groups are Audience, Play, Website, The AI and Health
     And every number holds its label, yesterday, its 7-day average, its change, its direction, its good way and its unit
 
+  Scenario: The backend does not start without the console's key
+    When the backend starts without CONSOLE_API_KEY
+    Then it stops and names CONSOLE_API_KEY
+
   Scenario Outline: Only the owner's console may read the numbers
     When <caller> asks for yesterday's numbers
     Then the answer is <status>

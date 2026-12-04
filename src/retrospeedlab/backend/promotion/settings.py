@@ -6,15 +6,13 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, NonNegativeFloat, PositiveFloat
 
-from retrospeedlab.console import CONSOLE_KEY
-
 from .event import Soundtrack
 
 BLUESKY = "bluesky"
 YOUTUBE = "youtube"
 SETTINGS_FILE = Path(__file__).resolve().parents[1] / "promotion.yaml"
 GAME_MUSIC = "game"
-CORE = {"anthropic_key": "ANTHROPIC_API_KEY", "console_key": CONSOLE_KEY}
+CORE = {"anthropic_key": "ANTHROPIC_API_KEY"}
 CHANNELS = {
     BLUESKY: {"handle": "BLUESKY_HANDLE", "app_password": "BLUESKY_APP_PASSWORD"},
     YOUTUBE: {
@@ -70,7 +68,6 @@ class PromotionFile(BaseModel):
 @dataclass(slots=True, frozen=True)
 class PromotionSettings:
     anthropic_key: str
-    console_key: str
     bluesky_autopublish: bool
     channels: dict[str, dict[str, str]]
 
@@ -111,7 +108,6 @@ def promotion_setup(environment: Mapping[str, str], promotion: PromotionFile) ->
     core = read(environment, CORE)
     settings = PromotionSettings(
         anthropic_key=core["anthropic_key"],
-        console_key=core["console_key"],
         bluesky_autopublish=promotion.bluesky.autopublish,
         channels=channels,
     )

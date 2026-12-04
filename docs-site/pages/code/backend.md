@@ -70,7 +70,7 @@ A run that fails is rejected and never stored. A run saved while signed out is k
 
 ## Yesterday's numbers
 
-`GET /lakehouse/daily-numbers` answers the owner's console (repo-steward's, at `steward.retrospeedlab.com`) with the handful of numbers worth a look each morning. The console sends `Authorization: Bearer <CONSOLE_API_KEY>`, the same key the backend sends to the console; any other key, or none, gets 401. Without `CONSOLE_API_KEY` the route is off.
+`GET /lakehouse/daily-numbers` answers the owner's console (repo-steward's, at `steward.retrospeedlab.com`) with the handful of numbers worth a look each morning. The console sends `Authorization: Bearer <CONSOLE_API_KEY>`, the same key the backend sends to the console; any other key, or none, gets 401.
 
 The lake's gold job keeps one value per number and UTC day in `gold.daily_numbers` ([Lake](lake.md#daily-numbers)); the backend compares yesterday with the days before it:
 
@@ -124,6 +124,6 @@ A day the lake has no value for is missing: the averages leave it out, and a mis
 
 Environment variables only, read once at start-up; a missing required one stops the start. The required names are:
 
-`STAGE`, `DATABASE_URL`, `VIDEO_DIR`, `UPLOAD_API_KEY`, `STREAM_API_KEY`, `CHAT_COMMAND_KEY`, `BUGSINK_API_BASE`, `BUGSINK_API_TOKEN`, `BUGSINK_ALERTS_DSN`, `UPTIME_URL`, `STREAM_ELEMENTS_JWT`, `GITHUB_TOKEN`, `GITHUB_WEBHOOK_SECRET`, `OPS_SIGNING_KEY`, `PLAYER_SESSION_KEY`, `LAKE_URL`, `LAKE_ENDPOINT`, `LAKE_ACCESS_KEY_ID`, `LAKE_SECRET_ACCESS_KEY`, `DISCORD_GUILD_ID`, `DISCORD_BEAT_AI_ROLE`. `deploy/backend/.env.example` lists them with the optional feature groups; the public addresses and the Twitch channel are constants in `src/retrospeedlab/addresses.py`.
+`STAGE`, `DATABASE_URL`, `VIDEO_DIR`, `UPLOAD_API_KEY`, `STREAM_API_KEY`, `CHAT_COMMAND_KEY`, `CONSOLE_API_KEY`, `BUGSINK_API_BASE`, `BUGSINK_API_TOKEN`, `BUGSINK_ALERTS_DSN`, `UPTIME_URL`, `STREAM_ELEMENTS_JWT`, `GITHUB_TOKEN`, `GITHUB_WEBHOOK_SECRET`, `OPS_SIGNING_KEY`, `PLAYER_SESSION_KEY`, `LAKE_URL`, `LAKE_ENDPOINT`, `LAKE_ACCESS_KEY_ID`, `LAKE_SECRET_ACCESS_KEY`, `DISCORD_GUILD_ID`, `DISCORD_BEAT_AI_ROLE`. `deploy/backend/.env.example` lists them with the optional feature groups; the public addresses and the Twitch channel are constants in `src/retrospeedlab/addresses.py`.
 
-Optional groups are all or nothing: Discord bot, Discord sign-in, owner single sign-on, the owner's decision page (`DISCORD_OWNER_ID` with the Discord sign-in), Twitch, Restream, OpenRouter, articles, and promotion (`ANTHROPIC_API_KEY` and `CONSOLE_API_KEY`) with its Bluesky and YouTube credentials. `CONSOLE_API_KEY` alone also opens [yesterday's numbers](#yesterdays-numbers) to the owner's console. [Deploy](../deploy.md#secrets) lists where each value comes from.
+Optional groups are all or nothing: Discord bot, Discord sign-in, owner single sign-on, the owner's decision page (`DISCORD_OWNER_ID` with the Discord sign-in), Twitch, Restream, OpenRouter, articles, and promotion (`ANTHROPIC_API_KEY`) with its Bluesky and YouTube credentials. The Pause switch, the A/B winners and [yesterday's numbers](#yesterdays-numbers) always run, on the required `CONSOLE_API_KEY`. [Deploy](../deploy.md#secrets) lists where each value comes from.
