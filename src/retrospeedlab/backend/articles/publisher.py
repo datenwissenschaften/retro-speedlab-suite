@@ -42,10 +42,10 @@ def payloads(article: Article, person: str) -> dict[str, Any]:
     }
 
 
-def current_grant(session: Session, now: datetime) -> LinkedInGrant:
+def current_grant(session: Session, now: datetime) -> LinkedInGrant | None:
     grant = session.scalars(select(LinkedInGrant).order_by(LinkedInGrant.id.desc())).first()
     if grant is None or as_utc(grant.expires) <= now:
-        raise LookupError("LinkedIn is not connected: open /articles/linkedin/connect from the Renew card")
+        return None
     return grant
 
 
@@ -62,15 +62,16 @@ async def advance(session: Session, article: Article, keys: ArticleKeys, now: da
             return
         article.live = True
         session.commit()
-    if article.linkedin_url is None:
-        grant = current_grant(session, now)
+    grant = current_grant(session, now) if article.linkedin_url is None else None
+    if grant is not None:
         article.linkedin_url = await linkedin.post(article, grant.access_token, grant.person)
         session.commit()
     if article.devto_url is None:
         article.devto_id, article.devto_url = await devto.post(article, keys.devto_key)
     article.status, article.published = PUBLISHED, now
     session.commit()
-    logger.success(f"Articles: {article.title} is on the blog, LinkedIn and dev.to")
+    channels = "the blog and dev.to, not LinkedIn" if article.linkedin_url is None else "the blog, LinkedIn and dev.to"
+    logger.success(f"Articles: {article.title} is on {channels}")
 
 
 async def publish_approved(keys: ArticleKeys | None) -> None:

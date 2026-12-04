@@ -1,5 +1,6 @@
 import asyncio
 from base64 import b64encode
+from collections.abc import Iterator
 from datetime import timedelta
 from urllib.parse import parse_qs, urlparse
 
@@ -8,6 +9,7 @@ import pytest
 import respx
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from pytest_bdd import given, parsers, scenarios, then, when
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
@@ -40,6 +42,9 @@ DRAFT = {
     "files": {"cover.jpg": COVER, "chain.svg": CHART},
 }
 client = TestClient(app)
+GRANT_DAYS = {"holds for nine days": 9, "expired a day ago": -1, "was never made": None}
+
+scenarios("features/articles_without_linkedin.feature")
 
 
 def uploaded() -> None:
@@ -175,12 +180,7 @@ def test_little_text_escapes_reserved_characters_but_keeps_hashtags() -> None:
     assert little_text("a (b) [c] *d* _e_ #tag # f@g") == "a \\(b\\) \\[c\\] \\*d\\* \\_e\\_ #tag \\# f\\@g"
 
 
-@respx.mock
-def test_approval_commits_the_post_waits_for_the_page_and_then_posts_it(monkeypatch: pytest.MonkeyPatch) -> None:
-    uploaded()
-    with Session(engine) as session:
-        session.add(LinkedInGrant(access_token="t", person="urn:li:person:me", expires=utc_now() + timedelta(days=9)))
-        session.commit()
+def channels_answer() -> tuple[respx.Route, respx.Route, respx.Route]:
     repository = "https://api.github.com/repos/datenwissenschaften/datenwissenschaften.github.io"
     respx.get(f"{repository}/git/ref/heads/main").respond(json={"object": {"sha": "head"}})
     respx.get(f"{repository}/git/commits/head").respond(json={"tree": {"sha": "tree"}})
@@ -193,8 +193,25 @@ def test_approval_commits_the_post_waits_for_the_page_and_then_posts_it(monkeypa
     upload = {"value": {"uploadUrl": "https://upload.linkedin.test/1", "image": "urn:li:image:1"}}
     respx.post("https://api.linkedin.com/rest/images").respond(json=upload)
     respx.put("https://upload.linkedin.test/1").respond(201)
-    respx.post("https://api.linkedin.com/rest/posts").respond(201, headers={"x-restli-id": "urn:li:share:9"})
+    posts = respx.post("https://api.linkedin.com/rest/posts")
+    posts.respond(201, headers={"x-restli-id": "urn:li:share:9"})
     respx.post("https://dev.to/api/articles").respond(201, json={"id": 5, "url": "https://dev.to/me/post"})
+    return blobs, moved, posts
+
+
+def granted(days: int) -> None:
+    with Session(engine) as session:
+        session.add(
+            LinkedInGrant(access_token="t", person="urn:li:person:me", expires=utc_now() + timedelta(days=days))
+        )
+        session.commit()
+
+
+@respx.mock
+def test_approval_commits_the_post_waits_for_the_page_and_then_posts_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    uploaded()
+    granted(9)
+    blobs, moved, _ = channels_answer()
 
     self_approved(monkeypatch, KEYS)
     waiting = state()
@@ -239,3 +256,45 @@ def test_only_the_owner_connects_linkedin_and_only_from_a_started_connect() -> N
 
     assert connected.status_code == 200 and "LinkedIn is connected" in connected.text
     assert browser.get("/articles/linkedin/callback", params={"code": "code", "state": state}).status_code == 400
+
+
+@pytest.fixture
+def linkedin_posts() -> Iterator[respx.Route]:
+    with respx.mock:
+        uploaded()
+        yield channels_answer()[2]
+
+
+@given("an approved article whose blog page is live after its commit")
+def approved_article(linkedin_posts: respx.Route) -> None:
+    assert linkedin_posts.call_count == 0
+
+
+@given(parsers.parse("the LinkedIn sign-in {linkedin}"))
+def linkedin_sign_in(linkedin: str) -> None:
+    days = GRANT_DAYS[linkedin]
+    if days is not None:
+        granted(days)
+
+
+@when("the publisher runs two rounds")
+def two_rounds(monkeypatch: pytest.MonkeyPatch) -> None:
+    self_approved(monkeypatch, KEYS)
+    self_approved(monkeypatch, KEYS)
+
+
+@then("the article is published without an error")
+def published_without_error() -> None:
+    assert (state()["status"], state()["error"]) == ("published", None)
+
+
+@then("it is on the blog and dev.to")
+def on_blog_and_devto() -> None:
+    assert state()["blog_url"] == f"https://www.datenwissenschaften.com/blog/{SLUG}"
+    assert state()["devto_url"] == "https://dev.to/me/post"
+
+
+@then(parsers.parse("LinkedIn got {posts:d} posts and the article's LinkedIn link is {link}"))
+def linkedin_link(linkedin_posts: respx.Route, posts: int, link: str) -> None:
+    expected = {"set": "https://www.linkedin.com/feed/update/urn:li:share:9/", "empty": None}[link]
+    assert (linkedin_posts.call_count, state()["linkedin_url"]) == (posts, expected)
