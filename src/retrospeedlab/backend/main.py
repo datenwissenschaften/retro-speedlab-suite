@@ -72,7 +72,7 @@ from .hosts.router import router as hosts_router
 from .kofi.router import kofi_router, thanks_router
 from .kuma.router import kuma_router
 from .lab_runs.router import router as lab_runs_router
-from .lakehouse.daily_router import daily_numbers_router
+from .lakehouse.console_router import console_router
 from .lakehouse.outbox import prune_events_regularly
 from .lakehouse.router import router as lakehouse_router
 from .live.router import commentary, overlay, perks, questions, store
@@ -309,7 +309,7 @@ app.include_router(ghosts_router)
 app.include_router(ratings_router)
 app.include_router(seasons_router)
 app.include_router(lakehouse_router)
-app.include_router(daily_numbers_router(CONSOLE_API_KEY))
+app.include_router(console_router(CONSOLE_API_KEY))
 app.include_router(alerts_router)
 app.include_router(hosts_router)
 app.include_router(engagement_router)

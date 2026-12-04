@@ -68,9 +68,26 @@ A run that fails is rejected and never stored. A run saved while signed out is k
 
 `engagement.yaml` declares the surfaces and their switches; the experiments, their variants, the holdout share and the block length are constants in `src/retrospeedlab/experiments.py`, shared with the lake and the site. Visitors get a variant by a stable hash; time experiments switch variants in 30-minute blocks. A holdout share sees a random order instead of the learned one, so the [lake](lake.md#experiments) can measure every learned ranking against it. The Twitch title loop picks the channel title through the same mechanism.
 
-## Yesterday's numbers
+## The owner's console
 
-`GET /lakehouse/daily-numbers` answers the owner's console (repo-steward's, at `steward.retrospeedlab.com`) with the handful of numbers worth a look each morning. The console sends `Authorization: Bearer <CONSOLE_API_KEY>`, the same key the backend sends to the console; any other key, or none, gets 401.
+The console (repo-steward's, at `steward.retrospeedlab.com`) reads two routes through its report shortcuts. Each takes `Authorization: Bearer <CONSOLE_API_KEY>`, the same key the backend sends to the console; any other key, or none, gets 401.
+
+### Running A/B tests
+
+`GET /lakehouse/ab-tests` answers the console's *Running A/B tests* with every experiment of `EXPERIMENTS`, in repo-steward's table shape: `{"day": null, "groups": [...]}`, a group per test with a row per variant. Its numbers are the lake's own judgement of the test's primary goal in `gold.engagement_experiments` ([Lake](lake.md#experiments)); the backend only formats them:
+
+| Column | From |
+| --- | --- |
+| Variant | The control first, then the treatment |
+| Visitors (Blocks for a time test) | `control_n`, `treatment_n` |
+| Goal rate | `control_estimate`, `treatment_estimate`; a percentage for a visit test, the mean per block for a time test |
+| Lift vs control | `effect` with its confidence interval, in percentage points for a visit test; `control` on the control's row |
+
+The group's name reads `cta_copy · visit · click · running`: the test, its scope, the goal the lake judged, and its state. The state is `shipped: <variant>` once the backend shipped a winner, `decided: <variant>` when the lake named one, `running` once the lake has enough data, `gathering data` before, and `no data yet` while the lake holds no row for the test.
+
+### Yesterday's numbers
+
+`GET /lakehouse/daily-numbers` answers the console's *Yesterday's numbers* with the handful of numbers worth a look each morning.
 
 The lake's gold job keeps one value per number and UTC day in `gold.daily_numbers` ([Lake](lake.md#daily-numbers)); the backend compares yesterday with the days before it:
 
@@ -126,4 +143,4 @@ Environment variables only, read once at start-up; a missing required one stops 
 
 `STAGE`, `DATABASE_URL`, `VIDEO_DIR`, `UPLOAD_API_KEY`, `STREAM_API_KEY`, `CHAT_COMMAND_KEY`, `CONSOLE_API_KEY`, `BUGSINK_API_BASE`, `BUGSINK_API_TOKEN`, `BUGSINK_ALERTS_DSN`, `UPTIME_URL`, `STREAM_ELEMENTS_JWT`, `GITHUB_TOKEN`, `GITHUB_WEBHOOK_SECRET`, `OPS_SIGNING_KEY`, `PLAYER_SESSION_KEY`, `LAKE_URL`, `LAKE_ENDPOINT`, `LAKE_ACCESS_KEY_ID`, `LAKE_SECRET_ACCESS_KEY`, `DISCORD_GUILD_ID`, `DISCORD_BEAT_AI_ROLE`. `deploy/backend/.env.example` lists them with the optional feature groups; the public addresses and the Twitch channel are constants in `src/retrospeedlab/addresses.py`.
 
-Optional groups are all or nothing: Discord bot, Discord sign-in, owner single sign-on, the owner's decision page (`DISCORD_OWNER_ID` with the Discord sign-in), Twitch, Restream, OpenRouter, articles, and promotion (`ANTHROPIC_API_KEY`) with its Bluesky and YouTube credentials. The Pause switch, the A/B winners and [yesterday's numbers](#yesterdays-numbers) always run, on the required `CONSOLE_API_KEY`. [Deploy](../deploy.md#secrets) lists where each value comes from.
+Optional groups are all or nothing: Discord bot, Discord sign-in, owner single sign-on, the owner's decision page (`DISCORD_OWNER_ID` with the Discord sign-in), Twitch, Restream, OpenRouter, articles, and promotion (`ANTHROPIC_API_KEY`) with its Bluesky and YouTube credentials. The Pause switch, the A/B winners and [yesterday's numbers and the running A/B tests](#the-owners-console) always run, on the required `CONSOLE_API_KEY`. [Deploy](../deploy.md#secrets) lists where each value comes from.
