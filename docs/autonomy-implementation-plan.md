@@ -22,7 +22,7 @@ Builds on `docs/music-ab-implementation-plan.md` (music takes, mute as vote) and
 | Ops: Enable a new verbs table                                                                    | repo-steward's `enablings.py`, `drift.py`                     | Backend signs commits on main on its own (step 6, open)                                                                           |
 | Merge of a PR touching `OWNER_PATHS` (`.github/`, `deploy/`, the maintainer, agent instructions) | repo-steward's `merges.py`, `owner_paths` in `steward.yaml`   | Stays with the owner, see Risks                                                                                                   |
 | Major Dependabot updates                                                                         | `.github/workflows/dependabot-auto-merge.yml`                 | Maintainer takes them as normal PRs (step 7, open)                                                                                |
-| LinkedIn sign-in every 60 days (Renew card)                                                      | `articles/board.py`                                           | Stays: LinkedIn requires the member's consent; articles keep going to the blog and dev.to when it lapses (step 3 follow-up, open) |
+| LinkedIn sign-in every 60 days (Renew card)                                                      | `articles/board.py`                                           | Stays: LinkedIn requires the member's consent; articles keep going to the blog and dev.to when it lapses (step 3 follow-up, done)  |
 | Twitch re-sign-in for new scopes                                                                 | `backend/twitch/support.py`                                   | Stays: Twitch requires the broadcaster's consent; only on scope changes                                                           |
 | Site deploy after a game version bump (`deploy/site/deploy-site.sh`)                             | `.claude/skills/lab24-game/SKILL.md`                          | Autodeploy of the games site (step 8, open)                                                                                       |
 | Game patches only as maintainer proposals                                                        | `deploy/maintainer/brief.md` ("Never bump a version")         | Ratings plan ships patches on its own; the itch release follows the version (already automatic)                                   |
@@ -83,9 +83,8 @@ Not as A/B tests: overlay layout changes that move the game picture (they break 
 
 ## Steps
 
-Built in wave 1: the Pause card, the critic, Shorts and articles without the owner, guardrails, permanent winners with rollback and their console card, and tests 1 to 3 of the ranking. Open:
+Built in wave 1: the Pause card, the critic, Shorts and articles without the owner (and without LinkedIn when its sign-in lapses), guardrails, permanent winners with rollback and their console card, and tests 1 to 3 of the ranking. Open:
 
-1. **Articles without LinkedIn:** when the LinkedIn grant lapses, publish to the blog and dev.to and skip LinkedIn instead of failing (`articles/publisher.advance`). Half a day.
 2. **Holdout after a winner ships:** keep `HOLDOUT_SHARE` of units on the losing arm, so the lake keeps judging a shipped winner and the rollback works after the 28-day window; needs the lake to know shipped winners (outbox topic `experiment-winners`) and the holdout share as the SRM ratio in `Arms`. About one day.
 3. **Settled losers leave the code:** the maintainer opens a PR that deletes a shipped experiment's losing arm from `EXPERIMENTS`, `variants.ts` and its component. Half a day, existing PR flow.
 4. **Generated challengers:** the writer drafts the next challenger for a decided fixed-surface test (see _Generated challengers_). One day.
