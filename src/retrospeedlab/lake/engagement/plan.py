@@ -15,13 +15,14 @@ from experimentation_toolkit import (
 )
 from pyspark.sql.types import DoubleType, LongType, StringType, StructField, StructType, TimestampType
 
-from retrospeedlab.experiments import EXPERIMENTS
+from retrospeedlab.experiments import EXPERIMENTS, MUSIC_GOALS, Experiment
 from retrospeedlab.lake.engagement.analysis import AB, Finding, Judged
 from retrospeedlab.lake.experiments.analysis import ALPHA
 from retrospeedlab.lake.settings import DAYS_PER_WEEK, EngagementSettings
 
 VISIT = "visit"
 SURFACES = {VISIT: "site", "time": "stream"}
+MUSIC = "music"
 METRIC_TYPES = {VISIT: MetricType.PROPORTION, "time": MetricType.CONTINUOUS}
 ARMS = 2
 PLAN = StructType(
@@ -54,6 +55,11 @@ def assumptions(settings: EngagementSettings) -> PlanAssumptions:
     )
 
 
+def surface(experiment: Experiment) -> str:
+    # a music round counts game plays, traffic of its own, so it never queues behind the site's tests
+    return MUSIC if experiment.goals == MUSIC_GOALS else SURFACES[experiment.scope]
+
+
 def minimum(scope: str, settings: EngagementSettings) -> int:
     return settings.min_exposures if scope == VISIT else settings.min_blocks
 
@@ -61,18 +67,18 @@ def minimum(scope: str, settings: EngagementSettings) -> int:
 def candidate(
     name: str, group: list[Finding], primary: PrimaryMetric | None, winner: str | None, settings: EngagementSettings
 ) -> ExperimentCandidate:
-    scope = EXPERIMENTS[name].scope
+    experiment = EXPERIMENTS[name]
     # a metric missing in some blocks has fewer samples, so the experiment's traffic is its largest count
     widest = max(group, key=lambda finding: finding.control_n + finding.treatment_n)
     weeks = settings.window_days / DAYS_PER_WEEK
     return ExperimentCandidate(
         name=name,
-        surface=SURFACES[scope],
+        surface=surface(experiment),
         exposures_per_arm_per_week=(widest.control_n + widest.treatment_n) / ARMS / weeks,
         gathered_per_arm=min(widest.control_n, widest.treatment_n),
-        minimum_per_arm=minimum(scope, settings),
+        minimum_per_arm=minimum(experiment.scope, settings),
         metrics=tuple(
-            CandidateMetric(name=finding.metric, metric_type=METRIC_TYPES[scope], baseline=finding.baseline)
+            CandidateMetric(name=finding.metric, metric_type=METRIC_TYPES[experiment.scope], baseline=finding.baseline)
             for finding in group
         ),
         primary=primary,

@@ -73,7 +73,7 @@ Every table write first validates its rows against the table's quality suite. A 
 
 - **Lab changes:** each deployed lab change is compared on search hours before and after (frames saved per hour, crossing rate, record rate, verify failures). P-values are Holm-corrected across the metrics, with a minimum of data before a verdict and a sequential test that flags harm early.
 - **Search bandit:** Thompson sampling over the search's worker kinds, with a Gamma posterior over frames saved per worker-second from the last 14 days. Each kind keeps a minimum share; a holdout of turns on the static split measures the bandit against no bandit.
-- **Engagement:** A/B tests on the site and the stream use the same multiple-testing correction, with planned sample sizes; Thompson sampling ranks content with a minimum visibility.
+- **Engagement:** A/B tests on the site and the stream use the same multiple-testing correction, with planned sample sizes; Thompson sampling ranks content with a minimum visibility. The site, the stream and the music rounds are planned as separate surfaces, so a music round, which counts game plays, never queues behind a site test.
 
 The experiment results go to a Postgres database for the Grafana dashboards: Experiments, Lab runs, Machines, Promotion variants, Search bandit, Search turns and Training.
 

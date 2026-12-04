@@ -8,9 +8,10 @@ import pytest
 from experimentation_toolkit import PrimaryMetric, Verdict, in_holdout
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql.types import LongType, StringType, StructField, StructType, TimestampType
+from pytest_bdd import given, parsers, scenarios, then, when
 
 from retrospeedlab.backend.engagement.assignment import period_of
-from retrospeedlab.experiments import HOLDOUT_SHARE, Experiment, Scope
+from retrospeedlab.experiments import HOLDOUT_SHARE, MUSIC_GOALS, Experiment, Scope
 from retrospeedlab.lake.engagement import plan
 from retrospeedlab.lake.engagement.analysis import (
     AB,
@@ -43,6 +44,7 @@ EVENT = StructType(
         StructField("payload", StringType(), False),
     ]
 )
+scenarios("features/music_round_plan.feature")
 RECORD = StructType([StructField("body", StringType(), False)])
 POSTS = "post string, engagement_24h long, followers_24h long"
 
@@ -265,6 +267,29 @@ def test_the_plan_runs_what_decides_in_time_and_the_closest_test_when_nothing_do
         "running",
         "running",
     ]
+
+
+@given(parsers.parse("the site test {name} with {views:d} visits"), target_fixture="experiments")
+def given_site_test(monkeypatch: pytest.MonkeyPatch, name: str, views: int) -> dict[str, Finding]:
+    monkeypatch.setattr(plan, "EXPERIMENTS", {name: Experiment(Scope.VISIT, ("a", "b"), ("click",))})
+    return {name: site_test(name, views)}
+
+
+@given(parsers.parse("the music round {name} that nobody has played yet"))
+def given_unplayed_round(experiments: dict[str, Finding], name: str) -> None:
+    music = Experiment(Scope.VISIT, ("current", "express_lane"), MUSIC_GOALS)
+    plan.EXPERIMENTS[name] = music
+    experiments[name] = rate_finding(Arms(name, AB, *music.variants, 0.5), "kept_rate", True, (0, 0), (0, 0), 200)
+
+
+@when("the lake plans the experiments", target_fixture="rows")
+def when_planned(experiments: dict[str, Finding], settings: Settings) -> dict[object, tuple[object, ...]]:
+    return {row[0]: row for row in planned(list(experiments.values()), settings.engagement, NOW)}
+
+
+@then(parsers.parse("{name} is {status} on the {surface} surface"))
+def then_planned_on(rows: dict[object, tuple[object, ...]], name: str, status: str, surface: str) -> None:
+    assert (rows[name][1], rows[name][2]) == (surface, status)
 
 
 def stream_metric(metric: str, control: list[float], treatment: list[float]) -> Finding:

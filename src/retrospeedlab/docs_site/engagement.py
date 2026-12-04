@@ -7,7 +7,7 @@ from retrospeedlab.docs_site.payloads import EngagementExperiment, PlannedExperi
 RATE_SUFFIX = "_rate"
 RUNNING = "running"
 DECIDED = "decided"
-EXPOSURES = {"site": "visits", "stream": "stream blocks"}
+EXPOSURES = {"site": "visits", "music": "game plays", "stream": "stream blocks"}
 
 
 def is_rate(metric: str) -> bool:

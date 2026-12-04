@@ -4,7 +4,7 @@ Players choose the games' music. Built: M mutes the music in every game; a game 
 
 ## Steps
 
-1. **Round 1 is live:** the cutover deployed the tests on www.retrospeedlab.com and games.retrospeedlab.com. Next action: check that `music_comet_courier_r1` appears in `gold.experiment_plan` and gathers views in both arms; if it does not, find and fix why.
+1. **Round 1 gathers plays:** the lake planned `music_comet_courier_r1` on the site surface, where only `cta_copy` ran, so the round stayed queued and the games site never served a take; it now plans music rounds on a surface of their own. Next action: after the deploy and the next nightly lake run, check that `gold.experiment_plan` shows the round `running` on the `music` surface, that `/engagement/variants/visits/<id>` serves it, and that views gather in both arms.
 2. **A round without a clear winner ends:** today the lake names no winner and the round runs on. Next action: once a round passes the plan's `horizon_weeks` without a winner, the lake ends it and keeps the current take, and the maintainer's music-round skill starts the next round.
 
 ## Open

@@ -55,6 +55,7 @@ def test_a_holdout_still_gathering_data_shows_its_sample_so_far() -> None:
 
 def test_a_planned_test_shows_its_audience_its_data_and_the_weeks_to_a_decision() -> None:
     assert exposure_label(PLANNED) == "17 visits a week"
+    assert exposure_label(replace(PLANNED, surface="music")) == "17 game plays a week"
     assert sample_label(PLANNED) == "34 of 4,000 per arm"
     assert decision_label(PLANNED) == "not at this traffic"
     assert decision_label(replace(PLANNED, weeks_to_decision=2.2)) == "about 3 weeks"
