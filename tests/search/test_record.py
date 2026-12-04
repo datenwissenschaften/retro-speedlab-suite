@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import msgspec
+from pytest_bdd import given, parsers, scenarios, then, when
 
 from retrospeedlab.search.speedrun.feed import SpeedrunFeed
 from retrospeedlab.search.speedrun.movie import Segment, frames
@@ -22,12 +23,15 @@ from tests.search.fakes import (
     fake_routes,
 )
 
+scenarios("features/record_ends_on_the_win.feature")
+
 OLD_VERSION = "0.9.0"
 WINNING_SCRIPT = [(3, 0), (3, 1), (3, 5), (3, 6), (3, 7), (3, 7), (3, 7), (3, 7)]
 STALE = bytes([9])
 INTO_BOSS = Segment("Boss", [[1, 0]] * 2, STALE, False)
 FAST = [INTO_BOSS, Segment("Boss", [[1, 0]] * 2, STALE, True)]
 SLOW = [INTO_BOSS, Segment("Boss", [[1, 0]] * 3, STALE, True)]
+AFTER_WIN = [*SLOW, Segment("Boss", [[1, 0]] * 2, STALE, True)]
 BROKEN = [Segment("Survive", [[1, 0]] * 3, STALE, False), Segment("Boss", [[1, 0]] * 2, STALE, True)]
 
 
@@ -156,3 +160,43 @@ def test_the_feed_reports_the_record_while_the_search_works_on_a_level(tmp_path:
         (FULL_RUN, frames(SLOW)),
         (FULL_RUN, frames(FAST)),
     ]
+
+
+@given("no record yet", target_fixture="folder")
+def no_record(tmp_path: Path) -> Path:
+    return tmp_path
+
+
+@given(
+    "a stored record of 5 frames to the win with a 2-frame piece after the win",
+    target_fixture="folder",
+)
+def stored_after_win(tmp_path: Path) -> Path:
+    stored(tmp_path, FAKE_VERSION, AFTER_WIN)
+    return tmp_path
+
+
+@when(
+    "the search offers a won run of 5 frames with a 2-frame piece after the win",
+    target_fixture="best",
+)
+def offered_after_win(folder: Path) -> Record:
+    best = record(folder)
+    best.offer(AFTER_WIN)
+    return best
+
+
+@when("the search loads the game", target_fixture="best")
+def loaded(folder: Path) -> Record:
+    return record(folder)
+
+
+@then(parsers.parse("the record has {pieces:d} pieces in {length:d} frames"))
+def record_has(best: Record, pieces: int, length: int) -> None:
+    assert (len(best.segments), frames(best.segments)) == (pieces, length)
+
+
+@then(parsers.parse("the saved record has {pieces:d} pieces in {length:d} frames"))
+def saved_has(folder: Path, pieces: int, length: int) -> None:
+    saved = stored_record(folder / RECORD_FILE)
+    assert saved is not None and (len(saved.segments), frames(saved.segments)) == (pieces, length)

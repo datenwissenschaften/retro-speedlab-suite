@@ -26,6 +26,13 @@ def stored_record(path: Path) -> StoredRecord | None:
     return msgspec.msgpack.decode(path.read_bytes(), type=StoredRecord) if path.is_file() else None
 
 
+def until_won(segments: list[Segment]) -> list[Segment]:
+    for index, segment in enumerate(segments):
+        if segment.won:
+            return segments[: index + 1]
+    return segments
+
+
 class Record:
     def __init__(self, path: Path, runner: SegmentRunner, version: str, events: SearchEvents) -> None:
         self.path = path
@@ -42,7 +49,7 @@ class Record:
         stored = stored_record(self.path)
         if stored is None:
             return []
-        replay = self.replayed(list(stored.segments))
+        replay = self.replayed(until_won(list(stored.segments)))
         if replay is None:
             retired = retired_path(self.path, stored.version)
             self.path.replace(retired)
@@ -64,6 +71,7 @@ class Record:
         atomic_write(self.path, msgspec.msgpack.encode(StoredRecord(self.version, segments)), READABLE)
 
     def offer(self, segments: list[Segment]) -> None:
+        segments = until_won(segments)
         if not finished(segments, None) or (self.segments and frames(segments) >= frames(self.segments)):
             return
         replay = self.replayed(segments)
