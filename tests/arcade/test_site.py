@@ -182,7 +182,10 @@ def test_a_signed_out_visitor_gets_a_discord_sign_in_that_returns_to_the_page() 
         "href": "https://api.retrospeedlab.com/auth/discord/login?rd=https%3A%2F%2Fgames.retrospeedlab.com%2Fcaromfist%2F",
     }
     signed_in = node("accountLink({ name: 'Ada' }, 'https://games.retrospeedlab.com/')")
-    assert signed_in == {"text": "Ada · My runs", "href": "https://www.retrospeedlab.com/me"}
+    assert signed_in == {
+        "text": "Ada · My runs",
+        "href": "https://www.retrospeedlab.com/me?utm_source=games&utm_medium=site&utm_campaign=games&utm_content=account",
+    }
 
 
 def test_an_unreachable_or_signed_out_session_reads_as_no_player() -> None:

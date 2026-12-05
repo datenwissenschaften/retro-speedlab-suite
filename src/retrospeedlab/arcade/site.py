@@ -16,6 +16,7 @@ import typer
 from loguru import logger
 
 from retrospeedlab.addresses import UMAMI_URL
+from retrospeedlab.arcade import seo
 from retrospeedlab.arcade.console import cartridge, frames, save_png
 from retrospeedlab.engine.collection import GAMES_COLLECTION, CollectionGame, cartridge_name, load_collection
 from retrospeedlab.engine.launcher import install_launcher
@@ -24,7 +25,7 @@ from retrospeedlab.engine.player import CONTROLS, MOVE_KEYS, MOVE_PAD, MUTE_LABE
 from retrospeedlab.engine.route import Route
 from retrospeedlab.engine.screen import HEADLESS
 from retrospeedlab.engine.verify import won_at
-from retrospeedlab.engine.web import build_web
+from retrospeedlab.engine.web import PAGE, build_web
 from retrospeedlab.experiments import EXPERIMENTS
 from retrospeedlab.games.speedrun.routes import RUNS, format_route, load_route, route_frames
 
@@ -54,6 +55,7 @@ SCRIPTS = (
     "rating.js",
 )
 TITLE_END = "</title>"
+TITLE = re.compile(r"<title>.*?</title>", re.DOTALL)
 VERSION_DIGITS = 10
 COVER = "cover.png"
 COVER_FRAMES = 150
@@ -70,7 +72,7 @@ CHIP = Template('<button type="button" data-genre="$word" aria-pressed="false">$
 CARD = Template("""<a class="card" href="$slug/" data-rank-item="$slug" data-number="$number" data-released="$released"
   data-genres="$genres"
   data-umami-event="Play game" data-umami-event-game="$slug">
-  <img src="$slug/$cover" alt="Title screen of $title" width="512" height="480" loading="lazy" decoding="async">
+  <img src="$slug/$cover" alt="Title screen of $title" width="512" height="480" $loading decoding="async">
   <span class="number">RetroSpeedLab24 #$number <span class="new" hidden>NEW</span></span>
   <h2>$title</h2>
   <p class="genre">$genre · v$version</p>
@@ -82,6 +84,9 @@ CARD = Template("""<a class="card" href="$slug/" data-rank-item="$slug" data-num
 </a>""")
 
 MUSIC_ROUND = r"music_{slug}_r\d+"
+FIRST_COVER = 'loading="eager" fetchpriority="high"'
+LATER_COVER = 'loading="lazy"'
+INDEX_CAMPAIGN = "games"
 
 app = typer.Typer()
 
@@ -157,9 +162,9 @@ def card_fields(game: CollectionGame) -> dict[str, str]:
     return {**fields, "cover": COVER, "controls": controls}
 
 
-def card(game: CollectionGame) -> str:
+def card(game: CollectionGame, loading: str) -> str:
     genres = html.escape(" ".join(sorted(genre_words(game))))
-    return CARD.substitute(card_fields(game), genres=genres)
+    return CARD.substitute(card_fields(game), genres=genres, loading=loading)
 
 
 def panel(game: CollectionGame, home: str) -> str:
@@ -182,6 +187,7 @@ def highscore(game: CollectionGame) -> str:
         title=html.escape(game.title),
         restart=key_caps((RESTART_LABEL,)),
         round="" if found is None else found,
+        record=html.escape(seo.www_link(f"/games/{game.slug}", f"game-{game.slug}", "highscore")),
     )
 
 
@@ -219,12 +225,31 @@ def inserted(page: Path, addition: str) -> None:
     page.write_text(html_page.replace(TITLE_END, f"{TITLE_END}\n{addition}", 1), encoding="utf-8")
 
 
+def retitled(page: Path, head: str) -> None:
+    html_page = page.read_text(encoding="utf-8")
+    if TITLE.search(html_page) is None:
+        raise ValueError(f"{page} has no title to replace with the page head")
+    page.write_text(TITLE.sub(lambda _: head, html_page, count=1), encoding="utf-8")
+
+
+def www_links() -> dict[str, str]:
+    places = {"account": "/me", "nav": "/", "footer": "/", "privacy": "/privacy"}
+    return {f"www_{place}": html.escape(seo.www_link(path, INDEX_CAMPAIGN, place)) for place, path in places.items()}
+
+
 def index(games: list[CollectionGame]) -> str:
     page = Template(PAGE_TEMPLATE.read_text(encoding="utf-8"))
-    cards = "\n".join(card(game) for game in games)
+    cards = "\n".join(card(game, FIRST_COVER if order == 0 else LATER_COVER) for order, game in enumerate(games))
     tracking = SITE_TRACKING.tag("", "")
     return page.substitute(
-        cards=cards, controls=controls(), count=len(games), chips=genre_chips(games), notice=notice(), tracking=tracking
+        www_links(),
+        head=seo.index_head(games),
+        cards=cards,
+        controls=controls(),
+        count=len(games),
+        chips=genre_chips(games),
+        notice=notice(),
+        tracking=tracking,
     )
 
 
@@ -305,7 +330,12 @@ def build(output: Path) -> None:
         games,
         lambda game: f"{SITE_TRACKING.tag(HOME, game.slug)}{rating(game)}{panel(game, HOME)}{highscore(game)}",
     )
+    for game in games:
+        retitled(output / game.slug / PAGE, seo.game_head(game))
     (output / "index.html").write_text(index(games), encoding="utf-8")
+    (output / "robots.txt").write_text(seo.robots(), encoding="utf-8")
+    (output / "sitemap.xml").write_text(seo.sitemap(games), encoding="utf-8")
+    (output / "llms.txt").write_text(seo.llms(games), encoding="utf-8")
     for script in SCRIPTS:
         shutil.copyfile(Path(__file__).with_name(script), output / script)
     version_scripts(output)

@@ -1,5 +1,5 @@
 export const API = 'https://api.retrospeedlab.com'
-export const STATS_URL = 'https://www.retrospeedlab.com/me'
+export const STATS_URL = 'https://www.retrospeedlab.com/me?utm_source=games&utm_medium=site&utm_campaign=games&utm_content=account'
 const UMAMI_TRIES = 20
 const UMAMI_WAIT_MS = 500
 

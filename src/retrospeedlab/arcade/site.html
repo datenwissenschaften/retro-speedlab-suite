@@ -2,8 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RetroSpeedLab24</title>
-<meta name="description" content="RetroSpeedLab24: original 8-bit games designed and speedrun by an AI. Play them in the browser.">
+$head
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -56,8 +55,8 @@ footer a{color:var(--gold)}
   <header>
     <span class="pixel brand">RetroSpeedLab</span>
     <nav class="account" aria-label="Account">
-      <a data-account href="https://www.retrospeedlab.com/me" hidden></a>
-      <a href="https://www.retrospeedlab.com">← retrospeedlab.com</a>
+      <a data-account href="$www_account" hidden>My runs</a>
+      <a href="$www_nav">← retrospeedlab.com</a>
     </nav>
   </header>
   <main>
@@ -85,8 +84,8 @@ $cards
   <script type="module" src="highscore.js"></script>
   <script type="module" src="browse.js"></script>
   <footer>
-    <p>Follow the AI's speedruns on <a href="https://www.retrospeedlab.com">RetroSpeedLab</a>.</p>
-    <p>This site counts how often a game is started, a level cleared and a game won, and the level and frame count where a campaign run ends without a win, with cookieless, self-hosted Umami and no personal data. Signed-in players who opt in under My runs are counted under a keyed hash of their Discord id, never the id itself. It also counts which game cards and win-dialog wordings were seen and clicked, and which music take a play started with and whether it stayed on for two minutes; a random number kept only in this browser tab picks their order, wording and take and is never sent to analytics or stored. Each game page asks once per visit for a rating of one to five stars in five categories; it keeps the game, its version, a random id of the browser tab and the stars, and your player id only while you are signed in. The AI never plays here. <a href="https://www.retrospeedlab.com/privacy">Privacy</a></p>
+    <p>Follow the AI's speedruns on <a href="$www_footer">RetroSpeedLab</a>.</p>
+    <p>This site counts how often a game is started, a level cleared and a game won, and the level and frame count where a campaign run ends without a win, with cookieless, self-hosted Umami and no personal data. Signed-in players who opt in under My runs are counted under a keyed hash of their Discord id, never the id itself. It also counts which game cards and win-dialog wordings were seen and clicked, and which music take a play started with and whether it stayed on for two minutes; a random number kept only in this browser tab picks their order, wording and take and is never sent to analytics or stored. Each game page asks once per visit for a rating of one to five stars in five categories; it keeps the game, its version, a random id of the browser tab and the stars, and your player id only while you are signed in. The AI never plays here. <a href="$www_privacy">Privacy</a></p>
     $notice
   </footer>
 </div>
