@@ -1,3 +1,7 @@
+---
+description: "RetroSpeedLab's automated developers: Claude on repo-steward fixes errors, works the plans and ships every change through CI-checked pull requests."
+---
+
 # Maintainer
 
 The automated development team is [repo-steward](https://github.com/datenwissenschaften/repo-steward): Claude works the Bugsink issues, the owner's requests from its console and the implementation plans and builds every change; a commit that passes the suite's checks becomes a pull request, merged once CI passes. Its README describes how a session, the checks, the plans, the sandbox and the ops tools work. The suite pins it in `pyproject.toml` (`repo-steward==0.5.0`) and only holds RetroSpeedLab's setup, in `deploy/maintainer/`:

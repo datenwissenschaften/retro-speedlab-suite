@@ -1,3 +1,7 @@
+---
+description: "How RetroSpeedLab runs day to day: agents publish, test and fix on their own, and the owner steers from one console with a single control, Pause."
+---
+
 # Running it
 
 Day to day, RetroSpeedLab runs itself, including what it publishes: Shorts, posts and articles go out once they pass the automated checks, a critic and the daily caps, and A/B tests ship their winners on their own. The owner's interface is the steward's console at `steward.retrospeedlab.com`, an installable web app on the phone, with one control over all of it: **Pause**. Discord is the community's place; it asks the owner nothing.

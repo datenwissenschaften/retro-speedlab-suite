@@ -1,3 +1,7 @@
+---
+description: "The RetroSpeedLab engine: a deterministic 8-bit console on Pyxel with 2 KiB of RAM, 60 frames per second and a cartridge contract every game follows."
+---
+
 # Engine
 
 `src/retrospeedlab/engine/` is the console every game runs on: a deterministic 8-bit machine built on [Pyxel](https://github.com/kitao/pyxel). The search runs it headless by the thousand; Pyxel draws the screens, the videos and the browser builds.

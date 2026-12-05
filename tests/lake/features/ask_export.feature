@@ -14,7 +14,7 @@ Feature: The public snapshot for Ask me anything
 
   Scenario: The snapshot holds the docs pages for the analyst's search
     When the snapshot is exported
-    Then the docs search finds the page "Lake" at "https://docs.retrospeedlab.com/code/lake.html"
+    Then the docs search finds the page "Lake" at "https://docs.retrospeedlab.com/code/lake/"
 
   Scenario: Player names and private sources stay in the lake
     When the snapshot is exported

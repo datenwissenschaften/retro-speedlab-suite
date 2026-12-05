@@ -1,4 +1,5 @@
 ---
+description: "RetroSpeedLab24: 24 original 8-bit games of about five minutes each, written by AI agents, with a campaign the AI speedruns and an endless mode."
 render_macros: true
 ---
 

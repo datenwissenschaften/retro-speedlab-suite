@@ -17,6 +17,7 @@ from retrospeedlab.docs_site.experiments import (
     promotion_dimensions_table,
     shorts_variants_table,
 )
+from retrospeedlab.docs_site.facts import RECORDS_RESTING, record_line, studio_lines
 from retrospeedlab.docs_site.lake import (
     batch_tile,
     dag_runs_table,
@@ -93,6 +94,16 @@ def tech_stack_numbers() -> str:
     return stack_html(stack.module, issue_counts(stack.numbers), live_groups(stack))
 
 
+def studio_facts() -> str:
+    count = len(load_collection(GAMES_COLLECTION).games)
+    try:
+        records = record_line(live.games(API))
+    except live.UNREADABLE as failure:
+        logger.warning("The studio's live record numbers rest: {}", failure)
+        records = RECORDS_RESTING
+    return "\n\n".join([*studio_lines(count), records])
+
+
 def games_table() -> str:
     rows = [
         f"| {game.number} | {game.title} | {game.genre} | {game.version} |"
@@ -102,5 +113,5 @@ def games_table() -> str:
 
 
 def define_env(env: MacroEnv) -> None:
-    for macro in (analytics_table, analytics_tiles, tech_stack_numbers, games_table):
+    for macro in (analytics_table, analytics_tiles, tech_stack_numbers, games_table, studio_facts):
         env.macro(macro)

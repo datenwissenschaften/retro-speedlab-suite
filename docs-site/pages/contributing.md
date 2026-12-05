@@ -1,3 +1,7 @@
+---
+description: "How to contribute to RetroSpeedLab: the rules agents and humans follow, from KISS and fail-fast code to test-first changes and the checks before a commit."
+---
+
 # Contributing
 
 Most commits to RetroSpeedLab are written by agents, and they follow the same rules as humans. The rules live in `AGENTS.md` at the repository root; this is the short version.
