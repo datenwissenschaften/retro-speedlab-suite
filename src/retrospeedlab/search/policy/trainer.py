@@ -196,6 +196,15 @@ def train_policy_forever(wrapper: WrapperClass, config: Path) -> None:
     setup_logging(LOG_LEVEL)
     output = tas_dir(settings)
     logger.add(output / POLICY_LOG)
+    try:
+        train_policy(wrapper, config, settings, output)
+    except Exception:
+        # multiprocessing only prints a crashed process's traceback, so the policy logs it where Bugsink sees it
+        logger.exception("The policy raised and stops")
+        raise
+
+
+def train_policy(wrapper: WrapperClass, config: Path, settings: SearchConfig, output: Path) -> None:
     if not wait_for_start(output):
         return
     make = partial(PolicyEnv, wrapper, config, output, output / LIVE_DIR)
