@@ -8,7 +8,6 @@ from pytest_bdd import given, scenarios, then, when
 from repo_steward.config import Config, load_config
 from repo_steward.repos import listed_checks
 
-
 scenarios("features/steward.feature")
 
 SUITE = Path(__file__).parents[2]

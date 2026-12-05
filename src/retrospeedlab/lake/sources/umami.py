@@ -66,12 +66,9 @@ def umami_numbers(settings: UmamiSettings, now: datetime) -> list[Number]:
     ]
 
 
-
 def midnight(now: datetime) -> datetime:
     return datetime(now.year, now.month, now.day, tzinfo=UTC)
 
 
 def day_window(start: datetime) -> dict[str, int]:
     return {"startAt": milliseconds(start), "endAt": milliseconds(start + DAY) - 1}
-
-
