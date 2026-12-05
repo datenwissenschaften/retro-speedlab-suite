@@ -158,7 +158,7 @@ def test_an_approved_short_uploads_resumably_at_its_slot() -> None:
     metadata = json.loads(request.content)
     assert metadata["snippet"]["title"] == "8.6 s gone #Shorts"
     assert metadata["snippet"]["description"] == (
-        "The AI cut Stage 5.\n\nhttps://site/progress\n\n#Shorts #speedrun #gamedev #retrogaming"
+        f"The AI cut Stage 5.\n\n{stored(draft).published_link}\n\n#Shorts #speedrun #gamedev #retrogaming"
     )
     assert "speedrun" in metadata["snippet"]["tags"] and metadata["snippet"]["categoryId"] == "20"
     assert metadata["status"] == {

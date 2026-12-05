@@ -25,7 +25,9 @@ UPLOAD_ERRORS = (httpx.HTTPError, ValueError, KeyError, OSError)
 
 def short_video(draft: PromotionDraft, publish_at: datetime | None) -> Video:
     copy = draft.copy
-    return Video(f"{copy['title']} {SHORTS}", f"{copy['description']}\n\n{draft.link}\n\n{HASHTAGS}", publish_at)
+    return Video(
+        f"{copy['title']} {SHORTS}", f"{copy['description']}\n\n{draft.published_link}\n\n{HASHTAGS}", publish_at
+    )
 
 
 def approved_shorts(session: Session) -> list[int]:

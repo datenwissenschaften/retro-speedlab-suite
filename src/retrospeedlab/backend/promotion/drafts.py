@@ -4,6 +4,8 @@ from typing import Any
 from sqlalchemy import JSON, DateTime, Integer, String, UniqueConstraint, func, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
+from retrospeedlab.utm import utm_link
+
 from ..database import Base
 from .event import WEEKLY
 
@@ -44,6 +46,11 @@ class PromotionDraft(Base):
     @property
     def copy(self) -> dict[str, Any]:
         return self.variants[self.variant]
+
+    @property
+    def published_link(self) -> str:
+        # Tagged on the way out, so drafts saved before the tags existed are tagged too.
+        return utm_link(self.link, self.channel, self.kind, self.event)
 
 
 class PromotionRedraft(Base):

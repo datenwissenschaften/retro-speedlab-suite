@@ -47,7 +47,7 @@ async def site_image() -> bytes:
 async def picture(session: Session, draft: PromotionDraft) -> Picture:
     if draft.media is not None:
         still = Path(draft.media)
-        return Picture(draft.link, still.name, still.read_bytes())
+        return Picture(draft.published_link, still.name, still.read_bytes())
     if draft.kind in SHARED_RECORD and draft.game is not None:
         return Picture(f"{SHARE_URL}/{draft.game}/record", CARD_FILE, await record_card(session, draft.game))
-    return Picture(draft.link, SITE_IMAGE_FILE, await site_image())
+    return Picture(draft.published_link, SITE_IMAGE_FILE, await site_image())

@@ -41,10 +41,10 @@ async def bluesky_sent(settings: dict[str, str], session: Session, draft: Promot
         if draft.media is None:
             raise ValueError(f"Draft {draft.id} is a video post without its video")
         return await asyncio.to_thread(
-            bluesky.publish_video, settings, copy["text"], tags, draft.link, Path(draft.media)
+            bluesky.publish_video, settings, copy["text"], tags, draft.published_link, Path(draft.media)
         )
     if media == LINK:
-        return await asyncio.to_thread(bluesky.publish, settings, copy["text"], tags, draft.link, None)
+        return await asyncio.to_thread(bluesky.publish, settings, copy["text"], tags, draft.published_link, None)
     shown = await picture(session, draft)
     return await asyncio.to_thread(bluesky.publish, settings, copy["text"], tags, shown.link, shown.image)
 

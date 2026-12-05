@@ -202,11 +202,11 @@ def test_a_bluesky_post_goes_out_as_its_dimensions_say(monkeypatch: pytest.Monke
         asyncio.run(publisher.publish(draft))
 
     wide = TAG_SETS["wide"]
-    assert calls == [
-        ("https://www.retrospeedlab.com/progress", wide, None),
-        ("https://www.retrospeedlab.com/progress", wide, video),
-    ]
     with Session(engine) as session:
+        assert calls == [
+            (session.get_one(PromotionDraft, linked).published_link, wide, None),
+            (session.get_one(PromotionDraft, filmed).published_link, wide, video),
+        ]
         assert [session.get_one(PromotionDraft, draft).status for draft in (linked, filmed, missing, old)] == [
             PUBLISHED,
             PUBLISHED,
