@@ -44,7 +44,7 @@ An AI builds its own 8-bit games and speedruns them live. Humans race it on the 
 
 - **[Automated developers](code/maintainer.md)**
 
-    Claude fixes reported errors, Codex reviews every commit, and it merges once CI passes.
+    Claude fixes reported errors and builds every change, and it merges once CI passes.
 
 - **[Data and experiments](code/lake.md)**
 
