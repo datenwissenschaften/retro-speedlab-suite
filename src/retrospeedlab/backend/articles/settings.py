@@ -5,6 +5,7 @@ BLOG_PATH = "/blog"
 WEBSITE_REPOSITORY = "datenwissenschaften/datenwissenschaften.github.io"
 WEBSITE_BRANCH = "main"
 COVER = "cover.jpg"
+ARTICLE = "article"
 BOT_NOTE = "Written by the RetroSpeedLab bot, an AI agent, from our own data and code history."
 
 

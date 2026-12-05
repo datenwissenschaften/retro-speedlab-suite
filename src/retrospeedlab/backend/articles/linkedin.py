@@ -7,9 +7,10 @@ from urllib.parse import quote, urlencode
 import httpx
 
 from retrospeedlab.addresses import API_URL
+from retrospeedlab.utm import utm_links
 
 from .model import Article
-from .settings import BOT_NOTE, COVER, ArticleKeys, post_url
+from .settings import ARTICLE, BOT_NOTE, COVER, ArticleKeys, post_url
 
 AUTHORIZE_URL = "https://www.linkedin.com/oauth/v2/authorization"
 TOKEN_URL = "https://www.linkedin.com/oauth/v2/accessToken"
@@ -20,6 +21,7 @@ SCOPES = "openid profile w_member_social"
 VERSION = "202611"
 POST_URL = "https://www.linkedin.com/feed/update/{urn}/"
 PERSON = "urn:li:person:{id}"
+LINKEDIN = "linkedin"
 TIMEOUT_SECONDS = 60.0
 RESERVED = re.compile(r"[|{}@\[\]()<>\\*_~]|#(?!\w)")
 
@@ -55,9 +57,10 @@ def little_text(text: str) -> str:
 
 
 def post_body(article: Article, person: str, image: str) -> dict[str, Any]:
+    text = utm_links(article.linkedin.strip(), LINKEDIN, ARTICLE, article.slug)
     return {
         "author": person,
-        "commentary": little_text(f"{BOT_NOTE}\n\n{article.linkedin.strip()}\n\n{post_url(article.slug)}"),
+        "commentary": little_text(f"{BOT_NOTE}\n\n{text}\n\n{post_url(article.slug)}"),
         "visibility": "PUBLIC",
         "distribution": {"feedDistribution": "MAIN_FEED", "targetEntities": [], "thirdPartyDistributionChannels": []},
         "content": {"media": {"id": image, "altText": article.cover_alt}},
