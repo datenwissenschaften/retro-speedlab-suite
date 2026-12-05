@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from retrospeedlab.utm import utm_link
 
 from ..database import as_utc, engine, utc_now
-from ..discord.post import Announcement, message, post_message
+from ..discord.post import UTM_SOURCE, Announcement, message, post_message
 from ..discord.settings import DiscordSettings
 from ..discord.writer import written
 from ..lab_runs.router import summaries
@@ -26,7 +26,7 @@ REPORT_WAIT_SECONDS = 60
 SPEEDRUN = "speedrun"
 MILESTONES = "milestones"
 EXPECTED = (httpx.HTTPError, KeyError, ValueError, LookupError)
-TWITCH, DISCORD, RECAP = "twitch", "discord", "recap"
+TWITCH, RECAP = "twitch", "recap"
 
 
 def next_recap(now: datetime, last: datetime | None, hour: int) -> datetime:
@@ -74,7 +74,7 @@ async def sent(
 ) -> tuple[str, str]:
     check = recap_check(facts_of(lead), variant)
     text = await written(openrouter, SYSTEM, prompt(lead, variant), check, template(lead, variant))
-    link = published_link(lead, variant, DISCORD)
+    link = published_link(lead, variant, UTM_SOURCE)
     recap = Announcement(discord.announcements_channel, None, title(variant), text, link)
     return await post_message(discord.token, discord.announcements_channel, message(recap), None), text
 

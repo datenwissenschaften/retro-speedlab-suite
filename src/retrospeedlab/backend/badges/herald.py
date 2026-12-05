@@ -8,9 +8,10 @@ from sqlalchemy.orm import Session
 
 from retrospeedlab.addresses import WWW_URL
 from retrospeedlab.retry import transient_retry
+from retrospeedlab.utm import utm_link
 
 from ..database import engine
-from ..discord.post import DISCORD_API, REQUEST_TIMEOUT_SECONDS, Announcement, announce
+from ..discord.post import DISCORD_API, REQUEST_TIMEOUT_SECONDS, UTM_SOURCE, Announcement, announce
 from ..discord.settings import DiscordSettings
 from ..games.collection import collection
 from ..highscores.model import FRAME_RATE
@@ -22,6 +23,7 @@ from .settings import BadgeSettings
 
 WATCH_SECONDS = 600
 ROLE_NAME = "🤖 Beat the AI"
+CAMPAIGN = "badge"
 EXPECTED = (httpx.HTTPError, HTTPException, SQLAlchemyError, ValueError)
 
 
@@ -44,7 +46,8 @@ def badge_post(discord: DiscordSettings, earner: Earner) -> Announcement:
         f"{ROLE_NAME} role."
     )
     title = f"{ROLE_NAME}: {name}"
-    return Announcement(discord.announcements_channel, None, title, text, f"{WWW_URL}/boards")
+    link = utm_link(f"{WWW_URL}/boards", UTM_SOURCE, CAMPAIGN, earner.game.slug)
+    return Announcement(discord.announcements_channel, None, title, text, link)
 
 
 async def award(discord: DiscordSettings, badges: BadgeSettings, earner: Earner) -> None:

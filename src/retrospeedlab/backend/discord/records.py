@@ -1,11 +1,14 @@
 from loguru import logger
 
+from retrospeedlab.utm import utm_link
+
 from ..narration.moment import Moment
-from .post import Announcement, announce
+from .post import UTM_SOURCE, Announcement, announce
 from .settings import DiscordSettings
 
 TITLES = {"level": "🏆 Level beaten", "best": "⚡ New best", "closer": "📍 Closer to the goal"}
 QUIET = ("closer",)
+CAMPAIGN = "record"
 
 Key = tuple[str, str]
 
@@ -31,8 +34,9 @@ class RecordHerald:
             text = f"{current.game}, {current.category}. The AI found it on its own, live on stream."
             title = f"{TITLES[milestone['kind']]}: {milestone['text']}"
             role = None if milestone["kind"] in QUIET else self.settings.record_role
+            link = utm_link(self.link, UTM_SOURCE, CAMPAIGN, f"{milestone['kind']}:{current.slug}")
             await announce(
                 self.settings.token,
-                Announcement(self.settings.records_channel, role, title, text, self.link),
+                Announcement(self.settings.records_channel, role, title, text, link),
             )
             logger.info(f"Discord: {title}")

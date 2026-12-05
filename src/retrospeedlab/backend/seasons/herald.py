@@ -8,9 +8,10 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from retrospeedlab.addresses import GAMES_URL, WWW_URL
+from retrospeedlab.utm import utm_link
 
 from ..database import engine, utc_now
-from ..discord.post import Announcement, announce
+from ..discord.post import UTM_SOURCE, Announcement, announce
 from ..discord.settings import DiscordSettings
 from ..games.collection import collection
 from ..narration.facts import clock
@@ -20,6 +21,7 @@ from .model import AnnouncedChallenge, Challenge, Winner
 
 WATCH_SECONDS = 600
 EXPECTED = (httpx.HTTPError, HTTPException, SQLAlchemyError, ValueError)
+CHALLENGE, WINNER = "challenge", "winner"
 
 
 def ai_text(ai_seconds: float | None) -> str:
@@ -34,7 +36,8 @@ def challenge_post(discord: DiscordSettings, challenge: Challenge) -> Announceme
         "The fastest verified human run by Sunday 23:59 UTC gets a shout-out on stream and here."
     )
     title = f"🎯 Weekly challenge: {board.title}"
-    return Announcement(discord.announcements_channel, None, title, text, f"{GAMES_URL}/{board.game}/")
+    link = utm_link(f"{GAMES_URL}/{board.game}/", UTM_SOURCE, CHALLENGE, f"{challenge.week}:{board.game}")
+    return Announcement(discord.announcements_channel, None, title, text, link)
 
 
 def shout_out(discord: DiscordSettings, won: Winner) -> Announcement:
@@ -44,7 +47,8 @@ def shout_out(discord: DiscordSettings, won: Winner) -> Announcement:
         f"{won.name} ran {won.title} in {clock(won.seconds)}, the fastest verified human run of {won.week}. {verdict}"
     )
     title = f"🏅 Weekly challenge winner: {won.name}"
-    return Announcement(discord.announcements_channel, None, title, text, f"{WWW_URL}/boards")
+    link = utm_link(f"{WWW_URL}/boards", UTM_SOURCE, WINNER, f"{won.week}:{won.game}")
+    return Announcement(discord.announcements_channel, None, title, text, link)
 
 
 def claim(week: str) -> bool:
