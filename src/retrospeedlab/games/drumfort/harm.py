@@ -71,6 +71,13 @@ def damage(ram: bytearray, base: int, amount: int, piercing: bool) -> None:
     defeat(ram, base)
 
 
+def volley(ram: bytearray, targets: list[int], amount: int) -> None:
+    for target in targets:
+        # Ferrox falling earlier in the volley routs the foes after it
+        if ram[target + FOE_KIND]:
+            damage(ram, target, amount, True)
+
+
 def reward(ram: bytearray, base: int) -> None:
     spun = spinning(ram)
     cogs = FOES[ram[base + FOE_KIND]].scrap * (SPIN_MULTIPLIER if spun else 1)

@@ -16,7 +16,7 @@ from retrospeedlab.games.drumfort.codes import (
 from retrospeedlab.games.drumfort.drum import lane_of_row, slot, turning
 from retrospeedlab.games.drumfort.effects import add_cogs, flyer, popup, shake, signal, spark, zap
 from retrospeedlab.games.drumfort.grid import COLUMNS, LANES, column_center, lane_foot
-from retrospeedlab.games.drumfort.harm import damage
+from retrospeedlab.games.drumfort.harm import volley
 from retrospeedlab.games.drumfort.layout import (
     DEFENDER_AUX,
     DEFENDER_FLASH,
@@ -73,8 +73,7 @@ def spark_lane(ram: bytearray, base: int, lane: int, x: int) -> None:
     ram[base + DEFENDER_AUX] = RECOIL_FRAMES
     zap(ram, lane, x + MUZZLE, max(foe_x(ram, target) for target in targets))
     signal(ram, ZAPPED)
-    for target in targets:
-        damage(ram, target, ZAP_DAMAGE, True)
+    volley(ram, targets, ZAP_DAMAGE)
 
 
 def blast(ram: bytearray, base: int, lane: int, x: int) -> None:
@@ -84,8 +83,7 @@ def blast(ram: bytearray, base: int, lane: int, x: int) -> None:
     signal(ram, BOOMED)
     for offset in BLAST_LANES:
         if 0 <= lane + offset < LANES:
-            for target in foes_between(ram, lane + offset, x - BLAST_REACH, x + BLAST_REACH):
-                damage(ram, target, BLAST_DAMAGE, True)
+            volley(ram, foes_between(ram, lane + offset, x - BLAST_REACH, x + BLAST_REACH), BLAST_DAMAGE)
 
 
 def fuse(ram: bytearray, base: int, lane: int, x: int) -> None:

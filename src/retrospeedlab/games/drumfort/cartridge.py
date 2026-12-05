@@ -17,7 +17,7 @@ from retrospeedlab.games.drumfort.sheet import SPRITES as SHEET_SPRITES
 from retrospeedlab.games.shared.pad import pad_bits
 
 TITLE = "Drumfort"
-VERSION = "2.0.4"
+VERSION = "2.0.5"
 RAM_SIZE = LAYOUT_RAM_SIZE
 SPRITES = SHEET_SPRITES
 
