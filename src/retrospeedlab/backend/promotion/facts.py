@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 from ..games.videos import LEVELS_DIRECTORY, shelf_directory
@@ -12,6 +13,9 @@ SECONDS_PER_MINUTE = 60.0
 RUN_VIDEO = "run.mp4"
 VERIFIED = "Verified: the run replays frame-exact from power-on, found live on Twitch by the speedrun AI's search"
 ORIGINAL = "one of the 24 original 8-bit RetroSpeedLab24 games, designed by a separate AI game designer"
+GAME_FACT = re.compile(rf"Game: (.+), {re.escape(ORIGINAL)}")
+SAVED_FACT = re.compile(r"Time saved: ([0-9.]+) s \(about")
+CLEARED_FACT = re.compile(r"Levels cleared: (?:all|[0-9]+ of) ([0-9]+)")
 
 
 def seconds(value: float) -> str:
@@ -44,6 +48,20 @@ def level_event(current: Moment, before: dict[str, float], level: str, games: Pa
     shelf = shelf_directory(games, current.slug, current.version)
     footage = Footage(shelf / LEVELS_DIRECTORY / f"{number}.mp4", now, 0.0, final, current.game, saved)
     return PromotionEvent(f"{RECORD}:{current.slug}:{number}:{now:.3f}", RECORD, current.slug, facts, link, footage)
+
+
+def fact(pattern: re.Pattern[str], facts: list[str]) -> str | None:
+    found = [match.group(1) for match in map(pattern.match, facts) if match is not None]
+    return found[0] if found else None
+
+
+def record_footage(games: Path, version: str, key: str, facts: list[str]) -> Footage:
+    _, slug, number, record = key.split(":")
+    title, levels, saved = fact(GAME_FACT, facts), fact(CLEARED_FACT, facts), fact(SAVED_FACT, facts)
+    if title is None or levels is None:
+        raise ValueError(f"The facts of {key} name no game or level count")
+    video = shelf_directory(games, slug, version) / LEVELS_DIRECTORY / f"{number}.mp4"
+    return Footage(video, float(record), 0.0, number == levels, title, None if saved is None else float(saved))
 
 
 def won_event(current: Moment, games: Path, link: str) -> PromotionEvent:

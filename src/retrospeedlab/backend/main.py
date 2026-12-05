@@ -184,6 +184,7 @@ def _promotion_runs() -> list[Coroutine[None, None, None]]:
         PROMOTED.desk.run(),
         scout.watch_new_games(),
         scout.recap_weekly(),
+        scout.catch_up_shorts(),
         measure_regularly(PROMOTED.settings),
         publish_regularly(PROMOTED.publisher),
         upload_regularly(PROMOTED.uploader),

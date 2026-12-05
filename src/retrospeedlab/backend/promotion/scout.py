@@ -11,6 +11,7 @@ from ..database import Base, engine, utc_now
 from ..lakehouse.lake import GAME_PLAYS, GAME_SUMMARY, rows
 from ..lakehouse.serving import collection
 from ..narration.moment import Moment
+from .catch_up import CATCH_UP_SECONDS, owed_short
 from .desk import PromotionDesk
 from .event import PromotionEvent
 from .facts import lab_event, moment_events, new_game_event, weekly_event
@@ -72,6 +73,20 @@ class PromotionScout:
             except LAKE_ERRORS as error:
                 logger.error(f"Promotion: the new games were not read: {error!r}")
             await asyncio.sleep(NEW_GAMES_EVERY_SECONDS)
+
+    def owed_short(self) -> PromotionEvent | None:
+        versions = {game.slug: game.version for game in collection()}
+        return owed_short(self.games, versions, utc_now())
+
+    async def catch_up_shorts(self) -> None:
+        while True:
+            try:
+                event = await asyncio.to_thread(self.owed_short)
+                if event is not None:
+                    self.desk.submit(event)
+            except LAKE_ERRORS as error:
+                logger.error(f"Promotion: the owed Shorts were not looked up: {error!r}")
+            await asyncio.sleep(CATCH_UP_SECONDS)
 
     async def recap_weekly(self) -> None:
         while True:

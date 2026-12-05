@@ -12,9 +12,11 @@ PUBLISHED = "published"
 FAILED = "failed"
 REJECTED = "rejected"
 PUBLISHING = "publishing"
+WAITING = "waiting"
 DAILY_POSTS = 2
 DAY = timedelta(days=1)
 TAKEN = (APPROVED, PUBLISHING, PUBLISHED)
+OWED = (WAITING, REJECTED)
 
 
 class PromotionDraft(Base):
@@ -42,6 +44,12 @@ class PromotionDraft(Base):
     @property
     def copy(self) -> dict[str, Any]:
         return self.variants[self.variant]
+
+
+class PromotionRedraft(Base):
+    __tablename__ = "promotion_redrafts"
+
+    event: Mapped[str] = mapped_column(String(200), primary_key=True)
 
 
 def drafted(session: Session, event: str) -> bool:

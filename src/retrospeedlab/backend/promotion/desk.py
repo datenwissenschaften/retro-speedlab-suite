@@ -16,19 +16,20 @@ from ..engagement.settings import EngagementSettings
 from ..lakehouse.outbox import publish
 from ..narration.line import Refusal
 from .dimensions import IMAGE, MEDIA, SHORT_CHOICES, VIDEO, choices
-from .drafts import APPROVED, REJECTED, PromotionDraft, has_room
+from .drafts import APPROVED, OWED, REJECTED, WAITING, PromotionDraft, PromotionRedraft, has_room
 from .event import LAB, NEW_GAME, RECORD, WEEKLY, WON, PromotionEvent
 from .payloads import DRAFTS_TOPIC, draft_payload
 from .schedule import schedule
 from .settings import BLUESKY, YOUTUBE, PromotionSettings
 from .short.render import has_effects
-from .shorts import Short, make_short, recorded, short_parts
+from .shorts import Short, make_short, recorded, short_parts, shows_record
 from .slot import suggest_slot
 from .usage import record_usage
 from .writer import Writer
 
 EXPECTED = (anthropic.APIError, httpx.HTTPError, ValueError, LookupError, OSError, subprocess.CalledProcessError)
 SHORT_ITEM = "YouTube Short: its title, hook, description and a still of the video"
+LATE = "Waits for the level video to show the record"
 SOCIAL = (BLUESKY,)
 NETWORKS = {
     RECORD: (YOUTUBE, *SOCIAL),
@@ -41,12 +42,40 @@ NETWORKS = {
 
 def free(event: PromotionEvent, channels: list[str]) -> list[str]:
     with Session(engine) as session:
-        done = set(session.scalars(select(PromotionDraft.channel).where(PromotionDraft.event == event.key)))
+        redrafted = session.get(PromotionRedraft, event.key) is not None
+        drafts = session.scalars(select(PromotionDraft).where(PromotionDraft.event == event.key))
+        done = {draft.channel for draft in drafts if not (redrafted and draft.status in OWED)}
         return [
             channel
             for channel in NETWORKS[event.kind]
             if channel in channels and channel not in done and has_room(session, channel, event.kind, utc_now())
         ]
+
+
+def stored(session: Session, event: PromotionEvent, channel: str) -> PromotionDraft:
+    found = select(PromotionDraft).where(PromotionDraft.event == event.key, PromotionDraft.channel == channel)
+    draft = session.scalars(found).one_or_none()
+    if draft is None:
+        draft = PromotionDraft(
+            event=event.key, kind=event.kind, game=event.game, channel=channel, facts=event.facts, link=event.link
+        )
+        session.add(draft)
+    return draft
+
+
+async def late(event: PromotionEvent) -> bool:
+    if event.kind != RECORD or event.footage is None:
+        return False
+    return not await asyncio.to_thread(shows_record, event.footage)
+
+
+def owe_short(event: PromotionEvent) -> None:
+    with Session(engine) as session:
+        draft = stored(session, event, YOUTUBE)
+        draft.variant, draft.variants, draft.media = 0, [], None
+        draft.status, draft.error, draft.decided = WAITING, LATE, None
+        session.commit()
+        logger.info(f"Promotion: draft {draft.id} of {event.key} waits for the level video to show the record")
 
 
 def bluesky_media(post: dict[str, Any], short: Short | None) -> Path | None:
@@ -130,6 +159,8 @@ class PromotionDesk:
             record_usage(event, [YOUTUBE] if YOUTUBE in channels else [], self.writer.drained())
         if short is None and YOUTUBE in channels:
             channels.remove(YOUTUBE)
+            if await late(event):
+                owe_short(event)
         social = [channel for channel in channels if channel in SOCIAL]
         try:
             post = await self.post(event, short) if social else None
@@ -166,21 +197,11 @@ class PromotionDesk:
         if channel == YOUTUBE and short is not None:
             verdict = await self.critic.review(short_item(event.facts, variants[variant], short.rendered.still))
         with Session(engine) as session:
-            draft = PromotionDraft(
-                event=event.key,
-                kind=event.kind,
-                game=event.game,
-                channel=channel,
-                variant=variant,
-                variants=variants,
-                facts=event.facts,
-                link=event.link,
-                media=None if media is None else str(media),
-                status=APPROVED if verdict is None or verdict.passed else REJECTED,
-                error=None if verdict is None or verdict.passed else f"Held by the critic: {verdict.reason}"[:500],
-                decided=None if verdict is None else utc_now(),
-            )
-            session.add(draft)
+            draft = stored(session, event, channel)
+            draft.variant, draft.variants, draft.media = variant, variants, None if media is None else str(media)
+            draft.status = APPROVED if verdict is None or verdict.passed else REJECTED
+            draft.error = None if verdict is None or verdict.passed else f"Held by the critic: {verdict.reason}"[:500]
+            draft.decided = None if verdict is None else utc_now()
             session.commit()
             if channel == YOUTUBE:
                 reviewed(session, draft)
