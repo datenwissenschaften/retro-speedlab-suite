@@ -1,13 +1,11 @@
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 
 import httpx
 
 from retrospeedlab.lake.sources.http import client, get_json, sent
 from retrospeedlab.lake.sources.number import Number
-from retrospeedlab.lake.sources.record import SourceRecord
 from retrospeedlab.lake.sources.settings import UmamiSettings
 
 WEEK = timedelta(days=7)
@@ -68,15 +66,6 @@ def umami_numbers(settings: UmamiSettings, now: datetime) -> list[Number]:
     ]
 
 
-@dataclass(frozen=True, slots=True)
-class SiteDay:
-    date: str
-    visitors: int
-
-    @property
-    def record(self) -> SourceRecord:
-        return SourceRecord(self.date, asdict(self))
-
 
 def midnight(now: datetime) -> datetime:
     return datetime(now.year, now.month, now.day, tzinfo=UTC)
@@ -86,11 +75,3 @@ def day_window(start: datetime) -> dict[str, int]:
     return {"startAt": milliseconds(start), "endAt": milliseconds(start + DAY) - 1}
 
 
-def site_day(session: httpx.Client, website: str, start: datetime) -> SiteDay:
-    stats = get_json(session, f"/websites/{website}/stats", day_window(start))
-    return SiteDay(start.date().isoformat(), stats["visitors"])
-
-
-def umami_days(settings: UmamiSettings, now: datetime) -> list[SiteDay]:
-    with signed_in(settings) as session:
-        return [site_day(session, settings.website, midnight(now) - DAY * back) for back in range(DAYS)]

@@ -12,8 +12,6 @@ from retrospeedlab.lake.batch.gold import build_gold
 from retrospeedlab.lake.batch.maintenance import BUDGET, compact_small_files, maintain
 from retrospeedlab.lake.batch.platform import JobRun, build_platform, record_job
 from retrospeedlab.lake.batch.silver import build_silver
-from retrospeedlab.lake.daily.build import build_daily_numbers
-from retrospeedlab.lake.daily.catalog import DAILY_TABLES
 from retrospeedlab.lake.engagement.catalog import ENGAGEMENT_TABLES
 from retrospeedlab.lake.engagement.jobs import (
     build_community,
@@ -42,9 +40,7 @@ from retrospeedlab.lake.tracking.job import load_tracking
 from retrospeedlab.lake.videos.mirror import mirror_videos
 
 Job = Callable[[SparkSession, Settings, Gate], int]
-ALL_TABLES: tuple[Table, ...] = (
-    CORE_TABLES + MINING_TABLES + SOURCE_TABLES + ENGAGEMENT_TABLES + TRACKING_TABLES + DAILY_TABLES
-)
+ALL_TABLES: tuple[Table, ...] = CORE_TABLES + MINING_TABLES + SOURCE_TABLES + ENGAGEMENT_TABLES + TRACKING_TABLES
 SUCCESS = "success"
 FAILED = "failed"
 ERROR_LENGTH = 500
@@ -82,7 +78,6 @@ def gold(spark: SparkSession, settings: Settings, gate: Gate) -> int:
     moment = now()
     built = (
         build_gold(spark, settings.lake, gate, moment)
-        + build_daily_numbers(spark, settings.lake, gate, moment)
         + build_promotion_roi(spark, settings.lake, gate, moment)
         + build_promotion_preferences(spark, settings.lake, gate, moment)
     )
