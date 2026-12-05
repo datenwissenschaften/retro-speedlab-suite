@@ -111,6 +111,7 @@ PROMOTION_DECISIONS = table(Layer.SILVER, "promotion_decisions", ("draft",))
 PROMOTION_PREFERENCES = table(Layer.GOLD, "promotion_preferences", ("channel", "feature", "value"))
 PLATFORM_TABLES = table(Layer.GOLD, "platform_tables", ("table",))
 PLATFORM_JOBS = table(Layer.GOLD, "platform_jobs", ("run_id", "job"))
+PLATFORM_MAINTENANCE = table(Layer.GOLD, "platform_maintenance", ("table",))
 SOURCES_STATUS = table(Layer.GOLD, "sources_status", ("source", "stream"))
 QUALITY_REPORTS = table(Layer.GOLD, "quality_reports", ())
 QUALITY_FAILURES = table(Layer.GOLD, "quality_failures", ())
@@ -210,6 +211,7 @@ CORE_TABLES = (
     PROMOTION_PREFERENCES,
     PLATFORM_TABLES,
     PLATFORM_JOBS,
+    PLATFORM_MAINTENANCE,
     SOURCES_STATUS,
     QUALITY_REPORTS,
     QUALITY_FAILURES,
