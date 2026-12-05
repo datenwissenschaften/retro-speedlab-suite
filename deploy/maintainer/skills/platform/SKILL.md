@@ -31,7 +31,7 @@ Two servers only: Main (web apps, backend database, the Delta lake's S3 store) a
 - **Runner:** one deploy takes the runner, the search, the engine and the games together, at most every 3 hours, after 15 quiet minutes, only in the last 30 minutes of a search turn, and never during a lab run.
 - **Lakehouse, games site:** the autodeploy ships them too: the lakehouse once its DAGs are paused and no Airflow task runs, the games site after each runner deploy.
 - **Maintainer (this agent):** the autodeploy ships it once no session runs, so a change to deploy/maintainer, the articles or the repo-steward pin in uv.lock goes live after the current session ends. If it is not healthy within 5 minutes, the autodeploy rolls it back, opens an alert in `retro-speedlab-ops` and skips that commit until main moves on. A state file that does not load stops it on start: it is never migrated or reset, so fix or delete it.
-- **Lab windows:** never merge from 01:35 UTC for 45 minutes; a lab run starts then every third day of the month (1, 4, 7, …). A lab run is working on the suite then.
+- **Lab runs:** no cron starts one any more, only the owner by hand, so there is no lab window to keep merges out of; the runner's deploy still waits for a running one.
 
 ## Rules every change follows
 
