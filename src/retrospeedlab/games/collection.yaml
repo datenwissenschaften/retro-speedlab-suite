@@ -42,7 +42,7 @@ games:
   - number: 4
     slug: drumfort
     title: Drumfort
-    version: 2.0.4
+    version: 2.0.5
     released: 2026-11-14
     genre: Lane defense
     pitch: The guns never move. The keep does. Crank the drum and swing a whole garrison onto the lane the rust is chewing through.

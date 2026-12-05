@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.5
+
+- Felling Ferrox with a zap or blast that also hits its crew no longer crashes the game. Gameplay is otherwise unchanged, so every 2.0.4 run replays frame for frame.
+
 ## 2.0.4
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.
