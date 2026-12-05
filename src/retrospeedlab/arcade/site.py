@@ -52,6 +52,7 @@ SCRIPTS = (
     "browse.js",
     "release.js",
     "rating.js",
+    "share.js",
 )
 TITLE_END = "</title>"
 VERSION_DIGITS = 10

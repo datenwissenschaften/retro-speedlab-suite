@@ -6,7 +6,7 @@ const COMPACT = 'compact'
 
 const compact = (parts) => {
   parts.win.dataset.variant = COMPACT
-  parts.time.after(parts.actions, parts.status, parts.consent)
+  parts.time.after(parts.actions, parts.status, parts.shares, parts.consent)
   for (const node of parts.win.querySelectorAll('[data-compact]')) node.textContent = node.dataset.compact
 }
 

@@ -3,6 +3,7 @@ import math
 import re
 from dataclasses import dataclass
 from secrets import compare_digest
+from urllib.parse import urlencode
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -22,6 +23,12 @@ SITE = "retrospeedlab.com"
 DIGEST_LENGTH = 16
 RUN = re.compile(rf"(\d+)-([0-9a-f]{{{DIGEST_LENGTH}}})")
 REPLAYED = "Every time replays from power-on"
+SERVER_REPLAYED = "Replayed by the server"
+UTM_SOURCE = "share"
+UTM_MEDIUM = "social"
+RUN_CARD = "run"
+HIGHSCORE_CARD = "highscore"
+RECORD_CARD = "record"
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,6 +37,22 @@ class Shared:
     title: str
     description: str
     link: str
+
+
+@dataclass(frozen=True, slots=True)
+class Versus:
+    verdict: str
+    detail: str
+    ai_frames: int | None
+
+
+def shared_link(page: str, campaign: str, card: str) -> str:
+    tags = {"utm_source": UTM_SOURCE, "utm_medium": UTM_MEDIUM, "utm_campaign": campaign, "utm_content": card}
+    return f"{page}?{urlencode(tags)}"
+
+
+def game_link(game: CollectionGame, card: str) -> str:
+    return shared_link(f"{GAMES_URL}/{game.slug}/", f"game-{game.slug}", card)
 
 
 def run_key(highscore: Highscore) -> str:
@@ -75,7 +98,7 @@ def record(session: Session, game: CollectionGame) -> Shared | None:
         title = f"The AI's run on {game.title}: {verdict}"
     card = Card(kicker, game.title, AI_NAME, time, verdict, detail, f"V{game.version} - {REPLAYED}", SITE)
     description = f"{verdict}. {detail}. {REPLAYED}, verified frame by frame."
-    return Shared(card, title, description, f"{WWW_URL}/boards")
+    return Shared(card, title, description, shared_link(f"{WWW_URL}/boards", f"record-{game.slug}", RECORD_CARD))
 
 
 def shared_highscore(session: Session, game: CollectionGame, run: str) -> Highscore | None:
@@ -95,16 +118,44 @@ def versus_ai(frames: int, ai_frames: int) -> str:
     return f"Beat the AI by {difference}" if frames < ai_frames else f"{difference} behind the AI"
 
 
-def human_facts(session: Session, game: CollectionGame, highscore: Highscore) -> tuple[str, str, str]:
-    if board_line(highscore.version) != board_line(game.version):
-        return "HIGHSCORE", f"Set on V{highscore.version}", f"The board is now on V{board_line(game.version)}"
-    speedrun = stored_run(session, game)
-    place = place_of(session, highscore, speedrun)
-    kicker = f"HIGHSCORE - #{place} ON THE BOARD" if place <= TOP_PLACES else "HIGHSCORE"
-    ai = ai_record(speedrun)
+def versus_current_ai(session: Session, game: CollectionGame, version: str, frames: int) -> Versus:
+    if board_line(version) != board_line(game.version):
+        return Versus(f"Set on V{version}", f"The board is now on V{board_line(game.version)}", None)
+    ai = ai_record(stored_run(session, game))
     if ai is None:
-        return kicker, "The AI has not won this version yet", "Race it before the AI does"
-    return kicker, versus_ai(highscore.frames, ai.frames), f"AI record {clock(ai.seconds)}"
+        return Versus("The AI has not won this version yet", "Race it before the AI does", None)
+    return Versus(versus_ai(frames, ai.frames), f"AI record {clock(ai.seconds)}", ai.frames)
+
+
+def human_facts(session: Session, game: CollectionGame, highscore: Highscore) -> tuple[str, str, str]:
+    versus = versus_current_ai(session, game, highscore.version, highscore.frames)
+    if board_line(highscore.version) != board_line(game.version):
+        return "HIGHSCORE", versus.verdict, versus.detail
+    place = place_of(session, highscore, stored_run(session, game))
+    kicker = f"HIGHSCORE - #{place} ON THE BOARD" if place <= TOP_PLACES else "HIGHSCORE"
+    return kicker, versus.verdict, versus.detail
+
+
+def boast(title: str, frames: int, ai_frames: int | None) -> str:
+    if ai_frames is None:
+        return f"I won {title} in {clock(frames / FRAME_RATE)}"
+    if frames == ai_frames:
+        return f"I tied the AI on {title}"
+    difference = gap(frames / FRAME_RATE, ai_frames / FRAME_RATE)
+    return (
+        f"I beat the AI by {difference} on {title}"
+        if frames < ai_frames
+        else f"I'm {difference} behind the AI on {title}"
+    )
+
+
+def shared_run(session: Session, game: CollectionGame, version: str, frames: int) -> Shared:
+    versus = versus_current_ai(session, game, version, frames)
+    time = clock(frames / FRAME_RATE)
+    footer = f"V{version} - {SERVER_REPLAYED}"
+    card = Card("VERIFIED HUMAN RUN", game.title, "Human player", time, versus.verdict, versus.detail, footer, SITE)
+    description = f"{versus.verdict}. {versus.detail}. {REPLAYED}. Race the AI yourself."
+    return Shared(card, boast(game.title, frames, versus.ai_frames), description, game_link(game, RUN_CARD))
 
 
 def highscore(session: Session, game: CollectionGame, run: str) -> Shared | None:
@@ -113,7 +164,7 @@ def highscore(session: Session, game: CollectionGame, run: str) -> Shared | None
         return None
     kicker, verdict, detail = human_facts(session, game, found)
     time = clock(found.frames / FRAME_RATE)
-    footer = f"V{found.version} - Replayed by the server"
+    footer = f"V{found.version} - {SERVER_REPLAYED}"
     card = Card(kicker, game.title, found.name, time, verdict, detail, footer, SITE)
     description = f"{verdict}. {detail}. {REPLAYED}. Race the AI yourself."
-    return Shared(card, f"{found.name} won {game.title} in {time}", description, f"{GAMES_URL}/{game.slug}/")
+    return Shared(card, f"{found.name} won {game.title} in {time}", description, game_link(game, HIGHSCORE_CARD))

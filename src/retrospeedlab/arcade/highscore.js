@@ -1,4 +1,5 @@
 import { API, STATS_URL, accountLink, identify, signedInPlayer } from './account.js'
+import { shareLinks } from './share.js'
 import { dropUnsaved, keepUnsaved, unsavedRun } from './unsaved_run.js'
 import { winDialog } from './win_dialog.js'
 
@@ -9,6 +10,7 @@ import { winDialog } from './win_dialog.js'
   const TOP_PLACES = 10
   const REJECTED = 422
   const KEPT_ON_DEVICE = 'Your run is kept on this device; save it now or on your next visit'
+  const TOAST_MS = 8000
 
   const hundredths = (seconds) => Math.floor(seconds * 100 + 1e-6)
 
@@ -221,6 +223,10 @@ import { winDialog } from './win_dialog.js'
       parts.facts.replaceChildren(...facts)
       parts.again.hidden = unsaved
       parts.discard.hidden = !unsaved
+      parts.share.hidden = false
+      parts.share.disabled = false
+      parts.shares.hidden = true
+      parts.shares.replaceChildren()
       parts.win.hidden = false
     }
 
@@ -262,6 +268,7 @@ import { winDialog } from './win_dialog.js'
       parts.status.textContent = endlessPlayed ? 'This run played endless mode first, so it cannot be saved. Press R for a timed run from power-on.' : ''
       parts.save.hidden = endlessPlayed
       parts.save.disabled = endlessPlayed
+      parts.share.hidden = endlessPlayed
       showBoard()
     }
 
@@ -315,30 +322,44 @@ import { winDialog } from './win_dialog.js'
       parts.win.hidden = true
     }
 
-    const shareRun = async (button, run) => {
-      const url = `${API}/share/${game}/highscores/${run}`
-      if (typeof navigator.share !== 'function') {
-        await navigator.clipboard.writeText(url)
-        button.textContent = 'Link copied'
+    const shareWin = async () => {
+      parts.share.disabled = true
+      parts.status.hidden = false
+      parts.status.textContent = 'The server is replaying your inputs…'
+      const body = { version: shown.version, frames: shown.frames, inputs: shown.inputs }
+      let response
+      let answer
+      try {
+        response = await fetch(`${API}/share/${game}/runs`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        })
+        answer = await response.json()
+      } catch (error) {
+        if (!(error instanceof TypeError || error instanceof SyntaxError)) throw error
+        parts.status.textContent = 'The server could not be reached. Try again in a minute.'
+        parts.share.disabled = false
         return
       }
-      try {
-        await navigator.share({ title: document.title, url })
-      } catch (error) {
-        if (error.name !== 'AbortError') throw error
+      if (!response.ok) {
+        parts.status.textContent = typeof answer.detail === 'string' ? answer.detail : 'The run could not be shared'
+        parts.share.disabled = false
+        return
       }
+      parts.status.hidden = true
+      parts.share.hidden = true
+      parts.shares.replaceChildren(...shareLinks({ game, card: 'run', url: answer.url, text: answer.text }))
+      parts.shares.hidden = false
     }
 
-    const shareButton = (run) => {
-      const button = element('button', 'lab24-share', 'Share')
-      button.type = 'button'
-      button.dataset.umamiEvent = 'Share highscore'
-      button.dataset.umamiEventGame = game
-      button.addEventListener('click', async () => {
-        await shareRun(button, run)
-        setTimeout(() => (parts.toast.hidden = true), 8000)
-      })
-      return button
+    const highscoreLinks = (run, place) => {
+      const url = `${API}/share/${game}/highscores/${run}`
+      const links = shareLinks({ game, card: 'highscore', url, text: `I'm #${place} on the ${root.dataset.title} board` })
+      for (const link of links) {
+        if (typeof link !== 'string') link.addEventListener('click', () => setTimeout(() => (parts.toast.hidden = true), TOAST_MS))
+      }
+      return links
     }
 
     const loadBoard = () =>
@@ -366,7 +387,7 @@ import { winDialog } from './win_dialog.js'
       if ((outcome === 'saved' || outcome === 'kept') && result.has('run')) {
         const stats = element('a', 'lab24-retry', 'My runs')
         stats.href = STATS_URL
-        parts.toast.append(' · ', shareButton(result.get('run')), ' · ', stats)
+        parts.toast.append(' · ', ...highscoreLinks(result.get('run'), result.get('place')), ' · ', stats)
         return
       }
       const signIn = remembered(signInKey(game))
@@ -376,7 +397,7 @@ import { winDialog } from './win_dialog.js'
         parts.toast.append(' · ', again)
         return
       }
-      setTimeout(() => (parts.toast.hidden = true), 8000)
+      setTimeout(() => (parts.toast.hidden = true), TOAST_MS)
     }
 
     const progressed = (event) => {
@@ -412,6 +433,7 @@ import { winDialog } from './win_dialog.js'
     }
 
     parts.save.addEventListener('click', save)
+    parts.share.addEventListener('click', shareWin)
     parts.again.addEventListener('click', tryAgain)
     parts.discard.addEventListener('click', discard)
     window.addEventListener(PROGRESS_EVENT, progressed)

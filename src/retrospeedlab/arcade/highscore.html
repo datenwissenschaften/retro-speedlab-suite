@@ -46,7 +46,7 @@ html div#pyxel-screen{top:65px;height:calc(100% - 65px)}
 .lab24-win[data-variant="compact"] .lab24-actions{margin:0 0 12px}
 .lab24-win[data-variant="compact"] ul{margin:0}
 </style>
-<section class="lab24-race" data-game="$slug" data-music-round="$round" aria-live="polite">
+<section class="lab24-race" data-game="$slug" data-title="$title" data-music-round="$round" aria-live="polite">
 <details data-lab24="details">
 <summary>
 <p class="lab24-heading">Highscore</p>
@@ -58,7 +58,7 @@ html div#pyxel-screen{top:65px;height:calc(100% - 65px)}
 <label class="lab24-ghost"><input type="checkbox" data-lab24="ghost" data-umami-event="Ghost switch" data-umami-event-game="$slug"> Ghost of the fastest verified run<span data-lab24="ghost-name"></span> and where others died</label>
 <p class="lab24-plays" data-lab24="plays"></p>
 <ol data-lab24="entries"></ol>
-<p class="lab24-note">Every time counts game frames from power-on, the same clock as the AI's verified record. A time joins the board only after the server replays its inputs. $restart restarts the clock. Starts, cleared levels, wins, the level and frame count where a campaign run ends without a win, which win-dialog wording was shown, and which music take a play started with and whether it stayed on for two minutes are counted with cookieless Umami, without personal data; signed-in players who opt in under My runs are counted under a keyed hash of their Discord id, never the id itself. Every death and win sends the game, version, level, position and frame to show other players where runs end, with your player id only while you are signed in; it is kept 30 days, and your name shows on those markers only if you show it on the boards. A rating sends the game, its version, a random id of this browser tab and your stars, with your player id only while you are signed in; it is asked for once per visit.</p>
+<p class="lab24-note">Every time counts game frames from power-on, the same clock as the AI's verified record. A time joins the board only after the server replays its inputs. $restart restarts the clock. Starts, cleared levels, wins, the level and frame count where a campaign run ends without a win, which win-dialog wording was shown, which network a share went to, and which music take a play started with and whether it stayed on for two minutes are counted with cookieless Umami, without personal data; signed-in players who opt in under My runs are counted under a keyed hash of their Discord id, never the id itself. Every death and win sends the game, version, level, position and frame to show other players where runs end, with your player id only while you are signed in; it is kept 30 days, and your name shows on those markers only if you show it on the boards. A rating sends the game, its version, a random id of this browser tab and your stars, with your player id only while you are signed in; it is asked for once per visit.</p>
 </details>
 </section>
 <div class="lab24-win" role="dialog" aria-labelledby="lab24-win-title" data-lab24="win" hidden>
@@ -69,9 +69,11 @@ html div#pyxel-screen{top:65px;height:calc(100% - 65px)}
 <p class="lab24-status" data-lab24="status" hidden></p>
 <div class="lab24-actions" data-lab24="actions">
 <button type="button" class="lab24-save" data-lab24="save" data-umami-event="Save highscore" data-umami-event-game="$slug" data-compact="Save with Discord">Save to the highscore with Discord</button>
+<button type="button" class="lab24-again" data-lab24="share">Share my time</button>
 <button type="button" class="lab24-again" data-lab24="again" data-umami-event="Try again" data-umami-event-game="$slug">Try again</button>
 <button type="button" class="lab24-again" data-lab24="discard" data-umami-event="Discard run" data-umami-event-game="$slug" hidden>Discard this run</button>
 </div>
+<p class="lab24-status" data-lab24="shares" hidden></p>
 </div>
 <p class="lab24-toast" data-lab24="toast" hidden></p>
 <script type="module" src="../highscore.js"></script>

@@ -116,6 +116,7 @@ from .seasons.herald import watch_seasons
 from .seasons.router import router as seasons_router
 from .security_headers import secure_headers
 from .share.router import router as share_router
+from .share.runs import router as shared_runs_router
 from .sso.gate import Gate
 from .sso.router import sso_app
 from .stall.watchdog import StallWatch, watch_stalls
@@ -314,6 +315,7 @@ app.include_router(hosts_router)
 app.include_router(engagement_router)
 app.include_router(rotation_router)
 app.include_router(share_router)
+app.include_router(shared_runs_router)
 app.include_router(thanks_router)
 app.include_router(articles_router(None if SSO is None else Gate(SSO), ARTICLE_KEYS, None if SSO is None else SSO.url))
 if KOFI_VERIFICATION_TOKEN is None:

@@ -94,6 +94,21 @@ def release_player_lookup(session: Session, player: Player | None) -> str | None
     return discord_id
 
 
+async def verified_submission(game: CollectionGame, run: PlayedRun, request: Request) -> VerifiedRun:
+    if run.version != game.version:
+        detail = f"The board is for version {game.version}; reload the page to play it"
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
+    inputs = decoded_inputs(run)
+    if not submissions.hit(SUBMISSIONS, "highscore", client_address(request)):
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many runs; try again later")
+    if not submissions.hit(ALL_SUBMISSIONS, "highscore", "all"):
+        detail = "Too many runs from everyone this hour; try again later"
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=detail)
+    verified = await replayed_run(game.slug, run, inputs)
+    logger.info(f"A human won {game.slug} {verified.version} in {verified.frames} frames and the replay agrees")
+    return verified
+
+
 def save_signed_in_run(session: Session, discord_id: str, run: VerifiedRun, game: CollectionGame) -> SavedRun | None:
     player = player_of(session, discord_id)
     return None if player is None else saved_run(session, run, player, game)
@@ -111,18 +126,8 @@ def sign_in_router(login: DiscordLogin, sessions: PlayerSessions, claims: Claims
         player: OptionalPlayer,
         session: SessionDependency,
     ) -> Claim:
-        if run.version != game.version:
-            detail = f"The board is for version {game.version}; reload the page to play it"
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
-        inputs = decoded_inputs(run)
-        if not submissions.hit(SUBMISSIONS, "highscore", client_address(request)):
-            raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many runs; try again later")
-        if not submissions.hit(ALL_SUBMISSIONS, "highscore", "all"):
-            detail = "Too many runs from everyone this hour; try again later"
-            raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=detail)
         discord_id = await asyncio.to_thread(release_player_lookup, session, player)
-        verified = await replayed_run(game.slug, run, inputs)
-        logger.info(f"A human won {game.slug} {verified.version} in {verified.frames} frames and the replay agrees")
+        verified = await verified_submission(game, run, request)
         seconds = verified.frames / FRAME_RATE
         if discord_id is not None:
             saved = await asyncio.to_thread(save_signed_in_run, session, discord_id, verified, game)
