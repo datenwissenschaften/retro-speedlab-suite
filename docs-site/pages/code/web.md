@@ -39,6 +39,8 @@ npm run lint && npm run format:check && npm test && npm run build && npm run kni
 
 The stream view is a director that switches scenes (run, search, compare, lab, intermission) and panels (splits, objectives, the RAM, the search cam and mosaic, the highscore, the weekly challenge, viewer rewards, the lab team, what is next). It sends a heartbeat, reloads itself when a new version is deployed and reports which engagement variant it showed.
 
+In OBS the stream view also keeps the stream on air. Its browser source needs the page permission **Full access to OBS**: the view then starts the stream again whenever OBS stops it and restarts it every day at 00:00 UTC, off air for two minutes so Twitch opens a new broadcast instead of bridging the gap. It tells the backend each step, so the backend log shows the `OBS:` lines, or one warning when the permission is missing.
+
 `npm run mock:stream` serves it against a mock API. Pick a scenario with `?scenario=mid`, `search`, `lab`, `stuck`, `won`, `null`, `down`, `restart`, `bestruns` or `perks`, and pass `#api_key=x`.
 
 ## Deploy
