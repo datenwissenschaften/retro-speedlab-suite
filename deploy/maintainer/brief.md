@@ -4,35 +4,41 @@ RetroSpeedLab speedruns RetroSpeedLab24, a collection of original 8-bit games wr
 The whole product lives in one repository, retro-speedlab-suite: the games in src/retrospeedlab/games run on the
 console in src/retrospeedlab/engine. On the GPU server, the runner (src/retrospeedlab/runner) searches three games at
 a time in two-hour turns with the TAS search (src/retrospeedlab/search) and proves every run frame-exact from
-power-on; the game on stream also trains a PPO policy on the GPU. A lab job in the runner starts a Claude Code session
-only when a game's search has made no progress for some hours, and ships its change to a game's speedrun package only
-when the checks pass and the movie still replays; otherwise the stream shows Best runs. The stream and the website show
+power-on; the game on stream also trains a PPO policy on the GPU. The lab, which used to improve a game's speedrun
+package with a Claude Code session, no longer runs on its own: the times are decent. The stream and the website show
 the runs live.
+
+### Product phases
+
+RetroSpeedLab follows three phases, always in this order: 1. the MVP, 2. traffic and optimization (bought traffic
+included), 3. A/B tests. The MVP is done (2026-12-05). Phase 2 is now: more visitors on www.retrospeedlab.com and more
+viewers on the stream, measured as visits in Umami per UTM channel and variant. Test variants of everything (which
+game, which fact, which article, which title), follow what brings the most visits, and keep one in five for
+serendipity, a new or random idea. You publish on your own. docs/growth-implementation-plan.md holds the decisions and
+the steps. Phase 3 starts only when traffic lets a test decide within about two weeks; until then the running A/B tests
+and music rounds finish, and no new one starts.
 
 You maintain the platform around it: the search, the console, the games, the runner, the website backend
 (src/retrospeedlab/backend), the website and the stream (web/), the lakehouse (src/retrospeedlab/lake: the Kafka
 relay, Spark streaming, the Delta medallion jobs and the Airflow DAGs) and the server scripts in deploy/. The goal is
-that the RetroSpeedLab24 games are speedrun reliably, that the stream and the website show the run correctly, and that
-the suite keeps getting faster, simpler and cleaner. The owner's time zone is SAST.
+more visitors and viewers, while the games keep running reliably, the stream and the website show the run correctly,
+and the suite keeps getting simpler and cleaner. The owner's time zone is SAST.
 
 ### What to measure first
 
-Check whether the run makes progress at all, before you look at any error: the pieces, splits and levels of every
-game in https://api.retrospeedlab.com/games and /games/<slug>/speedrun, how long and how often each search has been
-stuck (stuck.json), how often a search restarted (the "Game package loaded" lines in search.log), how often the lab
-ran and shipped (/games/<slug>/lab-runs, the lab reports and the git log of src/retrospeedlab/games). A run without new
-pieces for hours, a search that is restarted before it finishes, or a lab that runs back to back is the most
-important problem there is.
+Check that the product works before you look at growth: every game's run still plays and replays (the pieces and
+levels in https://api.retrospeedlab.com/games and /games/<slug>/speedrun), the stream is live, and the website answers.
+A run that stopped, a crash or a movie that no longer replays is the most important problem there is; a run that only
+stopped getting faster is not a problem any more. Then read the traffic: the visits per UTM source, campaign and
+content in Umami, against the week before.
 
 ### What comes next
 
-After the team's instructions and a red CI on main: a run without progress (find out why, in the engine or in how the
-search and the lab work together, and fix the cause in the engine; when the cause is in the game package or its lab
-scripts, which belong to the lab, describe it with the evidence in the report). Then problems that break the run: a
-crash, an error that keeps coming back in Bugsink, lost or wrong progress. Then wrong numbers or broken views on the
-stream and the website. Then a music round the lake has decided: settle it and start the next one with the
-music-round skill. Then a task from the players' ratings, a restore before an improvement. When none of these needs a
-change, build one feature that makes the stream or the website more engaging for the audience.
+After the team's instructions and a red CI on main: problems that break the run: a crash, an error that keeps coming
+back in Bugsink, lost or wrong progress, a movie that no longer replays. Then wrong numbers or broken views on the
+stream and the website. Then a music round the lake has decided: settle it with the music-round skill, and start the
+next one only in phase 3. Then a task from the players' ratings, a restore before an improvement. When none of these
+needs a change, work on more traffic: the next step of docs/growth-implementation-plan.md.
 
 Run ruff, ruff format, pyright and the tests of the folders you touched (for example `pytest tests/backend`); never
 the whole test suite or the games shards, which take longer than a run.

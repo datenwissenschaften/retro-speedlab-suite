@@ -35,7 +35,7 @@ With `bandit.enabled`, each game's turn asks the lake for its worker shares: a T
 
 ## The lab
 
-Every third day at 01:35 UTC the lab job picks the most stagnant game: games without a record first, then the one that has gone longest without progress while on turn, at least `stagnant_hours`. It then:
+The lab no longer runs on a schedule: the times are decent, and RetroSpeedLab is past its MVP. The owner can still start it by hand with `python -m retrospeedlab.runner lab <config>` or `lab-game <config> <slug>`. The lab job picks the most stagnant game: games without a record first, then the one that has gone longest without progress while on turn, at least `stagnant_hours`. It then:
 
 1. clones the public repository as the unprivileged `agent` user and runs a Claude Code session, also as `agent`, on the game's package for `minutes`, with a team of scout, researcher, engineer and verifier subagents and a wrap-up at the end;
 2. keeps only commits that touch `src/retrospeedlab/games/` and `tests/games/`;

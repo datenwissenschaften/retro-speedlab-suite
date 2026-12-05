@@ -17,7 +17,7 @@ A rented OBS host broadcasts the stream view to Twitch.
 
 | Folder        | App                                                                                                                                     | Server |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `runner/`     | The rotation image with FFmpeg and the Claude Code CLI; `power-on` runs before every deploy, the lab runs from its cron                 | GPU    |
+| `runner/`     | The rotation image with FFmpeg and the Claude Code CLI; `power-on` runs before every deploy; the lab runs only by hand                 | GPU    |
 | `backend/`    | `uvicorn retrospeedlab.backend.main:app` with a health check on `/health`                                                               | Web    |
 | `www/`        | The website, built with Node and served by nginx                                                                                        | Web    |
 | `stream/`     | The stream view, served by nginx with an uncached `index.html`                                                                          | Web    |

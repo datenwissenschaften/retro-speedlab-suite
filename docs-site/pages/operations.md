@@ -41,7 +41,6 @@ All times are UTC.
 | Daily 02:30 and 03:30 | The nightly lakehouse rebuild and the replay mining                     |
 | Daily 16:00–20:00     | The daily recap in Discord and stream chat, at the hour it learned      |
 | Daily 20:30           | The encrypted backup                                                    |
-| Every third day 01:35 | The lab session on the most stagnant game                               |
 | Monday 00:00          | A new weekly challenge                                                  |
 | Monday 06:00          | The weekly technical article draft                                      |
 | Sunday 17:00          | The weekly promotion recap                                              |
