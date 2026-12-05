@@ -1,3 +1,7 @@
+---
+description: "The RetroSpeedLab backend: a FastAPI service that stores verified runs, replays human highscores and runs the Discord, Twitch and Bluesky bots."
+---
+
 # Backend
 
 `src/retrospeedlab/backend/` is the FastAPI service at [api.retrospeedlab.com](https://api.retrospeedlab.com). It stores what the search relays, serves the website and the stream, replays every human highscore, and runs the bots that talk to Discord, Twitch and Bluesky.

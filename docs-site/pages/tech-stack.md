@@ -1,4 +1,5 @@
 ---
+description: "The self-hosted open-source tech stack behind RetroSpeedLab, tool by role, from Python, FastAPI and Vue to Kafka, Spark and Dokku, with live numbers."
 render_macros: true
 ---
 

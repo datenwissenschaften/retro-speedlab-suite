@@ -173,9 +173,15 @@ class LabRunSummary(msgspec.Struct, frozen=True):
     tool_errors: int
 
 
+class GameRun(msgspec.Struct, frozen=True):
+    won: bool
+    seconds: float
+
+
 class Game(msgspec.Struct, frozen=True):
     slug: str
     title: str
+    run: GameRun | None
 
 
 class BackendNumbers(msgspec.Struct, frozen=True):

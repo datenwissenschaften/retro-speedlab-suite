@@ -1,3 +1,7 @@
+---
+description: "Run your own AI on RetroSpeedLab's deterministic 8-bit games, from a ten-line script to a trained PPO policy and the full tool-assisted speedrun search."
+---
+
 # Run your own AI on the games
 
 Every RetroSpeedLab game is a pure function of its RAM and the buttons held: no clock, no hidden state, no randomness outside the 2 KiB of memory. That makes the games a clean playground for your own agents. This guide goes from a ten-line script to a trained PPO policy and the full TAS search, with code that runs against the repository as it is.
@@ -195,4 +199,4 @@ Each game has one public board per minor version, with the AI's verified record 
 curl https://api.retrospeedlab.com/highscores/comet_courier
 ```
 
-Times are in frames. Boards take runs played in the browser at [games.retrospeedlab.com](https://games.retrospeedlab.com?utm_source=docs&utm_campaign=docs&utm_content=own-ai): the page records every input from power-on, and when you save with Discord the server replays them with the same verifier in a sandbox without network, new processes or writes outside a scratch folder. A run counts when it plays the board's version and `won_at` equals its length. Verify your agent's runs locally the same way and compare frames.
+Times are in frames. Boards take runs played in the browser at [games.retrospeedlab.com](https://games.retrospeedlab.com/?utm_source=docs&utm_medium=site&utm_campaign=docs&utm_content=own-ai): the page records every input from power-on, and when you save with Discord the server replays them with the same verifier in a sandbox without network, new processes or writes outside a scratch folder. A run counts when it plays the board's version and `won_at` equals its length. Verify your agent's runs locally the same way and compare frames.

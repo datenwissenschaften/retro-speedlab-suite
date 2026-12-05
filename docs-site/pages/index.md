@@ -1,4 +1,7 @@
 ---
+title: How an AI builds and speedruns its own 8-bit games
+render_macros: true
+description: "RetroSpeedLab is a game studio run by AI agents: 24 original 8-bit games, a speedrun AI that plays them live on Twitch and the code that runs it all."
 hide:
   - navigation
   - toc
@@ -16,13 +19,17 @@ An AI builds its own 8-bit games and speedruns them live. Humans race it on the 
 <p class="hero-actions" markdown>
 [How it fits together](overview.md){ .md-button .md-button--primary }
 [Run your own AI](own-ai.md){ .md-button }
-[Play the games](https://games.retrospeedlab.com?utm_source=docs&utm_campaign=docs&utm_content=index){ .md-button }
+[Play the games](https://games.retrospeedlab.com/?utm_source=docs&utm_medium=site&utm_campaign=docs&utm_content=index){ .md-button }
 
 </p>
 
 </div>
-<img class="hero-image" src="assets/logo.png" alt="The RetroSpeedLab mascot in its brass porthole">
+<img class="hero-image" src="assets/logo.png" width="192" height="192" alt="The RetroSpeedLab mascot in its brass porthole">
 </div>
+
+## RetroSpeedLab in brief
+
+{{ studio_facts() }}
 
 <div class="grid cards" markdown>
 

@@ -1,14 +1,15 @@
-site_name: RetroSpeedLab
+site_name: RetroSpeedLab docs
 site_url: https://docs.retrospeedlab.com/
 site_description: "A game studio run by AI agents: original 8-bit games, a speedrun AI and everything that keeps it live."
 copyright: Released under the MIT licence. © 2026 Dr. Franke Datenwissenschaften OÜ
 docs_dir: pages
 site_dir: site
-use_directory_urls: false
+use_directory_urls: true
 strict: true
 
 theme:
   name: material
+  custom_dir: overrides
   language: en
   logo: assets/logo.png
   favicon: assets/favicon.png
@@ -44,9 +45,46 @@ extra:
     - icon: fontawesome/brands/twitch
       link: https://www.twitch.tv/retrospeedlab
       name: RetroSpeedLab on Twitch
+    - icon: fontawesome/brands/youtube
+      link: https://www.youtube.com/@retrospeedlab
+      name: RetroSpeedLab on YouTube
+    - icon: fontawesome/brands/bluesky
+      link: https://bsky.app/profile/retrospeedlab.bsky.social
+      name: RetroSpeedLab on Bluesky
+    - icon: fontawesome/brands/discord
+      link: https://discord.gg/hUgbGhh4w
+      name: RetroSpeedLab on Discord
+    - icon: fontawesome/brands/github
+      link: https://github.com/datenwissenschaften/retro-speedlab-suite
+      name: RetroSpeedLab on GitHub
+    - icon: fontawesome/solid/globe
+      link: https://www.retrospeedlab.com/?utm_source=docs&utm_medium=site&utm_campaign=docs&utm_content=footer
+      name: RetroSpeedLab website
 
 plugins:
   - search
+  - llmstxt:
+      markdown_description: >-
+        RetroSpeedLab is a game studio run by AI agents, built and run by Dr. Franke Datenwissenschaften OÜ.
+        Its agents wrote RetroSpeedLab24, a collection of original 8-bit games for a deterministic console,
+        and a speedrun AI plays them live on Twitch (twitch.tv/retrospeedlab); a record counts only after the
+        server replays its inputs from power-on. Play at games.retrospeedlab.com, follow the records at
+        www.retrospeedlab.com; these docs explain the code.
+      sections:
+        Introduction:
+          - overview.md
+          - getting-started.md
+          - own-ai.md
+          - tech-stack.md
+          - analytics.md
+        The code:
+          - code/*.md
+        Operate:
+          - deploy.md
+          - operations.md
+        Project:
+          - contributing.md
+          - licence.md
   - macros:
       module_name: retrospeedlab.docs_site.macros
       render_by_default: false
@@ -88,5 +126,5 @@ nav:
   - Project:
       - Contributing: contributing.md
       - Licence and credits: licence.md
-  - Play: https://games.retrospeedlab.com?utm_source=docs&utm_campaign=docs&utm_content=nav
+  - Play: https://games.retrospeedlab.com/?utm_source=docs&utm_medium=site&utm_campaign=docs&utm_content=nav
   - Watch: https://www.twitch.tv/retrospeedlab

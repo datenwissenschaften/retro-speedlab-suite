@@ -1,4 +1,5 @@
 ---
+description: "RetroSpeedLab's lakehouse analytics: how events flow through Kafka, Spark and Airflow into Delta tables, and the live experiments that steer the AI."
 render_macros: true
 hide:
   - navigation

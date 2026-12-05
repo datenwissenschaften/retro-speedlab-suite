@@ -1,3 +1,7 @@
+---
+description: "How RetroSpeedLab's speedrun AI finds the fastest button sequence from power-on to the credits, level by level, and proves the run by replay."
+---
+
 # Search
 
 `src/retrospeedlab/search/` finds the fastest button sequence from power-on to the end of a game, proves that it replays and relays the run to the stream. Nothing in it is specific to one game: each game's `games/speedrun/<slug>.py` supplies the RAM map, the states, the rewards and the actions.

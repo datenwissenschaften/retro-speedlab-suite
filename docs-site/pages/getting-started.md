@@ -1,3 +1,7 @@
+---
+description: "Set up the RetroSpeedLab repository with uv and Node 22: install, run the checks, play a game locally and start the website and stream view."
+---
+
 # Getting started
 
 Everything lives in one repository: one `pyproject.toml` and one `uv.lock` for the Python package `retrospeedlab`, and one npm package in `web/` for the website, the stream view and these docs.
