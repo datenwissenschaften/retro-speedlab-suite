@@ -1,8 +1,11 @@
 import asyncio
+from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
+import httpx
 import pytest
+import respx
 from pytest_bdd import given, scenarios, then, when
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
@@ -16,8 +19,15 @@ from retrospeedlab.backend.promotion.networks.posted import Posted
 from retrospeedlab.backend.promotion.publisher import Publisher
 from retrospeedlab.backend.promotion.settings import BLUESKY, YOUTUBE
 from retrospeedlab.backend.promotion.upload import short_video
+from retrospeedlab.backend.recap import poster
+from retrospeedlab.backend.recap.learner import BULLETS, PLAIN, Variant
+from retrospeedlab.backend.recap.model import RecapPost
+from retrospeedlab.backend.recap.poster import post_recap
+from retrospeedlab.backend.recap.sections import PROGRESS_PAGE as RECAP_PAGE
 from retrospeedlab.utm import utm_link
+from tests.backend.test_discord import SETTINGS as DISCORD
 from tests.backend.test_promotion import SETTINGS
+from tests.backend.test_recap_poster import AT, CHANNEL, HISTORY, LEVEL, MESSAGE, embed, live_store
 
 scenarios("features/utm_links.feature")
 
@@ -117,3 +127,51 @@ def untagged() -> ValueError:
 @then("the link is refused for missing utm_campaign")
 def refused(refusal: ValueError) -> None:
     assert "utm_campaign" in str(refusal)
+
+
+@given("a day on which Pixel Pilgrim beat level 2 and its run got faster", target_fixture="store")
+def recap_day(tmp_path: Path) -> object:
+    with Session(engine) as session:
+        session.execute(delete(RecapPost))
+        session.commit()
+    return live_store(tmp_path, [LEVEL], HISTORY)
+
+
+@when("the daily recap goes out as plain bullets", target_fixture="recap")
+def recap_links(monkeypatch: pytest.MonkeyPatch, store: Any) -> dict[str, str]:
+    said: list[str] = []
+
+    async def say(line: str) -> None:
+        said.append(line)
+
+    monkeypatch.setattr(poster, "say", say)
+    monkeypatch.setattr(poster, "summaries", lambda _: [])
+    monkeypatch.setattr(poster, "chosen_variant", lambda _, kinds, __: Variant(tuple(kinds), BULLETS, PLAIN))
+    with respx.mock:
+        posted = respx.post(CHANNEL).mock(return_value=httpx.Response(200, json={"id": MESSAGE}))
+        asyncio.run(post_recap(store, DISCORD, None, AT))
+    [line] = said
+    return {"discord": embed(posted)["url"], "twitch": line.rsplit("More: ", 1)[1]}
+
+
+RECAP_VARIANT = "bullets-plain-level-run"
+
+
+@then("the recap's Discord link carries discord as source, recap as campaign and the variant as content")
+def discord_recap_tagged(recap: dict[str, str]) -> None:
+    assert recap["discord"].startswith(f"{RECAP_PAGE}?")
+    assert utm_tags(recap["discord"]) == {
+        "utm_source": ["discord"],
+        "utm_campaign": ["recap"],
+        "utm_content": [RECAP_VARIANT],
+    }
+
+
+@then("the recap's chat line links with twitch as source, recap as campaign and the variant as content")
+def twitch_recap_tagged(recap: dict[str, str]) -> None:
+    assert recap["twitch"].startswith(f"{RECAP_PAGE}?")
+    assert utm_tags(recap["twitch"]) == {
+        "utm_source": ["twitch"],
+        "utm_campaign": ["recap"],
+        "utm_content": [RECAP_VARIANT],
+    }

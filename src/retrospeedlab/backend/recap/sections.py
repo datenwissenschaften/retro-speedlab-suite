@@ -153,5 +153,5 @@ def nothing_new(sections: list[Section], last_facts: str | None) -> bool:
     return not sections or facts_of(sections) == last_facts
 
 
-def chat_line(sections: list[Section]) -> str:
-    return f"📅 Today: {' · '.join(section.line for section in sections)}. More: {sections[0].link}"
+def chat_line(sections: list[Section], link: str) -> str:
+    return f"📅 Today: {' · '.join(section.line for section in sections)}. More: {link}"

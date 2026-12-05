@@ -5,6 +5,8 @@ import httpx
 from loguru import logger
 from sqlalchemy.orm import Session
 
+from retrospeedlab.utm import utm_link
+
 from ..database import as_utc, engine, utc_now
 from ..discord.post import Announcement, message, post_message
 from ..discord.settings import DiscordSettings
@@ -24,6 +26,7 @@ REPORT_WAIT_SECONDS = 60
 SPEEDRUN = "speedrun"
 MILESTONES = "milestones"
 EXPECTED = (httpx.HTTPError, KeyError, ValueError, LookupError)
+TWITCH, DISCORD, RECAP = "twitch", "discord", "recap"
 
 
 def next_recap(now: datetime, last: datetime | None, hour: int) -> datetime:
@@ -54,6 +57,10 @@ def shown(sections: list[Section], variant: Variant) -> list[Section]:
     return [by_kind[kind] for kind in variant.sections]
 
 
+def published_link(lead: list[Section], variant: Variant, source: str) -> str:
+    return utm_link(lead[0].link, source, RECAP, "-".join((variant.form, variant.emoji, *variant.sections)))
+
+
 def planned(sections: list[Section]) -> Variant | None:
     with Session(engine) as session:
         last = last_post(session)
@@ -67,7 +74,8 @@ async def sent(
 ) -> tuple[str, str]:
     check = recap_check(facts_of(lead), variant)
     text = await written(openrouter, SYSTEM, prompt(lead, variant), check, template(lead, variant))
-    recap = Announcement(discord.announcements_channel, None, title(variant), text, lead[0].link)
+    link = published_link(lead, variant, DISCORD)
+    recap = Announcement(discord.announcements_channel, None, title(variant), text, link)
     return await post_message(discord.token, discord.announcements_channel, message(recap), None), text
 
 
@@ -80,7 +88,8 @@ async def post_recap(
         logger.info("Daily recap skipped: nothing new since the last one")
         return
     lead = shown(sections, variant)
-    await say(chat_line(lead))
+    line = chat_line(lead, published_link(lead, variant, TWITCH))
+    await say(line)
     if discord is None:
         return
     message_id, text = await sent(discord, openrouter, lead, variant)
@@ -99,7 +108,7 @@ async def post_recap(
             )
         )
         session.commit()
-    logger.info(f"Daily recap: {chat_line(lead)}")
+    logger.info(f"Daily recap: {line}")
 
 
 async def recap_daily(store: LiveStore, discord: DiscordSettings | None, openrouter: dict[str, str] | None) -> None:

@@ -17,3 +17,9 @@ Feature: Every published link tells Umami which channel, topic and post brought 
   Scenario: A link without one of the three tags is never built
     When a link is tagged without a campaign
     Then the link is refused for missing utm_campaign
+
+  Scenario: The daily recap links with its channel, recap as campaign and its variant
+    Given a day on which Pixel Pilgrim beat level 2 and its run got faster
+    When the daily recap goes out as plain bullets
+    Then the recap's Discord link carries discord as source, recap as campaign and the variant as content
+    And the recap's chat line links with twitch as source, recap as campaign and the variant as content

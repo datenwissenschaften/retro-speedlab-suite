@@ -85,12 +85,13 @@ def test_the_model_writes_the_recap_from_the_facts_and_the_post_is_kept_for_lear
     assert embed(posted) == {
         "title": "Today at RetroSpeedLab",
         "description": "\n".join(f"• {line}" for line in written.splitlines()),
-        "url": "https://www.retrospeedlab.com/progress",
+        "url": "https://www.retrospeedlab.com/progress?utm_source=discord&utm_campaign=recap&utm_content=bullets-plain-level-run",
         "color": 0xE6B85C,
     }
     assert nothing_stored == [
         "📅 Today: Pixel Pilgrim: Level 2 beaten in 1:30.0 · Pixel Pilgrim: the proven run got 3.20 s faster "
         "than yesterday. More: https://www.retrospeedlab.com/progress"
+        "?utm_source=twitch&utm_campaign=recap&utm_content=bullets-plain-level-run"
     ]
     [kept] = stored()
     assert (kept.message, kept.hour, kept.sections, kept.form, kept.emoji) == (
