@@ -8,7 +8,7 @@ The daily Discord recap leads with the most interesting thing of the day, never 
 2. A model may write the text from the day's facts; hard checks guard it and the fixed template is the fallback.
 3. A day with nothing new is skipped.
 
-## Design
+## Design for later
 
 ### Sections
 
@@ -47,7 +47,9 @@ Each section is one fact with its numbers and a link, built only when the day ha
 - Hours: 16, 18 or 20 UTC (18:00, 20:00, 22:00 SAST); at least 12 h after the last recap.
 - The learner is pure functions over the stored posts and has no other users, so it can move onto the generic self-approving A/B mechanism once that lands on main.
 
-## Steps
+## Phase 3 steps
+
+Parked until phase 3, the A/B tests (see the growth plan): move these steps back under `## Steps` then.
 
 1. **The learner on the generic A/B mechanism:** the shared experiment chain (`retrospeedlab.experiments.EXPERIMENTS`, the lake's experiment plan, the backend's shipped winners) is on main. Next action: move `recap/learner.py`'s section scores onto it, so a winning recap variant ships and rolls back like every other experiment.
 2. (owner) Give the bot's role **Read Message History** in the announcements channel (Server Settings, Channels). No developer-portal change: REST reads need no gateway intent.

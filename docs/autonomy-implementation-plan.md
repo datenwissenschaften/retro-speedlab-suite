@@ -29,7 +29,7 @@ Builds on `docs/music-ab-implementation-plan.md` (music takes, mute as vote) and
 | Experiment winners                                                                               | `backend/engagement/variants.py`                              | Already automatic; made permanent with a guardrail and rollback (step 4, done)                                                    |
 | Bluesky posts, Twitch titles, stream scenes, search bandit, lab runs                             | various                                                       | Already automatic                                                                                                                 |
 
-## Design
+## Design for later
 
 ### The gate
 
@@ -81,7 +81,9 @@ Ranked by expected effect on players and viewers per unit of effort. Minimum sam
 
 Not as A/B tests: overlay layout changes that move the game picture (they break the stream's clip and highlight crops), and anything that changes a cartridge's RAM (old runs must replay).
 
-## Steps
+## Phase 3 steps
+
+Parked until phase 3, the A/B tests (see the growth plan): move these steps back under `## Steps` then.
 
 Built in wave 1: the Pause card, the critic, Shorts and articles without the owner (and without LinkedIn when its sign-in lapses), guardrails, permanent winners with rollback and their console card, and tests 1 to 3 of the ranking. Open:
 
