@@ -3,10 +3,13 @@ from typing import Any
 
 import httpx
 
+from retrospeedlab.utm import utm_links
+
 from .model import Article
-from .settings import BLOG_PATH, BOT_NOTE, COVER, SITE_URL, file_path, post_url
+from .settings import ARTICLE, BLOG_PATH, BOT_NOTE, COVER, SITE_URL, file_path, post_url
 
 API = "https://dev.to/api"
+DEVTO = "devto"
 ACCEPT = "application/vnd.forem.api-v1+json"
 TIMEOUT_SECONDS = 60.0
 PAGE_SIZE = 1000
@@ -26,6 +29,7 @@ def client(key: str) -> httpx.AsyncClient:
 
 def article_body(article: Article) -> dict[str, Any]:
     markdown = article.markdown.strip().replace(f"]({BLOG_PATH}/", f"]({SITE_URL}{BLOG_PATH}/")
+    markdown = utm_links(markdown, DEVTO, ARTICLE, article.slug)
     return {
         "article": {
             "title": article.title,

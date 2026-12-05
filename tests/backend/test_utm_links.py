@@ -1,12 +1,21 @@
 import asyncio
+from datetime import date
+from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
+import httpx
 import pytest
+import respx
 from pytest_bdd import given, scenarios, then, when
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
+from retrospeedlab.addresses import GAMES_URL
+from retrospeedlab.backend.articles.blog import blog_markdown
+from retrospeedlab.backend.articles.devto import article_body
+from retrospeedlab.backend.articles.linkedin import post_body
+from retrospeedlab.backend.articles.model import Article
 from retrospeedlab.backend.database import engine
 from retrospeedlab.backend.promotion.dimensions import CTA, HOOK, LENGTH, LINK, MEDIA, TAGS
 from retrospeedlab.backend.promotion.drafts import APPROVED, PromotionDraft
@@ -16,13 +25,22 @@ from retrospeedlab.backend.promotion.networks.posted import Posted
 from retrospeedlab.backend.promotion.publisher import Publisher
 from retrospeedlab.backend.promotion.settings import BLUESKY, YOUTUBE
 from retrospeedlab.backend.promotion.upload import short_video
+from retrospeedlab.backend.recap import poster
+from retrospeedlab.backend.recap.learner import BULLETS, PLAIN, Variant
+from retrospeedlab.backend.recap.model import RecapPost
+from retrospeedlab.backend.recap.poster import post_recap
+from retrospeedlab.backend.recap.sections import PROGRESS_PAGE as RECAP_PAGE
 from retrospeedlab.utm import utm_link
+from tests.backend.test_articles import DRAFT, SLUG
+from tests.backend.test_discord import SETTINGS as DISCORD
 from tests.backend.test_promotion import SETTINGS
+from tests.backend.test_recap_poster import AT, CHANNEL, HISTORY, LEVEL, MESSAGE, embed, live_store
 
 scenarios("features/utm_links.feature")
 
 PROGRESS_PAGE = "https://www.retrospeedlab.com/progress?game=comet_courier"
 EVENT = "won:comet_courier"
+REPOSITORY = "https://github.com/datenwissenschaften/retro-speedlab-suite"
 COPY: dict[str, dict[str, Any]] = {
     BLUESKY: {
         "text": "Pip Express is beaten.",
@@ -117,3 +135,84 @@ def untagged() -> ValueError:
 @then("the link is refused for missing utm_campaign")
 def refused(refusal: ValueError) -> None:
     assert "utm_campaign" in str(refusal)
+
+
+@given("a day on which Pixel Pilgrim beat level 2 and its run got faster", target_fixture="store")
+def recap_day(tmp_path: Path) -> object:
+    with Session(engine) as session:
+        session.execute(delete(RecapPost))
+        session.commit()
+    return live_store(tmp_path, [LEVEL], HISTORY)
+
+
+@when("the daily recap goes out as plain bullets", target_fixture="recap")
+def recap_links(monkeypatch: pytest.MonkeyPatch, store: Any) -> dict[str, str]:
+    said: list[str] = []
+
+    async def say(line: str) -> None:
+        said.append(line)
+
+    monkeypatch.setattr(poster, "say", say)
+    monkeypatch.setattr(poster, "summaries", lambda _: [])
+    monkeypatch.setattr(poster, "chosen_variant", lambda _, kinds, __: Variant(tuple(kinds), BULLETS, PLAIN))
+    with respx.mock:
+        posted = respx.post(CHANNEL).mock(return_value=httpx.Response(200, json={"id": MESSAGE}))
+        asyncio.run(post_recap(store, DISCORD, None, AT))
+    [line] = said
+    return {"discord": embed(posted)["url"], "twitch": line.rsplit("More: ", 1)[1]}
+
+
+RECAP_VARIANT = "bullets-plain-level-run"
+
+
+@then("the recap's Discord link carries discord as source, recap as campaign and the variant as content")
+def discord_recap_tagged(recap: dict[str, str]) -> None:
+    assert recap["discord"].startswith(f"{RECAP_PAGE}?")
+    assert utm_tags(recap["discord"]) == {
+        "utm_source": ["discord"],
+        "utm_campaign": ["recap"],
+        "utm_content": [RECAP_VARIANT],
+    }
+
+
+@then("the recap's chat line links with twitch as source, recap as campaign and the variant as content")
+def twitch_recap_tagged(recap: dict[str, str]) -> None:
+    assert recap["twitch"].startswith(f"{RECAP_PAGE}?")
+    assert utm_tags(recap["twitch"]) == {
+        "utm_source": ["twitch"],
+        "utm_campaign": ["recap"],
+        "utm_content": [RECAP_VARIANT],
+    }
+
+
+@given(
+    "an article whose Markdown and LinkedIn text link to the progress page and the games site",
+    target_fixture="article",
+)
+def linked_article() -> Article:
+    links = f"See [the progress]({PROGRESS_PAGE}) and play at {GAMES_URL}. Code: {REPOSITORY}."
+    return Article(**{**DRAFT, "slug": SLUG, "markdown": f"{DRAFT['markdown']}\n{links}\n", "linkedin": links})
+
+
+@when("it is written for the blog, dev.to and LinkedIn", target_fixture="outlets")
+def article_outlets(article: Article) -> dict[str, str]:
+    return {
+        "blog": blog_markdown(article, date(2026, 12, 5)),
+        "devto": article_body(article)["article"]["body_markdown"],
+        "linkedin": post_body(article, "urn:li:person:owner", "urn:li:image:cover")["commentary"].replace("\\", ""),
+    }
+
+
+@then("each outlet's links to RetroSpeedLab carry the outlet as source, article as campaign and the slug as content")
+def article_links_tagged(outlets: dict[str, str]) -> None:
+    for outlet, text in outlets.items():
+        tagged = {"utm_source": [outlet], "utm_campaign": ["article"], "utm_content": [SLUG]}
+        assert f"({utm_link(PROGRESS_PAGE, outlet, 'article', SLUG)})" in text
+        assert f" {utm_link(GAMES_URL, outlet, 'article', SLUG)}. " in text
+        assert utm_tags(utm_link(GAMES_URL, outlet, "article", SLUG)) == tagged
+
+
+@then("its other links stay as they are")
+def other_links_untagged(outlets: dict[str, str]) -> None:
+    for text in outlets.values():
+        assert f"Code: {REPOSITORY}." in text

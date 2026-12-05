@@ -130,7 +130,7 @@ def test_the_template_writes_bullets_or_one_story_line_with_or_without_emoji() -
 
 
 def test_the_chat_line_carries_the_facts_and_the_lead_link() -> None:
-    assert chat_line(SECTIONS) == (
+    assert chat_line(SECTIONS, PROGRESS) == (
         "📅 Today: Pixel Pilgrim: Level 2 beaten in 1:30.0 · 2 lab runs on Pixel Pilgrim, 1 change shipped. "
         f"More: {PROGRESS}"
     )

@@ -4,12 +4,15 @@ from datetime import date
 import httpx
 import yaml
 
+from retrospeedlab.utm import utm_links
+
 from .model import Article
-from .settings import BOT_NOTE, COVER, WEBSITE_BRANCH, WEBSITE_REPOSITORY, file_path, post_url
+from .settings import ARTICLE, BOT_NOTE, COVER, WEBSITE_BRANCH, WEBSITE_REPOSITORY, file_path, post_url
 
 GITHUB_API = "https://api.github.com"
 TIMEOUT_SECONDS = 60.0
 FILE_MODE = "100644"
+BLOG = "blog"
 APPROVED_BY = "Passed by the critic of RetroSpeedLab's autonomous publishing."
 
 
@@ -23,7 +26,7 @@ def blog_markdown(article: Article, day: date) -> str:
         "coverAlt": article.cover_alt,
     }
     header = yaml.safe_dump(front, allow_unicode=True, sort_keys=False)
-    return f"---\n{header}---\n\n*{BOT_NOTE}*\n\n{article.markdown.strip()}\n"
+    return f"---\n{header}---\n\n*{BOT_NOTE}*\n\n{utm_links(article.markdown.strip(), BLOG, ARTICLE, article.slug)}\n"
 
 
 def website_files(article: Article, day: date) -> dict[str, str]:
