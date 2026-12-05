@@ -12,7 +12,13 @@ from pyspark.sql import functions as F
 from retrospeedlab.lake.batch import maintenance
 from retrospeedlab.lake.batch.api import SNAPSHOT
 from retrospeedlab.lake.batch.gold import build_gold
-from retrospeedlab.lake.batch.maintenance import BUDGET, compact_small_files, fewest_files_first, files, maintain
+from retrospeedlab.lake.batch.maintenance import (
+    BUDGET,
+    compact_small_files,
+    files,
+    least_recently_maintained_first,
+    maintain,
+)
 from retrospeedlab.lake.batch.platform import JobRun, build_platform, record_job
 from retrospeedlab.lake.batch.silver import build_silver
 from retrospeedlab.lake.lake.catalog import (
@@ -228,7 +234,7 @@ def test_platform_measures_tables_and_records_jobs(spark: SparkSession, settings
     assert tables["bronze.events"]["rows"] == 6 and tables["bronze.events"]["store"] == "home-lab"
     assert tables["live.live_run"]["store"] == "lake"
     assert read(spark, PLATFORM_JOBS, settings.lake).count() == 1
-    assert maintain(spark, CORE_TABLES, settings.lake, START, BUDGET) >= 8
+    assert maintain(spark, CORE_TABLES, settings.lake, batch_gate("platform"), START, BUDGET) >= 8
 
 
 def test_maintenance_ends_with_the_most_files_and_at_its_budget(spark: SparkSession, settings: Settings) -> None:
@@ -237,10 +243,10 @@ def test_maintenance_ends_with_the_most_files_and_at_its_budget(spark: SparkSess
     for run_id in ("run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-7", "run-8", "run-9"):
         record_job(spark, settings.lake, gate, JobRun("nightly", run_id, "silver", START, START, "success", 3, None))
     build_platform(spark, CORE_TABLES, settings.lake, gate, START)
-    assert fewest_files_first(spark, CORE_TABLES, settings.lake)[-1] == PLATFORM_JOBS
-    assert maintain(spark, CORE_TABLES, settings.lake, START, timedelta(0)) == 0
+    assert least_recently_maintained_first(spark, CORE_TABLES, settings.lake)[-1] == PLATFORM_JOBS
+    assert maintain(spark, CORE_TABLES, settings.lake, batch_gate("platform"), START, timedelta(0)) == 0
     assert files(spark, PLATFORM_JOBS, settings.lake) == 9
-    assert maintain(spark, CORE_TABLES, settings.lake, START, BUDGET) >= 8
+    assert maintain(spark, CORE_TABLES, settings.lake, batch_gate("platform"), START, BUDGET) >= 8
     assert files(spark, PLATFORM_JOBS, settings.lake) == 1
 
 
@@ -274,7 +280,7 @@ def test_nightly_maintenance_leaves_the_stream_tables_uncompacted(
         )
     build_platform(spark, CORE_TABLES, settings.lake, batch_gate("platform"), START)
     fragmented = files(spark, RUN_VERSIONS, settings.lake)
-    maintain(spark, CORE_TABLES, settings.lake, START, BUDGET)
+    maintain(spark, CORE_TABLES, settings.lake, batch_gate("platform"), START, BUDGET)
     assert fragmented > 1 and files(spark, RUN_VERSIONS, settings.lake) == fragmented
 
 
@@ -303,7 +309,7 @@ def test_maintenance_stops_a_table_that_keeps_starting_jobs_past_its_budget(
     build_platform(spark, (EVENTS,), settings.lake, batch_gate("platform"), START)
     monkeypatch.setattr(maintenance, "compact", endless)
     started = time.monotonic()
-    maintain(spark, (EVENTS,), settings.lake, START, timedelta(seconds=20))
+    maintain(spark, (EVENTS,), settings.lake, batch_gate("platform"), START, timedelta(seconds=20))
     assert time.monotonic() - started < 120
 
 

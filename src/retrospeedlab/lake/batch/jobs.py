@@ -116,7 +116,7 @@ def platform(spark: SparkSession, settings: Settings, gate: Gate) -> int:
 
 
 def maintenance(spark: SparkSession, settings: Settings, gate: Gate) -> int:
-    return maintain(spark, ALL_TABLES, settings.lake, now(), BUDGET)
+    return maintain(spark, ALL_TABLES, settings.lake, gate, now(), BUDGET)
 
 
 JOBS: dict[str, Job] = {
