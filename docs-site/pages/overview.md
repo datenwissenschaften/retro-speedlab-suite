@@ -20,7 +20,7 @@ RetroSpeedLab is one repository and one product. A deterministic 8-bit console r
     <g class="box"><rect x="640" y="280" width="110" height="50" rx="10" /><text x="695" y="310">Discord</text></g>
     <g class="box"><rect x="230" y="300" width="170" height="60" rx="10" /><text x="315" y="326">Lake</text><text x="315" y="346" class="small">Kafka, Spark, Delta</text></g>
     <g class="box"><rect x="450" y="320" width="140" height="50" rx="10" /><text x="520" y="350">Bugsink</text></g>
-    <g class="box"><rect x="20" y="300" width="150" height="60" rx="10" /><text x="95" y="326">Maintainer</text><text x="95" y="346" class="small">Claude + Codex</text></g>
+    <g class="box"><rect x="20" y="300" width="150" height="60" rx="10" /><text x="95" y="326">Maintainer</text><text x="95" y="346" class="small">Claude + CI</text></g>
     <g class="line">
       <path d="M170,60 L228,100" />
       <path d="M170,160 L228,120" />

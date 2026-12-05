@@ -8,7 +8,7 @@ Day to day, RetroSpeedLab runs itself, including what it publishes: Shorts, post
 | ------------------------ | --------------------------------------------------------------------------------------------------------- |
 | **Alert card**           | Nothing, usually: the maintainer picks it up in the card's thread and reports back                        |
 | **Needs the owner**      | Do the one step on its first line, then press Done — check again                                          |
-| **Pull request**         | Nothing: built by Claude, reviewed by Codex, merged once CI is green                                      |
+| **Pull request**         | Nothing: built by Claude, merged once CI is green                                                         |
 | **Ops approval**         | Approve or Deny a proposed server action on the backend's decision page; an approval runs once within 14 minutes |
 | **Enable verbs**         | Approve a new ops-gate verb table on the backend's decision page before the servers install it            |
 | **Autonomous publishing**| Pause holds every upload, post, article and A/B winner until Resume                                       |

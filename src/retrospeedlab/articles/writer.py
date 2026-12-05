@@ -10,9 +10,8 @@ from tempfile import TemporaryDirectory
 
 from loguru import logger
 from repo_steward.agent import answer_options, work
-from repo_steward.codex import LIMIT_TAIL, READ_ONLY
 from repo_steward.environment import redacted, secret
-from repo_steward.limits import UsageLimit, codex_limit
+from repo_steward.limits import UsageLimit
 from tenacity import retry, retry_if_exception_type, stop_after_attempt
 
 from retrospeedlab.articles import codex
@@ -106,12 +105,12 @@ def drafted(answer: str) -> Draft:
 def codex_draft(request: str, minutes: int) -> str:
     limit = ("timeout", "--kill-after=60", f"{minutes}m")
     with TemporaryDirectory() as folder:
-        command = [*limit, "codex", *READ_ONLY, "--skip-git-repo-check", "--cd", folder, "-"]
+        command = [*limit, "codex", *codex.READ_ONLY, "--skip-git-repo-check", "--cd", folder, "-"]
         result = subprocess.run(command, input=request.encode(), capture_output=True, env=codex.environment())
     output = result.stdout.decode(errors="replace").strip()
     if result.returncode != 0:
         error = result.stderr.decode(errors="replace")
-        if (usage := codex_limit(error[-LIMIT_TAIL:], datetime.now(UTC))) is not None:
+        if (usage := codex.usage_limit(error[-codex.LIMIT_TAIL :], datetime.now(UTC))) is not None:
             raise usage
         raise RuntimeError(
             f"Codex article drafting failed ({result.returncode}): {redacted(error)[-FAILURE_TAIL:].strip()}"
@@ -156,7 +155,7 @@ def cover(description: str, brand: Brand) -> bytes:
         command = [*COVER_LIMIT, *IMAGE, "--cd", folder, *attached, "--", cover_request(description, brand)]
         result = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, env=codex.environment())
         output = (result.stdout + result.stderr).decode(errors="replace")
-        if (limit := codex_limit(output, datetime.now(UTC))) is not None:
+        if (limit := codex.usage_limit(output, datetime.now(UTC))) is not None:
             raise limit
         images = Path(secret(codex.CODEX_HOME)) / GENERATED
         made = [image for image in images.glob("*/*.png") if image.stat().st_mtime >= started]

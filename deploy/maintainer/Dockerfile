@@ -31,8 +31,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
         --requirement /tmp/requirements.txt \
     && install --mode=0440 /tmp/steward/deploy/sandbox/sudoers /etc/sudoers.d/steward \
     && visudo --check --file=/etc/sudoers.d/steward \
-    && install --mode=0755 /tmp/steward/deploy/sandbox/claude-as-agent /tmp/steward/deploy/sandbox/codex-as-agent \
-        /usr/local/bin/ \
+    && install --mode=0755 /tmp/steward/deploy/sandbox/claude-as-agent /usr/local/bin/ \
     && rm -rf /tmp/steward /tmp/requirements.txt
 COPY . .
 RUN --mount=type=cache,target=/root/.cache/uv \
