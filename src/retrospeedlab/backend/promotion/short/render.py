@@ -14,7 +14,6 @@ from .subtitles import subtitles
 from .timeline import FLASH_SECONDS, FRAME_RATE, HOLD_SECONDS, Beat, Cut, beat_of, cues, cut_of, marks, music_shift
 
 SAMPLE_RATE = 48000
-STILL_AT_SECONDS = 1.2
 LOUDNESS_TARGET = -14.0
 PEAK_LIMIT = 0.79
 INTEGRATED = re.compile(r"I:\s+(-?[0-9.]+) LUFS")
@@ -174,6 +173,6 @@ def render_short(
     run(command(footage.video, soundtrack, cut, beat, hud, captions, mixed), directory)
     leveled(mixed, video)
     mixed.unlink()
-    grab = ["-v", "error", "-y", "-ss", f"{STILL_AT_SECONDS}", *ONE_THREAD, "-i", str(video), "-frames:v", "1"]
+    grab = ["-v", "error", "-y", "-ss", f"{cut.still_at:.3f}", *ONE_THREAD, "-i", str(video), "-frames:v", "1"]
     run([*grab, *ONE_THREAD, str(still)], directory)
     return Rendered(video, still)
