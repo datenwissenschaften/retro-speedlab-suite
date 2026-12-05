@@ -11,7 +11,9 @@ Built: the card on the games site (`arcade/rating.js`, `rating.html`), the API a
 3. Anyone can rate, without sign-in: one rating per game, version and visit, rate-limited per IP. A signed-in player's rating carries their player id.
 4. The maintainer ships the improvements on its own when the checks pass and every old run still replays.
 
-## Steps
+## Phase 3 steps
+
+Parked until phase 3, the A/B tests (see the growth plan): move these steps back under `## Steps` then.
 
 1. **Sound per take:** the card already sends the take that played (`playedTake()` in `arcade/rating.js` reads `playingTake()` from `arcade/music.js`) and the table keeps it. Next action: a Gherkin scenario in `tests/backend/ratings` with Sound ratings for two takes of one game, then let `GET /games/{slug}/ratings` return the Sound mean per take.
 

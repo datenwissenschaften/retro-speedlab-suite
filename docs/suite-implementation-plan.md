@@ -31,7 +31,9 @@ One public monorepo for all of RetroSpeedLab, worked by automated developers fro
    - **Docs analytics (optional):** an Umami website for docs.retrospeedlab.com.
    - **Meta and TikTok:** see `docs/autonomy-implementation-plan.md`.
 
-## Open work, in order
+## Later, after phase 2
+
+Parked while RetroSpeedLab is in phase 2, traffic (see the growth plan): move these steps back under `## Steps` after it.
 1. **Typed backend:** pyright excludes `src/retrospeedlab/backend` (303 errors) and `tests/backend` (~576). Next action: TypedDicts or models for the Twitch payloads in `twitch/support.py` and `twitch/redemptions.py`; narrow the exclude to the folders still untyped, one package per session, until it goes.
 2. **Runner config out of the game folder:** the agent can rename files in the group-writable game folder, `config.yaml` included. Next action: the runner reads its game config from outside the game folder (`deploy/runner/`); touches `deploy/`, so the owner merges it.
 3. **Contracts:** backend, runner, lake and search share msgspec types for HTTP and Kafka (incl. the allocation shares). Next action: one msgspec module per Kafka topic, owned by the producer's feature, used by producer and consumer, starting with the allocation shares; then `web/shared` gets its types from the backend's OpenAPI schema.

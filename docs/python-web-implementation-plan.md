@@ -9,7 +9,9 @@ The suite holds no JavaScript, TypeScript or Vue sources and no Node toolchain o
 3. The docs move to Zensical before the cutover; everything else follows after the cutover.
 4. Until then no new JavaScript sources are added.
 
-## Steps
+## Later, after phase 2
+
+Parked while RetroSpeedLab is in phase 2, traffic (see the growth plan): move these steps back under `## Steps` after it.
 
 1. **Website on Reflex:** port `web/site` (home, games, The Run, records, my runs, press, privacy, imprint, the analytics the docs show) to a Reflex app in `src/retrospeedlab/www/`, same routes and 301s, same brand look (palette, fonts, robots), live numbers from the backend. Next action: a spike with the home page and one live table, measuring build time, image size, first-load size and SEO (pre-rendered HTML for crawlers).
 2. **Stream overlay on Reflex:** port `web/stream` to the same Reflex app or a second one, with the live state over Reflex's websocket; OBS browser source unchanged.
