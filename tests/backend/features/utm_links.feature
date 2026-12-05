@@ -1,0 +1,19 @@
+Feature: Every published link tells Umami which channel, topic and post brought the visit
+  As the owner of RetroSpeedLab
+  I want every link the suite publishes to carry utm_source, utm_campaign and utm_content
+  So that Umami counts the visits each channel, topic and variant brings
+
+  Scenario: A Bluesky post saved before the tags existed still links with its channel, event kind and event
+    Given an approved Bluesky draft of Pip Express's win whose stored link has no tags
+    When the publisher posts it
+    Then the posted link carries bluesky as source, won as campaign and the event as content
+    And the posted link still names the game on the progress page
+
+  Scenario: A YouTube Short's description links with its channel, event kind and event
+    Given an approved YouTube draft of Pip Express's win whose stored link has no tags
+    When its Short's description is written
+    Then the description's link carries youtube as source, won as campaign and the event as content
+
+  Scenario: A link without one of the three tags is never built
+    When a link is tagged without a campaign
+    Then the link is refused for missing utm_campaign

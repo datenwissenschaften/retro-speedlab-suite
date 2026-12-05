@@ -73,7 +73,7 @@ def test_a_short_still_is_the_picture_and_the_link_stays(tmp_path: Path) -> None
     still = tmp_path / "still.png"
     still.write_bytes(b"still")
 
-    assert chosen(RECORD, str(still)) == Picture(GAME_PAGE, "still.png", b"still")
+    assert chosen(RECORD, str(still)) == Picture(draft(RECORD, None).published_link, "still.png", b"still")
 
 
 def test_a_record_without_a_still_shows_the_share_card_and_links_its_page() -> None:
@@ -88,7 +88,7 @@ def test_a_record_without_a_still_shows_the_share_card_and_links_its_page() -> N
 
 
 def test_kinds_without_a_share_page_keep_their_link_and_show_the_site_picture() -> None:
-    assert chosen(LAB, None) == Picture(GAME_PAGE, "og-image.jpg", SITE_PICTURE)
+    assert chosen(LAB, None) == Picture(draft(LAB, None).published_link, "og-image.jpg", SITE_PICTURE)
 
 
 def test_a_record_whose_card_cannot_be_made_fails_its_publish_loudly(monkeypatch: pytest.MonkeyPatch) -> None:
