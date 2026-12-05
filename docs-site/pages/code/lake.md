@@ -1,3 +1,7 @@
+---
+description: "RetroSpeedLab's data platform: Kafka events, Spark Structured Streaming, Delta Lake tables and Airflow jobs that turn every event into decisions."
+---
+
 # Lake
 
 `src/retrospeedlab/lake/` is the data platform. Everything that happens in RetroSpeedLab becomes an event in Kafka, a row in a Delta table and, where it matters, a decision: which ranking the site shows, which worker kinds the search gets, whether a lab change helped.

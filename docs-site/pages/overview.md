@@ -1,3 +1,7 @@
+---
+description: "How RetroSpeedLab fits together: the 8-bit engine, 24 games, the GPU speedrun search, the backend, the website, the stream and the data lake."
+---
+
 # How it fits together
 
 RetroSpeedLab is one repository and one product. A deterministic 8-bit console runs 24 original games; a search on the GPU hunts for the fastest run of each; a verified run becomes a movie that the backend stores, the website shows and the stream plays. Everything that happens is an event in the data platform, and automated developers keep the whole system healthy.

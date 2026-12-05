@@ -1,3 +1,7 @@
+---
+description: "RetroSpeedLab is MIT licensed by Dr. Franke Datenwissenschaften OÜ; the third-party software, fonts and assets it bundles, with their licences."
+---
+
 # Licence and credits
 
 RetroSpeedLab is released under the **MIT licence**, © 2026 Dr. Franke Datenwissenschaften OÜ. The full text is in `LICENSE` at the repository root.
