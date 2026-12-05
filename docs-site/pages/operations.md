@@ -38,6 +38,7 @@ All times are UTC.
 | Every 15 minutes      | Secrets sync from the vault; the vault watch                            |
 | Every 3 hours         | A scheduled maintainer session                                          |
 | Hourly, minute 10     | The lakehouse's hourly DAG (not 02:00–05:59)                            |
+| Daily 00:00           | The stream restarts: the stream view takes it off air for two minutes   |
 | Daily 02:30 and 03:30 | The nightly lakehouse rebuild and the replay mining                     |
 | Daily 16:00–20:00     | The daily recap in Discord and stream chat, at the hour it learned      |
 | Daily 20:30           | The encrypted backup                                                    |

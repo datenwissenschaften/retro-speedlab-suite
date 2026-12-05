@@ -30,7 +30,7 @@ from .attempts import MAX_BYTES as ATTEMPTS_MAX_BYTES
 from .attempts import AttemptsMosaic
 from .knowledge import Learned, read_learned
 from .movie_ram import VERSION_PATTERN
-from .overlay import Heartbeat, OverlayBoard
+from .overlay import BLOCKED, Heartbeat, ObsReport, OverlayBoard
 from .speedrun import Game, Speedrun
 from .store import SNAPSHOT, LiveStore
 
@@ -161,6 +161,14 @@ async def update_attempts(x_seeds: Annotated[str, Header()], request: Request) -
 def receive_heartbeat(beat: Heartbeat) -> None:
     overlay.receive(beat, utc_now())
     logger.info(beat.line())
+
+
+@router.post("/obs", status_code=status.HTTP_204_NO_CONTENT, dependencies=StreamKey)
+def receive_obs_report(report: ObsReport) -> None:
+    if report.action == BLOCKED:
+        logger.warning(report.line())
+        return
+    logger.info(report.line())
 
 
 @router.get("/stream-events", dependencies=StreamKey)

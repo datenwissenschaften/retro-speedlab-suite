@@ -5,6 +5,14 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeFloat, NonNegativeInt
 
 KEPT = timedelta(hours=1)
+FULL_CONTROL_LEVEL = 5
+BLOCKED = "blocked"
+OBS_ACTIONS = {
+    BLOCKED: "the overlay cannot control the stream, its browser source needs Full access to OBS",
+    "watching": "the overlay keeps the stream alive and restarts it every day at 00:00 UTC",
+    "stopped": "the overlay stopped the stream for the daily restart at 00:00 UTC",
+    "started": "the overlay started the stream",
+}
 Label = Annotated[str, Field(min_length=1, max_length=200)]
 
 
@@ -45,6 +53,14 @@ class Heartbeat(Strict):
             f"{video.total_frames} stalled {video.stalled} waiting {video.waiting} errors {video.errors}, "
             f"heap {self.heap_mb} MB, build {self.build}"
         )
+
+
+class ObsReport(Strict):
+    level: Annotated[int, Field(ge=0, le=FULL_CONTROL_LEVEL)]
+    action: Literal["blocked", "watching", "stopped", "started"]
+
+    def line(self) -> str:
+        return f"OBS: {OBS_ACTIONS[self.action]} (level {self.level})"
 
 
 @dataclass(frozen=True, slots=True)

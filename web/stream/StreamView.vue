@@ -26,7 +26,7 @@ import { direct, firstDirection, sceneLabel, searchCamDuration } from './directo
 import { useExposures } from './exposure'
 import { onAirVideo, useHeartbeat } from './heartbeat'
 import { useLivePoll } from './livePoll'
-import { fetchLive, reportShown } from './liveApi'
+import { fetchLive, postLive, reportShown } from './liveApi'
 import { counted, words } from '@shared/naming'
 import { createObsControl } from './obsControl'
 import { useDeployReload } from './pageBundle'
@@ -175,7 +175,11 @@ const player = createMoviePlayer({
     if (scene.value === ended) player.replay()
   },
 })
-const obsControl = createObsControl()
+const obsStudio = window.obsstudio
+const obsControl =
+  obsStudio === undefined
+    ? null
+    : createObsControl(obsStudio, (report) => postLive('obs', report).catch((error) => console.error(error)))
 const loadSnapshot = async () => {
   try {
     snapshot.value = (await fetchLive<Snapshot>('snapshot', 'no-store', 'json')).data
@@ -241,7 +245,7 @@ watch(twitch, (enabled) => {
   streaming = true
   player.start()
   player.show(reel.value[0] ?? null)
-  obsControl.start()
+  if (obsControl !== null) obsControl.start()
 })
 watch(scene, (current, previous) => {
   if (current === 'run' || (current === 'lab' && previous !== 'run')) player.replay()
@@ -260,7 +264,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   player.stop()
-  obsControl.stop()
+  if (obsControl !== null) obsControl.stop()
   window.removeEventListener('resize', fit)
   window.clearInterval(snapshotTimer)
   window.clearInterval(clockTimer)
