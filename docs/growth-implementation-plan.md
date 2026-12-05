@@ -25,6 +25,13 @@ RetroSpeedLab follows the owner's three phases, always in this order: the MVP, t
 8. (owner) **Bought traffic, researched:** compare the channels for a retro and speedrun audience (Reddit, Google, YouTube, Twitch, Meta and others) by cost per visit, targeting and minimum spend, and interview the owner in the console with a recommendation. Once he decides and sets up the accounts, run campaigns within $100 a month, tagged like every link, and stop what brings no visits. Next action: the research.
 9. (owner) **Phase 3 trigger:** every week, compute from Umami how long a placement test with a typical effect would need. Once it is under two weeks, tell the owner in the console and start A/B tests on placements. Next action: the weekly estimate.
 
+10. (owner) **Share cards:** after a run, a player gets a card to share ("I beat the AI by 2.3 s on Storm Spire") with the time, the game and a UTM link; every share brings players. Next action: the card and its share button on games.retrospeedlab.com.
+11. (owner) **Games on itch.io, released on their own:** every game and every new version goes to itch.io with butler, its page links to the live stream and the site with UTM tags. Next action: find what the suite already releases and automate the rest.
+12. (owner) **Twitch raids and clips:** at the end of each block the stream raids a live channel in retro, speedrun or AI, so they raid back; records become clips on their own. Next action: the raid choice and the Helix calls.
+13. (owner) **More articles, on their own:** deep dives on what people search for (how an AI speedruns with tree search, PPO on an 8-bit console, building 24 games with Claude), each published to the blog on www, dev.to and LinkedIn, with the canonical on www. Next action: the topic list from search demand and a higher cadence in the article schedule.
+
+Only what runs on its own goes here: no hand posting to communities, no pitches, no manual portal submissions.
+
 ## Open
 
 - **Platform rules.** Publishing without caps must not look like spam: each publisher keeps to its platform's limits and rules.
