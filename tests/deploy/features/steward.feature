@@ -7,12 +7,16 @@ Feature: RetroSpeedLab's maintainer runs on repo-steward
     Then it maintains retro-speedlab-suite
     And its brief, rules, skills and ops verb table are in the suite
     And every product skill has a name that matches its folder
+    And no quiet window holds merges or plan sessions, since no nightly lab job runs
 
   Scenario: The owner's console runs on steward.retrospeedlab.com in RetroSpeedLab's colours
     Given the vault fills the maintainer's environment
     When repo-steward loads deploy/maintainer/steward.yaml
     Then its console is served at https://steward.retrospeedlab.com for the owner from the vault
     And the console wears brass on ink
+    And its headings are in the cabinet's Silkscreen pixel font under faint scanlines
+    And it tells times in Africa/Johannesburg
+    And the image reads the config where it lies, so its font resolves there too
 
   Scenario: The console offers no shortcut buttons, since the owner reads the numbers in Umami
     Given the vault fills the maintainer's environment

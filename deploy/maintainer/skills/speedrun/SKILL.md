@@ -23,4 +23,3 @@ description: How the TAS search, the beam, the GPU kernels, the stage rewards an
 
 - Run the kernel tests: `tests/test_kernels.py` in games and `tests/test_kernel.py` in core. The CUDA tests skip without a GPU, so say that the GPU path did not run.
 - A core API change that games or the runner call needs both pull requests merged together, core first.
-- Never merge into the engine, the search, the games or the runner during a lab window: 01:35 UTC for 45 minutes, every third day of the month (1, 4, 7, …).

@@ -27,6 +27,9 @@ TUNNEL_UNIT = SUITE / "deploy" / "maintainer" / "console" / "retro-speedlab-stew
 TUNNEL_VALUES = ("KEYS=/keys", "TUNNEL_PORT=18195", "TUNNEL_USER=tunnel", "MAIN_ADDRESS=main.example.com")
 PLACEHOLDER = "{{"
 BRASS = "#e6b85c"
+CABINET_FONT = SUITE / "deploy" / "maintainer" / "fonts" / "Silkscreen-Regular.woff2"
+DOCKERFILE = SUITE / "deploy" / "maintainer" / "Dockerfile"
+ZONE = "Africa/Johannesburg"
 INK = "#120f12"
 RULES = "AGENTS.md"
 TESTS = "tests"
@@ -68,6 +71,11 @@ def skills_named(config: Config) -> None:
         assert yaml.safe_load(front_matter)["name"] == folder.name
 
 
+@then("no quiet window holds merges or plan sessions, since no nightly lab job runs")
+def no_quiet_window(config: Config) -> None:
+    assert (config.quiet.starts, config.quiet.minutes) == ((), 0)
+
+
 @then("its console is served at https://steward.retrospeedlab.com for the owner from the vault")
 def console_for_the_owner(config: Config) -> None:
     assert (config.console.url, config.console.owner) == (CONSOLE_URL, VAULT["DISCORD_OWNER_ID"])
@@ -78,6 +86,25 @@ def brass_on_ink(config: Config) -> None:
     theme = config.console.theme
     assert theme is not None
     assert (theme.scheme, theme.accent, theme.background) == ("dark", BRASS, INK)
+
+
+@then("its headings are in the cabinet's Silkscreen pixel font under faint scanlines")
+def cabinet_font(config: Config) -> None:
+    theme = config.console.theme
+    assert theme is not None
+    assert (theme.heading_font, theme.scanlines) == (CABINET_FONT, True)
+
+
+@then(f"it tells times in {ZONE}")
+def owner_zone(config: Config) -> None:
+    assert config.console.time_zone.key == ZONE
+
+
+@then("the image reads the config where it lies, so its font resolves there too")
+def config_in_place() -> None:
+    dockerfile = DOCKERFILE.read_text(encoding="utf-8")
+    assert f"REPO_STEWARD_CONFIG=/app/{STEWARD_YAML.relative_to(SUITE).as_posix()}" in dockerfile
+    assert "COPY . ." in dockerfile
 
 
 @then("the console has no shortcuts")
