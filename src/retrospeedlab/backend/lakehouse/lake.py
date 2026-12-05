@@ -78,7 +78,6 @@ LAB_RUN_TRACES = LakeTable("gold", "lab_run_traces")
 LAB_TRACE_DAILY = LakeTable("gold", "lab_trace_daily")
 LINEAGE_NODES = LakeTable("gold", "lineage_nodes")
 LINEAGE_EDGES = LakeTable("gold", "lineage_edges")
-DAILY_NUMBERS = LakeTable("gold", "daily_numbers")
 
 live_rows: TTLCache[LakeTable, list[Row]] = TTLCache(maxsize=TABLES, ttl=LIVE_SECONDS)
 served_rows: TTLCache[LakeTable, list[Row]] = TTLCache(maxsize=TABLES, ttl=SERVED_SECONDS)

@@ -31,7 +31,7 @@ A new verb is one entry in `verbs.toml`, a line in `deploy/maintainer/skills/ser
 
 `repo-steward inbox` serves the owner's console on port 8000 of the `worker` container: requests, threads, plans, Bugsink alert cards, ops approvals and the cards other services put in through its producer API with `CONSOLE_API_KEY`, the [articles](articles.md) and the backend's Pause switch and A/B winners. It is public at `steward.retrospeedlab.com`: `deploy/maintainer/console-setup.sh` gives the name and its certificate to the `retro-speedlab-steward` app on Main, whose nginx carries every request, the event stream unbuffered, through an ssh tunnel that the Home Lab opens to the worker's `127.0.0.1:18195`. The console signs the owner in itself, so it sits behind no owner gate.
 
-Three shortcuts sit under the New request box. *Yesterday's numbers* and *Running A/B tests* fetch the backend's [console routes](backend.md#the-owners-console) with `CONSOLE_API_KEY` and show them as cards: each number beside its 7-day average with a green, red or grey change, and each test's variants with their visitors, goal rate and lift. *New A/B test* asks what to test, variant A, variant B and the goal, and sends a request that has the maintainer add the experiment the suite's way, to `EXPERIMENTS` in `src/retrospeedlab/experiments.py` with its web variant, as a pull request.
+The console has no shortcut buttons: the owner reads the numbers in Umami.
 
 The console and the backend's decision page use the backend's Discord app. Its redirects are `https://steward.retrospeedlab.com/auth/discord` and `https://api.retrospeedlab.com/maintainer/decisions/discord`.
 
