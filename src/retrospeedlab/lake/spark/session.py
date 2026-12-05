@@ -3,6 +3,7 @@ import os
 from pyspark.sql import SparkSession
 
 from retrospeedlab.addresses import LAKE_REGION, LAKE_URL
+from retrospeedlab.lake.batch.maintenance import SMALL_FILE_BYTES
 from retrospeedlab.lake.settings import LakeSettings, SparkSettings
 
 DELTA_EXTENSION = "io.delta.sql.DeltaSparkSessionExtension"
@@ -60,6 +61,8 @@ def session_builder(name: str, spark: SparkSettings, lake: LakeSettings) -> Spar
         .config("spark.databricks.delta.merge.repartitionBeforeWrite.enabled", "true")
         .config("spark.databricks.delta.autoCompact.enabled", "true")
         .config("spark.databricks.delta.autoCompact.nonBlindAppend.enabled", "true")
+        # past the small-file size a file is done, or each merge of a few rows writes the whole table again
+        .config("spark.databricks.delta.autoCompact.minFileSize", str(SMALL_FILE_BYTES))
         .config("spark.databricks.delta.vacuum.parallelDelete.enabled", "true")
     )
     if spark.jars_dir is not None:
