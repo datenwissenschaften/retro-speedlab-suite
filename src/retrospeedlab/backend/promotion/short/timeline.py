@@ -49,6 +49,10 @@ class Cut:
     def total(self) -> float:
         return self.finish_at + HOLD_SECONDS
 
+    @property
+    def still_at(self) -> float:
+        return self.finish_at + HOLD_SECONDS / 2
+
 
 @dataclass(slots=True, frozen=True)
 class Beat:
