@@ -303,7 +303,7 @@ def youtube_report(request: httpx.Request) -> httpx.Response:
     if "dimensions" not in request.url.params:
         return httpx.Response(200, json={"columnHeaders": [{"name": name} for name in metrics], "rows": [[47] * 8]})
     headers = [{"name": name} for name in ["day", *metrics]]
-    rows = [["2026-11-12", 1, 19, 1174, 0, 0, 0, 0, 0], ["2026-11-13", 7, 32, 0, 1, 0, 1, 0, 1]]
+    rows = [["2026-11-12", 1, 19, 1174, 0, 0, 0, 0, 0], ["2026-11-13", 7, 32, 0, 1, 0, -1, 0, 1]]
     return httpx.Response(200, json={"columnHeaders": headers, "rows": rows})
 
 
@@ -321,3 +321,4 @@ def test_youtube_loads_the_channels_last_28_days_and_each_day(spark: SparkSessio
     ingest_sources(spark, settings.lake, batch_gate("sources"), [days], [days], NOW)
     rows = {row["date"].isoformat(): row for row in read(spark, YOUTUBE_DAILY, settings.lake).collect()}
     assert (rows["2026-11-12"]["minutes_watched"], rows["2026-11-13"]["subscribers_gained"]) == (19, 1)
+    assert rows["2026-11-13"]["likes"] == -1

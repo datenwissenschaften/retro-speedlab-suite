@@ -251,7 +251,8 @@ CHECKS: dict[Table, list[Check]] = {
     },
     YOUTUBE_DAILY: [
         *keyed(YOUTUBE_DAILY),
-        *at_least_zero(*(name for _, name, _, _ in METRICS)),
+        # likes are net per day: a day with more likes taken back than given is negative
+        *at_least_zero(*(name for _, name, _, _ in METRICS if name != "likes")),
         *present("measured_at"),
     ],
     SILVER_ITCH_DAILY: [
