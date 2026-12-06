@@ -43,6 +43,7 @@ from retrospeedlab.backend.releases.herald import ReleaseHerald
 from retrospeedlab.backend.seasons.herald import challenge_post, shout_out
 from retrospeedlab.backend.seasons.model import Challenge, Winner
 from retrospeedlab.backend.tech_stack.model import CollectionGame
+from retrospeedlab.backend.twitch.panels import DESCRIPTION_LIMIT, PANELS, TITLE_LIMIT, Panel, panel_text
 from retrospeedlab.utm import OWN_LINK, utm_link
 from tests.backend.moments import IDLE, moment
 from tests.backend.test_articles import DRAFT, SLUG
@@ -352,3 +353,23 @@ def docs_links_tagged(docs_links: list[tuple[str, str]]) -> None:
     assert docs_links
     for page, link in docs_links:
         assert utm_tags(link) == {"utm_source": ["docs"], "utm_campaign": ["docs"], "utm_content": [page]}, link
+
+
+@when("the Twitch panels' texts are written", target_fixture="written_panels")
+def written_panels() -> list[Panel]:
+    return PANELS
+
+
+@then("each panel's link carries twitch as source, panel as campaign and the panel as content")
+def panel_links_tagged(written_panels: list[Panel]) -> None:
+    assert written_panels
+    for panel in written_panels:
+        assert utm_tags(panel.link) == {"utm_source": ["twitch"], "utm_campaign": ["panel"], "utm_content": [panel.key]}
+        assert [found[0] for found in OWN_LINK.finditer(panel_text(panel))] == [panel.link]
+
+
+@then("each panel fits Twitch's limits for a title and a description")
+def panels_fit(written_panels: list[Panel]) -> None:
+    for panel in written_panels:
+        assert len(panel.title) <= TITLE_LIMIT
+        assert len(panel_text(panel)) <= DESCRIPTION_LIMIT

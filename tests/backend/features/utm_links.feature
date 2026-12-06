@@ -66,3 +66,8 @@ Feature: Every published link tells Umami which channel, topic and post brought 
     Given the docs site's navigation and pages
     When their links to www.retrospeedlab.com and games.retrospeedlab.com are read
     Then each link carries docs as source, docs as campaign and its page as content
+
+  Scenario: Every Twitch panel links with twitch as source, panel as campaign and the panel as content
+    When the Twitch panels' texts are written
+    Then each panel's link carries twitch as source, panel as campaign and the panel as content
+    And each panel fits Twitch's limits for a title and a description
