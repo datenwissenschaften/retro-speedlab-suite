@@ -6,6 +6,8 @@ from unittest.mock import MagicMock
 
 import pytest
 from confluent_kafka.cimpl import NewTopic
+from pyspark.sql import DataFrame, SparkSession
+from tenacity import stop_after_attempt, wait_none
 from typer.testing import CliRunner
 
 from retrospeedlab.lake import cli
@@ -77,3 +79,27 @@ def test_a_night_job_that_starts_after_the_night_fails_so_airflow_reports_it(mon
     assert result.exit_code != 0
     assert "only between" in str(result.exception)
     assert started == []
+
+
+def test_the_stream_runs_again_after_a_query_failed(
+    monkeypatch: pytest.MonkeyPatch, spark: SparkSession, settings: Settings
+) -> None:
+    attempts: list[int] = []
+
+    def fail(batch: DataFrame, batch_id: int) -> None:
+        raise RuntimeError("the batch failed")
+
+    def start(started: SparkSession, start_settings: Settings) -> None:
+        attempts.append(len(attempts))
+        writer = started.readStream.format("rate").load().writeStream
+        if len(attempts) == 1:
+            writer.foreachBatch(fail).start()
+        else:
+            writer.format("noop").trigger(once=True).start()
+
+    monkeypatch.setattr(cli, "create_topics", MagicMock())
+    monkeypatch.setattr(cli, "start", start)
+
+    cli.run_stream.retry_with(wait=wait_none(), stop=stop_after_attempt(3))(spark, settings)  # pyright: ignore[reportFunctionMemberAccess]
+
+    assert attempts == [0, 1]

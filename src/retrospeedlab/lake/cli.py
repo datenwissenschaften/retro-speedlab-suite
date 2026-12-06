@@ -65,6 +65,7 @@ def run_stream(spark: SparkSession, settings: Settings) -> None:
     finally:
         for query in spark.streams.active:
             query.stop()
+        spark.streams.resetTerminated()
 
 
 @app.command()
