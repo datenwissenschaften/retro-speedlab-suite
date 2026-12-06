@@ -33,7 +33,7 @@ from retrospeedlab.backend.tech_stack.model import CollectionGame
 
 from .moments import IDLE, speedrun_metadata
 
-SITE = "https://www.retrospeedlab.com"
+LINK = "https://www.retrospeedlab.com/progress?utm_source=twitch&utm_campaign=command&utm_content=leaderboard"
 DISCORD = DiscordSettings("token", "records", "lab", "clips", "news", "ideas", "111", "222")
 STUCK = {"state": "Bridge2", "since": "2026-11-04T10:00:00Z", "searches": 3}
 
@@ -44,21 +44,21 @@ def lab_run(outcome: str) -> LabRun:
 
 def test_stats_count_the_cleared_levels_and_say_where_the_search_is_stuck() -> None:
     run = Speedrun.model_validate(speedrun_metadata(4, 307.1, STUCK, IDLE)["speedrun"])
-    line = stats_line(run, SITE)
+    line = stats_line(run, LINK)
     assert line.startswith("1 of 2 levels cleared · proven run 5:07.10 · stuck in Bridge 2 after 3 tries")
-    assert line.endswith(f"{SITE}/progress")
+    assert line.endswith(f"{LINK}")
 
 
 def test_lab_line_reports_the_ship_rate_and_the_last_headline() -> None:
     runs = [lab_run("deployed"), lab_run("notes"), lab_run("notes"), lab_run("rejected")]
-    line = lab_line(runs, "Level 2 ledge mapped", SITE)
+    line = lab_line(runs, "Level 2 ledge mapped", LINK)
     assert line.startswith("4 lab runs so far, 25% shipped code. Last run: Level 2 ledge mapped (9 min, 4 subagent")
-    assert lab_line([lab_run("notes")], None, SITE).startswith("1 lab runs so far, 0% shipped code. Last run: it added")
+    assert lab_line([lab_run("notes")], None, LINK).startswith("1 lab runs so far, 0% shipped code. Last run: it added")
 
 
 def test_lines_fit_a_twitch_message() -> None:
-    assert len(how_line("Pixel Pilgrim", SITE)) <= 500
-    assert lab_line([], None, SITE) == f"No lab run on this game yet. {SITE}/progress"
+    assert len(how_line("Pixel Pilgrim", LINK)) <= 500
+    assert lab_line([], None, LINK) == f"No lab run on this game yet. {LINK}"
     assert clock(62.5) == "1:02.50"
 
 
@@ -102,21 +102,21 @@ def entry(place: int, name: str, ai: bool, seconds: float) -> BoardEntry:
 
 def test_now_names_the_game_the_level_and_the_frames_saved_today() -> None:
     run = speedrun([("2026-11-24T10:00:00+00:00", 300.0), ("2026-11-25T09:00:00+00:00", 298.5)], True)
-    line = now_line(run, NOW, SITE)
-    assert line == f"Pixel Pilgrim: the search is on Level 2 (Bridge 2). 90 frames saved today. {SITE}/progress"
+    line = now_line(run, NOW, LINK)
+    assert line == f"Pixel Pilgrim: the search is on Level 2 (Bridge 2). 90 frames saved today. {LINK}"
 
 
 def test_record_says_when_the_run_last_improved() -> None:
     run = speedrun([("2026-11-25T17:00:00+00:00", 298.5)], True)
     assert (
-        record_line(PILGRIM, run, NOW, SITE)
-        == f"Pixel Pilgrim record: 4:58.50 from power-on, last improved 3 h ago. {SITE}/progress"
+        record_line(PILGRIM, run, NOW, LINK)
+        == f"Pixel Pilgrim record: 4:58.50 from power-on, last improved 3 h ago. {LINK}"
     )
-    unfinished = record_line(PILGRIM, speedrun([("2026-11-20T17:00:00+00:00", 70.0)], False), NOW, SITE)
+    unfinished = record_line(PILGRIM, speedrun([("2026-11-20T17:00:00+00:00", 70.0)], False), NOW, LINK)
     assert unfinished.startswith(
         "Pixel Pilgrim: no finish yet, the proven run clears 1 of 2 levels, last improved 5 days ago"
     )
-    assert record_line(PILGRIM, None, NOW, SITE).startswith("The AI has no proven run on Pixel Pilgrim yet.")
+    assert record_line(PILGRIM, None, NOW, LINK).startswith("The AI has no proven run on Pixel Pilgrim yet.")
 
 
 def test_vs_puts_the_best_human_against_the_ai_with_the_link_to_play() -> None:
@@ -128,7 +128,7 @@ def test_vs_puts_the_best_human_against_the_ai_with_the_link_to_play() -> None:
 
 def test_leaderboard_lists_the_top_places_within_a_twitch_message() -> None:
     places = [entry(place, f"runner{place}", place == 1, 280.0 + place) for place in range(1, 12)]
-    line = leaderboard_line(board(places), SITE)
+    line = leaderboard_line(board(places), LINK)
     assert line.startswith("Pixel Pilgrim top: 1. the AI 4:41.00 · 2. runner2 4:42.00")
     assert "runner6" not in line
     assert len(line) <= 500
@@ -159,7 +159,7 @@ def test_ideas_reach_discord_once_per_viewer_every_ten_minutes(monkeypatch: pyte
 def test_now_names_a_state_only_when_it_is_not_the_level() -> None:
     run = speedrun([("2026-11-24T10:00:00+00:00", 300.0)], True)
     run.levels[1].name = "Bridge 2"
-    assert now_line(run, NOW, SITE).startswith("Pixel Pilgrim: the search is on Bridge 2. 0 frames saved today.")
+    assert now_line(run, NOW, LINK).startswith("Pixel Pilgrim: the search is on Bridge 2. 0 frames saved today.")
 
 
 class Desk:

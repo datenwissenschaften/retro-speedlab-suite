@@ -8,6 +8,7 @@ from urllib.parse import parse_qs, urlsplit
 import httpx
 import pytest
 import respx
+from fastapi.testclient import TestClient
 from pytest_bdd import given, parsers, scenarios, then, when
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
@@ -19,10 +20,12 @@ from retrospeedlab.backend.articles.linkedin import post_body
 from retrospeedlab.backend.articles.model import Article
 from retrospeedlab.backend.badges.earners import Earner
 from retrospeedlab.backend.badges.herald import badge_post
+from retrospeedlab.backend.chat_commands import router as chat
 from retrospeedlab.backend.database import engine
 from retrospeedlab.backend.discord.post import DISCORD_API
 from retrospeedlab.backend.discord.records import RecordHerald
 from retrospeedlab.backend.highscores.model import Board
+from retrospeedlab.backend.main import app
 from retrospeedlab.backend.promotion.dimensions import CTA, HOOK, LENGTH, LINK, MEDIA, TAGS
 from retrospeedlab.backend.promotion.drafts import APPROVED, PromotionDraft
 from retrospeedlab.backend.promotion.event import WON
@@ -285,3 +288,16 @@ def herald_announces(herald: str) -> str:
 @then(parsers.parse("its link carries discord as source, {campaign} as campaign and {event} as content"))
 def herald_tagged(herald_post: str, campaign: str, event: str) -> None:
     assert utm_tags(herald_post) == {"utm_source": ["discord"], "utm_campaign": [campaign], "utm_content": [event]}
+
+
+@when(parsers.parse("a viewer types !{command} about Pip Express"), target_fixture="chat_line")
+def chat_command(command: str, monkeypatch: pytest.MonkeyPatch) -> str:
+    monkeypatch.setattr(chat, "game_runs", dict)
+    return TestClient(app).get(f"/chat/{command}", params={"game": "comet courier", "key": "chat-key"}).text
+
+
+@then(parsers.parse("its link to {page} carries twitch as source, command as campaign and {command} as content"))
+def chat_command_tagged(chat_line: str, page: str, command: str) -> None:
+    link = chat_line.split()[-1]
+    assert link.startswith(f"{page}?")
+    assert utm_tags(link) == {"utm_source": ["twitch"], "utm_campaign": ["command"], "utm_content": [command]}
