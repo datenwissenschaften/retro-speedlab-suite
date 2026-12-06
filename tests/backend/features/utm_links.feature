@@ -61,3 +61,8 @@ Feature: Every published link tells Umami which channel, topic and post brought 
       | kind      | page                                           | key           |
       | record    | https://www.retrospeedlab.com/boards           | game          |
       | highscore | https://games.retrospeedlab.com/comet_courier/ | game and run  |
+
+  Scenario: The docs site links to RetroSpeedLab with docs as source, docs as campaign and the page as content
+    Given the docs site's navigation and pages
+    When their links to www.retrospeedlab.com and games.retrospeedlab.com are read
+    Then each link carries docs as source, docs as campaign and its page as content

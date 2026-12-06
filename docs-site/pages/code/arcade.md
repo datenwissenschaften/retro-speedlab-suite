@@ -1,6 +1,6 @@
 # Arcade
 
-`src/retrospeedlab/arcade/` builds everything players get from the same cartridges the AI runs. The games are browser-only: [games.retrospeedlab.com](https://games.retrospeedlab.com) and the itch.io HTML5 pack.
+`src/retrospeedlab/arcade/` builds everything players get from the same cartridges the AI runs. The games are browser-only: [games.retrospeedlab.com](https://games.retrospeedlab.com?utm_source=docs&utm_campaign=docs&utm_content=code/arcade) and the itch.io HTML5 pack.
 
 ## Play locally
 

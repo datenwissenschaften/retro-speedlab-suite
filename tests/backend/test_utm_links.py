@@ -43,7 +43,7 @@ from retrospeedlab.backend.releases.herald import ReleaseHerald
 from retrospeedlab.backend.seasons.herald import challenge_post, shout_out
 from retrospeedlab.backend.seasons.model import Challenge, Winner
 from retrospeedlab.backend.tech_stack.model import CollectionGame
-from retrospeedlab.utm import utm_link
+from retrospeedlab.utm import OWN_LINK, utm_link
 from tests.backend.moments import IDLE, moment
 from tests.backend.test_articles import DRAFT, SLUG
 from tests.backend.test_discord import LEVEL as LEVEL_BEATEN
@@ -327,3 +327,28 @@ def share_link_tagged(share_link: str, run: str, page: str, kind: str, key: str)
     content = {"game": "comet_courier", "game and run": f"comet_courier:{run}"}[key]
     assert share_link.startswith(f"{page}?")
     assert utm_tags(share_link) == {"utm_source": ["share"], "utm_campaign": [kind], "utm_content": [content]}
+
+
+@given("the docs site's navigation and pages", target_fixture="docs_pages")
+def docs_pages() -> dict[str, str]:
+    site = Path(__file__).resolve().parents[2] / "docs-site"
+    pages = {
+        page.relative_to(site / "pages").with_suffix("").as_posix(): page.read_text()
+        for page in (site / "pages").rglob("*.md")
+    }
+    return {"nav": (site / "mkdocs.yml").read_text(), **pages}
+
+
+@when(
+    "their links to www.retrospeedlab.com and games.retrospeedlab.com are read",
+    target_fixture="docs_links",
+)
+def docs_links(docs_pages: dict[str, str]) -> list[tuple[str, str]]:
+    return [(page, found[0]) for page, text in docs_pages.items() for found in OWN_LINK.finditer(text)]
+
+
+@then("each link carries docs as source, docs as campaign and its page as content")
+def docs_links_tagged(docs_links: list[tuple[str, str]]) -> None:
+    assert docs_links
+    for page, link in docs_links:
+        assert utm_tags(link) == {"utm_source": ["docs"], "utm_campaign": ["docs"], "utm_content": [page]}, link
