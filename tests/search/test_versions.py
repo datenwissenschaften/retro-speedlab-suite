@@ -24,6 +24,8 @@ from tests.search.fakes import FAKE_VERSION, saved_state, saving_environment, wr
 OLD_VERSION = "0.9.0"
 PARTS = [Part("Survive", "Survive", "Boss")]
 STALE = bytes([9])
+# a screen thread an earlier test left retrying would log into the sink too
+VERSIONS = retire_other_major.__module__
 
 
 def stored(tmp_path: Path, version: str, segments: list[Segment]) -> Routes:
@@ -35,7 +37,7 @@ def stored(tmp_path: Path, version: str, segments: list[Segment]) -> Routes:
 
 def upgraded(tmp_path: Path, version: str, segments: list[Segment]) -> tuple[Routes, list[str]]:
     routes, messages = stored(tmp_path, version, segments), list[str]()
-    sink = logger.add(messages.append, format="{message}")
+    sink = logger.add(messages.append, format="{message}", filter=VERSIONS)
     upgrade(routes, SegmentRunner(saving_environment(tmp_path)))
     logger.remove(sink)
     return Routes(routes.path, routes.progress, PARTS, FAKE_VERSION), messages
@@ -91,7 +93,7 @@ def learned_game(tmp_path: Path, version: str) -> Path:
 def test_a_new_major_version_retires_every_learned_piece_of_the_game_and_the_search_starts_fresh(tmp_path: Path):
     learned_game(tmp_path, OLD_VERSION)
     messages: list[str] = []
-    sink = logger.add(messages.append, format="{message}")
+    sink = logger.add(messages.append, format="{message}", filter=VERSIONS)
 
     retire_other_major(load_config(tmp_path / "config.yaml"), tmp_path)
 
