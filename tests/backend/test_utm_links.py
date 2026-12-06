@@ -48,8 +48,10 @@ from tests.backend.moments import IDLE, moment
 from tests.backend.test_articles import DRAFT, SLUG
 from tests.backend.test_discord import LEVEL as LEVEL_BEATEN
 from tests.backend.test_discord import SETTINGS as DISCORD
+from tests.backend.test_highscores import ai_won, published_games
 from tests.backend.test_promotion import SETTINGS
 from tests.backend.test_recap_poster import AT, CHANNEL, HISTORY, LEVEL, MESSAGE, embed, live_store
+from tests.backend.test_share import meta, saved
 
 scenarios("features/utm_links.feature")
 
@@ -301,3 +303,27 @@ def chat_command_tagged(chat_line: str, page: str, command: str) -> None:
     link = chat_line.split()[-1]
     assert link.startswith(f"{page}?")
     assert utm_tags(link) == {"utm_source": ["twitch"], "utm_campaign": ["command"], "utm_content": [command]}
+
+
+@given("the AI's record on Pip Express and a saved highscore on it", target_fixture="run")
+def shared_runs() -> str:
+    with published_games():
+        ai_won(3600)
+        return saved("Speedy", 3000, "1.0.0")
+
+
+@when(parsers.parse("the {kind} of Pip Express is shared"), target_fixture="share_link")
+def shared_page(kind: str, run: str) -> str:
+    path = {"record": "record", "highscore": f"highscores/{run}"}[kind]
+    return meta(TestClient(app).get(f"/share/comet_courier/{path}").text, "refresh").removeprefix("0; url=")
+
+
+@then(
+    parsers.parse(
+        "the share page's link to {page} carries share as source, {kind} as campaign and the {key} as content"
+    )
+)
+def share_link_tagged(share_link: str, run: str, page: str, kind: str, key: str) -> None:
+    content = {"game": "comet_courier", "game and run": f"comet_courier:{run}"}[key]
+    assert share_link.startswith(f"{page}?")
+    assert utm_tags(share_link) == {"utm_source": ["share"], "utm_campaign": [kind], "utm_content": [content]}

@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from retrospeedlab.addresses import GAMES_URL, WWW_URL
+from retrospeedlab.utm import utm_link
 
 from ..games.collection import board_line
 from ..games.model import run_summary
@@ -22,6 +23,7 @@ SITE = "retrospeedlab.com"
 DIGEST_LENGTH = 16
 RUN = re.compile(rf"(\d+)-([0-9a-f]{{{DIGEST_LENGTH}}})")
 REPLAYED = "Every time replays from power-on"
+SOURCE = "share"
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,7 +77,7 @@ def record(session: Session, game: CollectionGame) -> Shared | None:
         title = f"The AI's run on {game.title}: {verdict}"
     card = Card(kicker, game.title, AI_NAME, time, verdict, detail, f"V{game.version} - {REPLAYED}", SITE)
     description = f"{verdict}. {detail}. {REPLAYED}, verified frame by frame."
-    return Shared(card, title, description, f"{WWW_URL}/boards")
+    return Shared(card, title, description, utm_link(f"{WWW_URL}/boards", SOURCE, "record", game.slug))
 
 
 def shared_highscore(session: Session, game: CollectionGame, run: str) -> Highscore | None:
@@ -116,4 +118,5 @@ def highscore(session: Session, game: CollectionGame, run: str) -> Shared | None
     footer = f"V{found.version} - Replayed by the server"
     card = Card(kicker, game.title, found.name, time, verdict, detail, footer, SITE)
     description = f"{verdict}. {detail}. {REPLAYED}. Race the AI yourself."
-    return Shared(card, f"{found.name} won {game.title} in {time}", description, f"{GAMES_URL}/{game.slug}/")
+    link = utm_link(f"{GAMES_URL}/{game.slug}/", SOURCE, "highscore", f"{game.slug}:{run}")
+    return Shared(card, f"{found.name} won {game.title} in {time}", description, link)
