@@ -16,8 +16,12 @@ with search_pools(2, 1) as (pool, polishing):
     busy = [pool.submit(time.sleep, 600) for _ in range(2)] + [polishing.submit(time.sleep, 600)]
     while len(multiprocessing.active_children()) < 3:
         time.sleep(0.1)
+    # the kernel may hand SIGTERM to a pool thread: the main thread then runs the handler at its next bytecode,
+    # so it naps in short sleeps, and blocking SIGTERM here makes that case happen in every run
+    signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM})
     print(json.dumps([child.pid for child in multiprocessing.active_children()]), flush=True)
-    time.sleep(600)
+    while True:
+        time.sleep(0.1)
 """
 
 
