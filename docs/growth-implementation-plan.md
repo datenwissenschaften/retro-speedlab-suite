@@ -15,7 +15,7 @@ RetroSpeedLab follows the owner's three phases, always in this order: the MVP, t
 
 ## Steps
 
-1. **The owner's Umami dashboard:** Umami answers the daily questions: visitors per day against the week before, visits per UTM source, campaign and content, referrers, game starts per game, and the bought-traffic campaigns. Next action: a re-runnable script in `deploy/umami/` that creates the reports through Umami's API, and a link to them on tools.retrospeedlab.com.
+1. **The owner's Umami dashboard:** `deploy/umami/reports.py` saves the reports for visits per UTM source, campaign and content and for referrers, and tools.retrospeedlab.com links to them. Left: visitors per day against the week before, game starts per game (the `game` property of `campaign-started` and `endless-started` on the games site), and the bought-traffic campaigns once step 7 tags them. Next action: add the game starts to the script.
 2. **The variant loop:** a lake job reads Umami's visits per `utm_content` and keeps a score per variant and topic; the publishers ask it for their next variant: 80 % by Thompson sampling over the scores (experimentation-toolkit's `thompson_allocation`), 20 % serendipity, a new or random idea that then gets its own score. Next action: the job, its table and the publishers' question.
 3. **Twitch discoverability:** each block's title and tags come from the variant loop; the category and schedule stay fixed and public; records become clips automatically. Next action: titles and tags from the loop.
 4. **YouTube and Shorts:** records, close finishes and the AI's funniest failures become Shorts and videos automatically, with titles and thumbnails from the variant loop. Next action: find what the suite already uploads and close the gaps.
