@@ -1,6 +1,6 @@
 # Web
 
-`web/` is one npm package with two outputs: the website at [www.retrospeedlab.com](https://www.retrospeedlab.com), and the stream view at [stream.retrospeedlab.com](https://stream.retrospeedlab.com) that OBS sends to Twitch. Vue 3, Vite, Tailwind CSS and TypeScript in strict mode; both apps read the API at `https://api.retrospeedlab.com`.
+`web/` is one npm package with two outputs: the website at [www.retrospeedlab.com](https://www.retrospeedlab.com?utm_source=docs&utm_campaign=docs&utm_content=code/web), and the stream view at [stream.retrospeedlab.com](https://stream.retrospeedlab.com) that OBS sends to Twitch. Vue 3, Vite, Tailwind CSS and TypeScript in strict mode; both apps read the API at `https://api.retrospeedlab.com`.
 
 ```text
 web/
