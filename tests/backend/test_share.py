@@ -76,7 +76,9 @@ def test_the_ai_record_is_shared_as_a_page_whose_meta_tags_name_its_card() -> No
     assert meta(page.text, "og:description").startswith("1 human beat the AI. Fastest human 0:55.00.")
     assert meta(page.text, "og:image") == f"{SHARE}/record/card.png"
     assert meta(page.text, "twitter:card") == "summary_large_image"
-    assert meta(page.text, "refresh") == "0; url=https://www.retrospeedlab.com/boards"
+    assert meta(page.text, "refresh") == (
+        "0; url=https://www.retrospeedlab.com/boards?utm_source=share&utm_campaign=record&utm_content=comet_courier"
+    )
     assert card_size("/share/comet_courier/record/card.png") == (1200, 630)
 
 
@@ -90,7 +92,9 @@ def test_a_saved_highscore_is_shared_by_its_run_and_compared_with_the_ai() -> No
     assert meta(page.text, "og:title") == "<b>Speedy</b> won Comet Courier in 0:50.00"
     assert meta(page.text, "og:description").startswith("Beat the AI by 10.00 s. AI record 1:00.00.")
     assert meta(page.text, "og:image") == f"{SHARE}/highscores/{run}/card.png"
-    assert meta(page.text, "refresh") == f"0; url={GAME_URL}/"
+    assert meta(page.text, "refresh") == (
+        f"0; url={GAME_URL}/?utm_source=share&utm_campaign=highscore&utm_content=comet_courier%3A{run}"
+    )
     assert card_size(f"/share/comet_courier/highscores/{run}/card.png") == (1200, 630)
 
 

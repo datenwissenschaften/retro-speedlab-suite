@@ -51,3 +51,13 @@ Feature: Every published link tells Umami which channel, topic and post brought 
       | record  | https://www.retrospeedlab.com/progress        |
       | vs      | https://games.retrospeedlab.com/comet_courier/ |
       | lab     | https://www.retrospeedlab.com/progress        |
+
+  Scenario Outline: A share page links with share as source, the shared kind as campaign and its key as content
+    Given the AI's record on Pip Express and a saved highscore on it
+    When the <kind> of Pip Express is shared
+    Then the share page's link to <page> carries share as source, <kind> as campaign and the <key> as content
+
+    Examples:
+      | kind      | page                                           | key           |
+      | record    | https://www.retrospeedlab.com/boards           | game          |
+      | highscore | https://games.retrospeedlab.com/comet_courier/ | game and run  |
