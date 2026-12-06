@@ -138,6 +138,14 @@ def test_the_release_watcher_lets_the_event_loop_return_a_pooled_connection(
         database.dispose()
 
 
+HUSHBEAT_LINK = (
+    "https://games.retrospeedlab.com/hushbeat/?utm_source=discord&utm_campaign=release&utm_content=hushbeat%3A2.0.0"
+)
+WINDRUNG_LINK = (
+    "https://games.retrospeedlab.com/windrung/?utm_source=discord&utm_campaign=release&utm_content=windrung%3A1.0.0"
+)
+
+
 @respx.mock
 def test_the_live_versions_are_remembered_silently_and_only_later_versions_post_once() -> None:
     forget_releases()
@@ -156,14 +164,11 @@ def test_the_live_versions_are_remembered_silently_and_only_later_versions_post_
     bump, new = (json.loads(call.request.content)["embeds"][0] for call in posted.calls)
     assert bump["title"] == "🆕 Hushbeat 2.0.0"
     assert bump["description"] == (
-        "A skilled run now takes about five minutes. The board starts fresh.\n"
-        "Play: https://games.retrospeedlab.com/hushbeat/"
+        f"A skilled run now takes about five minutes. The board starts fresh.\nPlay: {HUSHBEAT_LINK}"
     )
-    assert bump["url"] == "https://games.retrospeedlab.com/hushbeat/"
+    assert bump["url"] == HUSHBEAT_LINK
     assert new["title"] == "🎮 New game: Windrung 1.0.0"
-    assert new["description"] == (
-        "Windrung in a sentence.\nPlay it in the browser and race the AI: https://games.retrospeedlab.com/windrung/"
-    )
+    assert new["description"] == (f"Windrung in a sentence.\nPlay it in the browser and race the AI: {WINDRUNG_LINK}")
     assert [(release.slug, release.new_game) for release in herald.recent] == [("windrung", True), ("hushbeat", False)]
 
 

@@ -29,3 +29,15 @@ Feature: Every published link tells Umami which channel, topic and post brought 
     When it is written for the blog, dev.to and LinkedIn
     Then each outlet's links to RetroSpeedLab carry the outlet as source, article as campaign and the slug as content
     And its other links stay as they are
+
+  Scenario Outline: A Discord herald links with discord as source, its kind as campaign and its event as content
+    When the <herald> herald announces Pip Express
+    Then its link carries discord as source, <herald> as campaign and <event> as content
+
+    Examples:
+      | herald    | event                  |
+      | record    | level:comet_courier    |
+      | release   | comet_courier:2.0.5    |
+      | challenge | 2026-W49:comet_courier |
+      | winner    | 2026-W48:comet_courier |
+      | badge     | comet_courier          |

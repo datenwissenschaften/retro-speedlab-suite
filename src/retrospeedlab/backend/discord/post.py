@@ -10,6 +10,7 @@ DISCORD_API = "https://discord.com/api/v10"
 REQUEST_TIMEOUT_SECONDS = 10.0
 UPLOAD_TIMEOUT_SECONDS = 120.0
 BRASS = 0xE6B85C
+UTM_SOURCE = "discord"
 
 
 @dataclass(slots=True, frozen=True)

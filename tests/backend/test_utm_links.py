@@ -1,5 +1,6 @@
 import asyncio
-from datetime import date
+from dataclasses import replace
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
@@ -7,7 +8,7 @@ from urllib.parse import parse_qs, urlsplit
 import httpx
 import pytest
 import respx
-from pytest_bdd import given, scenarios, then, when
+from pytest_bdd import given, parsers, scenarios, then, when
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
@@ -16,7 +17,12 @@ from retrospeedlab.backend.articles.blog import blog_markdown
 from retrospeedlab.backend.articles.devto import article_body
 from retrospeedlab.backend.articles.linkedin import post_body
 from retrospeedlab.backend.articles.model import Article
+from retrospeedlab.backend.badges.earners import Earner
+from retrospeedlab.backend.badges.herald import badge_post
 from retrospeedlab.backend.database import engine
+from retrospeedlab.backend.discord.post import DISCORD_API
+from retrospeedlab.backend.discord.records import RecordHerald
+from retrospeedlab.backend.highscores.model import Board
 from retrospeedlab.backend.promotion.dimensions import CTA, HOOK, LENGTH, LINK, MEDIA, TAGS
 from retrospeedlab.backend.promotion.drafts import APPROVED, PromotionDraft
 from retrospeedlab.backend.promotion.event import WON
@@ -30,8 +36,14 @@ from retrospeedlab.backend.recap.learner import BULLETS, PLAIN, Variant
 from retrospeedlab.backend.recap.model import RecapPost
 from retrospeedlab.backend.recap.poster import post_recap
 from retrospeedlab.backend.recap.sections import PROGRESS_PAGE as RECAP_PAGE
+from retrospeedlab.backend.releases.herald import ReleaseHerald
+from retrospeedlab.backend.seasons.herald import challenge_post, shout_out
+from retrospeedlab.backend.seasons.model import Challenge, Winner
+from retrospeedlab.backend.tech_stack.model import CollectionGame
 from retrospeedlab.utm import utm_link
+from tests.backend.moments import IDLE, moment
 from tests.backend.test_articles import DRAFT, SLUG
+from tests.backend.test_discord import LEVEL as LEVEL_BEATEN
 from tests.backend.test_discord import SETTINGS as DISCORD
 from tests.backend.test_promotion import SETTINGS
 from tests.backend.test_recap_poster import AT, CHANNEL, HISTORY, LEVEL, MESSAGE, embed, live_store
@@ -216,3 +228,60 @@ def article_links_tagged(outlets: dict[str, str]) -> None:
 def other_links_untagged(outlets: dict[str, str]) -> None:
     for text in outlets.values():
         assert f"Code: {REPOSITORY}." in text
+
+
+PIP_EXPRESS = CollectionGame(
+    number=1,
+    slug="comet_courier",
+    title="Pip Express",
+    version="2.0.5",
+    released=date(2026, 11, 14),
+    genre="Momentum platformer",
+    pitch="Pip runs parcels over the rooftops.",
+)
+WEEK = datetime(2026, 11, 30, tzinfo=UTC)
+BOARD = Board(
+    game="comet_courier",
+    title="Pip Express",
+    version="2.0.5",
+    released=date(2026, 11, 14),
+    frame_rate=60.0,
+    humans=0,
+    entries=[],
+    ai_splits=[],
+    plays=None,
+    itch_plays=None,
+)
+WINNER = Winner(week="2026-W48", game="comet_courier", title="Pip Express", name="Sam", seconds=400.0, ai_seconds=None)
+
+
+def herald_link(herald: str) -> str:
+    news = respx.post(f"{DISCORD_API}/channels/news/messages").mock(return_value=httpx.Response(200))
+    records = respx.post(f"{DISCORD_API}/channels/records/messages").mock(return_value=httpx.Response(200))
+    if herald == "record":
+        first = replace(moment(2, 30.0, None, IDLE), slug="comet_courier", milestones=[])
+        record = RecordHerald(DISCORD, "https://www.retrospeedlab.com/progress")
+        asyncio.run(record.observe(None, first, None))
+        asyncio.run(record.observe(first, replace(first, milestones=[LEVEL_BEATEN]), None))
+        return embed(records)["url"]
+    if herald == "release":
+        asyncio.run(ReleaseHerald(DISCORD, GAMES_URL).post(PIP_EXPRESS, ["Faster parcels."], False))
+        return embed(news)["url"]
+    if herald == "challenge":
+        return challenge_post(
+            DISCORD, Challenge(week="2026-W49", starts=WEEK, ends=WEEK, board=BOARD, previous=None)
+        ).link
+    if herald == "winner":
+        return shout_out(DISCORD, WINNER).link
+    return badge_post(DISCORD, Earner("7", "Sam", PIP_EXPRESS, 24000, 27000)).link
+
+
+@when(parsers.parse("the {herald} herald announces Pip Express"), target_fixture="herald_post")
+def herald_announces(herald: str) -> str:
+    with respx.mock:
+        return herald_link(herald)
+
+
+@then(parsers.parse("its link carries discord as source, {campaign} as campaign and {event} as content"))
+def herald_tagged(herald_post: str, campaign: str, event: str) -> None:
+    assert utm_tags(herald_post) == {"utm_source": ["discord"], "utm_campaign": [campaign], "utm_content": [event]}

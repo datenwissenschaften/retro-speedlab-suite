@@ -6,8 +6,10 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from retrospeedlab.utm import utm_link
+
 from ..database import engine, utc_now
-from ..discord.post import announce
+from ..discord.post import UTM_SOURCE, announce
 from ..discord.settings import DiscordSettings
 from ..games.collection import collection
 from ..tech_stack.model import CollectionGame
@@ -17,6 +19,7 @@ from .model import AnnouncedRelease, Release, release_announcement
 WATCH_SECONDS = 600
 RECENT_RELEASES = 10
 EXPECTED = (httpx.HTTPError, SQLAlchemyError, ValueError)
+CAMPAIGN = "release"
 
 
 def fresh_releases(games: list[CollectionGame]) -> list[tuple[CollectionGame, bool]]:
@@ -80,7 +83,7 @@ class ReleaseHerald:
             at=utc_now(),
         )
         if self.discord is not None:
-            link = f"{self.games_url}/{game.slug}/"
+            link = utm_link(f"{self.games_url}/{game.slug}/", UTM_SOURCE, CAMPAIGN, f"{game.slug}:{game.version}")
             await announce(self.discord.token, release_announcement(self.discord.announcements_channel, release, link))
         self.recent = [release, *self.recent][:RECENT_RELEASES]
         logger.info(f"Release announced: {game.title} {game.version}")
