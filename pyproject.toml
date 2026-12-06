@@ -131,7 +131,7 @@ ignore_decorators = [
 ignore_names = ["model_config", "_on_step", "_on_rollout_start"]
 
 [tool.pyright]
-include = ["src", "tests", "deploy/autodeploy", "deploy/coverage", "deploy/lake/dags", "deploy/lake/hosts"]
+include = ["src", "tests", "deploy/autodeploy", "deploy/coverage", "deploy/umami", "deploy/lake/dags", "deploy/lake/hosts"]
 exclude = ["src/retrospeedlab/backend", "tests/backend"]
 executionEnvironments = [
     { root = "src/retrospeedlab/lake", extraPaths = ["."], reportUnknownMemberType = false },
