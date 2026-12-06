@@ -1,4 +1,5 @@
 import asyncio
+import html
 from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -14,6 +15,8 @@ from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from retrospeedlab.addresses import GAMES_URL
+from retrospeedlab.arcade import itch
+from retrospeedlab.arcade.site import site_games
 from retrospeedlab.backend.articles.blog import blog_markdown
 from retrospeedlab.backend.articles.devto import article_body
 from retrospeedlab.backend.articles.linkedin import post_body
@@ -330,8 +333,8 @@ def share_link_tagged(share_link: str, run: str, page: str, kind: str, key: str)
     assert utm_tags(share_link) == {"utm_source": ["share"], "utm_campaign": [kind], "utm_content": [content]}
 
 
-@given("the docs site's navigation and pages", target_fixture="docs_pages")
-def docs_pages() -> dict[str, str]:
+@given("the docs site's navigation and pages", target_fixture="pages")
+def pages() -> dict[str, str]:
     site = Path(__file__).resolve().parents[2] / "docs-site"
     pages = {
         page.relative_to(site / "pages").with_suffix("").as_posix(): page.read_text()
@@ -342,16 +345,16 @@ def docs_pages() -> dict[str, str]:
 
 @when(
     "their links to www.retrospeedlab.com and games.retrospeedlab.com are read",
-    target_fixture="docs_links",
+    target_fixture="own_links",
 )
-def docs_links(docs_pages: dict[str, str]) -> list[tuple[str, str]]:
-    return [(page, found[0]) for page, text in docs_pages.items() for found in OWN_LINK.finditer(text)]
+def own_links(pages: dict[str, str]) -> list[tuple[str, str]]:
+    return [(page, found[0]) for page, text in pages.items() for found in OWN_LINK.finditer(text)]
 
 
 @then("each link carries docs as source, docs as campaign and its page as content")
-def docs_links_tagged(docs_links: list[tuple[str, str]]) -> None:
-    assert docs_links
-    for page, link in docs_links:
+def own_links_tagged(own_links: list[tuple[str, str]]) -> None:
+    assert own_links
+    for page, link in own_links:
         assert utm_tags(link) == {"utm_source": ["docs"], "utm_campaign": ["docs"], "utm_content": [page]}, link
 
 
@@ -373,3 +376,17 @@ def panels_fit(written_panels: list[Panel]) -> None:
     for panel in written_panels:
         assert len(panel.title) <= TITLE_LIMIT
         assert len(panel_text(panel)) <= DESCRIPTION_LIMIT
+
+
+@given("the itch.io pack's menu and the bar over each game", target_fixture="pages")
+def pack_pages() -> dict[str, str]:
+    games = site_games()
+    return {"menu": html.unescape(itch.index(games)), **{game.slug: html.unescape(itch.bar(game)) for game in games}}
+
+
+@then("each link carries itch as source, pack as campaign and its place as content")
+def pack_links_tagged(own_links: list[tuple[str, str]]) -> None:
+    slugs = [game.slug for game in site_games()]
+    places = ["menu", *(f"menu:{slug}" for slug in slugs), *(f"bar:{slug}" for slug in slugs)]
+    expected = [{"utm_source": ["itch"], "utm_campaign": ["pack"], "utm_content": [place]} for place in places]
+    assert sorted((utm_tags(link) for _, link in own_links), key=str) == sorted(expected, key=str)

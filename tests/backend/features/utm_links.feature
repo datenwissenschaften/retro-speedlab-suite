@@ -71,3 +71,8 @@ Feature: Every published link tells Umami which channel, topic and post brought 
     When the Twitch panels' texts are written
     Then each panel's link carries twitch as source, panel as campaign and the panel as content
     And each panel fits Twitch's limits for a title and a description
+
+  Scenario: The itch.io pack links to RetroSpeedLab with itch as source, pack as campaign and its place as content
+    Given the itch.io pack's menu and the bar over each game
+    When their links to www.retrospeedlab.com and games.retrospeedlab.com are read
+    Then each link carries itch as source, pack as campaign and its place as content
