@@ -24,8 +24,8 @@ def named_game(wanted: str, games: list[CollectionGame]) -> CollectionGame | Non
     return next((game for game in games if plain(wanted) in (plain(game.slug), plain(game.title))), None)
 
 
-def unknown_game_line(wanted: str, site: str) -> str:
-    return f"No RetroSpeedLab24 game is called {wanted[:40]!r}. All 24 games: {site}/progress"
+def unknown_game_line(wanted: str, link: str) -> str:
+    return f"No RetroSpeedLab24 game is called {wanted[:40]!r}. All 24 games: {link}"
 
 
 def ago(moment: datetime, now: datetime) -> str:
@@ -46,24 +46,24 @@ def cleared_levels(run: Speedrun) -> int:
     return sum(split.level in names for split in run.splits)
 
 
-def now_line(run: Speedrun, now: datetime, site: str) -> str:
+def now_line(run: Speedrun, now: datetime, link: str) -> str:
     midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
     change = run_change(run.history, midnight)
     saved = 0 if change is None or change > 0 else round(-change * run.frame_rate)
     level, state = searched_level(run), words(run.searching)
     place = level if level == state else f"{level} ({state})"
-    return f"{run.game.title}: the search is on {place}. {saved} frames saved today. {site}/progress"
+    return f"{run.game.title}: the search is on {place}. {saved} frames saved today. {link}"
 
 
-def record_line(game: CollectionGame, run: Speedrun | None, now: datetime, site: str) -> str:
+def record_line(game: CollectionGame, run: Speedrun | None, now: datetime, link: str) -> str:
     if run is None:
-        return f"The AI has no proven run on {game.title} yet. {site}/progress"
+        return f"The AI has no proven run on {game.title} yet. {link}"
     if run.won:
         record = f"{game.title} record: {clock(run.seconds)} from power-on"
     else:
         record = f"{game.title}: no finish yet, the proven run clears {cleared_levels(run)} of {len(run.levels)} levels"
     improved = f", last improved {ago(run.history[-1].at, now)}" if run.history else ""
-    return f"{record}{improved}. {site}/progress"
+    return f"{record}{improved}. {link}"
 
 
 def entry_line(entry: BoardEntry) -> str:
@@ -91,8 +91,8 @@ def vs_line(board: Board, play: str) -> str:
     )
 
 
-def leaderboard_line(board: Board, site: str) -> str:
+def leaderboard_line(board: Board, link: str) -> str:
     if not board.entries:
-        return f"{board.title}: nobody has finished it yet. {site}/boards"
+        return f"{board.title}: nobody has finished it yet. {link}"
     places = " · ".join(entry_line(entry) for entry in board.entries[:SHOWN_PLACES])
-    return f"{board.title} top: {places} · {site}/boards"
+    return f"{board.title} top: {places} · {link}"

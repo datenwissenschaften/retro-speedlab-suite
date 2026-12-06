@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from retrospeedlab.addresses import GAMES_URL, TWITCH_CHANNEL, WWW_URL
+from retrospeedlab.utm import utm_link
 
 from ..config import DISCORD
 from ..database import get_session, utc_now
@@ -30,6 +31,12 @@ router = APIRouter(
 SessionDependency = Annotated[Session, Depends(get_session)]
 GameQuery = Annotated[str, Query(max_length=100)]
 CHANNEL_URL = f"https://www.twitch.tv/{TWITCH_CHANNEL}"
+UTM_SOURCE = "twitch"
+CAMPAIGN = "command"
+
+
+def command_link(url: str, command: str) -> str:
+    return utm_link(url, UTM_SOURCE, CAMPAIGN, command)
 
 
 def asked_game(wanted: str) -> CollectionGame | None:
@@ -38,17 +45,17 @@ def asked_game(wanted: str) -> CollectionGame | None:
 
 @router.get("/how")
 def read_how() -> str:
-    return how_line(read_speedrun().game.title, WWW_URL)
+    return how_line(read_speedrun().game.title, command_link(f"{WWW_URL}/how-it-works", "how"))
 
 
 @router.get("/stats")
 def read_stats() -> str:
-    return stats_line(read_speedrun(), WWW_URL)
+    return stats_line(read_speedrun(), command_link(f"{WWW_URL}/progress", "stats"))
 
 
 @router.get("/now")
 def read_now() -> str:
-    return now_line(read_speedrun(), utc_now(), WWW_URL)
+    return now_line(read_speedrun(), utc_now(), command_link(f"{WWW_URL}/progress", "now"))
 
 
 @router.get("/help")
@@ -60,26 +67,27 @@ def read_help() -> str:
 def read_record(game: GameQuery) -> str:
     found = asked_game(game)
     if found is None:
-        return unknown_game_line(game, WWW_URL)
+        return unknown_game_line(game, command_link(f"{WWW_URL}/progress", "record"))
     runs = game_runs()
     run = current_run(runs[found.slug] if found.slug in runs else None, found)
-    return record_line(found, run, utc_now(), WWW_URL)
+    return record_line(found, run, utc_now(), command_link(f"{WWW_URL}/progress", "record"))
 
 
 @router.get("/vs")
 def read_vs(game: GameQuery) -> str:
     found = asked_game(game)
     if found is None:
-        return unknown_game_line(game, WWW_URL)
-    return vs_line(lake_board(found, game_runs()), f"{GAMES_URL}/{found.slug}/")
+        return unknown_game_line(game, command_link(f"{WWW_URL}/progress", "vs"))
+    return vs_line(lake_board(found, game_runs()), command_link(f"{GAMES_URL}/{found.slug}/", "vs"))
 
 
 @router.get("/leaderboard")
 def read_leaderboard() -> str:
     found = asked_game("")
+    link = command_link(f"{WWW_URL}/boards", "leaderboard")
     if found is None:
-        return f"The game on stream has no board yet. {WWW_URL}/boards"
-    return leaderboard_line(lake_board(found, game_runs()), WWW_URL)
+        return f"The game on stream has no board yet. {link}"
+    return leaderboard_line(lake_board(found, game_runs()), link)
 
 
 @router.get("/idea")
@@ -92,9 +100,10 @@ async def post_idea(
 @router.get("/lab")
 def read_lab(session: SessionDependency) -> str:
     runs = summaries(session)
+    link = command_link(f"{WWW_URL}/progress", "lab")
     if not runs:
-        return lab_line(runs, None, WWW_URL)
+        return lab_line(runs, None, link)
     report = session.scalars(
         select(Report).where(Report.game == runs[0].game, Report.name == f"{runs[0].stamp}.md")
     ).one_or_none()
-    return lab_line(runs, None if report is None else report.headline, WWW_URL)
+    return lab_line(runs, None if report is None else report.headline, link)

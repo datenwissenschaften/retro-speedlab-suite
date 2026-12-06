@@ -13,16 +13,15 @@ def words(state: str) -> str:
     return WORD_BREAK.sub(" ", state)
 
 
-def how_line(title: str, site: str) -> str:
+def how_line(title: str, link: str) -> str:
     return (
         f"An AI speedruns {title}, an 8-bit game designed by an AI: search workers try millions of inputs from save "
         "states, and every run is proven frame-exact from power-on. Three RetroSpeedLab24 games are searched at once "
-        "and take turns on stream. "
-        f"{site}/how-it-works"
+        f"and take turns on stream. {link}"
     )
 
 
-def stats_line(run: Speedrun, site: str) -> str:
+def stats_line(run: Speedrun, link: str) -> str:
     names = {level.name for level in run.levels}
     cleared = sum(split.level in names for split in run.splits)
     if run.won:
@@ -31,18 +30,16 @@ def stats_line(run: Speedrun, site: str) -> str:
         status = f"stuck in {words(run.stuck.state)} after {run.stuck.searches} tries"
     else:
         status = f"searching {words(run.searching)}"
-    return (
-        f"{cleared} of {len(run.levels)} levels cleared · proven run {clock(run.seconds)} · {status} · {site}/progress"
-    )
+    return f"{cleared} of {len(run.levels)} levels cleared · proven run {clock(run.seconds)} · {status} · {link}"
 
 
-def lab_line(runs: list[LabRun], headline: str | None, site: str) -> str:
+def lab_line(runs: list[LabRun], headline: str | None, link: str) -> str:
     if not runs:
-        return f"No lab run on this game yet. {site}/progress"
+        return f"No lab run on this game yet. {link}"
     shipped = round(PERCENT * sum(run.outcome == "deployed" for run in runs) / len(runs))
     last = runs[0]
     summary = headline if headline is not None else f"it {OUTCOME_WORDS[last.outcome]}"
     return (
         f"{len(runs)} lab runs so far, {shipped}% shipped code. Last run: {summary} "
-        f"({round(last.minutes)} min, {last.subagents} subagent tasks). {site}/progress"
+        f"({round(last.minutes)} min, {last.subagents} subagent tasks). {link}"
     )

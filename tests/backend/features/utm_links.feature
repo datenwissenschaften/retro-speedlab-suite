@@ -41,3 +41,13 @@ Feature: Every published link tells Umami which channel, topic and post brought 
       | challenge | 2026-W49:comet_courier |
       | winner    | 2026-W48:comet_courier |
       | badge     | comet_courier          |
+
+  Scenario Outline: A chat command links with twitch as source, command as campaign and the command as content
+    When a viewer types !<command> about Pip Express
+    Then its link to <page> carries twitch as source, command as campaign and <command> as content
+
+    Examples:
+      | command | page                                          |
+      | record  | https://www.retrospeedlab.com/progress        |
+      | vs      | https://games.retrospeedlab.com/comet_courier/ |
+      | lab     | https://www.retrospeedlab.com/progress        |
