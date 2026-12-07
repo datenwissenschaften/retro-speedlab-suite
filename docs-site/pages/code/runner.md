@@ -1,3 +1,7 @@
+---
+description: "The RetroSpeedLab runner rotates the speedrun search over every game on the GPU server, splits the turns with a bandit and starts the lab."
+---
+
 # Runner
 
 `src/retrospeedlab/runner/` runs the [search](search.md) for every game of the collection, one turn after another, on the GPU server. It also starts the lab.

@@ -19,10 +19,12 @@ from retrospeedlab.lake.settings import LakeSettings, Settings
 DOCS_PAGES = Path(__file__).parents[4] / "docs-site" / "pages"
 # The docs are English.
 STEMMER = "porter"
+INDEX_PAGE = "index"
 
 
 def docs_url(page: Path) -> str:
-    return f"{DOCS_URL}/{page.with_suffix('.html').as_posix()}"
+    folder = page.parent if page.stem == INDEX_PAGE else page.with_suffix("")
+    return f"{DOCS_URL}/" + "".join(f"{part}/" for part in folder.parts)
 
 
 def public_rows(spark: SparkSession, lake: LakeSettings, table: PublicTable) -> DataFrame:

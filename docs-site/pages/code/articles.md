@@ -1,3 +1,7 @@
+---
+description: "How RetroSpeedLab's agents write technical articles from the lake's numbers and git history, and how a critic publishes them to the blog and dev.to."
+---
+
 # Articles
 
 `src/retrospeedlab/articles/` writes RetroSpeedLab's technical articles and shows each draft as a card in the owner's console. The backend's critic reviews each draft and publishes it to the blog, then LinkedIn and dev.to. It runs in the maintainer's container, beside the maintainer but on its own.

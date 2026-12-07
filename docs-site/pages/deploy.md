@@ -1,3 +1,7 @@
+---
+description: "How RetroSpeedLab deploys itself to two own servers with Dokku: a push to main ships the backend, website, stream, games site, docs and the lake."
+---
+
 # Deploy
 
 RetroSpeedLab runs on two own servers with [Dokku](https://dokku.com/), plus external platforms for the stream and the community. GitHub is the only way in: a push to `main` deploys itself.
