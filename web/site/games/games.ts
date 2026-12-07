@@ -15,8 +15,6 @@ export const playUrl = (slug: string) => `${GAMES_URL}/${slug}/`
 
 export const gamePath = (slug: string) => `/games/${slug}`
 
-export const gamePageTitle = (game: LabGame) => `${game.title}: an AI speedruns this ${game.genre.toLowerCase()}`
-
 export const gameNumber = (game: LabGame) => `#${String(game.number).padStart(NUMBER_DIGITS, '0')}`
 
 export const labNumber = (game: LabGame) => `RetroSpeedLab24 ${gameNumber(game)}`

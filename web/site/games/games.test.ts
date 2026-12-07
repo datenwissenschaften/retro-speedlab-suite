@@ -4,7 +4,6 @@ import {
   coverUrl,
   defaultGame,
   gameNumber,
-  gamePageTitle,
   gamePath,
   gamesInFamily,
   genreFamilies,
@@ -16,6 +15,7 @@ import {
   runStatus,
   steppedIndex,
 } from './games'
+import { gamePageTitle } from './gamePage'
 import type { LabGame, RunSummary } from './types'
 
 const run = (won: boolean, updatedAt: string): RunSummary => ({

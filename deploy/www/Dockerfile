@@ -3,6 +3,7 @@ WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY web/ ./
+COPY src/retrospeedlab/games/collection.yaml /src/retrospeedlab/games/collection.yaml
 RUN npm run build
 
 FROM nginx:1.27.5-alpine

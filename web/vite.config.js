@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/postcss'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
+import { gamePages } from './gamePages.js'
 import { liveApi } from './liveApi.js'
 import { pressKitZip } from './pressKit.js'
 
@@ -52,7 +53,7 @@ export default defineConfig(({ mode }) => {
   if (!(mode in PORTS)) throw new Error(`Unknown app "${mode}": build with --mode site, --mode stream or --mode ask`)
   return {
     ...base,
-    plugins: mode === 'site' ? [...base.plugins, liveApi(), pressKitZip()] : base.plugins,
+    plugins: mode === 'site' ? [...base.plugins, liveApi(), pressKitZip(), gamePages()] : base.plugins,
     root: directory(`./${mode}`),
     build: { outDir: directory(`./dist/${mode}`), emptyOutDir: true },
     server: { port: PORTS[mode], strictPort: true },
