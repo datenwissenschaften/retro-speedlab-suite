@@ -113,6 +113,8 @@ def changed_apps(host: Host, deployed: str, wanted: str) -> set[str]:
         ("web/stream/main.js", {STREAM}),
         ("web/shared/api.js", {WWW, STREAM, ASK}),
         ("web/package-lock.json", {WWW, STREAM, ASK}),
+        ("web/pressKit.js", {WWW, STREAM, ASK}),
+        ("web/branding/brand-kit/banner.png", {WWW}),
         ("web/ask/OracleCabinet.vue", {ASK, STREAM}),
         ("src/retrospeedlab/ask/app.py", {ASK}),
         ("docs-site/pages/deploy.md", {DOCS, LAKEHOUSE}),
