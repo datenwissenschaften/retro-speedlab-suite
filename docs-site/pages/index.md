@@ -19,7 +19,7 @@ An AI builds its own 8-bit games and speedruns them live. Humans race it on the 
 <p class="hero-actions" markdown>
 [How it fits together](overview.md){ .md-button .md-button--primary }
 [Run your own AI](own-ai.md){ .md-button }
-[Play the games](https://games.retrospeedlab.com/?utm_source=docs&utm_medium=site&utm_campaign=docs&utm_content=index){ .md-button }
+[Play the games](https://games.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=index){ .md-button }
 
 </p>
 

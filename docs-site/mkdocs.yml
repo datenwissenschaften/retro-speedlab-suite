@@ -58,7 +58,7 @@ extra:
       link: https://github.com/datenwissenschaften/retro-speedlab-suite
       name: RetroSpeedLab on GitHub
     - icon: fontawesome/solid/globe
-      link: https://www.retrospeedlab.com/?utm_source=docs&utm_medium=site&utm_campaign=docs&utm_content=footer
+      link: https://www.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=nav
       name: RetroSpeedLab website
 
 plugins:
@@ -126,5 +126,5 @@ nav:
   - Project:
       - Contributing: contributing.md
       - Licence and credits: licence.md
-  - Play: https://games.retrospeedlab.com/?utm_source=docs&utm_medium=site&utm_campaign=docs&utm_content=nav
+  - Play: https://games.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=nav
   - Watch: https://www.twitch.tv/retrospeedlab
