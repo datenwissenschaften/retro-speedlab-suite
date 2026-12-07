@@ -9,8 +9,8 @@ from ..autonomy.critic import JPEG, Critic, Image, Item
 from .model import APPROVED, DISMISSED, DRAFT, FAILED, PUBLISHED, RENDERED, Article
 from .settings import COVER
 
-# the weekly article and two open-source launches
-WEEKLY_ARTICLES = 3
+# the Monday and Thursday articles and two open-source launches
+WEEKLY_ARTICLES = 4
 WEEK = timedelta(days=7)
 GONE_OUT = (APPROVED, RENDERED, PUBLISHED, FAILED)
 ARTICLE_ITEM = "blog article with its LinkedIn post and cover image"

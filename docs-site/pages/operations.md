@@ -43,7 +43,7 @@ All times are UTC.
 | Daily 16:00–20:00     | The daily recap in Discord and stream chat, at the hour it learned      |
 | Daily 20:30           | The encrypted backup                                                    |
 | Monday 00:00          | A new weekly challenge                                                  |
-| Monday 06:00          | The weekly technical article draft                                      |
+| Mon and Thu 06:00     | The technical article draft                                             |
 | Sunday 17:00          | The weekly promotion recap                                              |
 | 1st of the month      | A new season; the restore test at 10:30                                 |
 
