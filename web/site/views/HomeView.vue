@@ -14,6 +14,7 @@ import { useRequest } from '@/composables/useRequest'
 import { mergeOrder } from '@shared/ranking'
 import { useRanking } from '@/engagement/useRanking'
 import { vViewOnce } from '@/engagement/viewOnce'
+import { gamePath } from '@/games/games'
 import { TRAILER_URL } from '@/home/trailer'
 import { speedlabApi } from '@/services/speedlab'
 import { gameLine, progressLine, searchLine } from '@/speedrun/speedrun'
@@ -32,9 +33,7 @@ const ranking = useRanking('home_sections')
 const sections = computed(() => mergeOrder(SECTIONS, ranking.served.value, (section) => section))
 
 const latestReport = computed(() => reports.value?.[0])
-const runLink = computed(() =>
-  speedrun.value?.game ? { path: '/progress', query: { game: speedrun.value.game.id } } : '/progress',
-)
+const runLink = computed(() => (speedrun.value?.game ? gamePath(speedrun.value.game.id) : '/progress'))
 </script>
 
 <template>

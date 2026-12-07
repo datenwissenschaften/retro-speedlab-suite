@@ -4,6 +4,8 @@ import {
   coverUrl,
   defaultGame,
   gameNumber,
+  gamePageTitle,
+  gamePath,
   gamesInFamily,
   genreFamilies,
   genreFamily,
@@ -47,6 +49,11 @@ describe('RetroSpeedLab24 games', () => {
     expect(playUrl('blinkwisp')).toBe('https://games.retrospeedlab.com/blinkwisp/')
     expect(labNumber(ZENITH)).toBe('RetroSpeedLab24 #03')
     expect(gameNumber(ZENITH)).toBe('#03')
+  })
+
+  it('gives every game its own page that search engines can index', () => {
+    expect(gamePath('blinkwisp')).toBe('/games/blinkwisp')
+    expect(gamePageTitle({ ...BLINK, title: 'Blinkwisp' })).toBe('Blinkwisp: an AI speedruns this platformer')
   })
 
   it('tells how far each game got', () => {
