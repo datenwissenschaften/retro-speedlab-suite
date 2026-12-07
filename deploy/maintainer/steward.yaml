@@ -5,15 +5,9 @@ repository:
   owner: datenwissenschaften
   issue_label: maintainer
   branch_prefix: maintainer/
-  # a pull request that touches one of these waits for the owner's merge
+  # the steward merges every green pull request; one that changes how the owner's approvals are checked waits for the owner
   owner_paths:
-    - .github/
-    - deploy/
     - src/retrospeedlab/backend/maintainer/
-    - .agents/
-    - .claude/
-    - AGENTS.md
-    - CLAUDE.md
   rules: AGENTS.md
   brief: deploy/maintainer/brief.md
   skills: deploy/maintainer/skills
