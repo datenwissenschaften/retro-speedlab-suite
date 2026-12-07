@@ -110,7 +110,6 @@ The setup scripts run once from a workstation. They read server names, folders a
 | `maintainer/console-setup.sh` | `RUNNER_SERVER`, `RUNNER_DOKKU`, `MAIN_SERVER`, after `lake/dokku/gate-setup.sh` |
 | `lake/dokku/lan-setup.sh`                     | `UMAMI_URL`, `BUGSINK_URL`, `UPTIME_URL`, `VAULT_HOST`, `DISCORD_GUILD_ID`, `LAN_DNS_SERVER` and the server names |
 | `certs/setup.sh`                              | `MAIN_SERVER`, `OWNER_EMAIL`                                                                                      |
-| `umami/reports.py`                            | `UMAMI_API_BASE`, `UMAMI_USERNAME`, `UMAMI_PASSWORD`, `UMAMI_WEBSITE_ID`; saves the owner's Umami reports again   |
 
 The backend's and Ask me anything's start commands need `TRUSTED_PROXY_IPS`, Ask me anything also its own read-only `LAKE_ACCESS_KEY_ID` and `LAKE_SECRET_ACCESS_KEY`; the host metrics collector needs `HOST_NAME`, `GPU`, `UPLOAD_API_KEY` and `BACKEND_URL`.
 
