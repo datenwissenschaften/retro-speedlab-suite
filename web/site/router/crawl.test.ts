@@ -4,11 +4,17 @@ import { describe, expect, it } from 'vitest'
 const SITE = 'https://www.retrospeedlab.com'
 const ROBOTS = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8')
 const SITEMAP = readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8')
-const PUBLIC_PAGES = ['/', '/how-it-works', '/progress', '/boards', '/press', '/links']
+const COLLECTION = readFileSync(new URL('../../../src/retrospeedlab/games/collection.yaml', import.meta.url), 'utf8')
+const GAME_PAGES = [...COLLECTION.matchAll(/^ {4}slug: (\S+)$/gm)].map((match) => `/games/${match[1]}`)
+const PUBLIC_PAGES = ['/', '/how-it-works', '/progress', '/boards', '/press', '/links', ...GAME_PAGES]
 
 describe('crawl files', () => {
   it('points crawlers to the sitemap with an absolute URL', () => {
     expect(ROBOTS).toContain(`Sitemap: ${SITE}/sitemap.xml`)
+  })
+
+  it('finds every RetroSpeedLab24 game in the collection', () => {
+    expect(GAME_PAGES).toHaveLength(24)
   })
 
   it('lists every public page in the sitemap', () => {

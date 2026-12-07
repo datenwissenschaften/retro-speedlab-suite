@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { RouterLink } from 'vue-router'
 import { useRequest } from '@/composables/useRequest'
-import { gameNumber, runStatus } from '@/games/games'
+import { gameNumber, gamePath, runStatus } from '@/games/games'
 import { currentGoal } from '@/games/tracker'
 import { OUTCOME_LABELS } from '@/lab/stats'
 import { speedlabApi } from '@/services/speedlab'
@@ -36,7 +36,7 @@ const { data: rows, loading, error } = useRequest(null, speedlabApi.getTrackerRo
         <tbody>
           <tr v-for="row in rows" :key="row.game.slug" class="border-t border-primary/20 align-top">
             <th class="p-3 font-normal" scope="row">
-              <RouterLink :to="{ path: '/progress', query: { game: row.game.slug }, hash: '#run' }" class="font-bold">
+              <RouterLink :to="{ path: gamePath(row.game.slug), hash: '#run' }" class="font-bold">
                 {{ gameNumber(row.game) }} {{ row.game.title }}
               </RouterLink>
               <span class="mt-1 block text-text-secondary">{{ row.game.genre }}. {{ row.game.pitch }}</span>

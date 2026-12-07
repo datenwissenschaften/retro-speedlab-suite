@@ -3,7 +3,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import NewBadge from '@/components/games/NewBadge.vue'
 import SwitcherControls from '@/components/games/SwitcherControls.vue'
-import { coverUrl, gameNumber, gamesInFamily, labNumber, runStatus, steppedIndex } from '@/games/games'
+import { coverUrl, gameNumber, gamePath, gamesInFamily, labNumber, runStatus, steppedIndex } from '@/games/games'
 import type { LabGame, SwitcherLayout } from '@/games/types'
 import { track } from '@/tracking/analytics'
 
@@ -49,7 +49,7 @@ watch([() => props.selected, layout], revealSelected)
         <RouterLink
           :aria-current="game.slug === selected ? 'true' : undefined"
           :class="linkClass(game)"
-          :to="{ query: { game: game.slug } }"
+          :to="gamePath(game.slug)"
           class="flex min-h-11 items-center gap-3 border px-3 py-1.5 no-underline transition-colors"
           @click="track('game-switch', { game: game.slug })"
         >
@@ -75,7 +75,7 @@ watch([() => props.selected, layout], revealSelected)
         <RouterLink
           :aria-current="game.slug === selected ? 'true' : undefined"
           :class="linkClass(game)"
-          :to="{ query: { game: game.slug } }"
+          :to="gamePath(game.slug)"
           class="flex h-full flex-col gap-2 border p-2 no-underline transition-colors md:flex-row md:items-center md:gap-3"
           @click="track('game-switch', { game: game.slug })"
         >

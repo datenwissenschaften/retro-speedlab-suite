@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useRequest } from '@/composables/useRequest'
+import { gamePath } from '@/games/games'
 import { devlogPosts } from '@/lab/devlog'
 import { speedlabApi } from '@/services/speedlab'
 import { reportTitle } from '@shared/time'
@@ -25,9 +26,7 @@ const posts = computed(() => (data.value === null ? [] : devlogPosts(data.value)
       <li v-for="post in posts" :key="`${post.slug}-${post.stamp}`">
         <article class="panel space-y-3 p-5 md:p-6">
           <p class="eyebrow text-primary">
-            <RouterLink :to="{ path: '/progress', query: { game: post.slug }, hash: '#run' }">{{
-              post.title
-            }}</RouterLink>
+            <RouterLink :to="{ path: gamePath(post.slug), hash: '#run' }">{{ post.title }}</RouterLink>
             · {{ reportTitle(post.stamp) }}
           </p>
           <h3 class="display-type text-xl tracking-wide text-text-primary">{{ post.headline }}</h3>

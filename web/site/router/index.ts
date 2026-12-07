@@ -1,12 +1,11 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import { SITE_URL } from '@/channels'
+import { SITE_DESCRIPTION, setHead } from './head'
+import { gamePath } from '@/games/games'
 import { track } from '@/tracking/analytics'
 
-const SITE_NAME = 'RetroSpeedLab'
 const NAVBAR_HEIGHT = 112
-const description = document.querySelector('meta[name="description"]') as HTMLMetaElement
-const SITE_DESCRIPTION = description.content
 const canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement
 
 const router = createRouter({
@@ -29,6 +28,14 @@ const router = createRouter({
       name: 'progress',
       component: () => import('../views/ProgressView.vue'),
       meta: { title: 'The run' },
+      beforeEnter: (to) =>
+        typeof to.query.game === 'string' ? { path: gamePath(to.query.game), hash: to.hash } : true,
+    },
+    {
+      path: '/games/:id',
+      name: 'game',
+      component: () => import('../views/ProgressView.vue'),
+      meta: { title: 'The run' },
     },
     {
       path: '/boards',
@@ -36,7 +43,6 @@ const router = createRouter({
       component: () => import('../views/BoardsView.vue'),
       meta: { title: 'Humans vs the AI' },
     },
-    { path: '/games/:id', redirect: (to) => ({ path: '/progress', query: { game: to.params.id } }) },
     { path: '/lab', redirect: '/progress' },
     { path: '/reports', redirect: '/progress' },
     { path: '/learned', redirect: '/progress' },
@@ -92,8 +98,7 @@ const router = createRouter({
 })
 
 router.beforeEach((to) => {
-  document.title = `${to.meta.title} | ${SITE_NAME}`
-  description.content = String(to.meta.description ?? SITE_DESCRIPTION)
+  setHead(String(to.meta.title), String(to.meta.description ?? SITE_DESCRIPTION))
   canonical.href = `${SITE_URL}${to.path}`
 })
 

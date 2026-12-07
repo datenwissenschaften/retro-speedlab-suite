@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import BasePageState from '@/components/BasePageState.vue'
 import GameStory from '@/components/games/GameStory.vue'
@@ -8,14 +8,19 @@ import TrackerSection from '@/components/games/TrackerSection.vue'
 import DevlogSection from '@/components/lab/DevlogSection.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useRequest } from '@/composables/useRequest'
-import { pickedGame } from '@/games/games'
+import { gamePageTitle, pickedGame } from '@/games/games'
+import { setHead } from '@/router/head'
 import { speedlabApi } from '@/services/speedlab'
 
 const route = useRoute()
 const { data: games, loading, error } = useRequest(null, speedlabApi.getGames)
 
-const requested = computed(() => (typeof route.query.game === 'string' ? route.query.game : null))
+const requested = computed(() => (typeof route.params.id === 'string' ? route.params.id : null))
 const game = computed(() => (games.value ? pickedGame(games.value, requested.value) : null))
+
+watch([game, () => route.fullPath], ([shown]) => {
+  if (shown && requested.value) setHead(gamePageTitle(shown), shown.pitch)
+})
 </script>
 
 <template>
