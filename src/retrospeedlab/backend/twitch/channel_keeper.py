@@ -16,6 +16,7 @@ from ..narration.moment import Moment
 from ..oauth.session import OAuthSession
 from .helix import broadcaster_id, category_id, helix_client, update_bio, update_channel
 from .profile import CHANNEL_ARMS, channel_bio, channel_tags, channel_title
+from .raid import raid_next_door
 
 RETRY_SECONDS = 300
 UNAUTHORIZED = 401
@@ -45,7 +46,7 @@ class ChannelKeeper:
         now = utc_now()
         pick = featured(self.engagement, TWITCH_CHANNEL, list(CHANNEL_ARMS), period_of(now), now)
         try:
-            await self._apply(current, pick)
+            await self._apply(current, pick, self.applied is not None)
         except httpx.HTTPStatusError as error:
             if error.response.status_code == UNAUTHORIZED:
                 self.session.forget()
@@ -54,7 +55,7 @@ class ChannelKeeper:
         self.applied = game
         self.shown = Shown(pick, current.slug, now)
 
-    async def _apply(self, current: Moment, pick: FeaturedAnswer) -> None:
+    async def _apply(self, current: Moment, pick: FeaturedAnswer, block_ended: bool) -> None:
         arm = CHANNEL_ARMS[pick.featured]
         title = channel_title(arm.title, current.game, current.collection)
         async with await helix_client(self.session) as client:
@@ -62,6 +63,8 @@ class ChannelKeeper:
             game_id = await category_id(client, arm.category)
             await update_channel(client, broadcaster, title, game_id, channel_tags(current.collection))
             await update_bio(client, channel_bio(current.game, current.category))
+            if block_ended:
+                await raid_next_door(self.session, client, broadcaster, game_id)
         logger.info(f"Twitch shows {title!r} in {arm.category} ({pick.mode}: {pick.reason})")
 
     def _expose(self, now: datetime) -> None:

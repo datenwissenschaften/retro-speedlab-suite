@@ -16,7 +16,7 @@ REDIRECT_URI = f"{API_URL}/twitch/callback"
 SCOPES = (
     "channel:manage:broadcast user:edit channel:manage:redemptions channel:read:redemptions clips:edit "
     "moderator:manage:chat_settings moderator:manage:automod_settings moderator:manage:blocked_terms "
-    "channel:manage:moderators channel:manage:predictions bits:read channel:read:subscriptions"
+    "channel:manage:moderators channel:manage:predictions bits:read channel:read:subscriptions channel:manage:raids"
 )
 REQUEST_TIMEOUT_SECONDS = 10.0
 

@@ -30,6 +30,7 @@ from retrospeedlab.backend.twitch.clip_router import clip_router
 from retrospeedlab.backend.twitch.clips import ClipMaker
 from retrospeedlab.backend.twitch.grant import PROVIDER, REDIRECT_URI, TOKEN_URL, twitch_client
 from retrospeedlab.backend.twitch.helix import HELIX_BASE, category_id
+from retrospeedlab.backend.twitch.predictions import VALIDATE_URL
 from retrospeedlab.backend.twitch.profile import (
     BIO_LIMIT,
     CATEGORIES,
@@ -40,6 +41,7 @@ from retrospeedlab.backend.twitch.profile import (
     channel_tags,
     channel_title,
 )
+from retrospeedlab.backend.twitch.raid import RAID_SCOPE
 from retrospeedlab.backend.twitch.settings import TwitchSettings
 
 from .moments import IDLE, moment
@@ -133,6 +135,7 @@ def test_authorize_url_asks_for_the_scopes() -> None:
     scopes = set(query["scope"][0].split())
     assert {"channel:manage:broadcast", "channel:read:redemptions", "clips:edit"} <= scopes
     assert {"moderator:manage:chat_settings", "moderator:manage:blocked_terms", "channel:manage:moderators"} <= scopes
+    assert RAID_SCOPE in scopes
     assert query["redirect_uri"] == [REDIRECT_URI]
 
 
@@ -143,7 +146,61 @@ def _mock_helix(games: list[dict], search: dict) -> tuple[respx.Route, respx.Rou
     respx.get(f"{HELIX_BASE}/search/categories").mock(return_value=httpx.Response(200, json=search))
     channel = respx.patch(f"{HELIX_BASE}/channels").mock(return_value=httpx.Response(204))
     bio = respx.put(f"{HELIX_BASE}/users").mock(return_value=httpx.Response(200, json={"data": []}))
+    respx.get(VALIDATE_URL).mock(return_value=httpx.Response(200, json={"scopes": []}))
     return channel, bio, token
+
+
+def live(login: str, viewers: int) -> dict:
+    return {"user_id": f"id-{login}", "user_login": login, "viewer_count": viewers}
+
+
+@respx.mock
+def test_a_new_block_raids_the_smallest_watched_channel_in_the_category() -> None:
+    seed_refresh_token(PROVIDER, "first")
+    channel, _, _ = _mock_helix([RETRO, RETRO], NONE)
+    respx.get(VALIDATE_URL).mock(return_value=httpx.Response(200, json={"scopes": [RAID_SCOPE]}))
+    others = [live("big", 40), live("idle", 0), live("small", 3), {**live("us", 1), "user_id": "42"}]
+    streams = respx.get(f"{HELIX_BASE}/streams").mock(return_value=httpx.Response(200, json={"data": others}))
+    raids = respx.post(f"{HELIX_BASE}/raids").mock(return_value=httpx.Response(200, json={"data": []}))
+    keeper = ChannelKeeper(OAuthSession(twitch_client(TWITCH)), SWITCHED_OFF)
+    run = moment(7, 74.76, None, IDLE)
+    asyncio.run(keeper.observe(None, run, None))
+    assert raids.call_count == 0
+    keeper.tried_at -= 600
+    asyncio.run(keeper.observe(run, replace(run, slug="drumfort", game="Drumfort"), None))
+    assert channel.call_count == 2
+    assert streams.calls.last.request.url.params["game_id"] == "27284"
+    assert dict(raids.calls.last.request.url.params) == {"from_broadcaster_id": "42", "to_broadcaster_id": "id-small"}
+
+
+@respx.mock
+def test_without_the_raid_scope_a_new_block_raids_no_one() -> None:
+    seed_refresh_token(PROVIDER, "first")
+    channel, _, _ = _mock_helix([RETRO, RETRO], NONE)
+    raids = respx.post(f"{HELIX_BASE}/raids").mock(return_value=httpx.Response(200, json={"data": []}))
+    keeper = ChannelKeeper(OAuthSession(twitch_client(TWITCH)), SWITCHED_OFF)
+    run = moment(7, 74.76, None, IDLE)
+    asyncio.run(keeper.observe(None, run, None))
+    keeper.tried_at -= 600
+    asyncio.run(keeper.observe(run, replace(run, slug="drumfort", game="Drumfort"), None))
+    assert channel.call_count == 2
+    assert raids.call_count == 0
+
+
+@respx.mock
+def test_a_channel_that_refuses_the_raid_keeps_the_new_block() -> None:
+    seed_refresh_token(PROVIDER, "first")
+    _mock_helix([RETRO, RETRO], NONE)
+    respx.get(VALIDATE_URL).mock(return_value=httpx.Response(200, json={"scopes": [RAID_SCOPE]}))
+    respx.get(f"{HELIX_BASE}/streams").mock(return_value=httpx.Response(200, json={"data": [live("closed", 2)]}))
+    respx.post(f"{HELIX_BASE}/raids").mock(return_value=httpx.Response(400, json={"message": "no raids"}))
+    keeper = ChannelKeeper(OAuthSession(twitch_client(TWITCH)), SWITCHED_OFF)
+    run = moment(7, 74.76, None, IDLE)
+    asyncio.run(keeper.observe(None, run, None))
+    keeper.tried_at -= 600
+    drumfort = replace(run, slug="drumfort", game="Drumfort")
+    asyncio.run(keeper.observe(run, drumfort, None))
+    assert keeper.applied == (drumfort.game, drumfort.collection, drumfort.category)
 
 
 @respx.mock

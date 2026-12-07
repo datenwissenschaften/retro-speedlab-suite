@@ -26,7 +26,7 @@ RetroSpeedLab follows the owner's three phases, always in this order: the MVP, t
 
 9. **Share cards:** after a run, a player gets a card to share ("I beat the AI by 2.3 s on Storm Spire") with the time, the game and a UTM link; every share brings players. Next action: the card and its share button on games.retrospeedlab.com.
 10. **Games on itch.io, released on their own:** every game and every new version goes to itch.io with butler, its page links to the live stream and the site with UTM tags. Next action: find what the suite already releases and automate the rest.
-11. **Twitch raids and clips:** at the end of each block the stream raids a live channel in retro, speedrun or AI, so they raid back; records become clips on their own. Next action: the raid choice and the Helix calls.
+11. **Twitch raids and clips:** at the end of each block the stream raids the smallest watched English channel live in its Twitch category, so they raid back; records become clips on their own. Next action: the owner signs Twitch in again with `channel:manage:raids`; then watch whether raids bring raids back.
 12. **More articles, on their own:** deep dives on what people search for (how an AI speedruns with tree search, PPO on an 8-bit console, building 24 games with Claude), each published to the blog on www, dev.to and LinkedIn, with the canonical on www. Next action: the topic list from search demand and a higher cadence in the article schedule.
 
 Only what runs on its own goes here: no hand posting to communities, no pitches, no manual portal submissions.
