@@ -130,12 +130,12 @@ def test_a_draft_the_critic_holds_is_dismissed_with_the_reason(monkeypatch: pyte
     )
 
 
-def test_the_weekly_article_and_two_launches_go_out_a_week_and_the_pause_holds_the_next(
+def test_two_weekly_articles_and_two_launches_go_out_a_week_and_the_pause_holds_the_next(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     uploaded()
     with Session(engine) as session:
-        for slug in ("this-week", "first-launch", "last-week"):
+        for slug in ("monday", "thursday", "first-launch", "last-week"):
             session.add(Article(**{**DRAFT, "slug": slug, "status": "published", "approved": utc_now()}))
         session.commit()
 
