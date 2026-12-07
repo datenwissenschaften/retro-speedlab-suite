@@ -2,7 +2,7 @@ from io import BytesIO
 from pathlib import Path
 from urllib.parse import urlparse
 
-from atproto import Client, client_utils, models
+from atproto import Client, Request, client_utils, models
 from PIL import Image
 
 from ..short.layout import HEIGHT, WIDTH
@@ -12,10 +12,12 @@ PUBLIC_API = "https://public.api.bsky.app"
 POST_URL = "https://bsky.app/profile/{handle}/post/{key}"
 BLOB_LIMIT = 1_000_000
 JPEG_QUALITY = 85
+# httpx waits 5 s by default, too short to upload a Short or a picture to Bluesky
+TIMEOUT_SECONDS = 300.0
 
 
 def signed_in(settings: dict[str, str]) -> Client:
-    client = Client()
+    client = Client(request=Request(timeout=TIMEOUT_SECONDS))
     client.login(settings["handle"], settings["app_password"])
     return client
 
