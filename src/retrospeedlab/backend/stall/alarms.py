@@ -72,6 +72,9 @@ def alarms(
     silent = silence_alarms(now - reported)
     if silent:
         return silent
+    # A won run that only stopped getting faster is no problem.
+    if run.won:
+        return {}
     progressed = last_progress(published, events)
     if progressed is None:
         return {}

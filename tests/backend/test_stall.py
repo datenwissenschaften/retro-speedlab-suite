@@ -106,6 +106,19 @@ def test_hours_off_turn_do_not_count_as_a_stall_of_the_game_that_comes_on(tmp_pa
     assert texts(posted) == ["⚠️ The search has found nothing new for 6 hours; stuck in Level 8 after 12 searches."]
 
 
+def test_a_won_run_that_stops_getting_faster_is_no_stall(tmp_path: Path) -> None:
+    store = LiveStore(tmp_path)
+    now = FOUND + timedelta(hours=26)
+    metadata = speedrun_metadata(7, 74.76, None, IDLE)
+    metadata["speedrun"]["won"] = True
+    metadata["speedrun"]["updated_at"] = now.isoformat()
+    metadata["speedrun"]["progressed"] = FOUND.isoformat()
+    metadata["speedrun"]["events"] = []
+    store.save_document(SNAPSHOT, gzip.compress(json.dumps({"metadata": metadata}).encode()))
+
+    assert StallWatch(store, SETTINGS, None, FOUND).active(now) == {}
+
+
 @respx.mock
 def test_a_snapshot_that_stops_updating_means_the_search_is_down(tmp_path: Path) -> None:
     posted = respx.post(f"{DISCORD_API}/channels/lab/messages").mock(return_value=httpx.Response(200))
