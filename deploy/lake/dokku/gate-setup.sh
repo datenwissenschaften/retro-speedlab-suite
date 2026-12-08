@@ -10,6 +10,8 @@ readonly GATE=/etc/nginx/gate
 readonly SECRETS=/etc/nginx/gate/secrets
 readonly OWNER_GATE=/etc/nginx/conf.d/owner-gate.conf
 readonly BUGSINK_GATE=/var/lib/dokku/data/storage/bugs-gate
+# Owner tools on other machines that use this sign-in through their own nginx gate.
+readonly OTHER_OWNER_HOSTS=(finance.datenwissenschaften.com)
 
 source "$(dirname "${BASH_SOURCE[0]}")/apps.sh"
 readonly GATE_FILES="${APPS_SCRIPTS}/../gate"
@@ -32,7 +34,7 @@ owner_hosts() {
             app="$(basename "${conf}" .conf)"
             ssh "${MAIN_DOKKU}" domains:report "${app}" --domains-app-vhosts | tr ' ' '\n'
         done
-        printf '%s\n' "${LAN_DOMAINS[@]}"
+        printf '%s\n' "${LAN_DOMAINS[@]}" "${OTHER_OWNER_HOSTS[@]}"
     } | paste -sd, -
 }
 
