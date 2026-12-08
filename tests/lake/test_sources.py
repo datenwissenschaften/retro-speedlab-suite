@@ -133,6 +133,23 @@ def test_umami_counts_the_weeks_visitors_per_utm_source(settings: Settings) -> N
     ]
 
 
+def site_referrers(request: httpx.Request) -> httpx.Response:
+    referrers = [{"x": "google.com", "y": 5}, {"x": "duckduckgo.com", "y": 2}, {"x": "bsky.app", "y": 3}]
+    return httpx.Response(200, json=referrers if request.url.params["type"] == "referrer" else [])
+
+
+@respx.mock
+def test_umami_counts_the_weeks_visitors_from_search_engines(settings: Settings) -> None:
+    respx.post(f"{UMAMI}/auth/login").respond(json={"token": "token"})
+    respx.get(f"{UMAMI}/websites/site/stats").respond(json=SITE_STATS)
+    respx.get(f"{UMAMI}/websites/site/active").respond(json={"visitors": 1})
+    respx.get(f"{UMAMI}/websites/site/metrics").mock(side_effect=site_referrers)
+    respx.get(f"{UMAMI}/websites/{GAMES_WEBSITE}/metrics").respond(json=[])
+    numbers = {number.metric: number for number in umami_numbers(settings.sources.umami, NOW)}
+    search = numbers["search_visitors"]
+    assert (search.label, search.value, search.window) == ("Visitors from search engines", 7, "last 7 days")
+
+
 @respx.mock
 def test_umami_counts_the_bounce_rate_the_visit_duration_and_the_week_before(settings: Settings) -> None:
     respx.post(f"{UMAMI}/auth/login").respond(json={"token": "token"})
