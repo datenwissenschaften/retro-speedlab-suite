@@ -19,6 +19,8 @@ LAB_TRACE_DAILY = table(Layer.GOLD, "lab_trace_daily", ("date", "game"))
 SILVER_BLUESKY_POSTS = table(Layer.SILVER, "bluesky_posts", ("uri", "measured_at"))
 BLUESKY_POSTS = table(Layer.GOLD, "bluesky_posts", ("uri",))
 YOUTUBE_DAILY = table(Layer.SILVER, "youtube_daily", ("date",))
+SILVER_VARIANTS = table(Layer.SILVER, "utm_variants", ("campaign", "content"))
+VARIANT_SCORES = table(Layer.GOLD, "variant_scores", ("campaign", "content"))
 SOURCE_TABLES: tuple[Table, ...] = (
     SILVER_NUMBERS,
     SOURCE_NUMBERS,
@@ -39,4 +41,6 @@ SOURCE_TABLES: tuple[Table, ...] = (
     SILVER_BLUESKY_POSTS,
     BLUESKY_POSTS,
     YOUTUBE_DAILY,
+    SILVER_VARIANTS,
+    VARIANT_SCORES,
 )
