@@ -25,6 +25,8 @@ GAMES_WEBSITE = "5a373581-adde-48eb-a9d1-dd4955f108a7"
 ITCH_WEBSITE = "9f79bbcd-8016-43c5-958a-589d149354b5"
 UTM_LIMIT = 10
 UTM_SLUG = re.compile(r"[a-z0-9_-]{1,24}")
+REFERRER_LIMIT = 100
+SEARCH_ENGINE = re.compile(r"(.+\.)?(google|bing|duckduckgo|yahoo|ecosia|yandex|baidu|qwant|startpage)\.[a-z.]+")
 
 
 def milliseconds(moment: datetime) -> int:
@@ -67,6 +69,13 @@ def utm_sources(session: httpx.Client, website: str, window: dict[str, int]) -> 
     ]
 
 
+def search_visitors(session: httpx.Client, website: str, window: dict[str, int]) -> Number:
+    query = {**window, "type": "referrer", "limit": REFERRER_LIMIT}
+    referrers = get_json(session, f"/websites/{website}/metrics", query)
+    found = sum(referrer["y"] for referrer in referrers if SEARCH_ENGINE.fullmatch(referrer["x"]))
+    return Number("search_visitors", "Visitors from search engines", found, "", WINDOW)
+
+
 def visit_quality(stats: dict[str, Any]) -> list[Number]:
     visits, before = stats["visits"], stats["comparison"]
     week_before = [
@@ -89,6 +98,7 @@ def umami_numbers(settings: UmamiSettings, now: datetime) -> list[Number]:
         active = get_json(session, f"/websites/{settings.website}/active", {})
         counts = event_counts(session, GAMES_WEBSITE, window)
         sources = utm_sources(session, settings.website, window)
+        search = search_visitors(session, settings.website, window)
     return [
         Number("visitors", "Visitors", stats["visitors"], "", WINDOW),
         Number("visits", "Visits", stats["visits"], "", WINDOW),
@@ -97,6 +107,7 @@ def umami_numbers(settings: UmamiSettings, now: datetime) -> list[Number]:
         Number("active", "Visitors now", active["visitors"], "", "at the last load"),
         *human_games(counts, GAMES_WINDOW),
         *sources,
+        search,
     ]
 
 
