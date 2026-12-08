@@ -2,6 +2,7 @@ import re
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import httpx
 
@@ -14,6 +15,8 @@ DAY = timedelta(days=1)
 # today so far and yesterday, which the first run after midnight completes
 DAYS = 2
 WINDOW = "last 7 days"
+BEFORE_WINDOW = "the 7 days before"
+PERCENT = 100
 GAMES_WINDOW = "games.retrospeedlab.com, last 7 days"
 MILLISECONDS = 1000
 STARTED = "-started"
@@ -64,6 +67,21 @@ def utm_sources(session: httpx.Client, website: str, window: dict[str, int]) -> 
     ]
 
 
+def visit_quality(stats: dict[str, Any]) -> list[Number]:
+    visits, before = stats["visits"], stats["comparison"]
+    week_before = [
+        Number("visitors_before", "Visitors", before["visitors"], "", BEFORE_WINDOW),
+        Number("visits_before", "Visits", before["visits"], "", BEFORE_WINDOW),
+    ]
+    if not visits:
+        return week_before
+    return [
+        Number("bounce_rate", "Bounce rate", round(PERCENT * stats["bounces"] / visits, 1), "%", WINDOW),
+        Number("visit_duration", "Visit duration", round(stats["totaltime"] / visits), "s", WINDOW),
+        *week_before,
+    ]
+
+
 def umami_numbers(settings: UmamiSettings, now: datetime) -> list[Number]:
     window = week(now)
     with signed_in(settings) as session:
@@ -75,6 +93,7 @@ def umami_numbers(settings: UmamiSettings, now: datetime) -> list[Number]:
         Number("visitors", "Visitors", stats["visitors"], "", WINDOW),
         Number("visits", "Visits", stats["visits"], "", WINDOW),
         Number("pageviews", "Page views", stats["pageviews"], "", WINDOW),
+        *visit_quality(stats),
         Number("active", "Visitors now", active["visitors"], "", "at the last load"),
         *human_games(counts, GAMES_WINDOW),
         *sources,

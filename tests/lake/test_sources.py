@@ -103,6 +103,17 @@ def test_uptime_keeps_only_monitors_with_heartbeats(settings: Settings) -> None:
     ]
 
 
+QUALITY = ["bounce_rate", "visit_duration", "visitors_before", "visits_before"]
+SITE_STATS = {
+    "visitors": 7,
+    "visits": 8,
+    "pageviews": 9,
+    "bounces": 0,
+    "totaltime": 0,
+    "comparison": {"visitors": 0, "visits": 0, "pageviews": 0, "bounces": 0, "totaltime": 0},
+}
+
+
 def site_metrics(request: httpx.Request) -> httpx.Response:
     sources = [{"x": "bluesky", "y": 4}, {"x": "discord", "y": 2}, {"x": "<a href=x>spam</a>", "y": 1}]
     return httpx.Response(200, json=sources if request.url.params["type"] == "utmSource" else [])
@@ -111,7 +122,7 @@ def site_metrics(request: httpx.Request) -> httpx.Response:
 @respx.mock
 def test_umami_counts_the_weeks_visitors_per_utm_source(settings: Settings) -> None:
     respx.post(f"{UMAMI}/auth/login").respond(json={"token": "token"})
-    respx.get(f"{UMAMI}/websites/site/stats").respond(json={"visitors": 7, "visits": 8, "pageviews": 9})
+    respx.get(f"{UMAMI}/websites/site/stats").respond(json=SITE_STATS)
     respx.get(f"{UMAMI}/websites/site/active").respond(json={"visitors": 1})
     respx.get(f"{UMAMI}/websites/site/metrics").mock(side_effect=site_metrics)
     respx.get(f"{UMAMI}/websites/{GAMES_WEBSITE}/metrics").respond(json=[])
@@ -120,6 +131,35 @@ def test_umami_counts_the_weeks_visitors_per_utm_source(settings: Settings) -> N
         ("visitors/bluesky", "Visitors from bluesky", 4),
         ("visitors/discord", "Visitors from discord", 2),
     ]
+
+
+@respx.mock
+def test_umami_counts_the_bounce_rate_the_visit_duration_and_the_week_before(settings: Settings) -> None:
+    respx.post(f"{UMAMI}/auth/login").respond(json={"token": "token"})
+    before = {"visitors": 4, "visits": 5, "pageviews": 6, "bounces": 5, "totaltime": 0}
+    stats = {"visitors": 7, "visits": 8, "pageviews": 9, "bounces": 6, "totaltime": 120, "comparison": before}
+    respx.get(f"{UMAMI}/websites/site/stats").respond(json=stats)
+    respx.get(f"{UMAMI}/websites/site/active").respond(json={"visitors": 1})
+    respx.get(f"{UMAMI}/websites/site/metrics").respond(json=[])
+    respx.get(f"{UMAMI}/websites/{GAMES_WEBSITE}/metrics").respond(json=[])
+    numbers = {number.metric: number for number in umami_numbers(settings.sources.umami, NOW)}
+    assert [(numbers[metric].value, numbers[metric].unit, numbers[metric].window) for metric in QUALITY] == [
+        (75.0, "%", "last 7 days"),
+        (15, "s", "last 7 days"),
+        (4, "", "the 7 days before"),
+        (5, "", "the 7 days before"),
+    ]
+
+
+@respx.mock
+def test_umami_without_visits_has_no_bounce_rate(settings: Settings) -> None:
+    respx.post(f"{UMAMI}/auth/login").respond(json={"token": "token"})
+    respx.get(f"{UMAMI}/websites/site/stats").respond(json={**SITE_STATS, "visits": 0})
+    respx.get(f"{UMAMI}/websites/site/active").respond(json={"visitors": 0})
+    respx.get(f"{UMAMI}/websites/site/metrics").respond(json=[])
+    respx.get(f"{UMAMI}/websites/{GAMES_WEBSITE}/metrics").respond(json=[])
+    metrics = [number.metric for number in umami_numbers(settings.sources.umami, NOW)]
+    assert [metric for metric in QUALITY if metric in metrics] == ["visitors_before", "visits_before"]
 
 
 def test_a_failing_source_keeps_the_others_and_their_gold_numbers(spark: SparkSession, settings: Settings) -> None:
