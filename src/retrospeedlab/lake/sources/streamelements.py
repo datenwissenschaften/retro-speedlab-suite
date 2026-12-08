@@ -25,6 +25,7 @@ def chat_numbers(chat: dict[str, Any], ignored: frozenset[str]) -> list[Number]:
 def session_numbers(data: dict[str, Any]) -> list[Number]:
     return [
         Number("followers", "Followers", data["follower-total"]["count"], "", "all time"),
+        Number("followers_week", "New followers", data["follower-week"]["count"], "", "this week"),
         Number("followers_month", "New followers", data["follower-month"]["count"], "", "this month"),
         Number("subscribers", "Subscribers", data["subscriber-total"]["count"], "", "all time"),
         Number("tips", "Tips", data["tip-count"]["count"], "", "all time"),

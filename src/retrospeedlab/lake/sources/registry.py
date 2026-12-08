@@ -28,7 +28,7 @@ NIGHTLY_TRACE_DAYS = 8
 def each_run_sources(sources: Sources) -> list[Source]:
     return [
         SnapshotSource("uptime", NUMBERS, lambda now: uptime_numbers(sources.uptime)),
-        SnapshotSource("twitch", NUMBERS, lambda now: twitch_numbers(sources.twitch)),
+        SnapshotSource("twitch", NUMBERS, lambda now: twitch_numbers(sources.twitch, now)),
         SnapshotSource("discord", NUMBERS, lambda now: discord_numbers(sources.discord)),
         SnapshotSource("umami", NUMBERS, lambda now: umami_numbers(sources.umami, now)),
         SnapshotSource("umami", PLAYS, lambda now: umami_plays(sources.umami, GAMES_WEBSITE, now)),
