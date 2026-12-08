@@ -28,7 +28,7 @@ from retrospeedlab.lake.sources.record import SnapshotSource
 from retrospeedlab.lake.sources.registry import DAILY, NUMBERS, PLAYS, POSTS, hourly_sources, nightly_sources
 from retrospeedlab.lake.sources.streamelements import streamelements_numbers
 from retrospeedlab.lake.sources.tempo import TEMPO_URL
-from retrospeedlab.lake.sources.umami import GAMES_WEBSITE, ITCH_WEBSITE
+from retrospeedlab.lake.sources.umami import GAMES_WEBSITE, ITCH_WEBSITE, umami_numbers
 from retrospeedlab.lake.sources.uptime import uptime_numbers
 from retrospeedlab.lake.sources.youtube import youtube_days, youtube_numbers
 from retrospeedlab.retry import ATTEMPTS
@@ -100,6 +100,25 @@ def test_uptime_keeps_only_monitors_with_heartbeats(settings: Settings) -> None:
     assert [(number.label, number.value, number.unit) for number in numbers] == [
         ("Website uptime", 99.86, "%"),
         ("Website response", 67, "ms"),
+    ]
+
+
+def site_metrics(request: httpx.Request) -> httpx.Response:
+    sources = [{"x": "bluesky", "y": 4}, {"x": "discord", "y": 2}, {"x": "<a href=x>spam</a>", "y": 1}]
+    return httpx.Response(200, json=sources if request.url.params["type"] == "utmSource" else [])
+
+
+@respx.mock
+def test_umami_counts_the_weeks_visitors_per_utm_source(settings: Settings) -> None:
+    respx.post(f"{UMAMI}/auth/login").respond(json={"token": "token"})
+    respx.get(f"{UMAMI}/websites/site/stats").respond(json={"visitors": 7, "visits": 8, "pageviews": 9})
+    respx.get(f"{UMAMI}/websites/site/active").respond(json={"visitors": 1})
+    respx.get(f"{UMAMI}/websites/site/metrics").mock(side_effect=site_metrics)
+    respx.get(f"{UMAMI}/websites/{GAMES_WEBSITE}/metrics").respond(json=[])
+    numbers = umami_numbers(settings.sources.umami, NOW)
+    assert [(number.metric, number.label, number.value) for number in numbers if "/" in number.metric] == [
+        ("visitors/bluesky", "Visitors from bluesky", 4),
+        ("visitors/discord", "Visitors from discord", 2),
     ]
 
 

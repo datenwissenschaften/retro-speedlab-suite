@@ -1,3 +1,4 @@
+import re
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
@@ -19,6 +20,8 @@ STARTED = "-started"
 WON = "campaign-won"
 GAMES_WEBSITE = "5a373581-adde-48eb-a9d1-dd4955f108a7"
 ITCH_WEBSITE = "9f79bbcd-8016-43c5-958a-589d149354b5"
+UTM_LIMIT = 10
+UTM_SLUG = re.compile(r"[a-z0-9_-]{1,24}")
 
 
 def milliseconds(moment: datetime) -> int:
@@ -51,18 +54,30 @@ def human_games(counts: dict[str, int], window: str) -> list[Number]:
     ]
 
 
+def utm_sources(session: httpx.Client, website: str, window: dict[str, int]) -> list[Number]:
+    # Umami 3.1+ counts the visitors per utm_source; anyone can type a source, so only short slugs show
+    sources = get_json(session, f"/websites/{website}/metrics", {**window, "type": "utmSource", "limit": UTM_LIMIT})
+    return [
+        Number(f"visitors/{source['x']}", f"Visitors from {source['x']}", source["y"], "", WINDOW)
+        for source in sources
+        if UTM_SLUG.fullmatch(source["x"])
+    ]
+
+
 def umami_numbers(settings: UmamiSettings, now: datetime) -> list[Number]:
     window = week(now)
     with signed_in(settings) as session:
         stats = get_json(session, f"/websites/{settings.website}/stats", window)
         active = get_json(session, f"/websites/{settings.website}/active", {})
         counts = event_counts(session, GAMES_WEBSITE, window)
+        sources = utm_sources(session, settings.website, window)
     return [
         Number("visitors", "Visitors", stats["visitors"], "", WINDOW),
         Number("visits", "Visits", stats["visits"], "", WINDOW),
         Number("pageviews", "Page views", stats["pageviews"], "", WINDOW),
         Number("active", "Visitors now", active["visitors"], "", "at the last load"),
         *human_games(counts, GAMES_WINDOW),
+        *sources,
     ]
 
 
