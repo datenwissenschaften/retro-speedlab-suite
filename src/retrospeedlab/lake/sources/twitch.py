@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta
 from typing import Any
 
 import httpx
@@ -10,6 +11,7 @@ from retrospeedlab.lake.sources.settings import TwitchSettings
 TOKEN_URL = "https://id.twitch.tv/oauth2/token"
 HELIX = "https://api.twitch.tv/helix"
 PAGE = 100
+HOUR = timedelta(hours=1)
 
 
 def app_token(settings: TwitchSettings) -> str:
@@ -34,7 +36,15 @@ def every_page(session: httpx.Client, path: str, params: dict[str, Any]) -> list
         cursor = {"after": page["pagination"]["cursor"]}
 
 
-def twitch_numbers(settings: TwitchSettings) -> list[Number]:
+def stream_numbers(stream: dict[str, Any], now: datetime) -> list[Number]:
+    live_hours = (now - datetime.fromisoformat(stream["started_at"])) / HOUR
+    return [
+        Number("viewers", "Viewers now", stream["viewer_count"], "", "live at the last load"),
+        Number("uptime", "Stream uptime", live_hours, "h", "live at the last load"),
+    ]
+
+
+def twitch_numbers(settings: TwitchSettings, now: datetime) -> list[Number]:
     headers = {"Authorization": f"Bearer {app_token(settings)}", "Client-Id": settings.client_id}
     with client(HELIX, headers) as session:
         user = get_json(session, "/users", {"login": TWITCH_CHANNEL})["data"][0]
@@ -49,5 +59,4 @@ def twitch_numbers(settings: TwitchSettings) -> list[Number]:
         Number("clips", "Clips", len(clips), "", "all time"),
         Number("clip_views", "Clip views", sum(clip["view_count"] for clip in clips), "", "all clips"),
     ]
-    live = [Number("viewers", "Viewers now", stream["viewer_count"], "", "live at the last load") for stream in streams]
-    return numbers + live
+    return numbers + [number for stream in streams for number in stream_numbers(stream, now)]

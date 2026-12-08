@@ -28,6 +28,7 @@ from retrospeedlab.lake.sources.record import SnapshotSource
 from retrospeedlab.lake.sources.registry import DAILY, NUMBERS, PLAYS, POSTS, hourly_sources, nightly_sources
 from retrospeedlab.lake.sources.streamelements import streamelements_numbers
 from retrospeedlab.lake.sources.tempo import TEMPO_URL
+from retrospeedlab.lake.sources.twitch import HELIX, TOKEN_URL, twitch_numbers
 from retrospeedlab.lake.sources.umami import GAMES_WEBSITE, ITCH_WEBSITE, umami_numbers
 from retrospeedlab.lake.sources.uptime import uptime_numbers
 from retrospeedlab.lake.sources.youtube import youtube_days, youtube_numbers
@@ -343,6 +344,7 @@ def test_streamelements_counts_the_channel_and_the_human_chat(settings: Settings
     api = "https://api.streamelements.com/kappa/v2"
     session = {
         "follower-total": {"count": 39},
+        "follower-week": {"count": 1},
         "follower-month": {"count": 3},
         "subscriber-total": {"count": 0},
         "tip-count": {"count": 2},
@@ -363,6 +365,7 @@ def test_streamelements_counts_the_channel_and_the_human_chat(settings: Settings
     numbers = {number.metric: number.value for number in streamelements_numbers(settings.sources.streamelements)}
     assert numbers == {
         "followers": 39,
+        "followers_week": 1,
         "followers_month": 3,
         "subscribers": 0,
         "tips": 2,
@@ -372,6 +375,19 @@ def test_streamelements_counts_the_channel_and_the_human_chat(settings: Settings
         "chatters": 2,
         "commands": 8,
     }
+
+
+@respx.mock
+def test_twitch_counts_the_hours_the_stream_has_been_live(settings: Settings) -> None:
+    respx.post(TOKEN_URL).respond(json={"access_token": "token"})
+    respx.get(f"{HELIX}/users").respond(json={"data": [{"id": "7"}]})
+    respx.get(f"{HELIX}/channels/followers").respond(json={"total": 38})
+    respx.get(f"{HELIX}/videos").respond(json={"data": [], "pagination": {}})
+    respx.get(f"{HELIX}/clips").respond(json={"data": [], "pagination": {}})
+    stream = {"viewer_count": 2, "started_at": (NOW - timedelta(hours=5, minutes=30)).isoformat()}
+    respx.get(f"{HELIX}/streams").respond(json={"data": [stream]})
+    numbers = {number.metric: number.value for number in twitch_numbers(settings.sources.twitch, NOW)}
+    assert (numbers["viewers"], numbers["uptime"]) == (2, 5.5)
 
 
 def youtube_report(request: httpx.Request) -> httpx.Response:
