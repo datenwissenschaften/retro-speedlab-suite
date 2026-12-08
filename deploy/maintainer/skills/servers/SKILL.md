@@ -22,6 +22,8 @@ At most 3 repairs per hour per server.
 
 - Disk alerts: `prune_builder 48` when the build cache is large, `prune_images 168` when many old images are
   reclaimable, `prune_containers 48` for stopped containers.
+- `cap_builder 4GB` (or `2GB`) when `prune_builder 24` frees nothing because a day of deploys left the build cache
+  younger than 24 hours: it trims the cache to that size, least recently used first.
 - `kafka_topics` on `home-lab` when the stream or a Spark job fails with `UnknownTopicOrPartitionException`: it
   creates only the lakehouse topics that are missing and leaves the others alone. Check the app's logs afterwards.
 - `restart <app>`: the maintainer, Bugsink and the databases cannot be restarted this way.
