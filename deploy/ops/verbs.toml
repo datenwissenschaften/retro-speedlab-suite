@@ -64,6 +64,10 @@ kind = "integer"
 minimum = 24
 maximum = 8760
 
+[arguments.cache_size]
+kind = "choice"
+values = ["2GB", "4GB"]
+
 [arguments.size]
 kind = "choice"
 values = ["200M", "500M", "1G"]
@@ -126,6 +130,13 @@ limit = "repairs"
 about = "Delete Docker build cache unused for at least the given hours, 24 or more."
 arguments = ["builder_hours"]
 steps = [["/usr/bin/docker", "builder", "prune", "--all", "--force", "--filter", "until={builder_hours}h"]]
+
+[verbs.cap-builder]
+class = "repair"
+limit = "repairs"
+about = "Trim the Docker build cache to 2GB or 4GB, least recently used first, however young it is."
+arguments = ["cache_size"]
+steps = [["/usr/bin/docker", "builder", "prune", "--all", "--force", "--keep-storage", "{cache_size}"]]
 
 [verbs.prune-images]
 class = "repair"
