@@ -53,18 +53,34 @@ def test_every_disk_under_the_threshold_pushes_up(server: Path) -> None:
     assert calls == ["df", push("up", "every disk is under 85%")]
 
 
-def test_a_full_disk_pushes_down_with_its_mount(server: Path) -> None:
-    done, calls = watch(server, " 42% /\n 87% /mnt/data disk", "home-lab")
-    assert done.returncode == 0
-    assert calls == ["df", push("down", "home-lab: /mnt/data disk 87%")]
+def test_a_full_disk_pushes_down_with_its_mount_on_the_second_sample_in_a_row(server: Path) -> None:
+    first, calls = watch(server, " 42% /\n 87% /mnt/data disk", "home-lab")
+    assert first.returncode == 0
+    assert calls == ["df", push("up", "home-lab: /mnt/data disk 87% for one sample")]
+    second, calls = watch(server, " 42% /\n 86% /mnt/data disk", "home-lab")
+    assert second.returncode == 0
+    assert calls[2:] == ["df", push("down", "home-lab: /mnt/data disk 86%")]
 
 
-def test_a_critical_disk_is_also_reported_to_bugsink(server: Path) -> None:
+def test_a_deploy_peak_of_one_sample_never_pushes_down(server: Path) -> None:
+    runs = [watch(server, disks, "main") for disks in (" 88% /mnt/data", " 79% /mnt/data", " 88% /mnt/data")]
+    assert [done.returncode for done, _ in runs] == [0, 0, 0]
+    assert runs[-1][1] == [
+        "df",
+        push("up", "main: /mnt/data 88% for one sample"),
+        "df",
+        push("up", "every disk is under 85%"),
+        "df",
+        push("up", "main: /mnt/data 88% for one sample"),
+    ]
+
+
+def test_a_critical_disk_is_reported_to_bugsink_on_its_first_sample(server: Path) -> None:
     done, calls = watch(server, " 91% /\n 87% /var/lib/docker", "main")
     assert done.returncode == 0
     assert calls == [
         "df",
-        push("down", "main: / 91%; /var/lib/docker 87%"),
+        push("up", "main: / 91%; /var/lib/docker 87% for one sample"),
         f"report {DSN} disk_full main Disk almost full: Disks of main at 90% or more: / 91%",
     ]
 
