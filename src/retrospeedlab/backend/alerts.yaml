@@ -37,6 +37,10 @@ rules:
     title: Outbox relay stopped
     severity: critical
     minutes: 10
+  stream_offline:
+    title: Stream offline
+    severity: critical
+    minutes: 10
   stream_frozen:
     title: Stream frozen
     severity: critical

@@ -15,7 +15,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import QueuePool
 
-from retrospeedlab.backend.alerts import gather
+from retrospeedlab.addresses import TWITCH_CHANNEL
+from retrospeedlab.backend.alerts import gather, twitch_live
 from retrospeedlab.backend.alerts.airflow import AirflowTaskState, failed_tasks
 from retrospeedlab.backend.alerts.bugsink import BugsinkAlerts
 from retrospeedlab.backend.alerts.checks import evaluate
@@ -44,6 +45,7 @@ from retrospeedlab.backend.lakehouse.outbox import HOST_METRICS, RUNS_LIVE, Lake
 from retrospeedlab.backend.live.router import overlay
 from retrospeedlab.backend.live.store import LiveStore
 from retrospeedlab.backend.main import app
+from retrospeedlab.backend.twitch.settings import TwitchSettings
 
 NOW = datetime(2026, 11, 16, 12, 0, tzinfo=UTC)
 UPLOAD = {"X-API-Key": "upload-key"}
@@ -75,6 +77,7 @@ CALM = Readings(
     relay=RelayReading(NOW - timedelta(seconds=2), 0, None),
     crash_loops=[CrashLoop("saltskid", 4, 1, NOW - timedelta(hours=3))],
     ci=[],
+    twitch_live_at=NOW - timedelta(minutes=1),
 )
 
 
@@ -156,7 +159,7 @@ def test_alert_gathering_leaves_pool_connections_free_during_external_reads(
         session.add(LakeEvent(topic=RUNS_LIVE, key="comet_courier", payload={}, created=NOW))
         session.commit()
 
-    found = gather.Gatherer(ALERTS, LiveStore(tmp_path), overlay, NOW)(NOW)
+    found = gather.Gatherer(ALERTS, LiveStore(tmp_path), overlay, None, NOW)(NOW)
 
     assert checkouts == {
         gather.STREAM_STATUS: 0,
@@ -168,6 +171,7 @@ def test_alert_gathering_leaves_pool_connections_free_during_external_reads(
     }
     assert found.stream == StreamReading(30.0, NOW)
     assert found.monitors == [Monitor("Website", True, 100.0)]
+    assert found.twitch_live_at is None
 
 
 def stream_after_idle(unread_for: timedelta) -> StreamReading | None:
@@ -212,9 +216,11 @@ def test_each_rule_fires_past_its_threshold() -> None:
                 replace(ON_AIR, stale_seconds=240.0, reload=OverlayReload(NOW - timedelta(minutes=4), "picture", 2))
             ],
             crash_loops=[CrashLoop("duskstep", 4, 1, NOW - timedelta(minutes=3))],
+            twitch_live_at=NOW - timedelta(minutes=11),
         ),
     )
     assert firing(evaluated) == {
+        "stream_offline": ["twitch"],
         "runner_silent": ["runner"],
         "stream_lag": ["stream"],
         "host_silent": ["home-lab"],
@@ -224,6 +230,7 @@ def test_each_rule_fires_past_its_threshold() -> None:
         "stream_reloaded": ["overlay"],
         "search_crash_loop": ["duskstep"],
     }
+    assert evaluated["stream_offline"][0].cause == "Twitch has not shown the channel live for 11 min"
     assert evaluated["relay_stopped"][0].cause == "37 outbox events have waited 14 min for the relay"
     assert evaluated["stream_reloaded"][0].cause == (
         "The stream overlay reloaded itself because its picture froze, 2 times in this session"
@@ -239,8 +246,11 @@ def test_a_lab_cost_spike_needs_a_full_week_of_history_with_a_nonzero_median() -
 
 
 def test_a_rule_without_data_is_not_evaluated() -> None:
-    evaluated = evaluate(ALERTS.rules, readings(stream=None, monitors=None, lab_costs={date(2026, 1, 1): 9.0}))
-    assert {"stream_lag", "monitor_down", "lab_cost_spike"}.isdisjoint(evaluated)
+    evaluated = evaluate(
+        ALERTS.rules,
+        readings(stream=None, monitors=None, lab_costs={date(2026, 1, 1): 9.0}, twitch_live_at=None),
+    )
+    assert {"stream_lag", "monitor_down", "lab_cost_spike", "stream_offline"}.isdisjoint(evaluated)
 
 
 def stream_alerts(**changes: object) -> dict[str, list[str]]:
@@ -303,6 +313,31 @@ def test_the_overlay_heartbeat_needs_the_stream_key_and_a_valid_body() -> None:
         "/live/heartbeat", json=heartbeat(reload_reason="bored"), headers={"X-API-Key": STREAM_API_KEY}
     )
     assert refused.status_code == 422
+
+
+TWITCH = TwitchSettings("client", "secret")
+
+
+def twitch_streams(live: list[dict[str, str]]) -> None:
+    respx.post(twitch_live.TOKEN_URL).mock(return_value=httpx.Response(200, json={"access_token": "app-token"}))
+    respx.get(twitch_live.STREAMS_URL, params={"user_login": TWITCH_CHANNEL}).mock(
+        return_value=httpx.Response(200, json={"data": live})
+    )
+
+
+@respx.mock
+def test_the_stream_counts_as_live_only_while_twitch_lists_the_channel(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(gather, "rows", lambda table: [])
+    monkeypatch.setattr(gather, "fetch_monitors", lambda page: [])
+    gatherer = gather.Gatherer(ALERTS, LiveStore(tmp_path), overlay, TWITCH, NOW - timedelta(hours=1))
+    twitch_streams([{"type": "live"}])
+    assert gatherer(NOW - timedelta(minutes=20)).twitch_live_at == NOW - timedelta(minutes=20)
+    twitch_streams([])
+    found = gatherer(NOW)
+    assert found.twitch_live_at == NOW - timedelta(minutes=20)
+    assert firing(evaluate(ALERTS.rules, found))["stream_offline"] == ["twitch"]
 
 
 def finding(subject: str) -> Finding:

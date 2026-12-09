@@ -127,6 +127,16 @@ def relay_stopped(rule: MinutesRule, relay: RelayReading, now: datetime) -> list
     return [finding("relay_stopped", rule, "relay", cause, max(unpolled, waited), MINUTES)]
 
 
+def stream_offline(rule: MinutesRule, live_at: datetime | None, now: datetime) -> list[Finding] | None:
+    if live_at is None:
+        return None
+    offline = minutes_since(live_at, now)
+    if offline <= rule.minutes:
+        return []
+    cause = f"Twitch has not shown the channel live for {offline:.0f} min"
+    return [finding("stream_offline", rule, "twitch", cause, offline, MINUTES)]
+
+
 def stream_frozen(
     rule: MinutesRule, live: bool, overlays: list[OverlayReading], started: datetime, now: datetime
 ) -> list[Finding]:
@@ -203,6 +213,7 @@ def evaluate(rules: Rules, readings: Readings) -> dict[str, list[Finding]]:
         "monitor_down": monitor_down(rules.monitor_down, readings.monitors),
         "lab_cost_spike": lab_cost_spike(rules.lab_cost_spike, readings.lab_costs, now.date()),
         "relay_stopped": relay_stopped(rules.relay_stopped, readings.relay, now),
+        "stream_offline": stream_offline(rules.stream_offline, readings.twitch_live_at, now),
         "stream_frozen": stream_frozen(
             rules.stream_frozen,
             minutes_since(readings.runner_reported_at, now) <= rules.stream_frozen.minutes,

@@ -91,3 +91,4 @@ class Readings:
     relay: RelayReading
     crash_loops: list[CrashLoop]
     ci: list[CiFailure]
+    twitch_live_at: datetime | None

@@ -47,6 +47,7 @@ class Rules(Frozen):
     monitor_down: Rule
     lab_cost_spike: SpikeRule
     relay_stopped: MinutesRule
+    stream_offline: MinutesRule
     stream_frozen: MinutesRule
     stream_reloaded: MinutesRule
     search_crash_loop: MinutesRule
