@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from threading import Lock
 from typing import Any
 
 from cachetools import TTLCache
@@ -81,6 +82,8 @@ LINEAGE_EDGES = LakeTable("gold", "lineage_edges")
 
 live_rows: TTLCache[LakeTable, list[Row]] = TTLCache(maxsize=TABLES, ttl=LIVE_SECONDS)
 served_rows: TTLCache[LakeTable, list[Row]] = TTLCache(maxsize=TABLES, ttl=SERVED_SECONDS)
+# TTLCache is not thread-safe and FastAPI runs sync endpoints in a thread pool.
+caching = Lock()
 
 
 def opened(table: LakeTable) -> DeltaTable | None:
@@ -97,10 +100,13 @@ def loaded(table: LakeTable) -> list[Row]:
 
 def rows(table: LakeTable) -> list[Row]:
     cache = live_rows if table.layer == "live" else served_rows
-    if (found := cache.get(table)) is not None:
+    with caching:
+        found = cache.get(table)
+    if found is not None:
         return found
     found = loaded(table)
-    cache[table] = found
+    with caching:
+        cache[table] = found
     return found
 
 
