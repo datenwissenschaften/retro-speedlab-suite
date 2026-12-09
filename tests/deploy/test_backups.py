@@ -8,7 +8,8 @@ import pytest
 
 BACKUPS = Path(__file__).parents[2] / "deploy" / "backups"
 REPORT = Path(__file__).parents[2] / "deploy" / "autodeploy" / "report.sh"
-DAY_SECONDS = 24 * 60 * 60
+HOUR_SECONDS = 60 * 60
+DAY_SECONDS = 24 * HOUR_SECONDS
 STALE_SECONDS = 40 * DAY_SECONDS
 
 
@@ -47,8 +48,14 @@ def test_the_restore_monitor_follows_the_last_restore_test(
     assert call(home, "restore_status") == status
 
 
-def test_a_run_ends_before_the_next_lab_window(home: Path) -> None:
-    assert 0 < int(call(home, 'seconds_left "$(next_deadline)"')) <= DAY_SECONDS
+def test_a_scheduled_run_has_until_just_before_the_next_one(home: Path) -> None:
+    started = int(call(home, "date -u -d '2026-12-08 20:30' +%s"))
+    clock = (
+        'date() { case "$*" in *today*) command date -u -d "2026-12-08 ${3#* }" +%s ;; '
+        f'*tomorrow*) command date -u -d "2026-12-09 ${{3#* }}" +%s ;; *) echo {started} ;; esac; }}; '
+    )
+    left = int(call(home, f'{clock}seconds_left "$(next_deadline)"'))
+    assert DAY_SECONDS - HOUR_SECONDS < left < DAY_SECONDS
 
 
 def test_a_step_after_the_deadline_has_no_time_left(home: Path) -> None:

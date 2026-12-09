@@ -27,12 +27,13 @@ readonly STEPS=(postgres vaultwarden masters videos lake bronze)
 readonly UPLOAD_KIB_PER_SECOND=1024
 readonly RETENTION=(--keep-daily 7 --keep-weekly 4 --keep-monthly 6)
 readonly PRUNE_WEEKDAY=7
-readonly DEADLINE="01:25"
+# no lab window to keep free any more: a run may use the day, up to just before the next scheduled one
+readonly DEADLINE="20:25"
 readonly STOP_GRACE="2m"
 readonly RESTORE_MAX_DAYS=35
 readonly ALERT="backup_failed"
 readonly BACKUP_SCHEDULE="30 20 * * *"
-readonly BACKUP_LIMIT="5h"
+readonly BACKUP_LIMIT="24h"
 readonly RESTORE_SCHEDULE="30 10 1 * *"
 readonly RESTORE_LIMIT="2h"
 
