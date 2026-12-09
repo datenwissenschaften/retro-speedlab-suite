@@ -70,3 +70,11 @@ def test_the_menu_font_ships_with_its_licence() -> None:
 
 def test_every_menu_tile_reads_the_unlock_the_browser_keeps_under_its_slug() -> None:
     assert [itch.menu_fields(game)["unlock"] for game in GAMES] == [f"speedlab.unlocked.{game.slug}" for game in GAMES]
+
+
+def test_the_itch_page_text_tags_every_own_link_and_names_every_game() -> None:
+    text = itch.page(GAMES)
+    assert "utm_source=itch&amp;utm_campaign=pack&amp;utm_content=page" in text
+    assert 'href="https://www.retrospeedlab.com"' not in text
+    assert 'href="https://games.retrospeedlab.com"' not in text
+    assert all(html.escape(game.title) in text for game in GAMES)

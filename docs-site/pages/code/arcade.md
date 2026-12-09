@@ -30,9 +30,10 @@ A game whose music is under test plays the take its A/B test serves this browser
 ```bash
 uv run python -m retrospeedlab.arcade.itch build renders/itch
 uv run python -m retrospeedlab.arcade.itch notes
+uv run python -m retrospeedlab.arcade.itch description
 ```
 
-`build` makes the whole collection one HTML5 build with a menu. `notes` prints one `Title version` line per game; a release ships whenever those notes change, so every game-version change reaches itch.io.
+`build` makes the whole collection one HTML5 build with a menu. `notes` prints one `Title version` line per game; a release ships whenever those notes change, so every game-version change reaches itch.io. itch.io has no API for a project's description, so `description` prints the page text with every game's current title and UTM-tagged links to the site, for the owner to paste into the project's edit page whenever a game's title changes.
 
 The site and the pack ship the licences of the bundled third-party software from `arcade/licenses/`.
 

@@ -24,7 +24,7 @@ RetroSpeedLab follows the owner's three phases, always in this order: the MVP, t
 7. **Phase 3 trigger:** every week, compute from Umami how long a placement test with a typical effect would need. Once it is under two weeks, tell the owner in the console and start A/B tests on placements. Next action: the weekly estimate.
 
 8. **Share cards:** after a run, a player gets a card to share ("I beat the AI by 2.3 s on Storm Spire") with the time, the game and a UTM link; every share brings players. Next action: the card and its share button on games.retrospeedlab.com.
-9. **Games on itch.io, released on their own:** every game and every new version goes to itch.io with butler, its page links to the live stream and the site with UTM tags. Next action: find what the suite already releases and automate the rest.
+9. **Games on itch.io, released on their own:** every game and every new version goes to itch.io with butler, its page links to the live stream and the site with UTM tags. The release workflow pushes the HTML5 pack with butler whenever a game version changes; the pack's menu and bars link with `utm_source=itch`. itch.io has no API for the page text, so `retrospeedlab.arcade.itch description` prints it with tagged links and every game's current title. Next action: once the owner has pasted it, watch `visitors/itch` in `/tech-stack`.
 10. **Twitch raids and clips:** at the end of each block the stream raids the smallest watched English channel live in its Twitch category, so they raid back; records become clips on their own. Next action: the owner signs Twitch in again with `channel:manage:raids`; then watch whether raids bring raids back.
 11. **More articles, on their own:** deep dives on what people search for (how an AI speedruns with tree search, PPO on an 8-bit console, building 24 games with Claude), each published to the blog on www, dev.to and LinkedIn, with the canonical on www. The technical article is drafted Mondays and Thursdays, and the critic passes up to four articles a week. Next action: the topic list from search demand.
 
@@ -32,6 +32,7 @@ Only what runs on its own goes here: no hand posting to communities, no pitches,
 
 ## Open
 
+- **itch.io page (owner).** Paste what `uv run python -m retrospeedlab.arcade.itch description` prints into the project's description on itch.io, and again whenever a game's title changes.
 - **Twitch panels (owner).** Twitch has no API for panels: paste what `uv run python -m retrospeedlab.backend.twitch.panels` prints into the channel's About section, and again whenever the panel texts change.
 - **Platform rules.** Publishing without caps must not look like spam: each publisher keeps to its platform's limits and rules.
 - **Small numbers.** At today's traffic most variants see few visits; scores need a prior and a minimum before they steer.

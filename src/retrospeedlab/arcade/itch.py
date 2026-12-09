@@ -6,7 +6,7 @@ from string import Template
 import typer
 from loguru import logger
 
-from retrospeedlab.addresses import GAMES_URL, UMAMI_URL, WWW_URL
+from retrospeedlab.addresses import GAMES_URL, TWITCH_CHANNEL, UMAMI_URL, WWW_URL
 from retrospeedlab.arcade.site import (
     CONTROL_ORDER,
     LAUNCHER,
@@ -28,6 +28,9 @@ from retrospeedlab.utm import utm_link
 
 PAGE_TEMPLATE = Path(__file__).with_name("itch.html")
 BAR_TEMPLATE = Path(__file__).with_name("itch_bar.html")
+# itch.io has no API for a project's description, so the owner pastes this text
+DESCRIPTION_TEMPLATE = Path(__file__).with_name("itch_page.html")
+DISCORD_URL = "https://discord.gg/hUgbGhh4w"
 HOME = "../index.html"
 GAME_FOLDER = "../"
 UTM_SOURCE = "itch"
@@ -110,6 +113,22 @@ def served_as_javascript(launcher: Path) -> None:
 @app.command()
 def notes() -> None:
     typer.echo("\n".join(f"{game.title} {game.version}" for game in site_games()))
+
+
+def page(games: list[CollectionGame]) -> str:
+    names = " · ".join(f"{html.escape(game.title)} ({html.escape(game.genre.lower())})" for game in games)
+    return Template(DESCRIPTION_TEMPLATE.read_text(encoding="utf-8")).substitute(
+        twitch=f"https://www.twitch.tv/{TWITCH_CHANNEL}",
+        race=pack_link(f"{GAMES_URL}/", "page"),
+        www=pack_link(WWW_URL, "page"),
+        discord=DISCORD_URL,
+        games=names,
+    )
+
+
+@app.command()
+def description() -> None:
+    typer.echo(page(site_games()))
 
 
 @app.command()
