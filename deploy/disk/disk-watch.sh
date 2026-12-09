@@ -39,10 +39,17 @@ main() {
     full="$(over "${FULL_PERCENT}" "${disks}")"
     critical="$(over "${CRITICAL_PERCENT}" "${disks}")"
     if [[ -z "${full}" ]]; then
+        rm -f "${STATE}/full"
         heartbeat up "every disk is under ${FULL_PERCENT}%"
         return
     fi
-    heartbeat down "${host}: ${full}"
+    # A deploy's build fills a disk for one sample; only a second full sample in a row is down.
+    if [[ -e "${STATE}/full" ]]; then
+        heartbeat down "${host}: ${full}"
+    else
+        touch "${STATE}/full"
+        heartbeat up "${host}: ${full} for one sample"
+    fi
     [[ -z "${critical}" ]] || report_event "$(<"${STATE}/dsn")" "${ALERT}" "${host}" "Disk almost full" \
         "Disks of ${host} at ${CRITICAL_PERCENT}% or more: ${critical}"
 }
