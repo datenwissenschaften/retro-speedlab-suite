@@ -8,7 +8,7 @@ switches:
   stream_experiments: true
   stream_signals: true
   twitch_channel: true
-featured_floor: 0.5
+featured_floor: 0.2
 stale_hours: 6
 surfaces:
   home_games: {switch: home, scope: visit}
