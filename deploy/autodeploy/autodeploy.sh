@@ -51,6 +51,7 @@ readonly MAINTAINER_SESSION_LOCK="${SPEEDLAB_DIR}/maintainer/.lock"
 readonly MAINTAINER_LOCK_WAIT_SECONDS=1500
 readonly MAINTAINER_CONTAINER="${MAINTAINER_APP}.worker.1"
 readonly MAINTAINER_POLLED="Every poll step was answered"
+readonly MAINTAINER_UNANSWERED="A poll was not answered"
 readonly HEALTH_CHECKS=10
 readonly HEALTH_EVERY_SECONDS=30
 readonly ROLLBACK_ALERT="maintainer_rollback"
@@ -275,11 +276,24 @@ deploy_lakehouse() {
     resume_dags
 }
 
+maintainer_state() {
+    sudo -n docker inspect --format '{{.State.Running}} {{.RestartCount}}' "${MAINTAINER_CONTAINER}"
+}
+
 maintainer_healthy() {
     local since="$1"
-    [[ "$(sudo -n docker inspect --format '{{.State.Running}} {{.RestartCount}}' "${MAINTAINER_CONTAINER}")" == "true 0" ]] \
+    [[ "$(maintainer_state)" == "true 0" ]] \
         && sudo -n docker logs --since "${since}" "${MAINTAINER_CONTAINER}" 2>&1 \
         | grep --fixed-strings "${MAINTAINER_POLLED}" >/dev/null
+}
+
+# read before the rollback replaces the container, so the alert says why the deploy was refused
+unhealthy_because() {
+    local since="$1" state unanswered
+    state="$(maintainer_state 2>&1)"
+    unanswered="$(sudo -n docker logs --since "${since}" "${MAINTAINER_CONTAINER}" 2>&1 \
+        | awk -v said="${MAINTAINER_UNANSWERED}" 'index($0, said) { last = substr($0, index($0, said)) } END { print last }')"
+    echo "Running and restarts: ${state}. Last unanswered poll: ${unanswered:-none}."
 }
 
 came_up() {
@@ -296,7 +310,7 @@ push_maintainer() {
 }
 
 roll_back() {
-    local bad="$1" good="$2"
+    local bad="$1" good="$2" because="$3"
     if [[ -z "${good}" ]]; then
         log "${MAINTAINER_APP}: ${bad:0:7} is unhealthy and no earlier deploy is known to roll back to"
     elif push_maintainer "${good}"; then
@@ -305,7 +319,7 @@ roll_back() {
         log "${MAINTAINER_APP}: rollback of ${bad:0:7} to ${good:0:7} failed, see ${MAINTAINER_APP}.deploy.log"
     fi
     report_ops "${ROLLBACK_ALERT}" "${MAINTAINER_APP}" "${ROLLBACK_TITLE}" \
-        "The maintainer deploy of ${bad} was not healthy within $((HEALTH_CHECKS * HEALTH_EVERY_SECONDS / 60)) minutes, so the autodeploy rolled it back to ${good:-nothing} and deploys the maintainer again once its folders change." \
+        "The maintainer deploy of ${bad} was not healthy within $((HEALTH_CHECKS * HEALTH_EVERY_SECONDS / 60)) minutes, so the autodeploy rolled it back to ${good:-nothing} and deploys the maintainer again once its folders change. ${because}" \
         || log "${MAINTAINER_APP}: the rollback was not reported to Bugsink"
 }
 
@@ -323,7 +337,7 @@ ship_maintainer() {
         return
     fi
     echo "${wanted}" >"${MAINTAINER_REFUSED}"
-    roll_back "${wanted}" "${deployed}"
+    roll_back "${wanted}" "${deployed}" "$(unhealthy_because "${since}")"
 }
 
 deploy_maintainer() {

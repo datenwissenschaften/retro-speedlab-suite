@@ -290,8 +290,9 @@ git() {
     esac
 }
 sudo() { case "$3" in inspect) echo "${CONTAINER}" ;; logs) echo "${LOGS}" ;; esac; }
-report_ops() { echo "report" >>"${CALLS}"; }
+report_ops() { echo "report" >>"${CALLS}"; echo "$4" >"${CALLS}.cause"; }
 """
+UNANSWERED = "A poll was not answered: HTTPStatusError(\"Client error '404 Not Found' for url '.../pulls/18'\")"
 
 
 @pytest.fixture
@@ -341,6 +342,13 @@ def test_an_unhealthy_maintainer_deploy_rolls_back_and_is_refused_until_its_fold
     assert len(maintainer.calls()) == 3
     deploy_maintainer(maintainer, NEWER, GOOD_HEALTH, "")
     assert maintainer.calls()[3:] == [f"push {NEWER}:refs/heads/main"]
+
+
+def test_the_rollback_alert_names_the_last_unanswered_poll_of_the_refused_deploy(maintainer: Host) -> None:
+    logs = f"INFO | Application startup complete.\nWARNING | {UNANSWERED}"
+    deploy_maintainer(maintainer, BAD, (HEALTHY, logs), "")
+    cause = (maintainer.home / "calls.cause").read_text(encoding="utf-8")
+    assert f"Running and restarts: {HEALTHY}. Last unanswered poll: {UNANSWERED}." in cause
 
 
 def test_the_ops_store_url_comes_from_the_dsn(host: Host) -> None:
