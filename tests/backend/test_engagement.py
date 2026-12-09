@@ -21,7 +21,7 @@ from retrospeedlab.backend.engagement.assignment import period_of
 from retrospeedlab.backend.engagement.featured import STREAM_GAMES, featured, turn_weights
 from retrospeedlab.backend.engagement.promotion import draft_order
 from retrospeedlab.backend.engagement.ranking import Mode, ranking
-from retrospeedlab.backend.engagement.settings import EngagementSettings
+from retrospeedlab.backend.engagement.settings import ENGAGEMENT, EngagementSettings
 from retrospeedlab.backend.engagement.shipped import ExperimentWinner, ship_winners
 from retrospeedlab.backend.engagement.variants import stream_variant, stream_variants, visit_variants
 from retrospeedlab.backend.lakehouse import lake
@@ -188,6 +188,11 @@ def test_every_game_of_a_turn_keeps_a_minimum_chance_to_be_featured() -> None:
     hours = [NOW + timedelta(hours=hour) for hour in range(300)]
     chosen = Counter(featured(switched_on(), STREAM_GAMES, GAMES, period_of(at), at).featured for at in hours)
     assert set(chosen) == set(GAMES)
+
+
+def test_one_pick_in_five_is_serendipity_as_the_owner_decided() -> None:
+    weights = turn_weights(GAMES, {GAMES[0]: 1.0}, ENGAGEMENT.featured_floor)
+    assert sum(weights[1:]) == pytest.approx(0.2 * (len(GAMES) - 1) / len(GAMES))
 
 
 def test_the_twitch_channel_mostly_shows_the_leading_arm_and_still_tries_every_arm() -> None:
