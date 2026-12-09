@@ -173,6 +173,13 @@ about = "Retire the old containers Dokku keeps after deploys."
 arguments = []
 steps = [["/usr/bin/dokku", "ps:retire"]]
 
+[verbs.prune-volumes]
+class = "approval"
+limit = "approvals"
+about = "Delete the anonymous Docker volumes no container uses; named volumes stay."
+arguments = []
+steps = [["/usr/bin/docker", "volume", "prune", "--force"]]
+
 [verbs.vacuum-journal]
 class = "approval"
 limit = "approvals"

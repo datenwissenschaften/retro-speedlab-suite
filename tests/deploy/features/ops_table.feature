@@ -11,3 +11,13 @@ Feature: The ops gate trims young build cache when a deploy wave fills Main's di
   Scenario: cap-builder refuses any other size
     Given the ops verb table of the suite
     Then "cap-builder 0" is refused as not a valid cache_size
+
+  Scenario: prune-volumes deletes unused anonymous volumes once the owner approves
+    Given the ops verb table of the suite
+    When the owner approves "prune-volumes" on main
+    Then the gate runs docker volume prune without --all under sudo
+    And the sudoers drop-in allows exactly that command
+
+  Scenario: prune-volumes never runs without the owner's approval
+    Given the ops verb table of the suite
+    Then "prune-volumes" is refused as needing approval
