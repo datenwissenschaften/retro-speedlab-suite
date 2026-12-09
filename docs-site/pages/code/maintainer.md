@@ -26,7 +26,7 @@ The maintainer never gets a shell on a server. Each server runs [ops-gate](https
 | -------------- | --------------------------------------------------------------------------------------------- | ---------- |
 | Read           | `disk`, `docker-usage`, `containers`, `gate-table`, `app-status`, `app-logs`, `journal`       | 60 an hour |
 | Repair         | `prune-builder`, `cap-builder`, `prune-images`, `prune-containers`, `restart`, `kafka-topics` | 3 an hour  |
-| Needs approval | `retire`, `vacuum-journal`, `restart-guarded`                                                 | 6 an hour  |
+| Needs approval | `retire`, `prune-volumes`, `vacuum-journal`, `restart-guarded`                                | 6 an hour  |
 
 The maintainer can only **propose** an approval verb. The owner sees it as a message in the console with Approve and Deny. Both open the backend's decision page, `GET /maintainer/decisions/{component}`, which shows the step from the backend's own record and signs the owner in with Discord itself (a code with PKCE, the `identify` scope, consent asked every time); only when Discord's user id is the owner's does it decide and send the owner back to the console with `?decided=<component>`. On Approve the backend signs a single-use approval for exactly those words on that server, valid for 14 minutes, and the gate checks the signature and the nonce before it runs. Deny means it never runs.
 

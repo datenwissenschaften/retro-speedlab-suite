@@ -30,8 +30,9 @@ At most 3 repairs per hour per server.
 
 ## Approval verbs
 
-Retiring old Dokku containers (`retire`), shrinking the journal (`vacuum-journal <size>`) and restarting Bugsink or a
-database (`restart-guarded <app>`) need the owner's approval.
+Retiring old Dokku containers (`retire`), deleting the anonymous Docker volumes no container uses (`prune-volumes`),
+shrinking the journal (`vacuum-journal <size>`) and restarting Bugsink or a database (`restart-guarded <app>`) need the
+owner's approval. Propose `prune-volumes` when `docker_usage` shows local volumes reclaimable on a full disk.
 
 ## A missing verb
 
