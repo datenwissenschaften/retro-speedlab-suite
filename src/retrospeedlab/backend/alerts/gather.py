@@ -18,6 +18,7 @@ from ..lakehouse.lake import (
 from ..lakehouse.outbox import RUNS_LIVE, oldest_after, relay_polls
 from ..live.overlay import OverlayBoard, Received
 from ..live.store import SNAPSHOT, LiveStore
+from ..twitch.settings import TwitchSettings
 from .airflow import failed_tasks
 from .ci import ci_failures
 from .crash_loops import crash_loops
@@ -31,6 +32,7 @@ from .readings import (
     StreamReading,
 )
 from .rules import AlertSettings
+from .twitch_live import channel_live
 from .uptime import fetch_monitors
 
 SPEEDRUN = "speedrun"
@@ -94,10 +96,19 @@ def overlay_reading(received: Received) -> OverlayReading:
 
 
 class Gatherer:
-    def __init__(self, settings: AlertSettings, store: LiveStore, overlay: OverlayBoard, started: datetime) -> None:
+    def __init__(
+        self,
+        settings: AlertSettings,
+        store: LiveStore,
+        overlay: OverlayBoard,
+        twitch: TwitchSettings | None,
+        started: datetime,
+    ) -> None:
         self.settings = settings
         self.store = store
         self.overlay = overlay
+        self.twitch = twitch
+        self.twitch_live_at = None if twitch is None else started
         self.started = started
 
     def __call__(self, now: datetime) -> Readings:
@@ -106,6 +117,8 @@ class Gatherer:
         quality = quality_failures(now)
         monitors = fetch_monitors(self.settings.uptime)
         lab_costs = lab_cost_days()
+        if self.twitch is not None and channel_live(self.twitch):
+            self.twitch_live_at = now
         live = runner_reported_at(self.store, self.started)
         with Session(engine) as session:
             search = latest_report(session, live)
@@ -129,4 +142,5 @@ class Gatherer:
             relay=relay,
             crash_loops=crash_loops.reported(),
             ci=ci,
+            twitch_live_at=self.twitch_live_at,
         )

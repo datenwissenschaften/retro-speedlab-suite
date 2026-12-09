@@ -237,7 +237,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     runs = [watch(store, observers)] if observers else []
     runs += _redemption_runs()
     runs += [*_promotion_runs(), ship_regularly(console), follow_console(console)]
-    alerts = AlertWatch(ALERTS.rules, Gatherer(ALERTS, store, overlay, utc_now()), bugsink_alerts)
+    alerts = AlertWatch(ALERTS.rules, Gatherer(ALERTS, store, overlay, TWITCH, utc_now()), bugsink_alerts)
     runs += [watch_alerts(alerts, ALERTS.check_seconds), releases.watch(), watch_seasons(DISCORD)]
     runs += (
         [watch_badges(DISCORD, BADGES), stay_online(DISCORD.token), measure_recaps(DISCORD.token)] if DISCORD else []

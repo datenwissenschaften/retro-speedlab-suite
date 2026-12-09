@@ -48,7 +48,7 @@ A run that fails is rejected and never stored. A run saved while signed out is k
 
 ## Alerts
 
-`backend/alerts.yaml` holds the rules, checked every minute: a silent runner or host, stream lag or a frozen stream, a stopped relay, failed Airflow tasks or quality gates, a monitor down, a lab cost spike, a search crash loop, failed CI and security alerts. Every firing rule is a Bugsink issue that resolves itself once its signal clears; a merged pull request resolves the issues it fixes. A full disk is reported by each server's own disk watch (`deploy/disk/`).
+`backend/alerts.yaml` holds the rules, checked every minute: a silent runner or host, stream lag, a frozen stream or a Twitch channel that is not live, a stopped relay, failed Airflow tasks or quality gates, a monitor down, a lab cost spike, a search crash loop, failed CI and security alerts. Every firing rule is a Bugsink issue that resolves itself once its signal clears; a merged pull request resolves the issues it fixes. A full disk is reported by each server's own disk watch (`deploy/disk/`).
 
 ## Community
 
