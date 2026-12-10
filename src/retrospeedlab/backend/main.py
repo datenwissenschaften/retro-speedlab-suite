@@ -52,6 +52,7 @@ from .config import (
     SSO,
     STAGE,
     TWITCH,
+    TWITCH_CHAT_CHANNEL,
     VIDEO_DIR,
 )
 from .database import Base, engine, utc_now
@@ -122,6 +123,7 @@ from .stall.watchdog import StallWatch, watch_stalls
 from .tech_stack.router import router as tech_stack_router
 from .tech_stack.traffic import traffic
 from .twitch.channel_keeper import ChannelKeeper
+from .twitch.chat_bridge import ChatBridge
 from .twitch.chat_guard import ChatGuard
 from .twitch.clip_router import clip_router
 from .twitch.clips import ClipMaker
@@ -193,7 +195,17 @@ def _promotion_runs() -> list[Coroutine[None, None, None]]:
     ]
 
 
-def _redemption_runs() -> list[Coroutine[None, None, None]]:
+def _chat_bridge() -> ChatBridge | None:
+    if twitch is None or DISCORD is None or DECISIONS is None or TWITCH_CHAT_CHANNEL is None:
+        logger.info(
+            "The Twitch chat bridge is off: set DISCORD_TWITCH_CHAT_CHANNEL with the Discord bot, "
+            "DISCORD_OWNER_ID and TWITCH_CLIENT_ID"
+        )
+        return None
+    return ChatBridge(twitch, DISCORD.token, TWITCH_CHAT_CHANNEL, DECISIONS.owner_id)
+
+
+def _redemption_runs(chat: ChatBridge | None) -> list[Coroutine[None, None, None]]:
     if twitch is None:
         logger.info("Channel point rewards are off: set TWITCH_CLIENT_ID and TWITCH_CLIENT_SECRET")
         return []
@@ -203,12 +215,14 @@ def _redemption_runs() -> list[Coroutine[None, None, None]]:
         EMOTE_RAIN: partial(rain_emotes, perks, twitch),
     }
     support = SupportFeed(twitch)
+    feeds: tuple[SupportFeed | ChatBridge, ...] = (support,) if chat is None else (support, chat)
     runs = [support.run(), support.watch_scopes(), PickPrompt(twitch).run()]
+    runs += [] if chat is None else [chat.run(), chat.watch_scopes()]
     if OPENROUTER is None:
         logger.info("Ask the AI is off: it needs OpenRouter")
-        feed = RedemptionFeed(twitch, tuple(served), support)
+        feed = RedemptionFeed(twitch, tuple(served), feeds)
         return [feed.run(), *runs, *PerkDesk(feed, served).runs()]
-    feed = RedemptionFeed(twitch, (ASK_REWARD, *served), support)
+    feed = RedemptionFeed(twitch, (ASK_REWARD, *served), feeds)
     desk = QuestionDesk(feed, Answerer(OPENROUTER, store, questions))
     return [feed.run(), desk.run(), *runs, *PerkDesk(feed, served).runs()]
 
@@ -235,12 +249,15 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         set_up_switch(session)
     observers = _observers()
     runs = [watch(store, observers)] if observers else []
-    runs += _redemption_runs()
+    chat = _chat_bridge()
+    runs += _redemption_runs(chat)
     runs += [*_promotion_runs(), ship_regularly(console), follow_console(console)]
     alerts = AlertWatch(ALERTS.rules, Gatherer(ALERTS, store, overlay, TWITCH, utc_now()), bugsink_alerts)
     runs += [watch_alerts(alerts, ALERTS.check_seconds), releases.watch(), watch_seasons(DISCORD)]
     runs += (
-        [watch_badges(DISCORD, BADGES), stay_online(DISCORD.token), measure_recaps(DISCORD.token)] if DISCORD else []
+        [watch_badges(DISCORD, BADGES), stay_online(DISCORD.token, chat), measure_recaps(DISCORD.token)]
+        if DISCORD
+        else []
     )
     runs += [predictions.watch()] if predictions is not None else []
     runs += [prune_regularly(), forget_regularly(), prune_events_regularly()]

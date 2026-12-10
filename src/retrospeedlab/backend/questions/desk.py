@@ -4,7 +4,7 @@ from loguru import logger
 
 from ..streamelements.chat import tell
 from ..twitch.failures import FAILURES
-from ..twitch.redemptions import RedemptionFeed
+from ..twitch.redemptions import RedemptionFeed, serve
 from ..twitch.rewards import ASK_REWARD, CANCELED, FULFILLED
 from .answerer import Answerer
 from .question import Question, read_question
@@ -18,7 +18,7 @@ class QuestionDesk:
         self.answerer = answerer
 
     async def run(self) -> None:
-        await self.feed.serve(ASK_REWARD.title, self._settle_then_wait)
+        await serve(self.feed, ASK_REWARD.title, self._settle_then_wait)
 
     async def _settle_then_wait(self, event: dict) -> None:
         await self.settle(read_question(event))

@@ -9,6 +9,7 @@ from websockets.asyncio.client import ClientConnection, connect
 from websockets.exceptions import ConnectionClosed
 
 from ..oauth.session import OAuthSession
+from .chat_bridge import ChatBridge
 from .failures import FAILURES
 from .helix import broadcaster_id, helix_client
 from .rewards import (
@@ -51,10 +52,13 @@ async def welcomed(url: str) -> tuple[ClientConnection, dict]:
 
 
 class RedemptionFeed:
-    def __init__(self, session: OAuthSession, rewards: tuple[Reward, ...], support: SupportFeed) -> None:
+    def __init__(
+        self, session: OAuthSession, rewards: tuple[Reward, ...], feeds: tuple[SupportFeed | ChatBridge, ...]
+    ) -> None:
         self.session = session
         self.rewards = rewards
-        self.support = support
+        self.feeds = feeds
+        self.routes = {kind: feed for feed in feeds for kind in feed.kinds}
         self.events: dict[str, asyncio.Queue[dict]] = {reward.title: asyncio.Queue() for reward in rewards}
         self.taken: set[str] = set()
         self.broadcaster = ""
@@ -82,7 +86,8 @@ class RedemptionFeed:
             timeout = session["keepalive_timeout_seconds"] + KEEPALIVE_MARGIN_SECONDS
             while True:
                 successor, moved = await welcomed(await self._relay(socket, timeout))
-                self.support.socket = moved["id"]
+                for feed in self.feeds:
+                    feed.socket = moved["id"]
                 await socket.close()
                 socket = successor
         finally:
@@ -99,7 +104,8 @@ class RedemptionFeed:
         async with await helix_client(self.session) as client:
             for reward in self.reward_ids.values():
                 await subscribe_redemptions(client, session_id, self.broadcaster, reward)
-            await self.support.subscribe(client, session_id, self.broadcaster)
+            for feed in self.feeds:
+                await feed.subscribe(client, session_id, self.broadcaster)
         logger.info(f"Twitch redemptions of {', '.join(self.reward_ids)} are followed")
 
     async def _sweep(self) -> None:
@@ -126,7 +132,7 @@ class RedemptionFeed:
         if kind == NOTIFICATION and message["metadata"]["subscription_type"] == REDEMPTION_EVENT:
             self.take(message["payload"]["event"])
         elif kind == NOTIFICATION:
-            self.support.receive(message)
+            self.routes[message["metadata"]["subscription_type"]].receive(message)
         return None
 
     def take(self, event: dict) -> None:
@@ -139,14 +145,15 @@ class RedemptionFeed:
     def release(self, redemption: str) -> None:
         self.taken.discard(redemption)
 
-    async def serve(self, title: str, settle: Callable[[dict], Awaitable[None]]) -> None:
-        while True:
-            event = await self.events[title].get()
-            try:
-                await settle(event)
-            except Exception:  # one broken redemption must never stop its reward; it stays unfulfilled in Twitch
-                logger.exception(f"{title} of {event['user_name']} failed and stays unfulfilled")
-
     async def close(self, title: str, redemption: str, status: str) -> None:
         async with await helix_client(self.session) as client:
             await close_redemption(client, self.broadcaster, self.reward_ids[title], redemption, status)
+
+
+async def serve(feed: RedemptionFeed, title: str, settle: Callable[[dict], Awaitable[None]]) -> None:
+    while True:
+        event = await feed.events[title].get()
+        try:
+            await settle(event)
+        except Exception:  # one broken redemption must never stop its reward; it stays unfulfilled in Twitch
+            logger.exception(f"{title} of {event['user_name']} failed and stays unfulfilled")

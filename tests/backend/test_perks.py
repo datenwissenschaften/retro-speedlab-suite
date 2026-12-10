@@ -158,7 +158,7 @@ def test_the_desk_fulfills_a_good_redemption_and_cancels_a_rejected_one() -> Non
     Base.metadata.create_all(engine)
     seed_refresh_token(PROVIDER, "first")
     session = OAuthSession(twitch_client(TwitchSettings(client_id="id", client_secret="secret")))
-    feed = RedemptionFeed(session, (NAME_WORKER,), SupportFeed(session))
+    feed = RedemptionFeed(session, (NAME_WORKER,), (SupportFeed(session),))
     feed.broadcaster, feed.reward_ids = "42", {NAME_WORKER.title: "name"}
     desk = PerkDesk(feed, {NAME_WORKER: partial(name_worker, live_router.perks)})
     with respx.mock(assert_all_called=False) as mock:
@@ -180,7 +180,7 @@ def test_the_desk_fulfills_a_good_redemption_and_cancels_a_rejected_one() -> Non
 
 def test_a_redemption_the_database_cannot_take_is_left_for_the_next_sweep() -> None:
     session = OAuthSession(twitch_client(TwitchSettings(client_id="id", client_secret="secret")))
-    feed = RedemptionFeed(session, (NAME_WORKER,), SupportFeed(session))
+    feed = RedemptionFeed(session, (NAME_WORKER,), (SupportFeed(session),))
 
     async def database_down(redemption: Redemption, now: datetime) -> str:
         raise OperationalError("SELECT 1", {}, ConnectionError("the database system is in recovery mode"))

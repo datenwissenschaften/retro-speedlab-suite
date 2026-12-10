@@ -2,16 +2,23 @@ import discord
 from loguru import logger
 from tenacity import AsyncRetrying, retry_if_exception, wait_fixed
 
+from ..twitch.chat_bridge import ChatBridge
+
 WATCHING = "the AI speedrun live"
 GATEWAY_RETRY_SECONDS = 5
 
 
-def presence_client() -> discord.Client:
+def presence_client(bridge: ChatBridge | None) -> discord.Client:
     activity = discord.Activity(type=discord.ActivityType.watching, name=WATCHING)
-    return discord.Client(intents=discord.Intents.none(), activity=activity)
+    if bridge is None:
+        return discord.Client(intents=discord.Intents.none(), activity=activity)
+    # message content is a privileged intent, so only the chat bridge asks for it
+    client = discord.Client(intents=discord.Intents(guild_messages=True, message_content=True), activity=activity)
+    client.event(bridge.on_message)
+    return client
 
 
-async def stay_online(token: str) -> None:
+async def stay_online(token: str, bridge: ChatBridge | None) -> None:
     def initial_gateway_timeout(error: BaseException) -> bool:
         return (
             client.ws is None
@@ -29,7 +36,7 @@ async def stay_online(token: str) -> None:
         ),
         reraise=True,
     ):
-        client = presence_client()
+        client = presence_client(bridge)
         with attempt:
             try:
                 await client.start(token)

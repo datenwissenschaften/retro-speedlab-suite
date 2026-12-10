@@ -9,7 +9,7 @@ from loguru import logger
 from ..database import utc_now
 from ..streamelements.chat import tell
 from ..twitch.failures import DOWN, FAILURES
-from ..twitch.redemptions import RedemptionFeed
+from ..twitch.redemptions import RedemptionFeed, serve
 from ..twitch.rewards import CANCELED, FULFILLED, Reward
 from .redemption import Redemption, Rejected, read_redemption
 
@@ -27,7 +27,7 @@ class PerkDesk:
         return [self.serve(title) for title in self.perks]
 
     async def serve(self, title: str) -> None:
-        await self.feed.serve(title, lambda event: self.settle(read_redemption(event)))
+        await serve(self.feed, title, lambda event: self.settle(read_redemption(event)))
 
     async def settle(self, redemption: Redemption) -> None:
         async with self.board_lock:

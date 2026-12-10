@@ -23,7 +23,7 @@ from retrospeedlab.backend.streamelements.session import STREAM_ELEMENTS_API_BAS
 from retrospeedlab.backend.twitch import redemptions as redemptions_module
 from retrospeedlab.backend.twitch.grant import PROVIDER, TOKEN_URL, twitch_client
 from retrospeedlab.backend.twitch.helix import HELIX_BASE
-from retrospeedlab.backend.twitch.redemptions import EVENTSUB_URL, RedemptionFeed, expected_drop
+from retrospeedlab.backend.twitch.redemptions import EVENTSUB_URL, RedemptionFeed, expected_drop, serve
 from retrospeedlab.backend.twitch.rewards import ASK_REWARD, REDEMPTION_EVENT
 from retrospeedlab.backend.twitch.settings import TwitchSettings
 from retrospeedlab.backend.twitch.support import SupportFeed
@@ -43,7 +43,7 @@ def _desk(tmp_path: Path) -> tuple[QuestionDesk, AnswerBoard]:
     )
     board = AnswerBoard(BOARD_SIZE)
     session = OAuthSession(twitch_client(TwitchSettings(client_id="client", client_secret="secret")))
-    feed = RedemptionFeed(session, (ASK_REWARD,), SupportFeed(session))
+    feed = RedemptionFeed(session, (ASK_REWARD,), (SupportFeed(session),))
     feed.broadcaster, feed.reward_ids = "42", {ASK_REWARD.title: "ask"}
     return QuestionDesk(feed, Answerer(OPENROUTER, store, board)), board
 
@@ -217,7 +217,7 @@ def test_the_listener_serves_the_next_redemption_after_a_handler_fails(tmp_path:
         served.append(event["id"])
 
     async def serve_two() -> None:
-        listener = asyncio.create_task(feed.serve(ASK_REWARD.title, settle))
+        listener = asyncio.create_task(serve(feed, ASK_REWARD.title, settle))
         feed.take(_redemption("broken"))
         feed.take(_redemption("next"))
         while not served:

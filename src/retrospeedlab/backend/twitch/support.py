@@ -79,6 +79,7 @@ def stored(donation: Donation) -> bool:
 class SupportFeed:
     def __init__(self, session: OAuthSession) -> None:
         self.session = session
+        self.kinds = tuple(SCOPES)
         self.events: asyncio.Queue[dict] = asyncio.Queue()
         self.followed: set[str] = set()
         self.socket = ""
