@@ -204,6 +204,7 @@ RESTREAM = _restream()
 OPENROUTER = _openrouter()
 TWITCH = _twitch()
 DISCORD = _discord()
+TWITCH_CHAT_CHANNEL = os.environ["DISCORD_TWITCH_CHAT_CHANNEL"] if "DISCORD_TWITCH_CHAT_CHANNEL" in os.environ else None
 BADGES = BadgeSettings(guild=os.environ["DISCORD_GUILD_ID"], beat_ai_role=os.environ["DISCORD_BEAT_AI_ROLE"])
 DISCORD_LOGIN = _discord_login()
 SSO = _sso(DISCORD_LOGIN)

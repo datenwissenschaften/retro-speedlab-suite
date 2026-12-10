@@ -81,7 +81,7 @@ def test_the_owner_grant_asks_for_bits_and_subscriptions() -> None:
 
 def test_cheers_and_subs_reach_the_support_feed_not_the_rewards() -> None:
     support = _feed()
-    feed = RedemptionFeed(support.session, (), support)
+    feed = RedemptionFeed(support.session, (), (support,))
     feed.receive(_notification("m1", CHEER, {}))
     assert support.events.qsize() == 1
 
