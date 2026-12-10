@@ -3,7 +3,7 @@ from urllib.parse import quote, urlencode
 
 import httpx
 
-from retrospeedlab.addresses import API_URL
+from retrospeedlab.addresses import API_URL, TWITCH_CHANNEL
 from retrospeedlab.retry import transient_retry
 
 from ..oauth.client import OAuthClient
@@ -12,6 +12,8 @@ from .settings import TwitchSettings
 PROVIDER = "twitch"
 AUTHORIZE_URL = "https://id.twitch.tv/oauth2/authorize"
 TOKEN_URL = "https://id.twitch.tv/oauth2/token"
+VALIDATE_URL = "https://id.twitch.tv/oauth2/validate"
+CODE_GRANT = "authorization_code"
 REDIRECT_URI = f"{API_URL}/twitch/callback"
 SCOPES = (
     "channel:manage:broadcast user:edit channel:manage:redemptions channel:read:redemptions clips:edit "
@@ -39,7 +41,18 @@ async def _request_token(twitch: TwitchSettings, form: dict[str, str]) -> dict:
     async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS) as client:
         response = await client.post(TOKEN_URL, data={**form, **credentials})
         response.raise_for_status()
-    return response.json()
+        grant = response.json()
+        if form["grant_type"] == CODE_GRANT:
+            await _refuse_other_accounts(client, grant["access_token"])
+    return grant
+
+
+async def _refuse_other_accounts(client: httpx.AsyncClient, access_token: str) -> None:
+    response = await client.get(VALIDATE_URL, headers={"Authorization": f"OAuth {access_token}"})
+    response.raise_for_status()
+    login = response.json()["login"]
+    if login != TWITCH_CHANNEL:
+        raise PermissionError(f"Twitch signed in as {login}; sign in as {TWITCH_CHANNEL}, the stream's channel")
 
 
 def twitch_client(twitch: TwitchSettings) -> OAuthClient:

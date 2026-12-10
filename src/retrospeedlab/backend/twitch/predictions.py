@@ -1,9 +1,9 @@
 import httpx
 
 from ..oauth.session import OAuthSession
+from .grant import VALIDATE_URL
 from .helix import REQUEST_TIMEOUT_SECONDS, send
 
-VALIDATE_URL = "https://id.twitch.tv/oauth2/validate"
 PREDICTIONS_PATH = "/predictions"
 PREDICTION_SCOPE = "channel:manage:predictions"
 VOTING_SECONDS = 300

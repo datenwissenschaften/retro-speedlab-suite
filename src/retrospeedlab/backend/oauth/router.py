@@ -33,7 +33,10 @@ def oauth_router(session: OAuthSession) -> APIRouter:
         if state not in states:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Start with POST /{provider}/connect")
         del states[state]
-        await session.connect(code)
+        try:
+            await session.connect(code)
+        except PermissionError as error:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(error)) from error
         logger.info(f"{provider} is connected")
         return {"connected": True}
 

@@ -17,13 +17,15 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from retrospeedlab.addresses import TWITCH_CHANNEL
 from retrospeedlab.backend.config import LAKE_URL, STREAM_API_KEY
 from retrospeedlab.backend.database import Base, engine, utc_now
 from retrospeedlab.backend.lakehouse import lake
 from retrospeedlab.backend.lakehouse.lake import CONTENT_RANKING
 from retrospeedlab.backend.lakehouse.outbox import LakeEvent
+from retrospeedlab.backend.oauth.router import oauth_router
 from retrospeedlab.backend.oauth.session import OAuthSession
-from retrospeedlab.backend.oauth.store import seed_refresh_token, stored_refresh_token
+from retrospeedlab.backend.oauth.store import seed_refresh_token, store_refresh_token, stored_refresh_token
 from retrospeedlab.backend.twitch.channel_keeper import ChannelKeeper
 from retrospeedlab.backend.twitch.chat_guard import BLOCKED_TERMS, ChatGuard
 from retrospeedlab.backend.twitch.clip_router import clip_router
@@ -137,6 +139,28 @@ def test_authorize_url_asks_for_the_scopes() -> None:
     assert {"moderator:manage:chat_settings", "moderator:manage:blocked_terms", "channel:manage:moderators"} <= scopes
     assert RAID_SCOPE in scopes
     assert query["redirect_uri"] == [REDIRECT_URI]
+
+
+@respx.mock
+def test_only_the_stream_channel_can_connect_twitch() -> None:
+    store_refresh_token(PROVIDER, "channel")
+    app = FastAPI()
+    app.include_router(oauth_router(OAuthSession(twitch_client(TWITCH))))
+    browser = TestClient(app)
+    respx.post(TOKEN_URL).mock(return_value=httpx.Response(200, json=GRANT))
+    validate = respx.get(VALIDATE_URL)
+
+    def connected_as(login: str) -> httpx.Response:
+        validate.mock(return_value=httpx.Response(200, json={"login": login, "scopes": []}))
+        started = browser.post(f"/{PROVIDER}/connect", headers={"X-API-Key": STREAM_API_KEY})
+        state = parse_qs(urlparse(started.json()["authorize_url"]).query)["state"][0]
+        return browser.get(f"/{PROVIDER}/callback", params={"code": "code", "state": state})
+
+    stranger = connected_as("someone_else")
+    assert stranger.status_code == 403 and TWITCH_CHANNEL in stranger.json()["detail"]
+    assert stored_refresh_token(PROVIDER) == "channel"
+    assert connected_as(TWITCH_CHANNEL).json() == {"connected": True}
+    assert stored_refresh_token(PROVIDER) == "rotated"
 
 
 def _mock_helix(games: list[dict], search: dict) -> tuple[respx.Route, respx.Route, respx.Route]:
