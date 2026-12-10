@@ -271,9 +271,9 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="Retro Speedlab API",
+    title="RetroSpeedLab API",
     description=(
-        "Retro Speedlab speedruns its own AI-designed 8-bit games with frame-exact movies, verified from power-on. "
+        "RetroSpeedLab speedruns its own AI-designed 8-bit games with frame-exact movies, verified from power-on. "
         "This API serves the current run, the last run of every RetroSpeedLab24 game, the lab reports and the live "
         "stream."
     ),

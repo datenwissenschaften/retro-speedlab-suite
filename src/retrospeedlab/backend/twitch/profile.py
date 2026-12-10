@@ -8,9 +8,9 @@ CATEGORIES = {
     "demos": "Games + Demos",
 }
 TITLES = {
-    "hunt": "AI hunts the fastest {game} run, live | {collection} by Retro Speedlab",
-    "challenge": "Can you beat this AI at {game}? Live TAS | {collection} by Retro Speedlab",
-    "proof": "AI vs {game}: live speedrun search, every frame proven | {collection} by Retro Speedlab",
+    "hunt": "AI hunts the fastest {game} run, live | {collection} by RetroSpeedLab",
+    "challenge": "Can you beat this AI at {game}? Live TAS | {collection} by RetroSpeedLab",
+    "proof": "AI vs {game}: live speedrun search, every frame proven | {collection} by RetroSpeedLab",
 }
 MAX_TAGS = 10
 TAG = re.compile(r"[A-Za-z0-9]{1,25}")

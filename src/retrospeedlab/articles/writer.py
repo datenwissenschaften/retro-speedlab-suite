@@ -32,7 +32,7 @@ IMAGE = ("codex", "exec", "--ephemeral", "--sandbox", "read-only", "--skip-git-r
 GENERATED = "generated_images"
 FAILURE_TAIL = 300
 COVER_REQUEST = """Use your image generation tool to create one wide 16:9 cover illustration. {prompt}
-Draw it in the Retro Speedlab brand style: {style}
+Draw it in the RetroSpeedLab brand style: {style}
 Attached reference images: {references}. The robots are the brass robots of the reference images, with glowing mint
 screen faces and pixel smiles.
 {imitation} Framed screens and wall pictures show only abstract pixel patterns or the article's own subject.

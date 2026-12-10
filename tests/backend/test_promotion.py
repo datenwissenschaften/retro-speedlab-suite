@@ -205,6 +205,7 @@ def test_both_hooks_of_a_short_follow_the_hook_style_the_learner_drew() -> None:
     [
         "Retro Speedlab, an AI that designs its own 8-bit games, cut Stage 5 to 22.48 s.",
         "Retro Speedlab is an AI and it cut Stage 5 to 22.48 s.",
+        "RetroSpeedLab is an AI and it cut Stage 5 to 22.48 s.",
         "The speedrun AI that designed Stage 5 cut it to 22.48 s.",
         "An AI designs 8-bit games and speedruns them: Stage 5 in 22.48 s.",
         "Retro AI cuts 8.6 s off Stage 5",
