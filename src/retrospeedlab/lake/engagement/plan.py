@@ -9,6 +9,7 @@ from experimentation_toolkit import (
     MetricType,
     PlanAssumptions,
     PlannedExperiment,
+    PortfolioPlan,
     PrimaryMetric,
     choose_primary_metric,
     plan_portfolio,
@@ -16,7 +17,7 @@ from experimentation_toolkit import (
 from pyspark.sql.types import DoubleType, LongType, StringType, StructField, StructType, TimestampType
 
 from retrospeedlab.experiments import EXPERIMENTS, MUSIC_GOALS, Experiment
-from retrospeedlab.lake.engagement.analysis import AB, Finding, Judged
+from retrospeedlab.lake.engagement.analysis import AB, Finding, Judged, balanced
 from retrospeedlab.lake.experiments.analysis import ALPHA
 from retrospeedlab.lake.settings import DAYS_PER_WEEK, EngagementSettings
 
@@ -141,13 +142,40 @@ def plan_row(planned: PlannedExperiment, now: datetime) -> tuple[object, ...]:
     )
 
 
-def plan_rows(
+def portfolio(
     judged: list[Judged], chosen: dict[str, PrimaryMetric], settings: EngagementSettings, now: datetime
-) -> list[tuple[object, ...]]:
+) -> PortfolioPlan:
     findings = [item.finding for item in judged]
     winners = {item.finding.arms.experiment: item.winner for item in judged if item.finding.primary}
     candidates = [
         candidate(name, decisive(findings, name), chosen[name], winners[name], settings) for name in EXPERIMENTS
     ]
-    plan = plan_portfolio(candidates, assumptions=assumptions(settings), now=now)
-    return [plan_row(planned, now) for planned in plan.experiments]
+    return plan_portfolio(candidates, assumptions=assumptions(settings), now=now)
+
+
+def powered(planned: PlannedExperiment) -> bool:
+    return planned.needed_per_arm is not None and planned.gathered_per_arm >= planned.needed_per_arm
+
+
+def settled(
+    judged: list[Judged], chosen: dict[str, PrimaryMetric], settings: EngagementSettings, now: datetime
+) -> list[Judged]:
+    # a balanced test that gathered its sample without a clear change keeps its control, so it finishes
+    done = {planned.name for planned in portfolio(judged, chosen, settings, now).experiments if powered(planned)}
+    return [
+        replace(item, winner=item.finding.arms.control)
+        if item.finding.primary
+        and item.finding.arms.kind == AB
+        and item.finding.arms.experiment in done
+        and item.finding.result is not None
+        and item.winner is None
+        and balanced(item.srm)
+        else item
+        for item in judged
+    ]
+
+
+def plan_rows(
+    judged: list[Judged], chosen: dict[str, PrimaryMetric], settings: EngagementSettings, now: datetime
+) -> list[tuple[object, ...]]:
+    return [plan_row(planned, now) for planned in portfolio(judged, chosen, settings, now).experiments]

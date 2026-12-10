@@ -1,5 +1,6 @@
 import json
 from collections import Counter
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -26,7 +27,7 @@ from retrospeedlab.lake.engagement.analysis import (
 from retrospeedlab.lake.engagement.channel import channel_outcomes
 from retrospeedlab.lake.engagement.events import engagement_events, umami_events
 from retrospeedlab.lake.engagement.findings import holdout_findings
-from retrospeedlab.lake.engagement.plan import choices, plan_rows, with_primaries
+from retrospeedlab.lake.engagement.plan import choices, plan_rows, settled, with_primaries
 from retrospeedlab.lake.engagement.posterior import BETA, GAMMA, Totals, posteriors, ranked
 from retrospeedlab.lake.engagement.ranking import RANKING, ranking_rows, surface_totals
 from retrospeedlab.lake.engagement.stream import chat_minutes, exposure_rows, twitch_minutes
@@ -45,8 +46,15 @@ EVENT = StructType(
     ]
 )
 scenarios("features/music_round_plan.feature")
+scenarios("features/powered_test_finishes.feature")
 RECORD = StructType([StructField("body", StringType(), False)])
 POSTS = "post string, engagement_24h long, followers_24h long"
+
+
+@dataclass(frozen=True, slots=True)
+class JudgedPlan:
+    winners: dict[str, str | None]
+    rows: dict[object, tuple[object, ...]]
 
 
 def games(clicks: dict[str, int]) -> list[Totals]:
@@ -285,6 +293,43 @@ def given_unplayed_round(experiments: dict[str, Finding], name: str) -> None:
 @when("the lake plans the experiments", target_fixture="rows")
 def when_planned(experiments: dict[str, Finding], settings: Settings) -> dict[object, tuple[object, ...]]:
     return {row[0]: row for row in planned(list(experiments.values()), settings.engagement, NOW)}
+
+
+@given(parsers.parse("the stream test {name} with no clear change"), target_fixture="experiments")
+def given_powered_stream_test(monkeypatch: pytest.MonkeyPatch, name: str) -> dict[str, Finding]:
+    monkeypatch.setattr(plan, "EXPERIMENTS", {name: Experiment(Scope.TIME, ("a", "b"), ("average_viewers",))})
+    return {name: stream_test(name, 1.1)}
+
+
+@given(parsers.parse("the stream test {name} with too few blocks"), target_fixture="experiments")
+def given_short_stream_test(monkeypatch: pytest.MonkeyPatch, name: str) -> dict[str, Finding]:
+    monkeypatch.setattr(plan, "EXPERIMENTS", {name: Experiment(Scope.TIME, ("a", "b"), ("average_viewers",))})
+    arms = Arms(name, AB, "a", "b", 0.5)
+    return {name: mean_finding(arms, "average_viewers", True, [1.0, 3.0] * 10, [2.0] * 20, 12)}
+
+
+@when("the lake judges and plans the experiments", target_fixture="judged_plan")
+def when_judged_and_planned(experiments: dict[str, Finding], settings: Settings) -> JudgedPlan:
+    findings = list(experiments.values())
+    chosen = choices(findings, {}, settings.engagement, NOW)
+    judged = settled(judged_all(with_primaries(findings, chosen)), chosen, settings.engagement, NOW)
+    rows = {row[0]: row for row in plan_rows(judged, chosen, settings.engagement, NOW)}
+    return JudgedPlan({item.finding.arms.experiment: item.winner for item in judged}, rows)
+
+
+@then(parsers.parse("{name} is {status} on the {surface} surface after judging"))
+def then_judged_on(judged_plan: JudgedPlan, name: str, status: str, surface: str) -> None:
+    assert (judged_plan.rows[name][1], judged_plan.rows[name][2]) == (surface, status)
+
+
+@then(parsers.parse("{name} keeps its control {control}"))
+def then_keeps_control(judged_plan: JudgedPlan, name: str, control: str) -> None:
+    assert judged_plan.winners[name] == control
+
+
+@then(parsers.parse("{name} has no winner"))
+def then_no_winner(judged_plan: JudgedPlan, name: str) -> None:
+    assert judged_plan.winners[name] is None
 
 
 @then(parsers.parse("{name} is {status} on the {surface} surface"))
