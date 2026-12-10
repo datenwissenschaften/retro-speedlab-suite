@@ -29,7 +29,7 @@ BANNED_PHRASES = (
 FORBIDDEN_MARKS = ("#", "://", "{", "}", "\\", "!!", "?!", "\n")
 ONE_AI = re.compile(
     r"\bown (?:[\w-]+ ){0,2}games?\b"
-    r"|\bRetro Speedlab,? (?:is )?an AI\b"
+    r"|\bRetro ?Speed ?Lab,? (?:is )?an AI\b"
     r"|\bRetro AI\b"
     r"|\bspeedrun AI\b[^.?!,;]*?\b(?:design|creat|invent)"
     r"|\bdesign\w*\b[^.?!,;]*\band (?:then )?speedr[au]ns?\b",
@@ -48,7 +48,7 @@ Truth:
 - Use only the facts given. Never invent a number, time, count, name or claim.
 - Copy every number exactly as the facts write it.
 - Two separate AIs take part: an AI game designer made the games, the speedrun AI plays them. Never write that one AI \
-does both, that the speedrun AI designs or creates games, that Retro Speedlab is an AI, or "its own games".
+does both, that the speedrun AI designs or creates games, that RetroSpeedLab is an AI, or "its own games".
 - Never write "Retro AI".
 - Describe only the original game named in the facts. Never name or compare with any other game.
 - No hashtags, links, quotes or markdown; they are added for you."""

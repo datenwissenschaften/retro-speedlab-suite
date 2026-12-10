@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-LINK_TITLE = "Retro Speedlab"
+LINK_TITLE = "RetroSpeedLab"
 LINK_DESCRIPTION = (
     "An AI designed 24 original 8-bit games and a separate speedrun AI plays them live. "
     "Every record replays from power-on."

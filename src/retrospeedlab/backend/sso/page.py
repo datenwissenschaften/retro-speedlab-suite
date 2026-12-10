@@ -54,7 +54,7 @@ def sign_in_page(site: str, note: str | None, action: str | None) -> HTMLRespons
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Retro Speedlab</title>
+<title>RetroSpeedLab</title>
 <link rel="icon" type="image/png" href="{site}{FAVICON_PATH}">
 <link rel="stylesheet" href="{FONTS}">
 <style>{STYLE}</style>
@@ -62,7 +62,7 @@ def sign_in_page(site: str, note: str | None, action: str | None) -> HTMLRespons
 <body>
 <main>
 <img src="{site}{LOGO_PATH}" alt="">
-<h1>Retro Speedlab</h1>
+<h1>RetroSpeedLab</h1>
 <p>Owner sign-in</p>
 {note_line}
 {button}

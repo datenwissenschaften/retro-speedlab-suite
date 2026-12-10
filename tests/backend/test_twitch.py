@@ -96,7 +96,7 @@ def test_bio_names_the_game_and_fits() -> None:
 def test_title_names_the_game_and_fails_when_too_long() -> None:
     assert (
         channel_title(TITLES["hunt"], "Saltskid", "RetroSpeedLab24")
-        == "AI hunts the fastest Saltskid run, live | RetroSpeedLab24 by Retro Speedlab"
+        == "AI hunts the fastest Saltskid run, live | RetroSpeedLab24 by RetroSpeedLab"
     )
     with pytest.raises(ValueError, match="at most 140"):
         channel_title(TITLES["hunt"], "A" * 120, "RetroSpeedLab24")
@@ -325,7 +325,7 @@ def test_switched_off_the_keeper_keeps_retro_and_the_current_title_and_keeps_no_
     asyncio.run(keeper.observe(run, replace(run, slug="drumfort", game="Drumfort"), None))
     assert shown_arm(channel.calls[0].request, "Pixel Pilgrim") == "retro_hunt"
     assert (
-        b'"title":"AI hunts the fastest Drumfort run, live | RetroSpeedLab24 by Retro Speedlab"'
+        b'"title":"AI hunts the fastest Drumfort run, live | RetroSpeedLab24 by RetroSpeedLab"'
         in channel.calls.last.request.content
     )
     with Session(engine) as session:

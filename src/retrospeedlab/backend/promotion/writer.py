@@ -22,7 +22,7 @@ from .usage import Spent
 MODEL = "claude-haiku-5-5"
 MAX_TOKENS = 4000
 EFFORT = "low"
-ABOUT = """Retro Speedlab is a project, not an AI. Two separate AIs take part in it: an AI game designer made the 24 \
+ABOUT = """RetroSpeedLab is a project, not an AI. Two separate AIs take part in it: an AI game designer made the 24 \
 original 8-bit RetroSpeedLab24 games, and the speedrun AI, the project's search, finds the fastest inputs for them \
 live on Twitch. Every record replays frame-exact from power-on before it counts. The speedrun AI is the player: it \
 sets, cuts and beats the times."""

@@ -18,7 +18,7 @@ POST = "/src/content/blog/{slug}.md"
 POST_FILE = "/public/blog/{slug}/{name}"
 TIMEOUT_SECONDS = 60.0
 FRONT_MATTER = "---\n"
-RESTYLE = """Restyle these SVG figures of a published article to the Retro Speedlab palette: {style}.
+RESTYLE = """Restyle these SVG figures of a published article to the RetroSpeedLab palette: {style}.
 Keep every shape, number and text exactly as it is and change only colours and fonts; each stays a standalone SVG of
 1200 by 675 with no external references. Answer with one JSON object that maps each file name to its restyled SVG and
 nothing else.
