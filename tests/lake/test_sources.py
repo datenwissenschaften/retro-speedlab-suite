@@ -127,7 +127,7 @@ def test_umami_counts_the_weeks_visitors_per_utm_source(settings: Settings) -> N
     respx.get(f"{UMAMI}/websites/site/active").respond(json={"visitors": 1})
     respx.get(f"{UMAMI}/websites/site/metrics").mock(side_effect=site_metrics)
     respx.get(f"{UMAMI}/websites/{GAMES_WEBSITE}/metrics").respond(json=[])
-    numbers = umami_numbers(settings.sources.umami, NOW)
+    numbers = umami_numbers(settings.sources.umami, settings.engagement.min_exposures, NOW)
     assert [(number.metric, number.label, number.value) for number in numbers if "/" in number.metric] == [
         ("visitors/bluesky", "Visitors from bluesky", 4),
         ("visitors/discord", "Visitors from discord", 2),
@@ -146,7 +146,10 @@ def test_umami_counts_the_weeks_visitors_from_search_engines(settings: Settings)
     respx.get(f"{UMAMI}/websites/site/active").respond(json={"visitors": 1})
     respx.get(f"{UMAMI}/websites/site/metrics").mock(side_effect=site_referrers)
     respx.get(f"{UMAMI}/websites/{GAMES_WEBSITE}/metrics").respond(json=[])
-    numbers = {number.metric: number for number in umami_numbers(settings.sources.umami, NOW)}
+    numbers = {
+        number.metric: number
+        for number in umami_numbers(settings.sources.umami, settings.engagement.min_exposures, NOW)
+    }
     search = numbers["search_visitors"]
     assert (search.label, search.value, search.window) == ("Visitors from search engines", 7, "last 7 days")
 
@@ -160,7 +163,10 @@ def test_umami_counts_the_bounce_rate_the_visit_duration_and_the_week_before(set
     respx.get(f"{UMAMI}/websites/site/active").respond(json={"visitors": 1})
     respx.get(f"{UMAMI}/websites/site/metrics").respond(json=[])
     respx.get(f"{UMAMI}/websites/{GAMES_WEBSITE}/metrics").respond(json=[])
-    numbers = {number.metric: number for number in umami_numbers(settings.sources.umami, NOW)}
+    numbers = {
+        number.metric: number
+        for number in umami_numbers(settings.sources.umami, settings.engagement.min_exposures, NOW)
+    }
     assert [(numbers[metric].value, numbers[metric].unit, numbers[metric].window) for metric in QUALITY] == [
         (75.0, "%", "last 7 days"),
         (15, "s", "last 7 days"),
@@ -170,13 +176,30 @@ def test_umami_counts_the_bounce_rate_the_visit_duration_and_the_week_before(set
 
 
 @respx.mock
+def test_umami_estimates_the_weeks_a_site_test_needs_at_this_weeks_visits(settings: Settings) -> None:
+    respx.post(f"{UMAMI}/auth/login").respond(json={"token": "token"})
+    respx.get(f"{UMAMI}/websites/site/stats").respond(json={**SITE_STATS, "visits": 40})
+    respx.get(f"{UMAMI}/websites/site/active").respond(json={"visitors": 1})
+    respx.get(f"{UMAMI}/websites/site/metrics").respond(json=[])
+    respx.get(f"{UMAMI}/websites/{GAMES_WEBSITE}/metrics").respond(json=[])
+    numbers = {
+        number.metric: number
+        for number in umami_numbers(settings.sources.umami, settings.engagement.min_exposures, NOW)
+    }
+    weeks = numbers["site_test_weeks"]
+    assert (weeks.label, weeks.value, weeks.unit) == ("Weeks a site test needs", 10.0, "weeks")
+
+
+@respx.mock
 def test_umami_without_visits_has_no_bounce_rate(settings: Settings) -> None:
     respx.post(f"{UMAMI}/auth/login").respond(json={"token": "token"})
     respx.get(f"{UMAMI}/websites/site/stats").respond(json={**SITE_STATS, "visits": 0})
     respx.get(f"{UMAMI}/websites/site/active").respond(json={"visitors": 0})
     respx.get(f"{UMAMI}/websites/site/metrics").respond(json=[])
     respx.get(f"{UMAMI}/websites/{GAMES_WEBSITE}/metrics").respond(json=[])
-    metrics = [number.metric for number in umami_numbers(settings.sources.umami, NOW)]
+    metrics = [
+        number.metric for number in umami_numbers(settings.sources.umami, settings.engagement.min_exposures, NOW)
+    ]
     assert [metric for metric in QUALITY if metric in metrics] == ["visitors_before", "visits_before"]
 
 
@@ -296,7 +319,7 @@ def test_a_rate_limit_longer_than_a_run_can_wait_fails_at_once(waits: list[float
 def test_tempo_is_searched_three_times_an_hour_and_four_times_a_night(settings: Settings) -> None:
     route = respx.get(f"{TEMPO_URL}/api/search").respond(json={"traces": []})
     for sources, calls in ((hourly_sources, 3), (nightly_sources, 7)):
-        for source in sources(settings.sources):
+        for source in sources(settings):
             if source.name == "tempo":
                 source.fetch(None, NOW)
         assert route.call_count == calls
