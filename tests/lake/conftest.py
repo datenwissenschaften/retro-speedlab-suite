@@ -124,7 +124,11 @@ def settings(tmp_path: Path) -> Settings:
             min_available_mb=1,
         ),
         stream=StreamSettings(
-            live_trigger_seconds=2, silver_trigger_seconds=60, search_trigger_seconds=60, status_seconds=0
+            live_trigger_seconds=2,
+            silver_trigger_seconds=60,
+            search_trigger_seconds=60,
+            status_seconds=0,
+            live_stall_seconds=600,
         ),
         bandit=BanditSettings(min_share=0.1, days=14, draws=2000),
         engagement=engagement_settings(),
