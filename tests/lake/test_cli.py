@@ -1,3 +1,4 @@
+import time
 from concurrent.futures import Future
 from datetime import datetime
 from pathlib import Path
@@ -13,6 +14,7 @@ from typer.testing import CliRunner
 from retrospeedlab.lake import cli
 from retrospeedlab.lake.relay import topics
 from retrospeedlab.lake.settings import Settings
+from retrospeedlab.lake.stream.job import LIVE_QUERY
 from retrospeedlab.lake.stream.rows import LIVE_TOPIC
 from retrospeedlab.topics import BACKEND_TOPICS, SEARCH_TOPICS
 
@@ -101,5 +103,31 @@ def test_the_stream_runs_again_after_a_query_failed(
     monkeypatch.setattr(cli, "start", start)
 
     cli.run_stream.retry_with(wait=wait_none(), stop=stop_after_attempt(3))(spark, settings)  # pyright: ignore[reportFunctionMemberAccess]
+
+    assert attempts == [0, 1]
+
+
+def test_the_stream_runs_again_when_the_live_query_hangs(
+    monkeypatch: pytest.MonkeyPatch, spark: SparkSession, settings: Settings
+) -> None:
+    attempts: list[int] = []
+
+    def hang(batch: DataFrame, batch_id: int) -> None:
+        time.sleep(5)
+
+    def start(started: SparkSession, start_settings: Settings) -> None:
+        attempts.append(len(attempts))
+        writer = started.readStream.format("rate").load().writeStream.trigger(once=True)
+        if len(attempts) == 1:
+            writer.queryName(LIVE_QUERY).foreachBatch(hang).start()
+        else:
+            writer.format("noop").start()
+
+    monkeypatch.setattr(cli, "create_topics", MagicMock())
+    monkeypatch.setattr(cli, "start", start)
+    monkeypatch.setattr(cli, "WATCH_SECONDS", 1)
+    stalling = settings.model_copy(update={"stream": settings.stream.model_copy(update={"live_stall_seconds": 2})})
+
+    cli.run_stream.retry_with(wait=wait_none(), stop=stop_after_attempt(3))(spark, stalling)  # pyright: ignore[reportFunctionMemberAccess]
 
     assert attempts == [0, 1]

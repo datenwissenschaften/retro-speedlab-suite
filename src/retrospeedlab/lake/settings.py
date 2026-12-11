@@ -54,6 +54,7 @@ class StreamSettings(StrictSettings):
     silver_trigger_seconds: PositiveInt
     search_trigger_seconds: PositiveInt
     status_seconds: NonNegativeInt
+    live_stall_seconds: PositiveInt
 
 
 class MiningSettings(StrictSettings):
