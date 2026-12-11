@@ -144,6 +144,11 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      # Spark resolves the tests' Delta package from Maven Central; a cached copy keeps an outage there from failing CI
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.ivy2.5.2
+          key: ivy-${{ hashFiles('tests/lake/conftest.py') }}
       - uses: ./.github/actions/setup
       - name: Test with coverage
         env:
