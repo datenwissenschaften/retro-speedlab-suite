@@ -11,6 +11,7 @@ from retrospeedlab.backend.recap.learner import (
     chosen_hour,
     chosen_variant,
     credited,
+    followed,
 )
 from retrospeedlab.backend.recap.model import RecapPost
 
@@ -68,3 +69,10 @@ def test_the_form_and_the_hour_follow_the_reactions() -> None:
 def test_an_unmeasured_recap_cannot_be_credited() -> None:
     with pytest.raises(ValueError, match="not measured"):
         credited([post(["level"], BULLETS, 20, None)], lambda found: found.sections)
+
+
+@pytest.mark.parametrize(
+    "content", [None, "", "story", "story-emoji", "story-loud-level", "poem-emoji-level", "story-emoji-"]
+)
+def test_a_variant_that_is_no_recap_variant_is_not_followed(content: str | None) -> None:
+    assert followed(content, ALL_KINDS) is None

@@ -11,11 +11,14 @@ from ..database import as_utc, engine, utc_now
 from ..discord.post import UTM_SOURCE, Announcement, message, post_message
 from ..discord.settings import DiscordSettings
 from ..discord.writer import written
+from ..engagement.assignment import period_of
+from ..engagement.next_variant import next_variant
+from ..engagement.settings import ENGAGEMENT
 from ..lab_runs.router import summaries
 from ..live.speedrun import Speedrun
 from ..live.store import SNAPSHOT, LiveStore
 from ..streamelements.chat import say
-from .learner import CHANCE, Variant, chosen_hour, chosen_variant
+from .learner import CHANCE, SEPARATOR, Variant, chosen_hour, chosen_variant, followed
 from .model import RecapPost, last_post, scored
 from .sections import Day, Section, best_human, chat_line, day_sections, facts_of, human_bests, nothing_new
 from .text import SYSTEM, prompt, recap_check, template, title
@@ -58,15 +61,17 @@ def shown(sections: list[Section], variant: Variant) -> list[Section]:
 
 
 def published_link(lead: list[Section], variant: Variant, source: str) -> str:
-    return utm_link(lead[0].link, source, RECAP, "-".join((variant.form, variant.emoji, *variant.sections)))
+    return utm_link(lead[0].link, source, RECAP, SEPARATOR.join((variant.form, variant.emoji, *variant.sections)))
 
 
-def planned(sections: list[Section]) -> Variant | None:
+def planned(sections: list[Section], at: datetime) -> Variant | None:
     with Session(engine) as session:
         last = last_post(session)
         if nothing_new(sections, None if last is None else last.facts):
             return None
-        return chosen_variant(scored(session), [section.kind for section in sections], CHANCE)
+        kinds = [section.kind for section in sections]
+        scored_variant = followed(next_variant(ENGAGEMENT, RECAP, period_of(at)).content, kinds)
+        return scored_variant or chosen_variant(scored(session), kinds, CHANCE)
 
 
 async def sent(
@@ -83,7 +88,7 @@ async def post_recap(
     store: LiveStore, discord: DiscordSettings | None, openrouter: dict[str, str] | None, at: datetime
 ) -> None:
     sections = day_sections(today(await reported_run(store), at))
-    variant = planned(sections)
+    variant = planned(sections, at)
     if variant is None:
         logger.info("Daily recap skipped: nothing new since the last one")
         return
