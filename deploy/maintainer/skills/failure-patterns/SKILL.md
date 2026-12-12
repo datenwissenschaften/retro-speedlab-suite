@@ -13,4 +13,5 @@ description: The failure patterns RetroSpeedLab's platform has had (live run, ra
 - **Spark memory.** Spark runs local[2] with a small driver heap on a shared host. Read only the columns a job needs, keep the parquet batch size small, and never raise memory as the fix.
 - **One Airflow slot.** Tasks run one after another. A slow task starves the rest and the DAG timeout kills them with empty logs. Fix the slow task, not the timeout.
 - **Discord rate limits.** Every Discord call goes through the transient retry, deletes included.
+- **One unanswered poll refuses every maintainer deploy.** The autodeploy keeps a maintainer deploy only after its log says "Every poll step was answered". A console thread whose notes link a pull request of a deleted repository gets a 404 on every poll, so each deploy is rolled back (OPS-28) and the console's board stops refreshing. Read the maintainer's logs for "A poll was not answered"; the fix is the owner dismissing that thread, not a code change here.
 - **Deploy-time networking.** A container that reads another app at start-up must join its network at creation, not after the deploy.
