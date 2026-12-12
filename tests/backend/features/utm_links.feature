@@ -3,14 +3,19 @@ Feature: Every published link tells Umami which channel, topic and post brought 
   I want every link the suite publishes to carry utm_source, utm_campaign and utm_content
   So that Umami counts the visits each channel, topic and variant brings
 
-  Scenario: A Bluesky post saved before the tags existed still links with its channel, event kind and event
+  Scenario: A Bluesky post saved before the tags existed still links with its channel, event kind and copy variant
     Given an approved Bluesky draft of Pip Express's win whose stored link has no tags
     When the publisher posts it
-    Then the posted link carries bluesky as source, won as campaign and the event as content
+    Then the posted link carries bluesky as source, won as campaign and the post's dimensions as content
     And the posted link still names the game on the progress page
 
-  Scenario: A YouTube Short's description links with its channel, event kind and event
+  Scenario: A YouTube Short's description links with its channel, event kind and hook
     Given an approved YouTube draft of Pip Express's win whose stored link has no tags
+    When its Short's description is written
+    Then the description's link carries youtube as source, won as campaign and the hook as content
+
+  Scenario: A Short saved before the dimensions existed links with its event
+    Given an approved YouTube draft of Pip Express's win saved before the dimensions existed
     When its Short's description is written
     Then the description's link carries youtube as source, won as campaign and the event as content
 
