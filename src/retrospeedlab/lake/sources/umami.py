@@ -6,6 +6,7 @@ from typing import Any
 
 import httpx
 
+from retrospeedlab.lake.engagement.plan import ARMS
 from retrospeedlab.lake.sources.http import client, get_json, sent
 from retrospeedlab.lake.sources.number import Number
 from retrospeedlab.lake.sources.settings import UmamiSettings
@@ -91,7 +92,15 @@ def visit_quality(stats: dict[str, Any]) -> list[Number]:
     ]
 
 
-def umami_numbers(settings: UmamiSettings, now: datetime) -> list[Number]:
+def site_test_weeks(visits: int, min_exposures: int) -> list[Number]:
+    # phase 3 starts once a two-arm site test reaches the lake's minimum per arm within about two weeks
+    if not visits:
+        return []
+    weeks = round(ARMS * min_exposures / visits, 1)
+    return [Number("site_test_weeks", "Weeks a site test needs", weeks, "weeks", f"at least, at the {WINDOW}' visits")]
+
+
+def umami_numbers(settings: UmamiSettings, min_exposures: int, now: datetime) -> list[Number]:
     window = week(now)
     with signed_in(settings) as session:
         stats = get_json(session, f"/websites/{settings.website}/stats", window)
@@ -104,6 +113,7 @@ def umami_numbers(settings: UmamiSettings, now: datetime) -> list[Number]:
         Number("visits", "Visits", stats["visits"], "", WINDOW),
         Number("pageviews", "Page views", stats["pageviews"], "", WINDOW),
         *visit_quality(stats),
+        *site_test_weeks(stats["visits"], min_exposures),
         Number("active", "Visitors now", active["visitors"], "", "at the last load"),
         *human_games(counts, GAMES_WINDOW),
         *sources,

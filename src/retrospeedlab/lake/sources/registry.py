@@ -1,3 +1,4 @@
+from retrospeedlab.lake.settings import Settings
 from retrospeedlab.lake.sources.bluesky import bluesky_numbers, bluesky_posts
 from retrospeedlab.lake.sources.bugsink import bugsink_numbers
 from retrospeedlab.lake.sources.discord import discord_numbers
@@ -7,7 +8,6 @@ from retrospeedlab.lake.sources.itch import itch_days, itch_numbers
 from retrospeedlab.lake.sources.plays import umami_plays
 from retrospeedlab.lake.sources.record import SnapshotSource, Source
 from retrospeedlab.lake.sources.rounds import TempoRounds
-from retrospeedlab.lake.sources.settings import Sources
 from retrospeedlab.lake.sources.streamelements import streamelements_numbers
 from retrospeedlab.lake.sources.tempo import tempo_days, tempo_lab_costs, tempo_numbers
 from retrospeedlab.lake.sources.twitch import twitch_numbers
@@ -25,12 +25,15 @@ HOURLY_TRACE_DAYS = 1
 NIGHTLY_TRACE_DAYS = 8
 
 
-def each_run_sources(sources: Sources) -> list[Source]:
+def each_run_sources(settings: Settings) -> list[Source]:
+    sources = settings.sources
     return [
         SnapshotSource("uptime", NUMBERS, lambda now: uptime_numbers(sources.uptime)),
         SnapshotSource("twitch", NUMBERS, lambda now: twitch_numbers(sources.twitch, now)),
         SnapshotSource("discord", NUMBERS, lambda now: discord_numbers(sources.discord)),
-        SnapshotSource("umami", NUMBERS, lambda now: umami_numbers(sources.umami, now)),
+        SnapshotSource(
+            "umami", NUMBERS, lambda now: umami_numbers(sources.umami, settings.engagement.min_exposures, now)
+        ),
         SnapshotSource("umami", PLAYS, lambda now: umami_plays(sources.umami, GAMES_WEBSITE, now)),
         SnapshotSource("umami", DROPOFF, lambda now: umami_dropoff(sources.umami, now)),
         SnapshotSource("itch", NUMBERS, lambda now: itch_numbers(sources.umami, now)),
@@ -47,15 +50,15 @@ def each_run_sources(sources: Sources) -> list[Source]:
     ]
 
 
-def hourly_sources(sources: Sources) -> list[Source]:
+def hourly_sources(settings: Settings) -> list[Source]:
     today = SnapshotSource("tempo", DAILY, lambda now: tempo_days(now, HOURLY_TRACE_DAYS))
-    return [*each_run_sources(sources), today]
+    return [*each_run_sources(settings), today]
 
 
-def nightly_sources(sources: Sources) -> list[Source]:
+def nightly_sources(settings: Settings) -> list[Source]:
     return [
-        *each_run_sources(sources),
+        *each_run_sources(settings),
         SnapshotSource("tempo", NUMBERS, lambda now: tempo_numbers(now)),
         SnapshotSource("tempo", DAILY, lambda now: tempo_days(now, NIGHTLY_TRACE_DAYS)),
-        SnapshotSource("github", NUMBERS, lambda now: github_numbers(sources.github, now)),
+        SnapshotSource("github", NUMBERS, lambda now: github_numbers(settings.sources.github, now)),
     ]
