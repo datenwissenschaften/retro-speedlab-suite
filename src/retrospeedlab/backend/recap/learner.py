@@ -16,6 +16,8 @@ PRIOR_POSTS = 5
 EVEN_PRIOR = 1.0
 EDITORIAL = {LEVEL: 3.0, BEST: 2.5, HUMANS: 2.0, RUN: 2.0, LAB: 1.5, CLOSER: 1.0, RIVALRY: 1.0}
 CHANCE = Random()
+SEPARATOR = "-"
+MIN_PARTS = 3
 
 Scores = defaultdict[str, list[int]]
 
@@ -55,6 +57,16 @@ def chosen_variant(posts: list[RecapPost], kinds: list[str], rng: Random) -> Var
     form = ranked(even(FORMS), credited(posts, lambda post: [post.form]), rng)[0]
     emoji = ranked(even(EMOJI_USES), credited(posts, lambda post: [post.emoji]), rng)[0]
     return Variant(tuple(order[:MAX_SECTIONS]), form, emoji)
+
+
+def followed(content: str | None, kinds: list[str]) -> Variant | None:
+    parts = [] if content is None else content.split(SEPARATOR)
+    if len(parts) < MIN_PARTS:
+        return None
+    form, emoji, *sections = parts
+    if form not in FORMS or emoji not in EMOJI_USES or not set(sections) <= set(kinds):
+        return None
+    return Variant(tuple(sections), form, emoji)
 
 
 def chosen_hour(posts: list[RecapPost], rng: Random) -> int:

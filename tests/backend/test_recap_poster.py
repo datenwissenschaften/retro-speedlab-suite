@@ -1,6 +1,7 @@
 import asyncio
 import gzip
 import json
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote
@@ -13,11 +14,12 @@ from sqlalchemy.orm import Session
 
 from retrospeedlab.backend.database import engine
 from retrospeedlab.backend.discord.post import DISCORD_API
+from retrospeedlab.backend.engagement.next_variant import NextVariant
 from retrospeedlab.backend.highscores.model import Highscore
 from retrospeedlab.backend.live.store import SNAPSHOT, LiveStore
 from retrospeedlab.backend.narration.openrouter import COMPLETIONS_URL
 from retrospeedlab.backend.recap import poster
-from retrospeedlab.backend.recap.learner import BULLETS, PLAIN, Variant
+from retrospeedlab.backend.recap.learner import BULLETS, EMOJI, PLAIN, STORY, Variant
 from retrospeedlab.backend.recap.model import RecapPost
 from retrospeedlab.backend.recap.poster import post_recap
 from retrospeedlab.backend.recap.reactions import measure_due
@@ -47,7 +49,12 @@ def nothing_stored(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     monkeypatch.setattr(poster, "say", say)
     monkeypatch.setattr(poster, "summaries", lambda _: [])
     monkeypatch.setattr(poster, "chosen_variant", lambda _, kinds, __: Variant(tuple(kinds), BULLETS, PLAIN))
+    monkeypatch.setattr(poster, "next_variant", answered(None))
     return said
+
+
+def answered(content: str | None) -> Callable[..., NextVariant]:
+    return lambda _, campaign, __: NextVariant(campaign=campaign, content=content, reason="scored")
 
 
 def live_store(tmp_path: Path, milestones: list[dict], history: list[dict]) -> LiveStore:
@@ -114,6 +121,34 @@ def test_a_recap_the_model_gets_wrong_twice_goes_out_from_the_template(tmp_path:
     assert embed(posted)["description"] == (
         "• Pixel Pilgrim: Level 2 beaten in 1:30.0\n• Pixel Pilgrim: the proven run got 3.20 s faster than yesterday"
     )
+
+
+@respx.mock
+def test_the_recap_posts_the_variant_the_lake_scored_for_its_topic(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(poster, "next_variant", answered("story-emoji-level"))
+    respx.post(COMPLETIONS_URL).mock(return_value=completed("Pixel Pilgrim: Level 2 beaten in 1:30.0"))
+    posted = respx.post(CHANNEL).mock(return_value=httpx.Response(200, json={"id": MESSAGE}))
+
+    asyncio.run(post_recap(live_store(tmp_path, [LEVEL], HISTORY), SETTINGS, OPENROUTER, AT))
+
+    assert embed(posted)["url"].endswith("utm_campaign=recap&utm_content=story-emoji-level")
+    [kept] = stored()
+    assert (kept.sections, kept.form, kept.emoji) == (["level"], STORY, EMOJI)
+
+
+@respx.mock
+def test_a_scored_variant_with_a_section_today_lacks_leaves_the_pick_to_the_recap(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(poster, "next_variant", answered("story-emoji-humans"))
+    respx.post(COMPLETIONS_URL).mock(return_value=completed("Level 2 fell in 1:29.0"))
+    posted = respx.post(CHANNEL).mock(return_value=httpx.Response(200, json={"id": MESSAGE}))
+
+    asyncio.run(post_recap(live_store(tmp_path, [LEVEL], HISTORY), SETTINGS, OPENROUTER, AT))
+
+    assert embed(posted)["url"].endswith("utm_content=bullets-plain-level-run")
 
 
 @respx.mock
