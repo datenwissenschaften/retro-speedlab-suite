@@ -80,12 +80,17 @@ def site_findings(records: DataFrame, settings: EngagementSettings) -> list[Find
 
 def stream_blocks(minutes: DataFrame, experiment: str, block_minutes: int) -> DataFrame:
     block = F.floor(F.unix_timestamp("minute") / (block_minutes * SECONDS_PER_MINUTE))
-    chosen = minutes.where(F.col("variants")[experiment].isNotNull())
-    return chosen.groupBy(F.col("variants")[experiment].alias("variant"), block.alias("block")).agg(
+    chosen = minutes.where(F.col("variants")[experiment].isNotNull()).withColumn("block", block)
+    shown = chosen.groupBy("block", F.col("variants")[experiment].alias("variant")).agg(F.sum("weight").alias("shown"))
+    # the block is the assignment unit; a scene still running from the block before carries that block's variant
+    longest = Window.partitionBy("block").orderBy(F.desc("shown"), "variant")
+    owner = shown.withColumn("order", F.row_number().over(longest)).where(F.col("order") == 1)
+    measured = chosen.groupBy("block").agg(
         F.avg("viewers").alias("average_viewers"),
         F.sum(F.coalesce("messages", F.lit(0.0)) * F.col("weight")).alias("chat_messages_per_block"),
         (F.max_by("followers", "minute") - F.min_by("followers", "minute")).alias("new_followers_per_block"),
     )
+    return measured.join(owner.select("block", "variant"), "block")
 
 
 def stream_minutes(exposures: DataFrame, twitch: DataFrame, chat: DataFrame) -> DataFrame:
