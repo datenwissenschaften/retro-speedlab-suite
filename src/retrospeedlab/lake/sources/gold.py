@@ -23,6 +23,7 @@ from retrospeedlab.lake.sources.catalog import (
     SOURCE_NUMBERS,
 )
 from retrospeedlab.lake.sources.lab_traces import build_lab_traces_gold
+from retrospeedlab.lake.sources.variants import build_variant_scores
 
 FRESH = timedelta(days=2)
 PLAY_DIMENSIONS = ("mode", "window")
@@ -166,5 +167,6 @@ def build_source_gold(spark: SparkSession, lake: LakeSettings, gate: Gate, now: 
         build_dropoff_gold,
         build_bluesky_gold,
         build_lab_traces_gold,
+        build_variant_scores,
     )
     return sum(build(spark, lake, gate, now) for build in built)
