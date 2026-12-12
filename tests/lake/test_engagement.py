@@ -26,7 +26,7 @@ from retrospeedlab.lake.engagement.analysis import (
 )
 from retrospeedlab.lake.engagement.channel import channel_outcomes
 from retrospeedlab.lake.engagement.events import engagement_events, umami_events
-from retrospeedlab.lake.engagement.findings import holdout_findings
+from retrospeedlab.lake.engagement.findings import holdout_findings, stream_findings
 from retrospeedlab.lake.engagement.plan import choices, plan_rows, settled, with_primaries
 from retrospeedlab.lake.engagement.posterior import BETA, GAMMA, Totals, posteriors, ranked
 from retrospeedlab.lake.engagement.ranking import RANKING, ranking_rows, surface_totals
@@ -376,6 +376,16 @@ def test_the_holdout_share_is_checked_for_a_sample_ratio_mismatch() -> None:
     arms = Arms("holdout_home_games", HOLDOUT, "holdout", "adaptive", 0.12)
     assert balanced(rate_finding(arms, "click_rate", True, (12, 1200), (88, 8800), 200).srm)
     assert not balanced(rate_finding(arms, "click_rate", True, (50, 5000), (50, 5000), 200).srm)
+
+
+def test_a_scene_running_into_the_next_block_leaves_that_block_one_arm(spark: SparkSession, settings: Settings) -> None:
+    started = {**exposure("run", "drumfort", "10:20:00", "10:40:00"), "variants": {"title_style": "facts"}}
+    switched = exposure("run", "drumfort", "10:40:00", "11:00:00")
+    shown = events(spark, [("stream.exposures", "stream_scenes", NOW, scene) for scene in (started, switched)])
+    heard = events(spark, [chat("10:35", 3), chat("10:45", 5)]).drop("event_id")
+    found = stream_findings(exposure_rows(shown), twitch_minutes(heard), chat_minutes(heard), settings.engagement)
+    chat_blocks = next(item for item in found if item.arms.experiment == "title_style" and item.primary)
+    assert (chat_blocks.control_n, chat_blocks.treatment_n) == (1, 1)
 
 
 def test_old_exposures_fall_out_of_the_window(spark: SparkSession) -> None:
