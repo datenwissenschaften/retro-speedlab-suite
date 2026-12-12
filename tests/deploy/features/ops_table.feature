@@ -21,3 +21,8 @@ Feature: The ops gate trims young build cache when a deploy wave fills Main's di
   Scenario: prune-volumes never runs without the owner's approval
     Given the ops verb table of the suite
     Then "prune-volumes" is refused as needing approval
+
+  Scenario: disk names the app storage folders that fill the root disk
+    Given the ops verb table of the suite
+    When the maintainer runs "disk" on main
+    Then the gate also measures every app storage folder over 1 GB under /var/lib/dokku/data

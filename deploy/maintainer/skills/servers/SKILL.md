@@ -10,7 +10,8 @@ The `ops` tools reach Main (`main`) and the Home Lab (`home-lab`); each gate run
 
 ## Read verbs
 
-- `disk`: free space of every disk and the directories over 1 GB under /var/lib and /var/log.
+- `disk`: free space of every disk and the directories over 1 GB under /var/lib and /var/log, and each app's
+  storage folder over 1 GB under /var/lib/dokku/data/storage.
 - `docker_usage`: images, containers, volumes and build cache, with what is reclaimable.
 - `containers`: every container with its status and age.
 - `app_status <app>`, `app_logs <app> <lines>`: one Dokku app's processes and its last log lines.

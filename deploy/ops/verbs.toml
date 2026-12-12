@@ -80,6 +80,7 @@ arguments = []
 steps = [
     ["/usr/bin/df", "-h", "--local", "--exclude-type=tmpfs", "--exclude-type=devtmpfs", "--exclude-type=overlay", "--exclude-type=squashfs", "--exclude-type=efivarfs"],
     ["/usr/bin/du", "-xh", "--max-depth=2", "--threshold=1G", "/var/lib", "/var/log"],
+    ["/usr/bin/du", "-xh", "--max-depth=2", "--threshold=1G", "/var/lib/dokku/data"],
 ]
 
 [verbs.docker-usage]
