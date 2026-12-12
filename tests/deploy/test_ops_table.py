@@ -18,6 +18,7 @@ SUDO = ["/usr/bin/sudo", "--non-interactive", "--"]
 CAP = ["/usr/bin/docker", "builder", "prune", "--all", "--force", "--keep-storage"]
 EMPTY_STATE: dict[str, dict[str, list[int]]] = {"calls": {}, "used": {}}
 VOLUMES = ["/usr/bin/docker", "volume", "prune", "--force"]
+STORAGE = ["/usr/bin/du", "-xh", "--max-depth=2", "--threshold=1G", "/var/lib/dokku/data"]
 VOLUMES_SUDOERS = "maintainer-ops ALL=(root) NOPASSWD: /usr/bin/docker volume prune --force"
 CAP_SUDOERS = (
     "maintainer-ops ALL=(root) NOPASSWD: /usr/bin/docker ^builder prune --all --force --keep-storage (2GB|4GB)$"
@@ -79,6 +80,11 @@ def refused(table: Table, command: str, tmp_path: Path) -> None:
 @then("the gate runs docker volume prune without --all under sudo")
 def volumes_pruned(host: Host) -> None:
     assert host.commands == [[*SUDO, *VOLUMES]]
+
+
+@then("the gate also measures every app storage folder over 1 GB under /var/lib/dokku/data")
+def storage_measured(host: Host) -> None:
+    assert [*SUDO, *STORAGE] in host.commands
 
 
 @then("the sudoers drop-in allows exactly that command")
