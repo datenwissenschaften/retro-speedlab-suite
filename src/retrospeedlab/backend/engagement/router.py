@@ -9,16 +9,19 @@ from ..upload_key import require_stream_key
 from .assignment import period_of
 from .exposures import Exposure, Kept, keep
 from .featured import STREAM_GAMES, FeaturedAnswer, featured
+from .next_variant import NextVariant, next_variant
 from .ranking import RankingAnswer, ranking
 from .settings import ENGAGEMENT, SurfaceScope
 from .variants import StreamVariants, VisitVariants, stream_variants, visit_variants
 
 VISIT_PATTERN = r"^[A-Za-z0-9-]{8,64}$"
+CAMPAIGN_PATTERN = r"^[a-z0-9_-]{1,64}$"
 GAME_SLUG = re.compile(r"[a-z0-9_]{1,100}")
 MAX_TURN_GAMES = 8
 
 router = APIRouter(prefix="/engagement", tags=["engagement"])
 Visit = Annotated[str, Path(pattern=VISIT_PATTERN)]
+Campaign = Annotated[str, Path(pattern=CAMPAIGN_PATTERN)]
 SessionDependency = Annotated[Session, Depends(get_session)]
 
 
@@ -58,6 +61,11 @@ def read_visit_variants(visit: Visit) -> VisitVariants:
 @router.get("/variants/stream")
 def read_stream_variants() -> StreamVariants:
     return stream_variants(ENGAGEMENT, utc_now())
+
+
+@router.get("/variants/topics/{campaign}")
+def read_next_variant(campaign: Campaign) -> NextVariant:
+    return next_variant(ENGAGEMENT, campaign, period_of(utc_now()))
 
 
 @router.post("/exposures", dependencies=[Depends(require_stream_key)])
