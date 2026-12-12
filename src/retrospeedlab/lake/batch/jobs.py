@@ -51,19 +51,15 @@ def now() -> datetime:
 
 
 def configured_sources(settings: Settings) -> list[Source]:
-    return [*nightly_sources(settings.sources), *engagement_sources(settings)]
+    return [*nightly_sources(settings), *engagement_sources(settings)]
 
 
 def sources_hourly(spark: SparkSession, settings: Settings, gate: Gate) -> int:
-    return ingest_sources(
-        spark, settings.lake, gate, hourly_sources(settings.sources), configured_sources(settings), now()
-    )
+    return ingest_sources(spark, settings.lake, gate, hourly_sources(settings), configured_sources(settings), now())
 
 
 def sources_nightly(spark: SparkSession, settings: Settings, gate: Gate) -> int:
-    return ingest_sources(
-        spark, settings.lake, gate, nightly_sources(settings.sources), configured_sources(settings), now()
-    )
+    return ingest_sources(spark, settings.lake, gate, nightly_sources(settings), configured_sources(settings), now())
 
 
 def tracking_hourly(spark: SparkSession, settings: Settings, gate: Gate) -> int:
