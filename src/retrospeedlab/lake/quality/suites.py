@@ -71,8 +71,10 @@ from retrospeedlab.lake.sources.catalog import (
     SILVER_LAB_ROUNDS,
     SILVER_NUMBERS,
     SILVER_PLAYS,
+    SILVER_VARIANTS,
     SOURCE_NUMBERS,
     TRACE_DAILY,
+    VARIANT_SCORES,
     YOUTUBE_DAILY,
 )
 from retrospeedlab.lake.sources.plays import MODES, WINDOWS
@@ -237,6 +239,13 @@ CHECKS: dict[Table, list[Check]] = {
         AllowedValues("arm", ARMS),
         *present("ended_at", "hours", "new_followers", "followers_per_hour"),
         *at_least_zero("hours", "average_viewers", "peak_viewers", "viewer_hours", "chat_messages"),
+    ],
+    SILVER_VARIANTS: [*keyed(SILVER_VARIANTS), *at_least_zero("visitors"), *present("measured_at")],
+    VARIANT_SCORES: [
+        *keyed(VARIANT_SCORES),
+        *at_least_zero("visitors", "rate_mean", "rate_lower", "rate_upper"),
+        InRange("share", min_value=0, max_value=1),
+        *present("measured_at", "computed_at"),
     ],
     SILVER_NUMBERS: [*keyed(SILVER_NUMBERS), *present("label", "value", "unit", "window", "measured_at")],
     SOURCE_NUMBERS: [*keyed(SOURCE_NUMBERS), *present("label", "value", "unit", "window", "computed_at")],

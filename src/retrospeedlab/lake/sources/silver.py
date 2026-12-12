@@ -27,11 +27,12 @@ from retrospeedlab.lake.sources.catalog import (
     SILVER_LAB_ROUNDS,
     SILVER_NUMBERS,
     SILVER_PLAYS,
+    SILVER_VARIANTS,
     TRACE_DAILY,
     YOUTUBE_DAILY,
 )
 from retrospeedlab.lake.sources.lab_traces import LAB_ROUND
-from retrospeedlab.lake.sources.registry import DAILY, DROPOFF, LAB_COSTS, NUMBERS, PLAYS, POSTS
+from retrospeedlab.lake.sources.registry import DAILY, DROPOFF, LAB_COSTS, NUMBERS, PLAYS, POSTS, VARIANTS
 from retrospeedlab.lake.sources.rounds import ROUNDS, TEMPO
 from retrospeedlab.lake.sources.youtube import METRICS
 
@@ -102,6 +103,13 @@ BLUESKY_POST = StructType(
         StructField("followers", LongType(), True),
     ]
 )
+VARIANT = StructType(
+    [
+        StructField("campaign", StringType(), False),
+        StructField("content", StringType(), False),
+        StructField("visitors", LongType(), False),
+    ]
+)
 YOUTUBE_DAY = StructType(
     [
         StructField("date", DateType(), False),
@@ -138,6 +146,7 @@ def build_source_silver(spark: SparkSession, lake: LakeSettings, gate: Gate) -> 
         (SILVER_NUMBERS, newest(records, NUMBERS, NUMBER)),
         (SILVER_PLAYS, plays_of(records, "umami")),
         (SILVER_ITCH_PLAYS, plays_of(records, "itch")),
+        (SILVER_VARIANTS, newest(records, VARIANTS, VARIANT).drop("source")),
         (SILVER_DROPOFF, newest(records, DROPOFF, DROPOFF_COUNTS).drop("source")),
         (SILVER_LAB_COSTS, without_deleted_lab_runs(spark, lake, newest(records, LAB_COSTS, LAB_COST).drop("source"))),
         (TRACE_DAILY, parsed(latest(spark, lake, TEMPO, DAILY), DAILY_COST)),
