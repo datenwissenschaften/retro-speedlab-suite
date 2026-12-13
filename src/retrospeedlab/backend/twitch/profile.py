@@ -12,6 +12,12 @@ TITLES = {
     "challenge": "Can you beat this AI at {game}? Live TAS | {collection} by RetroSpeedLab",
     "proof": "AI vs {game}: live speedrun search, every frame proven | {collection} by RetroSpeedLab",
 }
+CATEGORY_TAGS = {
+    "retro": ("8bit", "PixelArt", "Chiptune", "IndieGame"),
+    "science": ("MachineLearning", "ReinforcementLearning", "ArtificialIntelligence", "Science"),
+    "gamedev": ("GameDev", "Programming", "MachineLearning", "IndieDev"),
+    "demos": ("IndieGame", "Homebrew", "8bit", "Demo"),
+}
 MAX_TAGS = 10
 TAG = re.compile(r"[A-Za-z0-9]{1,25}")
 BIO_LIMIT = 300
@@ -26,10 +32,10 @@ if len(BIO) > BIO_LIMIT:
     raise ValueError(f"The Twitch bio template is longer than {BIO_LIMIT} characters")
 
 
-def channel_tags(collection: str) -> list[str]:
-    tags = ["AI", "Speedrun", "TAS", collection, "RetroGaming", "English"]
-    if len(tags) > MAX_TAGS or not all(TAG.fullmatch(tag) for tag in tags):
-        raise ValueError(f"Twitch takes at most {MAX_TAGS} tags of 1 to 25 letters or digits, not {tags}")
+def channel_tags(collection: str, category_tags: tuple[str, ...]) -> list[str]:
+    tags = ["AI", "Speedrun", "TAS", collection, "RetroGaming", "English", *category_tags]
+    if len(tags) > MAX_TAGS or len(set(tags)) < len(tags) or not all(TAG.fullmatch(tag) for tag in tags):
+        raise ValueError(f"Twitch takes at most {MAX_TAGS} distinct tags of 1 to 25 letters or digits, not {tags}")
     return tags
 
 
@@ -44,10 +50,11 @@ def channel_bio(title: str, category: str) -> str:
 class ChannelArm:
     category: str
     title: str
+    tags: tuple[str, ...]
 
 
 CHANNEL_ARMS = {
-    f"{category_key}_{title_key}": ChannelArm(category, title)
+    f"{category_key}_{title_key}": ChannelArm(category, title, CATEGORY_TAGS[category_key])
     for category_key, category in CATEGORIES.items()
     for title_key, title in TITLES.items()
 }
