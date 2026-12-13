@@ -1,18 +1,13 @@
 import re
 from dataclasses import dataclass
 
-CATEGORIES = {
-    "retro": "Retro",
-    "science": "Science & Technology",
-    "gamedev": "Software and Game Development",
-    "demos": "Games + Demos",
-}
+CATEGORY = "Retro"
 TITLES = {
     "hunt": "AI hunts the fastest {game} run, live | {collection} by RetroSpeedLab",
     "challenge": "Can you beat this AI at {game}? Live TAS | {collection} by RetroSpeedLab",
     "proof": "AI vs {game}: live speedrun search, every frame proven | {collection} by RetroSpeedLab",
 }
-CATEGORY_TAGS = {
+TAG_SETS = {
     "retro": ("8bit", "PixelArt", "Chiptune", "IndieGame"),
     "science": ("MachineLearning", "ReinforcementLearning", "ArtificialIntelligence", "Science"),
     "gamedev": ("GameDev", "Programming", "MachineLearning", "IndieDev"),
@@ -32,8 +27,8 @@ if len(BIO) > BIO_LIMIT:
     raise ValueError(f"The Twitch bio template is longer than {BIO_LIMIT} characters")
 
 
-def channel_tags(collection: str, category_tags: tuple[str, ...]) -> list[str]:
-    tags = ["AI", "Speedrun", "TAS", collection, "RetroGaming", "English", *category_tags]
+def channel_tags(collection: str, tag_set: tuple[str, ...]) -> list[str]:
+    tags = ["AI", "Speedrun", "TAS", collection, "RetroGaming", "English", *tag_set]
     if len(tags) > MAX_TAGS or len(set(tags)) < len(tags) or not all(TAG.fullmatch(tag) for tag in tags):
         raise ValueError(f"Twitch takes at most {MAX_TAGS} distinct tags of 1 to 25 letters or digits, not {tags}")
     return tags
@@ -48,14 +43,13 @@ def channel_bio(title: str, category: str) -> str:
 
 @dataclass(frozen=True, slots=True)
 class ChannelArm:
-    category: str
     title: str
     tags: tuple[str, ...]
 
 
 CHANNEL_ARMS = {
-    f"{category_key}_{title_key}": ChannelArm(category, title, CATEGORY_TAGS[category_key])
-    for category_key, category in CATEGORIES.items()
+    f"{tags_key}_{title_key}": ChannelArm(title, tags)
+    for tags_key, tags in TAG_SETS.items()
     for title_key, title in TITLES.items()
 }
 

@@ -31,14 +31,13 @@ from retrospeedlab.backend.twitch.chat_guard import BLOCKED_TERMS, ChatGuard
 from retrospeedlab.backend.twitch.clip_router import clip_router
 from retrospeedlab.backend.twitch.clips import ClipMaker
 from retrospeedlab.backend.twitch.grant import PROVIDER, REDIRECT_URI, TOKEN_URL, twitch_client
-from retrospeedlab.backend.twitch.helix import HELIX_BASE, category_id
+from retrospeedlab.backend.twitch.helix import HELIX_BASE
 from retrospeedlab.backend.twitch.predictions import VALIDATE_URL
 from retrospeedlab.backend.twitch.profile import (
     BIO_LIMIT,
-    CATEGORIES,
-    CATEGORY_TAGS,
     CHANNEL_ARMS,
     MAX_TAGS,
+    TAG_SETS,
     TITLE_LIMIT,
     TITLES,
     channel_bio,
@@ -55,12 +54,6 @@ TWITCH = TwitchSettings(client_id="client", client_secret="secret")
 GRANT = {"access_token": "access", "refresh_token": "rotated", "expires_in": 14400, "scope": [], "token_type": "bearer"}
 RETRO = {"data": [{"id": "27284", "name": "Retro"}]}
 NONE = {"data": []}
-CATEGORY_IDS = {
-    "Retro": "27284",
-    "Science & Technology": "509670",
-    "Software and Game Development": "1469308723",
-    "Games + Demos": "66082",
-}
 UNTRUE_CLAIMS = ("world record", "record", "#1", "fastest ever", "best ever", "free", "giveaway", "guaranteed")
 LONG_GAME = "The Very Long Name of an Eight-Bit Game"
 SWITCHED_ON = SWITCHED_OFF.model_copy(
@@ -98,12 +91,10 @@ def test_tags_follow_twitch_rules() -> None:
         channel_tags("RetroSpeedLab24", ("AI",))
 
 
-def test_every_arm_carries_the_tags_of_its_category_so_the_loop_tests_them_too() -> None:
-    for category_key, category in CATEGORIES.items():
-        arms = [arm for arm in CHANNEL_ARMS.values() if arm.category == category]
-        assert {arm.tags for arm in arms} == {CATEGORY_TAGS[category_key]}
-        assert len(channel_tags("RetroSpeedLab24", CATEGORY_TAGS[category_key])) <= MAX_TAGS
-    assert len(set(CATEGORY_TAGS.values())) == len(CATEGORIES)
+def test_every_tag_set_fits_beside_the_common_tags() -> None:
+    for tags in TAG_SETS.values():
+        assert len(channel_tags("RetroSpeedLab24", tags)) <= MAX_TAGS
+    assert len(set(TAG_SETS.values())) == len(TAG_SETS)
 
 
 def test_bio_names_the_game_and_fits() -> None:
@@ -130,26 +121,12 @@ def test_every_title_is_short_english_and_claims_nothing_untrue() -> None:
         assert not any(claim in title.lower() for claim in UNTRUE_CLAIMS), title
 
 
-def test_the_arms_pair_every_category_with_every_title_and_retro_hunt_comes_first() -> None:
-    assert len(CHANNEL_ARMS) == len(CATEGORIES) * len(TITLES)
+def test_the_arms_pair_every_tag_set_with_every_title_and_retro_hunt_comes_first() -> None:
+    assert len(CHANNEL_ARMS) == len(TAG_SETS) * len(TITLES)
     assert next(iter(CHANNEL_ARMS)) == "retro_hunt"
-    assert {(arm.category, arm.title) for arm in CHANNEL_ARMS.values()} == {
-        (category, title) for category in CATEGORIES.values() for title in TITLES.values()
+    assert {(arm.tags, arm.title) for arm in CHANNEL_ARMS.values()} == {
+        (tags, title) for tags in TAG_SETS.values() for title in TITLES.values()
     }
-
-
-@respx.mock
-def test_every_tested_category_is_found_on_twitch() -> None:
-    for name, found in CATEGORY_IDS.items():
-        respx.get(f"{HELIX_BASE}/games", params={"name": name}).mock(
-            return_value=httpx.Response(200, json={"data": [{"id": found, "name": name}]})
-        )
-
-    async def lookup() -> dict[str, str]:
-        async with httpx.AsyncClient(base_url=HELIX_BASE) as client:
-            return {name: await category_id(client, name) for name in CATEGORIES.values()}
-
-    assert asyncio.run(lookup()) == CATEGORY_IDS
 
 
 def test_authorize_url_asks_for_the_scopes() -> None:
@@ -293,26 +270,21 @@ def test_keeper_fails_without_a_retro_category() -> None:
     assert channel.call_count == 0
 
 
-def found_category(request: httpx.Request) -> httpx.Response:
-    name = request.url.params["name"]
-    return httpx.Response(200, json={"data": [{"id": CATEGORY_IDS[name], "name": name}]})
-
-
 def shown_arm(request: httpx.Request, game: str) -> str:
     body = json.loads(request.content)
-    named = {category_id: name for name, category_id in CATEGORY_IDS.items()}
+    assert body["game_id"] == RETRO["data"][0]["id"]
     return next(
         name
         for name, arm in CHANNEL_ARMS.items()
-        if arm.category == named[body["game_id"]] and body["title"] == channel_title(arm.title, game, "RetroSpeedLab24")
+        if body["tags"] == channel_tags("RetroSpeedLab24", arm.tags)
+        and body["title"] == channel_title(arm.title, game, "RetroSpeedLab24")
     )
 
 
 @respx.mock
 def test_switched_on_the_keeper_holds_one_arm_per_turn_and_keeps_its_exposure(channel_ranking: None) -> None:
     seed_refresh_token(PROVIDER, "first")
-    channel, _, _ = _mock_helix([], NONE)
-    respx.get(f"{HELIX_BASE}/games").mock(side_effect=found_category)
+    channel, _, _ = _mock_helix([RETRO, RETRO], NONE)
     keeper = ChannelKeeper(OAuthSession(twitch_client(TWITCH)), SWITCHED_ON)
     run = moment(7, 74.76, None, IDLE)
     asyncio.run(keeper.observe(None, run, None))
@@ -323,6 +295,8 @@ def test_switched_on_the_keeper_holds_one_arm_per_turn_and_keeps_its_exposure(ch
     tags = json.loads(channel.calls.last.request.content)["tags"]
     assert tags == channel_tags("RetroSpeedLab24", CHANNEL_ARMS[shown].tags)
     assert keeper.shown is not None and keeper.shown.pick.mode in ("adaptive", "holdout")
+    games = [call.request for call in respx.calls if call.request.url.path.endswith("/games")]
+    assert [request.url.params["name"] for request in games] == ["Retro"]
 
     keeper.tried_at -= 600
     asyncio.run(keeper.observe(run, replace(run, slug="drumfort", game="Drumfort"), None))
