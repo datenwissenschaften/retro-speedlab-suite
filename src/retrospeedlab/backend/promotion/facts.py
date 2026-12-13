@@ -3,11 +3,12 @@ from pathlib import Path
 
 from ..games.videos import LEVELS_DIRECTORY, shelf_directory
 from ..lakehouse.lake import Row
+from ..live.speedrun import Speedrun
 from ..narration.events import WON as WON_KIND
 from ..narration.facts import clock
 from ..narration.moment import Moment, level_records
 from ..tech_stack.model import GameListing
-from .event import LAB, NEW_GAME, RECORD, WEEKLY, WON, Footage, PromotionEvent
+from .event import LAB, NEW_GAME, RECORD, SPOTLIGHT, WEEKLY, WON, Footage, PromotionEvent
 
 SECONDS_PER_MINUTE = 60.0
 RUN_VIDEO = "run.mp4"
@@ -77,6 +78,22 @@ def won_event(current: Moment, games: Path, link: str) -> PromotionEvent:
     shelf = shelf_directory(games, current.slug, current.version)
     footage = Footage(shelf / RUN_VIDEO, current.seconds, level_start, True, current.game, None)
     return PromotionEvent(f"{WON}:{current.slug}", WON, current.slug, facts, link, footage)
+
+
+def spotlight_event(run: Speedrun, number: int, games: Path, link: str) -> PromotionEvent:
+    level = run.levels[number - 1].name
+    best = next(split.level_seconds for split in run.splits if split.level == level)
+    facts = [
+        f"Game: {run.game.title}, {ORIGINAL}",
+        f"Level: {level}",
+        f"The speedrun AI's fastest verified clear of this level so far: {duration(best)}",
+        VERIFIED,
+    ]
+    video = shelf_directory(games, run.game.id, run.game.version) / LEVELS_DIRECTORY / f"{number}.mp4"
+    footage = Footage(video, best, 0.0, number == len(run.levels), run.game.title, None)
+    return PromotionEvent(
+        f"{SPOTLIGHT}:{run.game.id}:{number}:{best:.3f}", SPOTLIGHT, run.game.id, facts, link, footage
+    )
 
 
 def moment_events(

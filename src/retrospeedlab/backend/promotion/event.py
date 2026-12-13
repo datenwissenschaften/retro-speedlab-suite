@@ -6,6 +6,7 @@ WON = "won"
 NEW_GAME = "new_game"
 LAB = "lab"
 WEEKLY = "weekly"
+SPOTLIGHT = "spotlight"
 
 
 @dataclass(slots=True, frozen=True)
