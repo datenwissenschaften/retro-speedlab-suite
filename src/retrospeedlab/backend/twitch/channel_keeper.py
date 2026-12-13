@@ -15,7 +15,7 @@ from ..engagement.settings import EngagementSettings
 from ..narration.moment import Moment
 from ..oauth.session import OAuthSession
 from .helix import broadcaster_id, category_id, helix_client, update_bio, update_channel
-from .profile import CHANNEL_ARMS, channel_bio, channel_tags, channel_title
+from .profile import CATEGORY, CHANNEL_ARMS, channel_bio, channel_tags, channel_title
 from .raid import raid_next_door
 
 RETRY_SECONDS = 300
@@ -60,12 +60,12 @@ class ChannelKeeper:
         title = channel_title(arm.title, current.game, current.collection)
         async with await helix_client(self.session) as client:
             broadcaster = await broadcaster_id(client)
-            game_id = await category_id(client, arm.category)
+            game_id = await category_id(client, CATEGORY)
             await update_channel(client, broadcaster, title, game_id, channel_tags(current.collection, arm.tags))
             await update_bio(client, channel_bio(current.game, current.category))
             if block_ended:
                 await raid_next_door(self.session, client, broadcaster, game_id)
-        logger.info(f"Twitch shows {title!r} in {arm.category} ({pick.mode}: {pick.reason})")
+        logger.info(f"Twitch shows {title!r} in {CATEGORY} ({pick.mode}: {pick.reason})")
 
     def _expose(self, now: datetime) -> None:
         if self.shown is None:
