@@ -46,6 +46,7 @@ class LabTraces(BaseModel):
 
 class PromotionVariant(BaseModel):
     channel: str
+    kind: str
     variant: int
     drafts: int
     cost_usd: float
@@ -94,7 +95,9 @@ def lab_traces() -> LabTraces:
 
 
 def promotion_variants() -> list[PromotionVariant]:
-    return sorted(models(PromotionVariant, rows(PROMOTION_ROI)), key=lambda found: (found.channel, found.variant))
+    return sorted(
+        models(PromotionVariant, rows(PROMOTION_ROI)), key=lambda found: (found.channel, found.kind, found.variant)
+    )
 
 
 def promotion_dimensions() -> list[PromotionDimension]:
