@@ -188,6 +188,7 @@ def shorts_variants_table(variants: list[PromotionVariant]) -> Table:
     rows: list[list[Cell]] = [
         [
             source_name(variant.channel),
+            variant.kind,
             str(variant.variant),
             count_label(variant.drafts),
             per_dollar(variant.views_per_dollar, variant.views_lower, variant.views_upper),
@@ -196,12 +197,20 @@ def shorts_variants_table(variants: list[PromotionVariant]) -> Table:
         for variant in variants
     ]
     return Table(
-        [text("Channel"), number("Variant"), number("Drafts"), number("Views per dollar"), number("Likes per dollar")],
+        [
+            text("Channel"),
+            text("Kind"),
+            number("Variant"),
+            number("Drafts"),
+            number("Views per dollar"),
+            number("Likes per dollar"),
+        ],
         rows,
         "No promotion has been drafted yet.",
         None
         if best is None
-        else f"Variant {best.variant} on {source_name(best.channel)} draws the most likes per dollar.",
+        else f"Variant {best.variant} of the {best.kind} drafts on {source_name(best.channel)}"
+        " draws the most likes per dollar.",
         None,
     )
 

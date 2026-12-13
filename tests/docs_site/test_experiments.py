@@ -130,10 +130,11 @@ def test_the_promotion_choices_show_a_share_bar_and_the_strongest_lean() -> None
     assert table.takeaway == 'The strongest lean: "play" as call to action, in 68.0% of the next posts.'
 
 
-def test_the_variants_show_reach_per_dollar_with_intervals_and_the_best_one_by_likes() -> None:
+def test_the_variants_show_their_kind_reach_per_dollar_with_intervals_and_the_best_one_by_likes() -> None:
     def variant(number: int, likes: float | None) -> PromotionVariant:
         return PromotionVariant(
             channel="youtube",
+            kind="spotlight",
             variant=number,
             drafts=3,
             views_per_dollar=2000,
@@ -145,6 +146,6 @@ def test_the_variants_show_reach_per_dollar_with_intervals_and_the_best_one_by_l
         )
 
     table = shorts_variants_table([variant(1, 12), variant(2, 30), variant(3, None)])
-    assert table.rows[2] == ["YouTube", "3", "3", "2,000 (1,500–2,600)", "—"]
-    assert table.takeaway == "Variant 2 on YouTube draws the most likes per dollar."
+    assert table.rows[2] == ["YouTube", "spotlight", "3", "3", "2,000 (1,500–2,600)", "—"]
+    assert table.takeaway == "Variant 2 of the spotlight drafts on YouTube draws the most likes per dollar."
     assert shorts_variants_table([variant(3, None)]).takeaway is None
