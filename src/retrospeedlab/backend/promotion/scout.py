@@ -9,12 +9,13 @@ from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from ..database import Base, engine, utc_now
 from ..lakehouse.lake import GAME_PLAYS, GAME_SUMMARY, rows
-from ..lakehouse.serving import collection
+from ..lakehouse.serving import collection, game_runs
 from ..narration.moment import Moment
 from .catch_up import CATCH_UP_SECONDS, owed_short
 from .desk import PromotionDesk
 from .event import PromotionEvent
 from .facts import lab_event, moment_events, new_game_event, weekly_event
+from .spotlight import spotlight_short
 
 RECAP_WEEKDAY = 6
 RECAP_HOUR_UTC = 17
@@ -76,7 +77,11 @@ class PromotionScout:
 
     def owed_short(self) -> PromotionEvent | None:
         versions = {game.slug: game.version for game in collection()}
-        return owed_short(self.games, versions, utc_now())
+        owed = owed_short(self.games, versions, utc_now())
+        if owed is not None:
+            return owed
+        runs = {slug: run for slug, run in game_runs().items() if slug in versions}
+        return spotlight_short(runs, self.games, self.game_page, self.desk.engagement, utc_now())
 
     async def catch_up_shorts(self) -> None:
         while True:

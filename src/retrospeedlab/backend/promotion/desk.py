@@ -17,7 +17,7 @@ from ..lakehouse.outbox import publish
 from ..narration.line import Refusal
 from .dimensions import IMAGE, MEDIA, SHORT_CHOICES, VIDEO, choices
 from .drafts import APPROVED, OWED, REJECTED, WAITING, PromotionDraft, PromotionRedraft, has_room
-from .event import LAB, NEW_GAME, RECORD, WEEKLY, WON, PromotionEvent
+from .event import LAB, NEW_GAME, RECORD, SPOTLIGHT, WEEKLY, WON, PromotionEvent
 from .payloads import DRAFTS_TOPIC, draft_payload
 from .schedule import schedule
 from .settings import BLUESKY, YOUTUBE, PromotionSettings
@@ -34,6 +34,7 @@ SOCIAL = (BLUESKY,)
 NETWORKS = {
     RECORD: (YOUTUBE, *SOCIAL),
     WON: (YOUTUBE, *SOCIAL),
+    SPOTLIGHT: (YOUTUBE,),
     NEW_GAME: SOCIAL,
     LAB: SOCIAL,
     WEEKLY: SOCIAL,
