@@ -158,3 +158,18 @@ def test_promotion_roi_scores_spotlight_drafts_apart_from_records(spark: SparkSe
     found = {row["kind"]: row for row in read(spark, PROMOTION_ROI, settings.lake).collect()}
     assert (found["record"]["drafts"], found["record"]["likes"]) == (2, 22)
     assert (found["spotlight"]["drafts"], found["spotlight"]["likes"]) == (1, 14)
+
+
+def test_promotion_roi_replaces_the_scores_written_before_the_kind_split(
+    spark: SparkSession, settings: Settings
+) -> None:
+    bronze = rows.bronze_events(rows.parsed(kafka_rows(spark, promotion_events(("record", "record", "spotlight")))))
+    append_rows(EVENTS, settings.lake, bronze)
+    build_promotion_roi(spark, settings.lake, batch_gate("gold"), NOW)
+    unsplit = read(spark, PROMOTION_ROI, settings.lake).drop("kind")
+    unsplit.write.format("delta").mode("overwrite").option("overwriteSchema", "true").save(
+        PROMOTION_ROI.location(settings.lake)
+    )
+    assert build_promotion_roi(spark, settings.lake, batch_gate("gold"), NOW) == 2
+    found = read(spark, PROMOTION_ROI, settings.lake).collect()
+    assert sorted(row["kind"] for row in found) == ["record", "spotlight"]
