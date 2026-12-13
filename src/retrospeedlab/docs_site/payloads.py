@@ -97,6 +97,7 @@ class Supporters(msgspec.Struct, frozen=True):
 
 class PromotionVariant(msgspec.Struct, frozen=True):
     channel: str
+    kind: str
     variant: int
     drafts: int
     views_per_dollar: float | None
