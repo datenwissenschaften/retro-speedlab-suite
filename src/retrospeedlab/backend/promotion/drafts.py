@@ -7,7 +7,7 @@ from sqlalchemy.orm import Mapped, Session, mapped_column
 from retrospeedlab.utm import utm_link
 
 from ..database import Base
-from .dimensions import DIMENSIONS
+from .dimensions import DIMENSIONS, SEPARATOR
 from .event import WEEKLY
 
 APPROVED = "approved"
@@ -20,7 +20,6 @@ DAILY_POSTS = 2
 DAY = timedelta(days=1)
 TAKEN = (APPROVED, PUBLISHING, PUBLISHED)
 OWED = (WAITING, REJECTED)
-SEPARATOR = "-"
 
 
 class PromotionDraft(Base):

@@ -35,6 +35,7 @@ TAG_SETS = {
     "none": (),
 }
 DIMENSIONS = (HOOK, LENGTH, MEDIA, TAGS, CTA)
+SEPARATOR = "-"
 FIRST_SENTENCE = re.compile(r"^.*?[.?!](?=\s|$)")
 
 

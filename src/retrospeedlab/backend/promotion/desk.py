@@ -170,7 +170,9 @@ class PromotionDesk:
             await self.draft(event, channel, post, short)
 
     async def post(self, event: PromotionEvent, short: Short | None) -> dict[str, Any]:
-        dimensions = draft_dimensions(self.engagement, BLUESKY, choices(short is not None), event.key, utc_now())
+        dimensions = draft_dimensions(
+            self.engagement, BLUESKY, event.kind, choices(short is not None), event.key, utc_now()
+        )
         written = await self.writer.post(event, dimensions)
         return {"text": written.bluesky, "dimensions": dimensions}
 
@@ -182,7 +184,7 @@ class PromotionDesk:
             parts = short_parts(event.game)
             if parts.soundtrack is not None and not await asyncio.to_thread(has_effects, event.footage.video):
                 raise Refusal(f"{event.footage.video.name} has no effects stream")
-            dimensions = draft_dimensions(self.engagement, YOUTUBE, SHORT_CHOICES, event.key, utc_now())
+            dimensions = draft_dimensions(self.engagement, YOUTUBE, event.kind, SHORT_CHOICES, event.key, utc_now())
             return await make_short(self.writer, event, event.footage, parts, directory, dimensions)
         except Refusal as refusal:
             logger.warning(f"Promotion: {event.key} gets no Short: {refusal!r}")
