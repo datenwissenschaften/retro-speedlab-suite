@@ -7,6 +7,7 @@ from sqlalchemy.orm import Mapped, Session, mapped_column
 from retrospeedlab.utm import utm_link
 
 from ..database import Base
+from .dimensions import DIMENSIONS
 from .event import WEEKLY
 
 APPROVED = "approved"
@@ -19,6 +20,7 @@ DAILY_POSTS = 2
 DAY = timedelta(days=1)
 TAKEN = (APPROVED, PUBLISHING, PUBLISHED)
 OWED = (WAITING, REJECTED)
+SEPARATOR = "-"
 
 
 class PromotionDraft(Base):
@@ -50,7 +52,13 @@ class PromotionDraft(Base):
     @property
     def published_link(self) -> str:
         # Tagged on the way out, so drafts saved before the tags existed are tagged too.
-        return utm_link(self.link, self.channel, self.kind, self.event)
+        return utm_link(self.link, self.channel, self.kind, self.content)
+
+    @property
+    def content(self) -> str:
+        # The copy variant posted, so the lake scores it; drafts saved before the dimensions keep their event.
+        dimensions: dict[str, str] = self.copy.get("dimensions", {})
+        return SEPARATOR.join(dimensions[name] for name in DIMENSIONS if name in dimensions) or self.event
 
 
 class PromotionRedraft(Base):

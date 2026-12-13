@@ -34,6 +34,7 @@ TAG_SETS = {
     "wide": ("speedrun", "gamedev", "pixelart", "indiedev"),
     "none": (),
 }
+DIMENSIONS = (HOOK, LENGTH, MEDIA, TAGS, CTA)
 FIRST_SENTENCE = re.compile(r"^.*?[.?!](?=\s|$)")
 
 

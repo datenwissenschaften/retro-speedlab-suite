@@ -67,8 +67,14 @@ COPY: dict[str, dict[str, Any]] = {
         "text": "Pip Express is beaten.",
         "dimensions": {HOOK: "number", LENGTH: "short", MEDIA: LINK, TAGS: "wide", CTA: "watch"},
     },
-    YOUTUBE: {"title": "Beaten", "hook": "The AI won", "description": "The AI beat Pip Express."},
+    YOUTUBE: {
+        "title": "Beaten",
+        "hook": "The AI won",
+        "description": "The AI beat Pip Express.",
+        "dimensions": {HOOK: "question"},
+    },
 }
+OLD_SHORT = {key: value for key, value in COPY[YOUTUBE].items() if key != "dimensions"}
 
 
 def tags(link: str) -> dict[str, list[str]]:
@@ -89,7 +95,12 @@ def youtube_draft() -> int:
     return untagged_draft(YOUTUBE)
 
 
-def untagged_draft(channel: str) -> int:
+@given("an approved YouTube draft of Pip Express's win saved before the dimensions existed", target_fixture="draft_id")
+def old_youtube_draft() -> int:
+    return untagged_draft(YOUTUBE, OLD_SHORT)
+
+
+def untagged_draft(channel: str, copy: dict[str, Any] | None = None) -> int:
     with Session(engine) as session:
         session.execute(delete(PromotionDraft).where(PromotionDraft.event == EVENT))
         draft = PromotionDraft(
@@ -98,7 +109,7 @@ def untagged_draft(channel: str) -> int:
             game="comet_courier",
             channel=channel,
             variant=0,
-            variants=[COPY[channel]],
+            variants=[copy or COPY[channel]],
             facts=[],
             link=PROGRESS_PAGE,
             media=None,
@@ -131,14 +142,20 @@ def description_link(draft_id: int) -> str:
     return link
 
 
-@then("the posted link carries bluesky as source, won as campaign and the event as content")
+@then("the posted link carries bluesky as source, won as campaign and the post's dimensions as content")
 def bluesky_tagged(link: str) -> None:
-    assert utm_tags(link) == {"utm_source": [BLUESKY], "utm_campaign": [WON], "utm_content": [EVENT]}
+    variant = "number-short-link-wide-watch"
+    assert utm_tags(link) == {"utm_source": [BLUESKY], "utm_campaign": [WON], "utm_content": [variant]}
 
 
 @then("the posted link still names the game on the progress page")
 def keeps_game(link: str) -> None:
     assert tags(link)["game"] == ["comet_courier"]
+
+
+@then("the description's link carries youtube as source, won as campaign and the hook as content")
+def youtube_hook_tagged(link: str) -> None:
+    assert utm_tags(link) == {"utm_source": [YOUTUBE], "utm_campaign": [WON], "utm_content": ["question"]}
 
 
 @then("the description's link carries youtube as source, won as campaign and the event as content")
