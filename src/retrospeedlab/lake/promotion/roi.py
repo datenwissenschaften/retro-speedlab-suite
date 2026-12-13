@@ -19,7 +19,7 @@ from scipy import stats
 from retrospeedlab import topics
 from retrospeedlab.lake.lake.catalog import EVENTS, PROMOTION_ROI
 from retrospeedlab.lake.lake.tables import exists, read
-from retrospeedlab.lake.lake.write import replace
+from retrospeedlab.lake.lake.write import overwrite
 from retrospeedlab.lake.quality.gate import Gate
 from retrospeedlab.lake.settings import LakeSettings
 from retrospeedlab.lake.stream.rows import field, newest
@@ -144,5 +144,5 @@ def build_promotion_roi(spark: SparkSession, lake: LakeSettings, gate: Gate, now
     if not exists(spark, EVENTS, lake):
         return 0
     rows = [promotion_row(row, now) for row in measured_variants(read(spark, EVENTS, lake)).collect()]
-    replace(PROMOTION_ROI, lake, spark.createDataFrame(rows, PROMOTION), gate)
+    overwrite(PROMOTION_ROI, lake, spark.createDataFrame(rows, PROMOTION), gate)
     return len(rows)
