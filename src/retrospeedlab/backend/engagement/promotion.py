@@ -4,9 +4,11 @@ from deltalake.exceptions import DeltaError
 from loguru import logger
 
 from ..lakehouse.lake import Row
+from ..promotion.dimensions import DIMENSIONS, SEPARATOR
 from ..promotion.event import PromotionEvent
 from .assignment import period_of, seeded
 from .featured import turn_weights
+from .next_variant import next_variant
 from .ranking import Mode, ranking, surface_rows
 from .settings import EngagementSettings
 
@@ -63,10 +65,31 @@ def dimension_value(
     return chosen
 
 
+def scored_dimensions(
+    settings: EngagementSettings, campaign: str, choices: dict[str, tuple[str, ...]], now: datetime
+) -> dict[str, str] | None:
+    try:
+        content = next_variant(settings, campaign, period_of(now)).content
+    except LAKE_ERRORS as error:
+        logger.warning(f"Promotion: the learner picks, the variant scores are unavailable: {error!r}")
+        return None
+    names = [name for name in DIMENSIONS if name in choices]
+    values = [] if content is None else content.split(SEPARATOR)
+    if len(values) != len(names) or any(value not in choices[name] for name, value in zip(names, values, strict=True)):
+        return None
+    logger.info(f"Promotion: {campaign} follows the scored variant {content}")
+    return dict(zip(names, values, strict=True))
+
+
 def draft_dimensions(
-    settings: EngagementSettings, channel: str, choices: dict[str, tuple[str, ...]], unit: str, now: datetime
+    settings: EngagementSettings,
+    channel: str,
+    campaign: str,
+    choices: dict[str, tuple[str, ...]],
+    unit: str,
+    now: datetime,
 ) -> dict[str, str]:
-    return {
+    return scored_dimensions(settings, campaign, choices, now) or {
         dimension: dimension_value(settings, channel, dimension, values, unit, now)
         for dimension, values in choices.items()
     }
