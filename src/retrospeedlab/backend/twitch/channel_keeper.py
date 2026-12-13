@@ -61,7 +61,7 @@ class ChannelKeeper:
         async with await helix_client(self.session) as client:
             broadcaster = await broadcaster_id(client)
             game_id = await category_id(client, arm.category)
-            await update_channel(client, broadcaster, title, game_id, channel_tags(current.collection))
+            await update_channel(client, broadcaster, title, game_id, channel_tags(current.collection, arm.tags))
             await update_bio(client, channel_bio(current.game, current.category))
             if block_ended:
                 await raid_next_door(self.session, client, broadcaster, game_id)

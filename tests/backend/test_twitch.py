@@ -36,7 +36,9 @@ from retrospeedlab.backend.twitch.predictions import VALIDATE_URL
 from retrospeedlab.backend.twitch.profile import (
     BIO_LIMIT,
     CATEGORIES,
+    CATEGORY_TAGS,
     CHANNEL_ARMS,
+    MAX_TAGS,
     TITLE_LIMIT,
     TITLES,
     channel_bio,
@@ -81,9 +83,27 @@ def channel_ranking() -> Iterator[None]:
 
 
 def test_tags_follow_twitch_rules() -> None:
-    assert channel_tags("RetroSpeedLab24") == ["AI", "Speedrun", "TAS", "RetroSpeedLab24", "RetroGaming", "English"]
+    assert channel_tags("RetroSpeedLab24", ("GameDev",)) == [
+        "AI",
+        "Speedrun",
+        "TAS",
+        "RetroSpeedLab24",
+        "RetroGaming",
+        "English",
+        "GameDev",
+    ]
     with pytest.raises(ValueError):
-        channel_tags("Game Boy")
+        channel_tags("Game Boy", ())
+    with pytest.raises(ValueError):
+        channel_tags("RetroSpeedLab24", ("AI",))
+
+
+def test_every_arm_carries_the_tags_of_its_category_so_the_loop_tests_them_too() -> None:
+    for category_key, category in CATEGORIES.items():
+        arms = [arm for arm in CHANNEL_ARMS.values() if arm.category == category]
+        assert {arm.tags for arm in arms} == {CATEGORY_TAGS[category_key]}
+        assert len(channel_tags("RetroSpeedLab24", CATEGORY_TAGS[category_key])) <= MAX_TAGS
+    assert len(set(CATEGORY_TAGS.values())) == len(CATEGORIES)
 
 
 def test_bio_names_the_game_and_fits() -> None:
@@ -300,6 +320,8 @@ def test_switched_on_the_keeper_holds_one_arm_per_turn_and_keeps_its_exposure(ch
     asyncio.run(keeper.observe(run, run, None))
     assert channel.call_count == 1
     shown = shown_arm(channel.calls.last.request, "Pixel Pilgrim")
+    tags = json.loads(channel.calls.last.request.content)["tags"]
+    assert tags == channel_tags("RetroSpeedLab24", CHANNEL_ARMS[shown].tags)
     assert keeper.shown is not None and keeper.shown.pick.mode in ("adaptive", "holdout")
 
     keeper.tried_at -= 600
