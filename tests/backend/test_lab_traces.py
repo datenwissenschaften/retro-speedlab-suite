@@ -58,6 +58,7 @@ DAY = {
 }
 VARIANT = {
     "channel": "youtube",
+    "kind": "spotlight",
     "variant": 1,
     "drafts": 4,
     "cost_usd": 0.8,
@@ -104,7 +105,12 @@ def test_no_traced_runs_yet_is_empty() -> None:
 def test_the_promotion_variants_come_with_their_reach_per_dollar() -> None:
     written(PROMOTION_ROI, VARIANT)
     [variant] = client.get("/lakehouse/promotion").raise_for_status().json()
-    assert (variant["channel"], variant["variant"], variant["views_per_dollar"]) == ("youtube", 1, 1_500.0)
+    assert (variant["channel"], variant["kind"], variant["variant"], variant["views_per_dollar"]) == (
+        "youtube",
+        "spotlight",
+        1,
+        1_500.0,
+    )
 
 
 def test_the_bluesky_dimensions_come_with_their_engagement_per_post() -> None:

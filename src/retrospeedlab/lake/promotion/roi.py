@@ -33,6 +33,7 @@ CHANNELS = ArrayType(StringType())
 PROMOTION = StructType(
     [
         StructField("channel", StringType(), False),
+        StructField("kind", StringType(), False),
         StructField("variant", IntegerType(), False),
         StructField("drafts", LongType(), False),
         StructField("cost_usd", DoubleType(), False),
@@ -75,6 +76,7 @@ def published_drafts(events: DataFrame) -> DataFrame:
         F.col("key").alias("draft"),
         field("event").alias("event"),
         field("channel").alias("channel"),
+        field("kind").alias("kind"),
         field("variant").cast("int").alias("variant"),
     )
 
@@ -93,7 +95,7 @@ def measured_variants(events: DataFrame) -> DataFrame:
     measured = (
         published_drafts(events).join(latest_metrics(events), "draft").join(draft_costs(events), ["event", "channel"])
     )
-    return measured.groupBy("channel", "variant").agg(
+    return measured.groupBy("channel", "kind", "variant").agg(
         F.count("*").alias("drafts"),
         F.sum("cost_usd").alias("cost_usd"),
         F.sum("views").alias("views"),
@@ -121,6 +123,7 @@ def promotion_row(row: Row, now: datetime) -> tuple[object, ...]:
     likes = per_dollar(row["likes"], row["drafts"], row["likes_sd"], mean_cost)
     return (
         row["channel"],
+        row["kind"],
         row["variant"],
         row["drafts"],
         row["cost_usd"],

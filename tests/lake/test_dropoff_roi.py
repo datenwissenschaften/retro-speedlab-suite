@@ -114,13 +114,13 @@ def test_lab_roi_counts_only_runs_with_cost_and_a_measured_effect() -> None:
     assert (found[1][17], found[2][17]) == (False, None)
 
 
-def promotion_events() -> list[dict[str, Any]]:
+def promotion_events(kinds: tuple[str, ...] = ("record", "record", "record")) -> list[dict[str, Any]]:
     at = datetime(2026, 11, 16, 12, tzinfo=UTC)
     found: list[dict[str, Any]] = []
-    for draft in range(3):
-        key = f"record:{GAME}:{draft}"
+    for draft, kind in enumerate(kinds):
+        key = f"{kind}:{GAME}:{draft}"
         usage = {"event": key, "channels": ["bluesky", "mastodon"], "cost_usd": 0.002}
-        draft_row = {"id": draft, "event": key, "channel": "bluesky", "variant": 0, "status": "published"}
+        draft_row = {"id": draft, "event": key, "kind": kind, "channel": "bluesky", "variant": 0, "status": "published"}
         metric = {"draft_id": draft, "views": None, "likes": 10 + draft * 2, "subscribers_gained": None}
         found += [
             event(draft * 10 + 1, "promotion.usage", key, usage, at),
@@ -138,8 +138,23 @@ def test_promotion_roi_shares_the_claude_cost_and_gives_likes_per_dollar(
     append_rows(EVENTS, settings.lake, bronze)
     assert build_promotion_roi(spark, settings.lake, batch_gate("gold"), NOW) == 1
     (found,) = read(spark, PROMOTION_ROI, settings.lake).collect()
-    assert (found["channel"], found["variant"], found["drafts"], found["likes"]) == ("bluesky", 0, 3, 36)
+    assert (found["channel"], found["kind"], found["variant"], found["drafts"], found["likes"]) == (
+        "bluesky",
+        "record",
+        0,
+        3,
+        36,
+    )
     assert found["cost_usd"] == pytest.approx(0.003)
     assert found["likes_per_dollar"] == pytest.approx(12 / 0.001)
     assert found["likes_lower"] < found["likes_per_dollar"] < found["likes_upper"]
     assert found["views_per_dollar"] is None
+
+
+def test_promotion_roi_scores_spotlight_drafts_apart_from_records(spark: SparkSession, settings: Settings) -> None:
+    bronze = rows.bronze_events(rows.parsed(kafka_rows(spark, promotion_events(("record", "record", "spotlight")))))
+    append_rows(EVENTS, settings.lake, bronze)
+    assert build_promotion_roi(spark, settings.lake, batch_gate("gold"), NOW) == 2
+    found = {row["kind"]: row for row in read(spark, PROMOTION_ROI, settings.lake).collect()}
+    assert (found["record"]["drafts"], found["record"]["likes"]) == (2, 22)
+    assert (found["spotlight"]["drafts"], found["spotlight"]["likes"]) == (1, 14)
