@@ -5,6 +5,7 @@ import httpx
 from loguru import logger
 from sqlalchemy.exc import SQLAlchemyError
 
+from ..lakehouse.lake import LakeUnavailable
 from ..live.speedrun import Speedrun
 from ..live.store import SNAPSHOT, LiveStore
 from .events import event_kind
@@ -47,6 +48,8 @@ async def watch(store: LiveStore, observers: list[Observer]) -> None:
         for observe in observers:
             try:
                 await observe(previous, current, kind)
+            except LakeUnavailable:
+                continue  # the lake reported its outage once, so this poll skips the observer quietly
             except EXPECTED as error:
                 report = logger.warning if isinstance(error, Refusal) else logger.error
                 report(f"The live narration failed: {error!r}")

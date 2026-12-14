@@ -126,7 +126,7 @@ select = ["E", "F", "I"]
 paths = ["src", "deploy/lake/dags", "vulture_whitelist.py"]
 min_confidence = 60
 ignore_decorators = [
-    "@*.get", "@*.post", "@*.put", "@*.delete", "@*.api_route", "@*.middleware",
+    "@*.get", "@*.post", "@*.put", "@*.delete", "@*.api_route", "@*.middleware", "@*.exception_handler",
     "@*.command", "@*.callback", "@model_validator", "@tool",
 ]
 ignore_names = ["model_config", "_on_step", "_on_rollout_start"]

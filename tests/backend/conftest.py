@@ -71,6 +71,8 @@ def empty_outbox() -> None:
     outbox.runs.sent.clear()
     lake.live_rows.clear()
     lake.served_rows.clear()
+    lake.last_read.clear()
+    lake.unreadable.clear()
 
 
 @pytest.fixture(autouse=True)

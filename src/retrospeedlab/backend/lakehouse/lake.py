@@ -5,7 +5,8 @@ from typing import Any
 
 from cachetools import TTLCache
 from deltalake import DeltaTable
-from deltalake.exceptions import TableNotFoundError
+from deltalake.exceptions import DeltaError, TableNotFoundError
+from loguru import logger
 from pydantic import BaseModel
 
 from ..config import LAKE_STORAGE, LAKE_URL
@@ -16,6 +17,13 @@ TABLES = 64
 MILLISECONDS = 1000
 
 Row = dict[str, Any]
+# deltalake raises OSError when S3 or the network fails and DeltaError when a table cannot be read
+READ_ERRORS = (DeltaError, OSError)
+
+
+# an OSError, so the loops that already skip a failed lake read skip this one too
+class LakeUnavailable(OSError):
+    pass
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +91,8 @@ LINEAGE_EDGES = LakeTable("gold", "lineage_edges")
 
 live_rows: TTLCache[LakeTable, list[Row]] = TTLCache(maxsize=TABLES, ttl=LIVE_SECONDS)
 served_rows: TTLCache[LakeTable, list[Row]] = TTLCache(maxsize=TABLES, ttl=SERVED_SECONDS)
+last_read: dict[LakeTable, list[Row]] = {}
+unreadable: set[LakeTable] = set()
 # TTLCache is not thread-safe and FastAPI runs sync endpoints in a thread pool.
 caching = Lock()
 
@@ -105,10 +115,40 @@ def rows(table: LakeTable) -> list[Row]:
         found = cache.get(table)
     if found is not None:
         return found
-    found = loaded(table)
+    try:
+        found = loaded(table)
+    except READ_ERRORS as error:
+        found = stale(table, error)
+    else:
+        remembered(table, found)
     with caching:
         cache[table] = found
     return found
+
+
+def remembered(table: LakeTable, found: list[Row]) -> None:
+    with caching:
+        recovered = table in unreadable
+        unreadable.discard(table)
+        last_read[table] = found
+    if recovered:
+        logger.info(f"The lake table {table.full_name} can be read again")
+
+
+def stale(table: LakeTable, error: OSError | DeltaError) -> list[Row]:
+    with caching:
+        first = table not in unreadable
+        unreadable.add(table)
+        found = last_read.get(table)
+    if first:
+        logger.error(f"The lake table {table.full_name} cannot be read: {error!r}")
+    if found is None:
+        raise unavailable(table) from error
+    return found
+
+
+def unavailable(table: LakeTable) -> LakeUnavailable:
+    return LakeUnavailable(f"The lake table {table.full_name} cannot be read right now")
 
 
 def of_game(table: LakeTable, game: str) -> list[Row]:
@@ -121,11 +161,14 @@ def models[T: BaseModel](model: type[T], found: list[Row]) -> list[T]:
 
 
 def rows_as_of(table: LakeTable, moment: datetime) -> list[Row] | None:
-    delta = opened(table)
-    if delta is None or moment < earliest(delta):
-        return None
-    delta.load_as_version(moment)
-    return delta.to_pyarrow_table().to_pylist()
+    try:
+        delta = opened(table)
+        if delta is None or moment < earliest(delta):
+            return None
+        delta.load_as_version(moment)
+        return delta.to_pyarrow_table().to_pylist()
+    except READ_ERRORS as error:
+        raise unavailable(table) from error
 
 
 def earliest(delta: DeltaTable) -> datetime:
