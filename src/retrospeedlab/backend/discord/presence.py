@@ -18,7 +18,16 @@ def presence_client(bridge: ChatBridge | None) -> discord.Client:
     return client
 
 
-async def stay_online(token: str, bridge: ChatBridge | None) -> None:
+class BotPresence:
+    def __init__(self) -> None:
+        self.client: discord.Client | None = None
+
+    @property
+    def online(self) -> bool:
+        return self.client is not None and self.client.is_ready() and not self.client.is_closed()
+
+
+async def stay_online(token: str, bridge: ChatBridge | None, presence: BotPresence) -> None:
     def initial_gateway_timeout(error: BaseException) -> bool:
         return (
             client.ws is None
@@ -37,6 +46,7 @@ async def stay_online(token: str, bridge: ChatBridge | None) -> None:
         reraise=True,
     ):
         client = presence_client(bridge)
+        presence.client = client
         with attempt:
             try:
                 await client.start(token)

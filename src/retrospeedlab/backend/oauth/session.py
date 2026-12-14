@@ -16,6 +16,10 @@ class OAuthSession:
         self.access_token = ""
         self.expires_at = -math.inf
 
+    @property
+    def connected(self) -> bool:
+        return time.monotonic() < self.expires_at
+
     async def token(self) -> str:
         if time.monotonic() < self.expires_at:
             return self.access_token
