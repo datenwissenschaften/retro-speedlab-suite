@@ -43,6 +43,16 @@ async def post(token: str, channel: str, body: dict[str, object]) -> None:
 
 
 @transient_retry
+async def direct_channel(token: str, user: str) -> str:
+    async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS) as client:
+        response = await client.post(
+            f"{DISCORD_API}/users/@me/channels", headers={"Authorization": f"Bot {token}"}, json={"recipient_id": user}
+        )
+        response.raise_for_status()
+    return response.json()["id"]
+
+
+@transient_retry
 async def post_message(token: str, channel: str, body: dict[str, object], attachment: tuple[str, bytes] | None) -> str:
     url, headers = f"{DISCORD_API}/channels/{channel}/messages", {"Authorization": f"Bot {token}"}
     async with httpx.AsyncClient(timeout=UPLOAD_TIMEOUT_SECONDS) as client:

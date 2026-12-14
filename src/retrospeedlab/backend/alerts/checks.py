@@ -5,7 +5,6 @@ from .finding import Finding, finding
 from .readings import (
     CiFailure,
     CrashLoop,
-    HostReading,
     Monitor,
     OverlayReading,
     QualityFailure,
@@ -72,15 +71,6 @@ def quality_failed(rule: QualityRule, failures: list[QualityFailure], now: datet
             "checks",
         )
         for table, failure in newest.items()
-    ]
-
-
-def host_silent(rule: MinutesRule, hosts: list[HostReading], now: datetime) -> list[Finding]:
-    quiet = {host.host: minutes_since(host.measured_at, now) for host in hosts}
-    return [
-        finding("host_silent", rule, host, f"{host} has sent no metrics for {minutes:.0f} min", minutes, MINUTES)
-        for host, minutes in quiet.items()
-        if minutes > rule.minutes
     ]
 
 
@@ -209,7 +199,6 @@ def evaluate(rules: Rules, readings: Readings) -> dict[str, list[Finding]]:
         "stream_lag": stream_lag(rules.stream_lag, readings.stream, now),
         "airflow_failed": airflow_failed(rules.airflow_failed, readings.airflow),
         "quality_failed": quality_failed(rules.quality_failed, readings.quality, now),
-        "host_silent": host_silent(rules.host_silent, readings.hosts, now),
         "monitor_down": monitor_down(rules.monitor_down, readings.monitors),
         "lab_cost_spike": lab_cost_spike(rules.lab_cost_spike, readings.lab_costs, now.date()),
         "relay_stopped": relay_stopped(rules.relay_stopped, readings.relay, now),

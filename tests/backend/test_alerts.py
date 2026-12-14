@@ -25,7 +25,6 @@ from retrospeedlab.backend.alerts.crash_loops import crash_loops
 from retrospeedlab.backend.alerts.finding import Finding, recovered
 from retrospeedlab.backend.alerts.readings import (
     CrashLoop,
-    HostReading,
     Monitor,
     OverlayReading,
     OverlayReload,
@@ -71,7 +70,6 @@ CALM = Readings(
     stream=StreamReading(12.0, None),
     airflow=[],
     quality=[],
-    hosts=[HostReading("main", NOW - timedelta(minutes=1))],
     monitors=[Monitor("Website", True, 100.0)],
     lab_costs={NOW.date() - timedelta(days=day): 3.0 for day in range(8)},
     relay=RelayReading(NOW - timedelta(seconds=2), 0, None),
@@ -94,7 +92,6 @@ def test_the_rules_file_parses_with_its_thresholds() -> None:
     assert ALERTS.rules.stream_lag.minutes == 20
     assert ALERTS.rules.lab_cost_spike.factor == 2
     assert ALERTS.rules.monitor_down.severity is Severity.CRITICAL
-    assert ALERTS.hosts == ("mado", "kura")
 
 
 @pytest.mark.parametrize(
@@ -205,10 +202,6 @@ def test_each_rule_fires_past_its_threshold() -> None:
             runner_reported_at=NOW - timedelta(minutes=6),
             search_reported_at=NOW - timedelta(minutes=6),
             stream=StreamReading(30.0, NOW - timedelta(minutes=27)),
-            hosts=[
-                HostReading("main", NOW - timedelta(minutes=1)),
-                HostReading("kura", NOW - timedelta(minutes=9)),
-            ],
             monitors=[Monitor("Website", False, 97.5), Monitor("API", True, 100.0)],
             lab_costs={**{NOW.date() - timedelta(days=day): 2.0 for day in range(1, 8)}, NOW.date(): 4.5},
             relay=RelayReading(NOW - timedelta(seconds=1), 37, NOW - timedelta(minutes=14)),
@@ -223,7 +216,6 @@ def test_each_rule_fires_past_its_threshold() -> None:
         "stream_offline": ["twitch"],
         "runner_silent": ["runner"],
         "stream_lag": ["stream"],
-        "host_silent": ["kura"],
         "monitor_down": ["Website"],
         "lab_cost_spike": ["tempo"],
         "relay_stopped": ["relay"],
@@ -462,7 +454,6 @@ def test_host_metrics_are_kept_and_published_to_the_lake() -> None:
     }
     assert client.put("/hosts/mado", json=metrics).status_code == 422
     assert client.put("/hosts/nowhere", json=metrics, headers=UPLOAD).status_code == 404
-    assert client.put("/hosts/kamado", json=metrics, headers=UPLOAD).status_code == 404
     assert client.put("/hosts/mado", json=metrics, headers=UPLOAD).status_code == 204
     with Session(engine) as session:
         [report] = session.scalars(select(HostReport))
