@@ -2,6 +2,7 @@ import json
 
 import pytest
 import sentry_sdk
+from loguru import logger
 from sentry_sdk.envelope import Envelope
 from sentry_sdk.transport import Transport
 
@@ -46,3 +47,22 @@ def test_secret_values_are_the_long_values_of_secret_names() -> None:
     environment = {"UPLOAD_API_KEY": SECRET, "GITHUB_TOKEN": "short", "FRONTEND_URL": "https://retrospeedlab.com"}
 
     assert secret_values(environment) == [SECRET]
+
+
+def lake_down(seconds: str) -> str:
+    return f"Promotion: the new games were not read: OSError('Error performing GET silver/games in {seconds}s')"
+
+
+def test_a_logged_error_that_differs_only_in_numbers_is_one_bugsink_issue(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(observability, "BUGSINK_DSN", "https://public@bugs.invalid/1")
+    init_error_reporting()
+    recorded = Recorded()
+    sentry_sdk.get_client().transport = recorded
+    logger.error(lake_down("6.387155151"))
+    logger.error(lake_down("2.133634782"))
+    logger.error("Promotion: the owed Shorts were not looked up")
+    sentry_sdk.get_client().close()
+
+    first, second, other = (json.loads(event)["fingerprint"] for event in recorded.events)
+    assert first == second
+    assert first != other
