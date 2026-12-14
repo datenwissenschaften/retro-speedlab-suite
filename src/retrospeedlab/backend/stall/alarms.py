@@ -48,13 +48,14 @@ def stalled_alarm(run: Speedrun, quiet: timedelta) -> Alarm:
         where = f"stuck in {words(run.stuck.state)} after {run.stuck.searches} searches"
         state = f"It is stuck in {words(run.stuck.state)} and has searched that spot {run.stuck.searches} times."
     known = f"The speedrun search of {run.game.title} has found no new or faster route for {hours} hours.\n{state}"
-    return Alarm(f"The search has found nothing new for {hours} hours; {where}.", known)
+    # Bugsink groups errors by their text, so the text names the threshold, not the span
+    return Alarm(f"The search has found nothing new for over {STALLED_AFTER // HOUR} hours; {where}.", known)
 
 
 def silent_alarm(quiet: timedelta) -> Alarm:
     minutes = quiet // MINUTE
     known = f"The speedrun search has sent no live update for {minutes} minutes, so it has probably stopped."
-    return Alarm(f"The search has not reported for {minutes} minutes; it looks down.", known)
+    return Alarm(f"The search has not reported for over {SILENT_AFTER // MINUTE} minutes; it looks down.", known)
 
 
 def silence_alarms(silence: timedelta) -> dict[str, Alarm]:
