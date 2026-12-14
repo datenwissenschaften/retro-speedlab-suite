@@ -74,6 +74,7 @@ class Readings:
     started: datetime
     runner_reported_at: datetime
     search_reported_at: datetime
+    runner_paused: bool
     overlays: list[OverlayReading]
     stream: StreamReading | None
     airflow: list[TaskFailure]

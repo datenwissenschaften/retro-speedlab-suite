@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from ..database import as_utc, engine
 from ..games.runs import latest_report
+from ..hosts.inventory import HostApps
 from ..lakehouse.lake import (
     PLATFORM_JOBS,
     QUALITY_FAILURES,
@@ -36,12 +37,20 @@ SPEEDRUN = "speedrun"
 UPDATED_AT = "updated_at"
 FAILED = "failed"
 QUALITY_WINDOW = timedelta(days=1)
+RUNNER_HOST = "kamado"
+RUNNER_APP = "retro-speedlab-runner"
 
 
 def runner_reported_at(store: LiveStore, started: datetime) -> datetime:
     if SNAPSHOT not in store.documents or SPEEDRUN not in store.metadata():
         return started
     return datetime.fromisoformat(store.metadata()[SPEEDRUN][UPDATED_AT])
+
+
+# Dokku keeps no container of an app scaled to 0, so the GPU server's last report tells a pause from a crash
+def runner_paused(session: Session) -> bool:
+    report = session.get(HostApps, RUNNER_HOST)
+    return report is not None and not any(app["name"] == RUNNER_APP and app["processes"] for app in report.apps)
 
 
 def stream_reading(session: Session, found: list[Row]) -> StreamReading | None:
@@ -114,6 +123,7 @@ class Gatherer:
         live = runner_reported_at(self.store, self.started)
         with Session(engine) as session:
             search = latest_report(session, live)
+            paused = runner_paused(session)
             stream = stream_reading(session, stream_status)
             airflow = failed_tasks(session, errors)
             relay = relay_reading(session)
@@ -123,6 +133,7 @@ class Gatherer:
             started=self.started,
             runner_reported_at=live,
             search_reported_at=search,
+            runner_paused=paused,
             overlays=[overlay_reading(received) for received in self.overlay.received()],
             stream=stream,
             airflow=airflow,
