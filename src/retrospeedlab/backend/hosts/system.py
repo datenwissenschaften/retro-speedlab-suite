@@ -24,6 +24,8 @@ class Service(Frozen):
 class Unit(Frozen):
     name: Name
     state: Name
+    # None: an agent that predates reporting UnitFileState
+    enabled: bool | None = None
 
 
 class Timer(Frozen):

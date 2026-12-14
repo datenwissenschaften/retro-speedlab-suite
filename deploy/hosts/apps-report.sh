@@ -46,7 +46,8 @@ def moment: if . == 0 then null else floor | todate end;
     services: [$services | rows[] | {
         name: .[1], plugin: .[0], running: (("dokku.\(.[0]).\(.[1])") as $c | any($running[]; . == $c)),
         data_bytes: (.[2] | tonumber), links: (.[3] | split(" ") | map(select(. != "")))}],
-    units: [$units[] | select(.LoadState != "not-found") | {name: (.Id | rtrimstr(".service")), state: .ActiveState}],
+    units: [$units[] | select(.LoadState != "not-found") | {
+        name: (.Id | rtrimstr(".service")), state: .ActiveState, enabled: (.UnitFileState | startswith("enabled"))}],
     timers: [$timers | fromjson[] | select(.activates != null) | {
         name: (.unit | rtrimstr(".timer")), last_run: ((.last // 0) / 1e6 | moment), result: $results[.activates]}],
     jobs: [$jobs | rows[] | {
@@ -148,7 +149,7 @@ system() {
     local services containers units timers activated results="" jobs
     services="$(services)"
     containers="$(docker ps --all --filter label=dokku=service --format '{{.Names}}\t{{.State}}')"
-    units="$(systemctl show --property=Id,LoadState,ActiveState "${UNITS[@]/%/.service}")"
+    units="$(systemctl show --property=Id,LoadState,ActiveState,UnitFileState "${UNITS[@]/%/.service}")"
     timers="$(systemctl list-timers --all --output=json)"
     mapfile -t activated < <(jq --raw-output '.[].activates // empty' <<<"${timers}")
     ((${#activated[@]} == 0)) || results="$(systemctl show --property=Id,Result "${activated[@]}")"

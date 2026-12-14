@@ -29,7 +29,9 @@ UPLOAD = {"X-API-Key": "upload-key"}
 KEYS: dict[str, dict[str, str]] = {"no key": {}, "a wrong key": {"X-API-Key": "wrong"}, "the upload key": UPLOAD}
 DOMAINS = ["api.retrospeedlab.com", "sso.retrospeedlab.com"]
 RUN_AT = "2026-12-14T01:25:01Z"
-NGINX = {"name": "nginx", "state": "active"}
+NGINX = {"name": "nginx", "state": "active", "enabled": True}
+# an agent that predates UnitFileState sends no enabled
+ENABLED = {"and disabled": False, "and enabled": True, "from an older agent": None}
 CERTIFICATES = {"name": "wildcard-certs", "last_run": RUN_AT, "result": "exit-code"}
 BACKUPS = {
     "failed": {"name": "backup.sh", "schedule": "30 20 * * *", "last_run": RUN_AT, "failed": True},
@@ -151,6 +153,14 @@ def report_aged(minutes: int) -> None:
 def mado_reports_database(name: str, linked: str) -> None:
     database = {"name": name, "plugin": "postgres", "running": True, "data_bytes": 1048576, "links": [linked]}
     report = system_report([database], [BACKUPS["failed"]])
+    assert TestClient(app).put("/hosts/mado/system", json=report, headers=UPLOAD).status_code == 204
+
+
+@given(parsers.parse("mado reports the service redis-server inactive {unit_file_state}"))
+def mado_reports_service(unit_file_state: str) -> None:
+    enabled = ENABLED[unit_file_state]
+    unit = {"name": "redis-server", "state": "inactive"} | ({} if enabled is None else {"enabled": enabled})
+    report = {"services": [], "units": [unit], "timers": [], "jobs": []}
     assert TestClient(app).put("/hosts/mado/system", json=report, headers=UPLOAD).status_code == 204
 
 
@@ -315,6 +325,12 @@ def mado_database(inventory: dict[str, dict[str, Any]], name: str, linked: str) 
 def mado_system(inventory: dict[str, dict[str, Any]]) -> None:
     system = inventory["mado"]["system"]
     assert (system["units"], system["timers"], system["jobs"]) == ([NGINX], [CERTIFICATES], [BACKUPS["failed"]])
+
+
+@then(parsers.parse("mado shows the service redis-server inactive {unit_file_state}"))
+def mado_service(inventory: dict[str, dict[str, Any]], unit_file_state: str) -> None:
+    unit = {"name": "redis-server", "state": "inactive", "enabled": ENABLED[unit_file_state]}
+    assert inventory["mado"]["system"]["units"] == [unit]
 
 
 @then(parsers.parse("the system report of mado is {freshness}"))
