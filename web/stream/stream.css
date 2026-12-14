@@ -1532,6 +1532,67 @@
   font-size: var(--size-small);
   line-height: 1.4;
 }
+.intermission-pitch {
+  color: var(--brass-light);
+  font-size: var(--size-body);
+  font-style: italic;
+  line-height: 1.4;
+}
+.intermission-challenge {
+  display: grid;
+  gap: 4px;
+  margin-top: auto;
+  padding: 10px 12px;
+  border: 1px dashed var(--gold);
+  background: rgba(255, 207, 77, 0.06);
+  text-align: center;
+}
+.intermission-challenge-kicker {
+  color: var(--gold);
+  font-family: var(--font-pixel);
+  font-size: var(--size-small);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.intermission-challenge-time {
+  color: var(--ivory);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 400;
+}
+.intermission-challenge-line {
+  color: var(--brass);
+  font-size: var(--size-small);
+  font-weight: 700;
+}
+.intermission-challenge + .intermission-copy {
+  margin-top: 0;
+}
+.replay-queue {
+  flex-shrink: 0;
+}
+.replay-queue-list {
+  display: grid;
+  gap: 5px;
+}
+.replay-queue-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+  font-size: var(--size-body);
+}
+.replay-queue-game {
+  overflow: hidden;
+  color: var(--ivory);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.replay-queue-result {
+  color: var(--brass);
+  font-size: var(--size-number);
+}
 .scene-enter-active,
 .scene-leave-active {
   transition: opacity 0.8s ease;

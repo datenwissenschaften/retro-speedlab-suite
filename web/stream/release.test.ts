@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'vitest'
 import { headline, newGames, newestRelease, releaseBanner, releasedSince, type Release } from './release'
 
-const game = (slug: string, released: string) => ({ slug, released, live: false, run: null })
+const game = (slug: string, released: string) => ({ slug, title: slug, pitch: '', released, live: false, run: null })
 
 test('only the games released in the last fourteen days are new', () => {
   const games = [game('comet_courier', '2026-11-01'), game('caromfist', '2026-11-17')]

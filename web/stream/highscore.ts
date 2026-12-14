@@ -21,5 +21,10 @@ export const invitation = (board: Board | null) => {
   return `${board.humans} ${board.humans === 1 ? 'human' : 'humans'} chasing · play at ${PLAY_AT}`
 }
 
+export const challenge = (title: string, won: boolean) => ({
+  kicker: won ? 'Beat the AI' : 'Finish before the AI',
+  line: `Play ${title} at ${PLAY_AT}`,
+})
+
 export const fetchBoard = (game: string) =>
   getJson<Board>(`/highscores/${encodeURIComponent(game)}`, REQUEST_TIMEOUT_MS)

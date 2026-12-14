@@ -8,6 +8,7 @@ import IntermissionPanel from './IntermissionPanel.vue'
 import IntermissionScreen from './IntermissionScreen.vue'
 import LabScene from './LabScene.vue'
 import NextOnStream from './NextOnStream.vue'
+import ReplayQueue from './ReplayQueue.vue'
 import MemoryPanel from './MemoryPanel.vue'
 import ObjectivesPanel from './ObjectivesPanel.vue'
 import SearchCam from './SearchCam.vue'
@@ -37,6 +38,7 @@ import { stopwatch } from '@shared/runtime'
 import { waitingCard } from '@shared/gameStory'
 import { useIntermission } from './intermission'
 import { useRanking } from './ranking'
+import { upNext } from './replayQueue'
 import { newGames } from './release'
 import { beatenLine, useGames } from './collection'
 import { currentShow, useSchedule } from './schedule'
@@ -124,6 +126,7 @@ const {
   active: searchSilent,
   replay,
   video: replayVideo,
+  reel: replayReel,
   loop: replayLoop,
   advance: nextReplay,
 } = useIntermission(
@@ -135,6 +138,10 @@ const {
 const inIntermission = computed(() => scene.value === 'intermission')
 const shownRun = computed(() => (inIntermission.value ? (replay.value?.run ?? null) : speedrun.value))
 const shownGame = computed(() => (inIntermission.value ? (replay.value?.game ?? '') : game.value))
+const replayedGame = computed(() => games.value.find((entry) => entry.slug === shownGame.value) ?? null)
+const nextReplays = computed(() =>
+  replay.value === null ? [] : upNext(replayReel.value, replay.value.game, games.value),
+)
 
 const step = (ended: boolean) => {
   direction.value = direct(direction.value, {
@@ -440,9 +447,11 @@ const mood = computed(() =>
       <div v-if="inIntermission" class="stream-right">
         <IntermissionPanel
           :run="replay?.run ?? null"
+          :game="replayedGame"
           :live-at="bestRuns && onNow ? onNow.ends_at : null"
           :paused="searchPaused"
         />
+        <ReplayQueue :replays="nextReplays" />
         <NextOnStream :shows="shows" :now="now" />
       </div>
       <div v-else class="stream-right">

@@ -21,9 +21,11 @@ import { fixedRanking, type Ranking } from '@shared/ranking'
 
 const entry = (slug: string, live: boolean, at: string | null): GameEntry => ({
   slug,
+  title: slug,
+  pitch: '',
   released: '2026-11-14',
   live,
-  run: at === null ? null : { updated_at: at, won: true },
+  run: at === null ? null : { updated_at: at, won: true, seconds: 300, levels_cleared: 6, levels: 6 },
 })
 const run = (runVideo: string | null, movieVideo: string | null) =>
   ({ run_video: runVideo, movie_video: movieVideo }) as GameSpeedrun
@@ -75,7 +77,7 @@ describe('Feature: the intermission says whether the search restarts or is pause
     assert.equal(intermissionLine('Comet Courier', null, true), "The AI's search is paused")
     assert.equal(
       intermissionCopy(true),
-      "The AI's search is paused. The stream replays its fastest runs and switches back to the live search by itself once it resumes.",
+      "The AI's search is paused. The live search returns here by itself once it resumes.",
     )
   })
 })
