@@ -25,12 +25,14 @@ SYNC_ENV = SECRETS_DIR / "sync.env"
 SYNC_BW = SECRETS_DIR / "bw"
 SYNC_BW_DATA = SECRETS_DIR / "bw-data"
 OWNER_BW = "bw"
-DOKKU_SSH = ["ssh", "-o", "BatchMode=yes"]
+DOKKU_SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
 ORGANIZATION = "RetroSpeedLab"
 COLLECTION = "Default collection"
 CREDENTIALS = {"BW_SERVER", "BW_CLIENTID", "BW_CLIENTSECRET", "BW_PASSWORD"}
 SECTIONS = {"shared", "per_app", "unsynced"}
-HOSTS = frozenset({"main", "home-lab"})
+HOSTS = frozenset({"mado", "kura", "kamado"})
+# Kamado, the GPU server, is often switched off; its secrets wait until it answers again
+SOMETIMES_OFF = frozenset({"kamado"})
 TARGET_FIELDS = {"host", "app"}
 KEY_NAME = re.compile(r"[A-Z][A-Z0-9_]*")
 APP_NAME = re.compile(r"retro-speedlab-[a-z0-9-]+")
@@ -97,6 +99,10 @@ class Secrets:
     def targets(self) -> list[Target]:
         return sorted({target for secret in self.secrets for target in secret.targets})
 
+    def on(self, hosts: frozenset[str]) -> "Secrets":
+        kept = [Secret(one.item, one.key, tuple(t for t in one.targets if t.host in hosts)) for one in self.secrets]
+        return Secrets(tuple(one for one in kept if one.targets), self.unsynced)
+
 
 def key_name(value: Any) -> str:
     if not isinstance(value, str) or not KEY_NAME.fullmatch(value):
@@ -153,7 +159,7 @@ def load_secrets(path: Path) -> Secrets:
         raise ValueError(f"{', '.join(repeated)} appear more than once in {path}")
     items = [secret.item for secret in per_app]
     if len(set(items)) != len(items):
-        raise ValueError(f"a per_app key in {path} lists one app on both hosts")
+        raise ValueError(f"a per_app key in {path} lists one app on two hosts")
     return Secrets(tuple(shared + per_app), frozenset(unsynced))
 
 
@@ -228,6 +234,16 @@ class Dokku:
 
     def ssh(self, host: str, arguments: list[str], what: str) -> str:
         return checked([*DOKKU_SSH, self.hosts[host], *arguments], "", dict(os.environ), what)
+
+    def awake(self) -> "Dokku":
+        answering = {
+            host: alias
+            for host, alias in self.hosts.items()
+            if host not in SOMETIMES_OFF or run([*DOKKU_SSH, alias, "version"], "", dict(os.environ)).returncode == 0
+        }
+        for host in sorted(self.hosts.keys() - answering.keys()):
+            logger.info("%s does not answer, its secrets wait until it does", host)
+        return Dokku(answering)
 
     def config(self, target: Target) -> dict[str, str]:
         return json.loads(self.ssh(target.host, ["config:export", "--format", "json", target.app], f"reading {target}"))
@@ -325,8 +341,8 @@ def save_pending(path: Path, pending: set[Target]) -> None:
     path.write_text(json.dumps([[one.host, one.app] for one in sorted(pending)]), encoding="utf-8")
 
 
-def stored_values(secrets: Secrets, credentials_path: Path) -> dict[str, str]:
-    vault = sync_vault(credentials(credentials_path))
+def stored_values(secrets: Secrets, found: dict[str, str]) -> dict[str, str]:
+    vault = sync_vault(found)
     try:
         stored = vault.logins(vault.collection()[1], secrets.items())
     finally:
@@ -339,18 +355,20 @@ def stored_values(secrets: Secrets, credentials_path: Path) -> dict[str, str]:
 
 def apply(dokku: Dokku, planned: dict[Target, dict[str, str]], pending_path: Path) -> None:
     pending = load_pending(pending_path)
+    asleep = {one for one in pending if one.host not in dokku.hosts}
+    pending -= asleep
     for one, values in sorted(planned.items()):
         dokku.set(one, values)
         logger.info("set %s on %s", ", ".join(sorted(values)), one)
         pending.add(one)
-        save_pending(pending_path, pending)
+        save_pending(pending_path, pending | asleep)
     for one in sorted(pending):
         if not dokku.restart(one):
             logger.info("%s is busy, restarting it at the next run", one)
             continue
         logger.info("ps:%s %s", restart_verb(one.app), one)
         pending.discard(one)
-        save_pending(pending_path, pending)
+        save_pending(pending_path, pending | asleep)
 
 
 def show(planned: dict[Target, dict[str, str]], pending: set[Target]) -> None:
@@ -363,7 +381,10 @@ def show(planned: dict[Target, dict[str, str]], pending: set[Target]) -> None:
 
 
 def sync(secrets: Secrets, dokku: Dokku, credentials_path: Path, pending_path: Path, dry_run: bool) -> None:
-    stored = stored_values(secrets, credentials_path)
+    found = credentials(credentials_path)
+    dokku = dokku.awake()
+    secrets = secrets.on(frozenset(dokku.hosts))
+    stored = stored_values(secrets, found)
     current, keys = survey(dokku, secrets)
     for unknown in drift(secrets, keys):
         logger.warning("%s looks like a secret but is not in secrets.yaml", unknown)
@@ -434,8 +455,9 @@ def configure_logging(handler: logging.Handler) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Sync the Retro Speedlab secrets from Vaultwarden to dokku.")
     parser.add_argument("command", choices=["migrate", "sync"])
-    parser.add_argument("--main", required=True, help="the ssh target of Main's dokku")
-    parser.add_argument("--home-lab", required=True, help="the ssh alias of the Home Lab's dokku")
+    parser.add_argument("--mado", required=True, help="the ssh target of Mado's dokku, the web server")
+    parser.add_argument("--kura", required=True, help="the ssh alias of Kura's dokku, the data server")
+    parser.add_argument("--kamado", required=True, help="the ssh alias of Kamado's dokku, the GPU server")
     parser.add_argument("--dry-run", action="store_true", help="show what sync would change")
     arguments = parser.parse_args()
     if arguments.command == "migrate" and arguments.dry_run:
@@ -443,7 +465,7 @@ def main() -> None:
     scheduled = arguments.command == "sync" and not arguments.dry_run
     configure_logging(logging.FileHandler(LOG_FILE) if scheduled else logging.StreamHandler(sys.stdout))
     secrets = load_secrets(SECRETS_FILE)
-    dokku = Dokku({"main": arguments.main, "home-lab": arguments.home_lab})
+    dokku = Dokku({"mado": arguments.mado, "kura": arguments.kura, "kamado": arguments.kamado})
     try:
         if arguments.command == "migrate":
             migrate(secrets, dokku)

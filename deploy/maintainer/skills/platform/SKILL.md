@@ -15,7 +15,7 @@ One repository, retro-speedlab-suite, holds every part:
 | src/retrospeedlab/games | The 24 RetroSpeedLab24 cartridges (`<slug>/`) and their speedrun packages (`speedrun/`) |
 | src/retrospeedlab/arcade | The games site and the itch.io HTML5 pack |
 | src/retrospeedlab/search | The TAS search, beam, PPO policy, state machine and lab workflow; generic for every game |
-| src/retrospeedlab/runner | The deployable app on the Home Lab that searches the games turn by turn and runs the lab |
+| src/retrospeedlab/runner | The deployable app on Kamado, the GPU server, that searches the games turn by turn and runs the lab |
 | src/retrospeedlab/backend | FastAPI: the website API, the live snapshot, alerts, Discord bot, promotion, narration, SSO |
 | src/retrospeedlab/lake | Kafka relay, Spark streaming, Delta medallion jobs, Airflow jobs |
 | src/retrospeedlab/articles | The weekly and launch articles, drafted in this agent's container |
@@ -23,7 +23,7 @@ One repository, retro-speedlab-suite, holds every part:
 | deploy/ | Dockerfiles, Procfiles and server scripts of every dokku app, the autodeploy, backups, the ops gate and Vaultwarden |
 | deploy/maintainer | This agent: repo-steward with RetroSpeedLab's steward.yaml, brief.md and skills |
 
-Two servers only: Main (web apps, backend database, the Delta lake's S3 store) and the Home Lab (runner, GPU, Kafka, Spark, Airflow, Grafana with Tempo, the owner's tools page). Never propose a new server. The maintainer reaches both only through the ops tools and their gate; see the ops skill.
+Three servers, each with one role: Mado, the web server (web apps, backend database, sign-in, Vaultwarden), Kura, the data server (Kafka, Spark, Airflow, Grafana with Tempo, the Delta lake's S3 store, Bugsink, Umami, Uptime Kuma, the owner's tools, this agent, the autodeploy and the backups) and Kamado, the GPU server (only the runner; often switched off to save power). Propose no further server. The maintainer reaches Mado and Kura only through the ops tools and their gate; see the servers skill. It reads the runner's signal files from Kura's copy, which the autodeploy refreshes while Kamado is on.
 
 ## How a merge ships
 

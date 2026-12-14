@@ -5,9 +5,9 @@ readonly HERE="$(cd "$(dirname "$0")" && pwd)"
 readonly SERVER="${1:?pass the ssh alias of the server to harden}"
 readonly HOME_NETWORK="${HOME_NETWORK:?set HOME_NETWORK, the owner home network in CIDR form}"
 readonly PEERS=(
-    "${MAIN_SERVER:?set MAIN_SERVER, the ssh alias of the Main shell}"
-    "${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of the Home Lab, the GPU server}"
-    "${LAB_SERVER:?set LAB_SERVER, the ssh alias of the rented lab server}"
+    "${MAIN_SERVER:?set MAIN_SERVER, the ssh alias of Mado, the web server}"
+    "${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of Kamado, the GPU server}"
+    "${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
 )
 readonly HARDEN=/usr/local/lib/hardening/harden.sh
 

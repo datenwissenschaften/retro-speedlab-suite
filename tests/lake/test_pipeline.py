@@ -231,7 +231,7 @@ def test_platform_measures_tables_and_records_jobs(spark: SparkSession, settings
     record_job(spark, settings.lake, gate, JobRun("hourly", "run-1", "silver", START, START, "success", 3, None))
     build_platform(spark, CORE_TABLES, settings.lake, gate, START)
     tables = {row["table"]: row for row in read(spark, PLATFORM_TABLES, settings.lake).collect()}
-    assert tables["bronze.events"]["rows"] == 6 and tables["bronze.events"]["store"] == "home-lab"
+    assert tables["bronze.events"]["rows"] == 6 and tables["bronze.events"]["store"] == "kura"
     assert tables["live.live_run"]["store"] == "lake"
     assert read(spark, PLATFORM_JOBS, settings.lake).count() == 1
     assert maintain(spark, CORE_TABLES, settings.lake, batch_gate("platform"), START, BUDGET) >= 8

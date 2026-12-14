@@ -1,5 +1,5 @@
-readonly HOME_LAB="${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of the Home Lab, the GPU server}"
-readonly HOME_LAB_DOKKU="${RUNNER_DOKKU:?set RUNNER_DOKKU, the ssh alias of the Home Lab dokku}"
+readonly KURA="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
+readonly KURA_DOKKU="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of the dokku on Kura}"
 readonly MAIN_DOKKU=dokku
 readonly MAIN_SHELL="${MAIN_SERVER:?set MAIN_SERVER, the ssh alias of the Main shell}"
 readonly INTERACTIVE_CPU_SHARES=2048
@@ -10,31 +10,31 @@ readonly APPS_SCRIPTS
 source "${APPS_SCRIPTS}/../../dokku.sh"
 
 ensure_network() {
-    ssh "${HOME_LAB_DOKKU}" network:exists "$1" >/dev/null 2>&1 || ssh "${HOME_LAB_DOKKU}" network:create "$1"
+    ssh "${KURA_DOKKU}" network:exists "$1" >/dev/null 2>&1 || ssh "${KURA_DOKKU}" network:create "$1"
 }
 
 ensure_mount() {
     local app="$1" source="$2" target="$3"
-    [[ "$(ssh "${HOME_LAB_DOKKU}" storage:list "${app}")" == *"${source}:${target}"* ]] \
-        || ssh "${HOME_LAB_DOKKU}" storage:mount "${app}" "${source}:${target}"
+    [[ "$(ssh "${KURA_DOKKU}" storage:list "${app}")" == *"${source}:${target}"* ]] \
+        || ssh "${KURA_DOKKU}" storage:mount "${app}" "${source}:${target}"
 }
 
-home_app() {
+kura_app() {
     local app="$1" network="$2" memory="$3" cpu="$4" options="$5"
-    ensure_app "${HOME_LAB_DOKKU}" "${app}"
-    ssh "${HOME_LAB_DOKKU}" ps:set "${app}" restart-policy unless-stopped
-    ssh "${HOME_LAB_DOKKU}" docker-options:clear "${app}" deploy
-    ssh "${HOME_LAB_DOKKU}" docker-options:add "${app}" deploy "--cpu-shares ${INTERACTIVE_CPU_SHARES} --network-alias ${app} ${options}"
-    ssh "${HOME_LAB_DOKKU}" resource:limit --memory "${memory}" --cpu "${cpu}" "${app}"
-    ssh "${HOME_LAB_DOKKU}" network:set "${app}" initial-network "${network}"
-    ssh "${HOME_LAB_DOKKU}" network:set "${app}" bind-all-interfaces false
-    ssh "${HOME_LAB_DOKKU}" proxy:disable "${app}"
-    ssh "${HOME_LAB_DOKKU}" checks:disable "${app}"
+    ensure_app "${KURA_DOKKU}" "${app}"
+    ssh "${KURA_DOKKU}" ps:set "${app}" restart-policy unless-stopped
+    ssh "${KURA_DOKKU}" docker-options:clear "${app}" deploy
+    ssh "${KURA_DOKKU}" docker-options:add "${app}" deploy "--cpu-shares ${INTERACTIVE_CPU_SHARES} --network-alias ${app} ${options}"
+    ssh "${KURA_DOKKU}" resource:limit --memory "${memory}" --cpu "${cpu}" "${app}"
+    ssh "${KURA_DOKKU}" network:set "${app}" initial-network "${network}"
+    ssh "${KURA_DOKKU}" network:set "${app}" bind-all-interfaces false
+    ssh "${KURA_DOKKU}" proxy:disable "${app}"
+    ssh "${KURA_DOKKU}" checks:disable "${app}"
 }
 
 set_once() {
     local app="$1" name="$2" command="$3"
-    ssh "${HOME_LAB}" "dokku config:get ${app} ${name} >/dev/null || { value=\$(${command}) && test -n \"\${value}\" \
+    ssh "${KURA}" "dokku config:get ${app} ${name} >/dev/null || { value=\$(${command}) && test -n \"\${value}\" \
         && dokku config:set --no-restart ${app} ${name}=\"\${value}\" >/dev/null; }"
 }
 
@@ -46,9 +46,9 @@ plain_secret() {
 
 deploy_image() {
     local app="$1" image="$2"
-    if [[ "$(ssh "${HOME_LAB_DOKKU}" git:report "${app}" --git-source-image)" == "${image}" ]]; then
-        ssh "${HOME_LAB_DOKKU}" ps:restart "${app}"
+    if [[ "$(ssh "${KURA_DOKKU}" git:report "${app}" --git-source-image)" == "${image}" ]]; then
+        ssh "${KURA_DOKKU}" ps:restart "${app}"
     else
-        ssh "${HOME_LAB_DOKKU}" git:from-image "${app}" "${image}"
+        ssh "${KURA_DOKKU}" git:from-image "${app}" "${image}"
     fi
 }

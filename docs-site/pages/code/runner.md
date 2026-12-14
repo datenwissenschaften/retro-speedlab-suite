@@ -1,10 +1,10 @@
 ---
-description: "The RetroSpeedLab runner rotates the speedrun search over every game on the GPU server, splits the turns with a bandit and starts the lab."
+description: "The RetroSpeedLab runner rotates the speedrun search over every game on Kamado, the GPU server, splits the turns with a bandit and starts the lab."
 ---
 
 # Runner
 
-`src/retrospeedlab/runner/` runs the [search](search.md) for every game of the collection, one turn after another, on the GPU server. It also starts the lab.
+`src/retrospeedlab/runner/` runs the [search](search.md) for every game of the collection, one turn after another, on Kamado, the GPU server. It also starts the lab. Kamado is often switched off to save power; the search picks up where it stopped once it is on again, and the autodeploy on Kura copies the runner's small signal files (search logs, routes, records, lab reports) to Kura for the lakehouse and the maintainer while it runs.
 
 ```bash
 uv run python -m retrospeedlab.runner rotate src/retrospeedlab/runner/config.yaml

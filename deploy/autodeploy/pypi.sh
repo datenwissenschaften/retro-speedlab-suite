@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly SERVER="${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of the Home Lab, the GPU server}"
-readonly DOKKU_HOST="${RUNNER_DOKKU:?set RUNNER_DOKKU, the ssh alias of the Home Lab dokku}"
+readonly SERVER="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
+readonly DOKKU_HOST="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of the dokku on Kura}"
 readonly APP=retro-speedlab-pypi
 readonly IMAGE=epicwink/proxpi:1.3.1@sha256:c1c21a5dba50385918116bea30a96fd7227193deef85fdde2d015897dcf4eb5c
-readonly CACHE="${FASTDATA_DIR:?set FASTDATA_DIR, the data disk of the Home Lab}/pypi"
+readonly CACHE="${FASTDATA_DIR:?set FASTDATA_DIR, the data disk of Kura}/pypi"
 readonly PORT=18092
 readonly CACHE_BYTES=100000000000
 readonly DOWNLOAD_SECONDS=900

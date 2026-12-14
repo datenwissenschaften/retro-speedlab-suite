@@ -41,7 +41,7 @@ JOB_RUN = StructType(
         StructField("error", StringType(), True),
     ]
 )
-BRONZE_STORE = "home-lab"
+BRONZE_STORE = "kura"
 SERVING_STORE = "lake"
 
 

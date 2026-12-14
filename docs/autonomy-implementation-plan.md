@@ -96,7 +96,7 @@ Built in wave 1: the Pause card, the critic, Shorts and articles without the own
    - Maintainer: after `propose_action`, fetch the approval and run it in the same session instead of waiting for a click; the card shows the outcome.
    - Enable: the backend signs a verbs table once its commit is on main (it checks that already); `Merges`/`Drift` request it instead of posting the button.
 7. **Major Dependabot updates** — open: the maintainer treats them as issues and opens its own PR with the migration, under the normal review and CI merge. Half a day.
-8. **Games site autodeploy** — open: add `retro-speedlab-games` to the Home Lab autodeploy's apps, so a version bump reaches players without the owner's script. Half a day; touches `deploy/` (owner merge).
+8. **Games site autodeploy** — open: add `retro-speedlab-games` to the autodeploy's apps, so a version bump reaches players without the owner's script. Half a day; touches `deploy/` (owner merge).
 9. **Instagram Reels** — open, after wave 1, before TikTok. See _New channels_.
 10. **TikTok** — open, after Instagram. See _New channels_.
 11. **Facebook Reels, Threads, YouTube long-form, Telegram, Hashnode, newsletter** — open, in that order after TikTok (Facebook Reels together with Instagram). See _Six more channels_.

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly SERVER="${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of the Home Lab, the GPU server}"
+readonly SERVER="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
 readonly MAIN="${MAIN_SERVER:?set MAIN_SERVER, the ssh alias of the Main shell}"
-readonly KEYS="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, the Home Lab folder of the autodeploy, the clones and the maintainer}/backups"
+readonly KEYS="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, the folder on Kura of the autodeploy, the clones and the maintainer}/backups"
 readonly VIDEOS_STORAGE=/var/lib/dokku/data/storage/retro-speedlab-videos
 readonly EXPORT=/usr/local/sbin/retro-speedlab-vaultwarden-export
 
@@ -23,4 +23,4 @@ REMOTE
 
 authorize retro-speedlab-backups-videos "/usr/bin/rrsync -ro ${VIDEOS_STORAGE}" videos
 authorize retro-speedlab-backups-vaultwarden "sudo --non-interactive ${EXPORT}" vaultwarden
-echo "The Home Lab's backup keys on ${MAIN}: one rsyncs ${VIDEOS_STORAGE} read-only, the other only runs ${EXPORT}."
+echo "Kura's backup keys on ${MAIN}: one rsyncs ${VIDEOS_STORAGE} read-only, the other only runs ${EXPORT}."

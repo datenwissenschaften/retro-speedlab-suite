@@ -16,7 +16,7 @@ One public monorepo for all of RetroSpeedLab, worked by automated developers fro
 
 ## Owner
 1. **Release:** the `release` environment holds `BUTLER_API_KEY`, but the Release run of 3 Dec read it empty. Set it again with `gh secret set BUTLER_API_KEY --env release -R datenwissenschaften/retro-speedlab-suite`, then rerun the last Release run. Remove the Windows, Linux and PortMaster uploads on itch.io.
-2. **Old repos:** delete the nine archived `RetroSpeedLab/*` repos 7 days after archiving; remove their deploy keys, old secrets, the Home Lab mirrors, the autodeploy's old keys and stamps and the dokku git remotes; move the old local folders in `RetroSpeedLab\` into `RetroSpeedLab\_bak`, then delete it; update the memories.
+2. **Old repos:** delete the nine archived `RetroSpeedLab/*` repos 7 days after archiving; remove their deploy keys, old secrets, the old mirrors on Kamado, the autodeploy's old keys and stamps and the dokku git remotes; move the old local folders in `RetroSpeedLab\` into `RetroSpeedLab\_bak`, then delete it; update the memories.
 3. **Verify on the servers** (not visible from outside):
    - Maintainer: the plan runner opens its first plan pull request within an hour of an idle maintainer (the console: `resume plans` if paused; the Pause card holds plans too); the AGENTS.md checks pass in its container; an egress allowlist for its container.
    - Runner: `sudo -n -u agent` with the sudoers `env_keep`; Claude runs with `HOME=/home/agent`; the agent cannot read the runner's environment or the deploy key; the lab workspace is `working/.lab/agent/` (mode 1777).
@@ -26,10 +26,16 @@ One public monorepo for all of RetroSpeedLab, worked by automated developers fro
    - Docs: `autodeploy.log` shows the hourly rebuild and `/analytics` names the hour it read the API.
 4. **Any time (not blocking):**
    - **YouTube uploads:** Google Cloud console of the YouTube OAuth client → enable YouTube Data API v3 → OAuth consent screen: add scope `https://www.googleapis.com/auth/youtube.upload`, publishing status "In production" → get a refresh token with offline access for both scopes (`youtube.upload`, `yt-analytics.readonly`) as the channel owner → Vaultwarden `YOUTUBE_UPLOAD_REFRESH_TOKEN`; unset `YOUTUBE_REFRESH_TOKEN` on the backend. Watch the first upload: private, scheduled at the slot, category Gaming, not made for kids.
-   - **Disk watch:** Uptime Kuma → two Push monitors, "Disk main" and "Disk home-lab", heartbeat 900 s; their push URLs into `/var/lib/disk-watch/push-url`, then `deploy/disk/setup.sh`.
+   - **Disk watch:** Uptime Kuma → two Push monitors, "Disk mado" and "Disk kura", heartbeat 900 s; their push URLs into `/var/lib/disk-watch/push-url`, then `deploy/disk/setup.sh`.
    - **Discord bot:** the bot's role gets Read Message History in the announcements channel (recap reactions) and Manage Server (invite attribution); Server settings → enable Community and Onboarding.
    - **Docs analytics (optional):** an Umami website for docs.retrospeedlab.com.
    - **Meta and TikTok:** see `docs/autonomy-implementation-plan.md`.
+
+## Steps
+
+Three servers since 14 Dec (owner): Mado (web), Kura (data) and Kamado (GPU, only the runner, often off). The deploy scripts, labels and docs target them; these steps finish the move.
+
+1. **Private link to Kamado** `(owner)`: Kura cannot reach Kamado yet, so the runner gets no deploys, secrets or Kafka and Tempo, and Kura's copy of its signal files stays old; the search is paused meanwhile. Next action: Kura joins Mado's WireGuard (`wg0`) as a peer, with Mado forwarding between its peers, and `deploy/wireguard/setup.sh` keeps that in the repository (addresses and keys from Vaultwarden). Then: Kura's SSH config reaches `RUNNER_SERVER` and `RUNNER_DOKKU` over the link; Kafka gets a second listener advertised and published only on Kura's WireGuard address, Tempo's OTLP port is published only there, and the runner's `config.yaml` reads both addresses from required environment settings instead of the Docker names; `verbs.toml` gets `kamado` once its ops gate is reachable. `vaultwarden/setup.sh` then covers Kura's address through the peer check. Never publish Kafka or Tempo on a public address.
 
 ## Later, after phase 2
 

@@ -22,6 +22,7 @@ NEWER = "c" * 40
 HEALTHY = "true 0"
 SESSION_SECONDS = 1.0
 RUNNER = "retro-speedlab-runner"
+KAMADO = "kamado"
 BACKEND = "retro-speedlab-backend"
 WWW = "retro-speedlab-frontend"
 STREAM = "retro-speedlab-stream"
@@ -48,6 +49,7 @@ class Host:
     home: Path
     workspace: Path
     working: Path
+    signals: Path
     temporary: Path
 
     def stamp(self, app: str, kind: str) -> Path:
@@ -69,14 +71,17 @@ def host(tmp_path: Path) -> Host:
     home = tmp_path / "speedlab" / "autodeploy"
     workspace = tmp_path / "speedlab" / "maintainer"
     working = tmp_path / "working"
+    signals = tmp_path / "signals"
     temporary = tmp_path / "tmp"
-    for folder in (home, workspace, working, temporary):
+    for folder in (home, workspace, working, signals, temporary):
         folder.mkdir(parents=True)
     (workspace / LOCK_FILE).touch()
-    script = AUTODEPLOY.read_text(encoding="utf-8").replace("{{RUNNER_WORKING_DIR}}", str(working))
+    script = AUTODEPLOY.read_text(encoding="utf-8")
+    for name, value in {"RUNNER_WORKING_DIR": working, "RUNNER_SIGNALS_DIR": signals, "RUNNER_SERVER": KAMADO}.items():
+        script = script.replace(f"{{{{{name}}}}}", str(value))
     (home / AUTODEPLOY.name).write_text(script, encoding="utf-8")
     shutil.copy(REPORT, home / REPORT.name)
-    return Host(home, workspace, working, temporary)
+    return Host(home, workspace, working, signals, temporary)
 
 
 def git(repository: Path, *arguments: str) -> str:
@@ -172,6 +177,7 @@ git() {
     esac
 }
 ci_passed() { echo "ci $2" >>"${CALLS}"; [[ "${CI}" == success ]]; }
+mirror_signals() { [[ "${KAMADO}" == on ]]; }
 deploy_runner() { echo "runner $1" >>"${CALLS}"; }
 deploy_lakehouse() { echo "lakehouse $1" >>"${CALLS}"; }
 deploy_maintainer() { echo "maintainer $1" >>"${CALLS}"; }
@@ -180,35 +186,78 @@ PUSHES = [f"push {{{{DOKKU}}}}:{app}" for app in MAIN_APPS]
 DENIED = "git@github.com: Permission denied (publickey)."
 
 
-def deploy_suite(host: Host, fetch: str, ci: str, failing: str) -> str:
-    environment = {"WANTED": GOOD, "FETCH": fetch, "CI": ci, "FAILING": failing}
+def deploy_suite(host: Host, fetch: str, ci: str, failing: str, kamado: str) -> str:
+    environment = {"WANTED": GOOD, "FETCH": fetch, "CI": ci, "FAILING": failing, "KAMADO": kamado}
     return host.run(f"{PASSING_CI}{SUITE_FAKES}\ndeploy_suite", environment)
 
 
 def test_every_app_deploys_main_one_at_a_time_after_its_ci_run_passed(host: Host) -> None:
-    said = deploy_suite(host, "ok", "success", "none")
+    said = deploy_suite(host, "ok", "success", "none", "on")
     assert host.calls() == [f"runner {GOOD}", f"ci {GOOD}", *PUSHES, f"lakehouse {GOOD}", f"maintainer {GOOD}"]
     assert all(f"{app}: {GOOD[:7]} deployed" in said for app in MAIN_APPS)
     assert all(host.stamp(app, "deployed").read_text(encoding="utf-8").strip() == GOOD for app in MAIN_APPS)
 
 
+def test_a_switched_off_kamado_skips_the_runner_quietly_and_the_other_apps_deploy(host: Host) -> None:
+    said = deploy_suite(host, "ok", "success", "none", "off")
+    assert host.calls() == [f"ci {GOOD}", *PUSHES, f"lakehouse {GOOD}", f"maintainer {GOOD}"]
+    assert RUNNER not in said
+
+
+SIGNAL_FILES = {
+    "comet_courier/.lab-run",
+    "comet_courier/hints.json",
+    "comet_courier/knowledge.yaml",
+    "comet_courier/cache/tas/record.msgpack",
+    "comet_courier/cache/tas/search.log",
+    "comet_courier/cache/tas/stuck.json",
+    "comet_courier/cache/tas/journal.json",
+    "comet_courier/cache/tas/levels.msgpack",
+    "comet_courier/cache/tas/progress.msgpack",
+    "comet_courier/agent/reports/2026-12-14.md",
+    "comet_courier/lab/2026-12-14T1000.jsonl",
+}
+BULKY_FILES = {
+    "comet_courier/cache/tas/run.mp4",
+    "comet_courier/cache/tas/archives/0001/record.msgpack",
+    "comet_courier/retired/pre-2.0.0/hints.json",
+    "comet_courier/agent/workspace/notes.md",
+    "reports/summary.md",
+}
+LOCAL_RSYNC = 'rsync() { command rsync "${@/#${RUNNER_SERVER}:/}"; }'
+
+
+def mirrored(host: Host) -> set[str]:
+    host.run(f"{LOCAL_RSYNC}\nmirror_signals", {})
+    return {path.relative_to(host.signals).as_posix() for path in host.signals.rglob("*") if path.is_file()}
+
+
+def test_kura_mirrors_only_the_runner_s_signal_files_and_drops_what_the_runner_removed(host: Host) -> None:
+    for path in SIGNAL_FILES | BULKY_FILES:
+        (host.working / path).parent.mkdir(parents=True, exist_ok=True)
+        (host.working / path).write_text(path, encoding="utf-8")
+    assert mirrored(host) == SIGNAL_FILES
+    (host.working / "comet_courier" / ".lab-run").unlink()
+    assert mirrored(host) == SIGNAL_FILES - {"comet_courier/.lab-run"}
+
+
 def test_a_commit_without_a_passed_ci_run_deploys_nothing(host: Host) -> None:
-    said = deploy_suite(host, "ok", "failure", "none")
+    said = deploy_suite(host, "ok", "failure", "none", "on")
     assert host.calls() == [f"runner {GOOD}", f"ci {GOOD}", f"lakehouse {GOOD}", f"maintainer {GOOD}"]
     assert said.count(f"{GOOD[:7]} waits for a passed CI run") == len(MAIN_APPS)
 
 
 def test_a_failed_push_is_retried_at_the_next_poll_and_the_others_are_not_pushed_again(host: Host) -> None:
-    said = deploy_suite(host, "ok", "success", STREAM)
+    said = deploy_suite(host, "ok", "success", STREAM, "on")
     assert f"{STREAM}: deploy of {GOOD[:7]} failed, see {STREAM}.deploy.log" in said
     assert not host.stamp(STREAM, "deployed").exists()
     (host.home / "calls").unlink()
-    deploy_suite(host, "ok", "success", "none")
+    deploy_suite(host, "ok", "success", "none", "on")
     assert [call for call in host.calls() if call.startswith("push")] == [f"push {{{{DOKKU}}}}:{STREAM}"]
 
 
 def test_a_failed_fetch_skips_every_suite_app_and_says_why(host: Host) -> None:
-    said = deploy_suite(host, DENIED, "success", "none")
+    said = deploy_suite(host, DENIED, "success", "none", "on")
     assert f"retro-speedlab-suite: fetch 3 of 3 from GitHub failed: {DENIED}" in said
     assert "retro-speedlab-suite: skipped until the next run" in said
     assert host.calls() == []
@@ -270,8 +319,8 @@ def test_the_runner_holds_a_settled_commit_until_the_search_turn_ends(settled_ru
 
 
 def test_a_lab_session_holds_the_runner_deploy(settled_runner: Host) -> None:
-    (settled_runner.working / "comet_courier").mkdir()
-    (settled_runner.working / "comet_courier" / ".lab-run").touch()
+    (settled_runner.signals / "comet_courier").mkdir()
+    (settled_runner.signals / "comet_courier" / ".lab-run").touch()
     assert deploy_runner(settled_runner, TURN_ENDS, "ok", "true") == ""
     assert settled_runner.calls() == []
 

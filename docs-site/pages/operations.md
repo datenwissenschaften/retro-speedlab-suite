@@ -38,7 +38,7 @@ All times are UTC.
 | --------------------- | ----------------------------------------------------------------------- |
 | Every 2 hours         | A new search turn: the next games take the slots, slot 1 goes on stream |
 | Every 5 minutes       | Autodeploy of whatever `main` changed, once its CI passed               |
-| Every 10 minutes      | The disk watch on both servers                                          |
+| Every 10 minutes      | The disk watch on Mado and Kura                                         |
 | Every 15 minutes      | Secrets sync from the vault; the vault watch                            |
 | Every 3 hours         | A scheduled maintainer session                                          |
 | Hourly, minute 10     | The lakehouse's hourly DAG (not 02:00–05:59)                            |

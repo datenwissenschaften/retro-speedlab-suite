@@ -44,14 +44,14 @@ configure_app() {
     fi
 }
 
-home_lab_is_ignored() {
+peers_are_ignored() {
     ssh "${MAIN}" sudo python3 -I - "${JAIL}" <<'PYTHON'
 import ipaddress, subprocess, sys
 def lines(*command): return subprocess.run(command, capture_output=True, text=True, check=True).stdout.splitlines()
 ignored = [ipaddress.ip_network(line.split()[-1], strict=False) for line in lines("fail2ban-client", "get", sys.argv[1], "ignoreip")[1:]]
 peers = [ipaddress.ip_address(line.split()[1].rsplit(":", 1)[0].strip("[]")) for line in lines("wg", "show", "wg0", "endpoints") if "(none)" not in line]
 exposed = [str(peer) for peer in peers if not any(peer in network for network in ignored)]
-if exposed: sys.exit(f"fail2ban could ban the Home Lab at {exposed}: add it to ignoreip in /etc/fail2ban/jail.local")
+if exposed: sys.exit(f"fail2ban could ban the WireGuard peers {exposed}: add them to ignoreip in /etc/fail2ban/jail.local")
 PYTHON
 }
 
@@ -75,7 +75,7 @@ install_file "/etc/fail2ban/filter.d/${JAIL}.conf" 0644 "${HERE}/fail2ban-filter
 install_file "/etc/fail2ban/jail.d/${JAIL}.local" 0644 "${HERE}/fail2ban-jail.conf"
 configure_app
 ssh "${MAIN}" "sudo fail2ban-client reload && sudo fail2ban-client status ${JAIL} >/dev/null"
-home_lab_is_ignored || { ssh "${MAIN}" sudo fail2ban-client stop "${JAIL}"; exit 1; }
+peers_are_ignored || { ssh "${MAIN}" sudo fail2ban-client stop "${JAIL}"; exit 1; }
 ssh "${MAIN}" "sudo test -s ${STATE}/since || date -u +%s | sudo tee ${STATE}/since >/dev/null"
 install_file /etc/cron.d/vaultwarden 0644 "${HERE}/cron"
 echo "Vaultwarden on Main: fail2ban jail ${JAIL}, alerts every 15 minutes and the weekly update are installed."

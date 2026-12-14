@@ -1,8 +1,8 @@
-# The verb table RetroSpeedLab's maintainer agent runs on its two Dokku servers.
+# The verb table RetroSpeedLab's maintainer agent runs on Mado, the web server, and Kura, the data server.
 user = "maintainer-ops"
 purpose = "retro-speedlab-ops"
 programs = ["/usr/bin/df", "/usr/bin/docker", "/usr/bin/dokku", "/usr/bin/du", "/usr/bin/journalctl", "/usr/bin/sha256sum"]
-hosts = ["main", "home-lab"]
+hosts = ["mado", "kura"]
 approval_seconds = 900
 output_characters = 12000
 step_seconds = 600
@@ -163,7 +163,7 @@ steps = [["/usr/bin/dokku", "ps:restart", "{restartable}"]]
 [verbs.kafka-topics]
 class = "repair"
 limit = "repairs"
-about = "Home Lab only: create the Kafka topics of the lakehouse config that are missing; existing topics stay as they are."
+about = "Kura only: create the Kafka topics of the lakehouse config that are missing; existing topics stay as they are."
 arguments = []
 steps = [["/usr/bin/docker", "exec", "retro-speedlab-lakehouse.airflow.1", "python", "-m", "retrospeedlab.lake", "topics", "src/retrospeedlab/lake/config.yaml"]]
 

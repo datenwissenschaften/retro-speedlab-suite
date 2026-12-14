@@ -8,7 +8,7 @@ source "${BACKUP_DIR}/restic.sh"
 source "${BACKUP_DIR}/report.sh"
 
 readonly SCRATCH_ROOT="{{FASTDATA_DIR}}/backups"
-readonly DATABASE_DUMP="${STAGING}/postgres/main-retro-speedlab-db.sql"
+readonly DATABASE_DUMP="${STAGING}/postgres/mado-retro-speedlab-db.sql"
 readonly DELTA_TABLE="${STAGING}/bronze/bronze/source_watermarks"
 readonly POSTGRES_IMAGE="postgres:18"
 readonly SCRATCH_CONTAINER="backup-restore-test"
@@ -111,7 +111,7 @@ main() {
     echo "failed $(date -u +%Y-%m-%d)" >"${RESTORE_RESULT}"
     log "restore test failed"
     report_ops "${ALERT}" "${HOST}" "Monthly restore test failed" \
-        "Restoring the Dropbox backup failed. See restore-test.log on the Home Lab." \
+        "Restoring the Dropbox backup failed. See restore-test.log on Kura." \
         || log "the failure was not reported to Bugsink"
     return 1
 }

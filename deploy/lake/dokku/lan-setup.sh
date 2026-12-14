@@ -31,7 +31,7 @@ LAN_FILES="$(cd "${APPS_SCRIPTS}/../lan" && pwd)"
 readonly LAN_FILES
 MAIN_ADDRESS="$(ssh -G "${MAIN_SHELL}" | awk '/^hostname /{print $2}')"
 readonly MAIN_ADDRESS
-read -r LAN_ADDRESS LAN_INTERFACE < <(ssh "${HOME_LAB}" "ip -4 route get ${ROUTE_PROBE}" \
+read -r LAN_ADDRESS LAN_INTERFACE < <(ssh "${KURA}" "ip -4 route get ${ROUTE_PROBE}" \
     | awk '{for (i = 1; i < NF; i++) {if ($i == "src") address = $(i + 1); if ($i == "dev") device = $(i + 1)}}
         END {print address, device}')
 readonly LAN_ADDRESS LAN_INTERFACE
@@ -59,7 +59,7 @@ certificate_names() {
 }
 
 placeholder() {
-    step "Main: ${PLACEHOLDER} holds ${LAN_DOMAINS[*]} and renews their certificate"
+    step "Mado: ${PLACEHOLDER} holds ${LAN_DOMAINS[*]} and renews their certificate"
     ensure_app "${MAIN_DOKKU}" "${PLACEHOLDER}"
     ssh "${MAIN_DOKKU}" domains:set "${PLACEHOLDER}" "${LAN_DOMAINS[@]}"
     ssh "${MAIN_DOKKU}" resource:limit --memory 16m --cpu 0.1 "${PLACEHOLDER}" >/dev/null
@@ -89,7 +89,7 @@ main_answers() {
 }
 
 main_default_site() {
-    step "Main: unknown names get no answer instead of another app"
+    step "Mado: unknown names get no answer instead of another app"
     local before after
     before="$(main_answers)"
     install_on "${MAIN_SHELL}" "${MAIN_DEFAULT}" 644 < "${LAN_FILES}/main-default.conf"
@@ -121,42 +121,42 @@ certificate_reader() {
 }
 
 certificate_pull() {
-    step "Home Lab: fetch the certificate from Main now and daily"
-    if ssh "${HOME_LAB}" "sudo test -f ${CERTS}/id_ed25519"; then
+    step "Kura: fetch the certificate from Mado now and daily"
+    if ssh "${KURA}" "sudo test -f ${CERTS}/id_ed25519"; then
         echo "    the fetch key exists"
     else
-        ssh "${HOME_LAB}" "sudo install -d -m 700 ${CERTS} \
-            && sudo ssh-keygen -q -t ed25519 -N '' -C ${SERVICE}@${HOME_LAB} -f ${CERTS}/id_ed25519"
+        ssh "${KURA}" "sudo install -d -m 700 ${CERTS} \
+            && sudo ssh-keygen -q -t ed25519 -N '' -C ${SERVICE}@${KURA} -f ${CERTS}/id_ed25519"
         echo "    created the fetch key"
     fi
-    certificate_reader "$(ssh "${HOME_LAB}" "sudo cat ${CERTS}/id_ed25519.pub")"
+    certificate_reader "$(ssh "${KURA}" "sudo cat ${CERTS}/id_ed25519.pub")"
     echo "${MAIN_ADDRESS} $(ssh "${MAIN_SHELL}" "cut -d' ' -f1,2 /etc/ssh/ssh_host_ed25519_key.pub")" \
-        | install_on "${HOME_LAB}" "${CERTS}/known_hosts" 644
-    install_on "${HOME_LAB}" "${PULL}" 755 < "${LAN_FILES}/pull-certs.sh"
+        | install_on "${KURA}" "${CERTS}/known_hosts" 644
+    install_on "${KURA}" "${PULL}" 755 < "${LAN_FILES}/pull-certs.sh"
     sed "s/{{MAIN_ADDRESS}}/${MAIN_ADDRESS}/" "${LAN_FILES}/${SERVICE}.service" \
-        | install_on "${HOME_LAB}" "/etc/systemd/system/${SERVICE}.service" 644
-    install_on "${HOME_LAB}" "/etc/systemd/system/${SERVICE}.timer" 644 < "${LAN_FILES}/${SERVICE}.timer"
-    ssh "${HOME_LAB}" "sudo systemctl daemon-reload && sudo systemctl start ${SERVICE} \
+        | install_on "${KURA}" "/etc/systemd/system/${SERVICE}.service" 644
+    install_on "${KURA}" "/etc/systemd/system/${SERVICE}.timer" 644 < "${LAN_FILES}/${SERVICE}.timer"
+    ssh "${KURA}" "sudo systemctl daemon-reload && sudo systemctl start ${SERVICE} \
         && sudo systemctl enable --now --quiet ${SERVICE}.timer \
         && echo \"    \$(sudo journalctl -u ${SERVICE} -n 1 -o cat --no-pager)\""
 }
 
 owner_sign_in() {
-    step "Main: the owner sign-in accepts the LAN names"
+    step "Mado: the owner sign-in accepts the LAN names"
     bash "${APPS_SCRIPTS}/gate-setup.sh"
     echo "    SSO_HOSTS: $(ssh "${MAIN_DOKKU}" config:get "${BACKEND}" SSO_HOSTS)"
 }
 
 lan_proxy() {
-    step "Home Lab: nginx serves the tools on ${LAN_ADDRESS} only, behind the owner sign-in"
+    step "Kura: nginx serves the tools behind the owner sign-in"
     local file
     for file in "${NGINX_INCLUDES[@]}"; do
-        install_on "${HOME_LAB}" "${NGINX_FILES}/${file}" 644 < "${LAN_FILES}/${file}"
+        install_on "${KURA}" "${NGINX_FILES}/${file}" 644 < "${LAN_FILES}/${file}"
     done
-    sed "${TOOL_LINKS[@]}" "${LAN_FILES}/${TOOLS_PAGE}" | install_on "${HOME_LAB}" "${NGINX_FILES}/${TOOLS_PAGE}" 644
-    sed "s/{{LAN_ADDRESS}}/${LAN_ADDRESS}/" "${LAN_FILES}/tools.conf" | install_on "${HOME_LAB}" "${NGINX_SITE}" 644
-    reload_nginx "${HOME_LAB}" "${NGINX_SITE}"
-    ssh "${HOME_LAB}" "sudo ufw allow in on ${LAN_INTERFACE} to ${LAN_ADDRESS} port 80,443 proto tcp \
+    sed "${TOOL_LINKS[@]}" "${LAN_FILES}/${TOOLS_PAGE}" | install_on "${KURA}" "${NGINX_FILES}/${TOOLS_PAGE}" 644
+    install_on "${KURA}" "${NGINX_SITE}" 644 < "${LAN_FILES}/tools.conf"
+    reload_nginx "${KURA}" "${NGINX_SITE}"
+    ssh "${KURA}" "sudo ufw allow in on ${LAN_INTERFACE} to ${LAN_ADDRESS} port 80,443 proto tcp \
         comment 'Retro Speedlab owner tools on the LAN'" | sed 's/^/    ufw: /'
 }
 

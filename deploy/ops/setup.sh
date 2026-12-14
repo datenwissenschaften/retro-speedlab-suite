@@ -2,12 +2,12 @@
 set -euo pipefail
 
 readonly HERE="$(cd "$(dirname "$0")" && pwd)"
-readonly HOME_LAB="${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of the Home Lab, the GPU server}"
+readonly KURA="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
 readonly MAIN="${MAIN_SERVER:?set MAIN_SERVER, the ssh alias of the Main shell}"
-readonly DOKKU_HOST="${RUNNER_DOKKU:?set RUNNER_DOKKU, the ssh alias of the Home Lab dokku}"
+readonly DOKKU_HOST="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of the dokku on Kura}"
 readonly APP=retro-speedlab-maintainer
 readonly MAINTAINER_UID=10001
-readonly KEYS="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, the Home Lab folder of the autodeploy, the clones and the maintainer}/maintainer-ops"
+readonly KEYS="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, the folder on Kura of the autodeploy, the clones and the maintainer}/maintainer-ops"
 readonly MOUNT=/ops
 readonly MAIN_DOKKU=dokku
 readonly BACKEND=retro-speedlab-backend
@@ -19,7 +19,7 @@ address() {
 }
 
 prepare_keys() {
-    ssh "${HOME_LAB}" sudo --non-interactive bash -s -- "${KEYS}" "${MAINTAINER_UID}" <<'REMOTE'
+    ssh "${KURA}" sudo --non-interactive bash -s -- "${KEYS}" "${MAINTAINER_UID}" <<'REMOTE'
 set -euo pipefail
 keys=$1 owner=$2
 install --directory --mode=0700 --owner="${owner}" --group="${owner}" "${keys}"
@@ -33,7 +33,7 @@ REMOTE
 
 signing_key() {
     if grep --quiet '^OPS_SIGNING_KEY$' <<< "$(ssh "${MAIN_DOKKU}" config:keys "${BACKEND}")"; then
-        ssh "${HOME_LAB}" sudo --non-interactive test -s "${KEYS}/approver.pub"
+        ssh "${KURA}" sudo --non-interactive test -s "${KEYS}/approver.pub"
         return
     fi
     ssh "${MAIN}" bash -s -- "${BACKEND}" <<'REMOTE' | write_keys_file approver.pub
@@ -48,19 +48,19 @@ REMOTE
 }
 
 write_keys_file() {
-    ssh "${HOME_LAB}" sudo --non-interactive install --mode=0600 --owner="${MAINTAINER_UID}" \
+    ssh "${KURA}" sudo --non-interactive install --mode=0600 --owner="${MAINTAINER_UID}" \
         --group="${MAINTAINER_UID}" /dev/stdin "${KEYS}/$1"
 }
 
 client_config() {
-    printf 'Host main\n    HostName %s\nHost home-lab\n    HostName %s\n' "$(address "${MAIN}")" "$(address "${HOME_LAB}")"
+    printf 'Host mado\n    HostName %s\nHost kura\n    HostName %s\n' "$(address "${MAIN}")" "$(address "${KURA}")"
     printf 'Host *\n    User maintainer-ops\n    IdentityFile %s/id_ed25519\n    IdentitiesOnly yes\n' "${MOUNT}"
     printf '    UserKnownHostsFile %s/known_hosts\n    StrictHostKeyChecking yes\n    BatchMode yes\n' "${MOUNT}"
     printf '    ConnectTimeout 20\n    LogLevel ERROR\n'
 }
 
 known_hosts() {
-    for server in "${MAIN}" "${HOME_LAB}"; do
+    for server in "${MAIN}" "${KURA}"; do
         ssh-keygen -F "$(address "${server}")" | grep --invert-match '^#'
     done
 }
@@ -69,7 +69,7 @@ install_gate() {
     local server=$1 name=$2 stage
     stage=$(ssh "${server}" mktemp --directory)
     scp -q "${HERE}/verbs.toml" "${HERE}/ops-updater.service" "${HERE}/ops-updater.timer" "${server}:${stage}/"
-    ssh "${HOME_LAB}" sudo --non-interactive cat "${KEYS}/approver.pub" | ssh "${server}" "cat > ${stage}/approver.pub"
+    ssh "${KURA}" sudo --non-interactive cat "${KEYS}/approver.pub" | ssh "${server}" "cat > ${stage}/approver.pub"
     ssh "${server}" sudo --non-interactive bash -s -- \
         "$(printf '%q ' "${name}" "${stage}" "$(public_key)" "${OPS_GATE}" "${APPROVALS_URL}")" <<'REMOTE'
 set -euo pipefail
@@ -123,7 +123,7 @@ REMOTE
 }
 
 public_key() {
-    ssh "${HOME_LAB}" sudo --non-interactive cat "${KEYS}/id_ed25519.pub"
+    ssh "${KURA}" sudo --non-interactive cat "${KEYS}/id_ed25519.pub"
 }
 
 mount_keys() {
@@ -136,7 +136,7 @@ prepare_keys
 signing_key
 client_config | write_keys_file ssh_config
 known_hosts | write_keys_file known_hosts
-install_gate "${MAIN}" main
-install_gate "${HOME_LAB}" home-lab
+install_gate "${MAIN}" mado
+install_gate "${KURA}" kura
 mount_keys
-echo "The ops gate and its updater are installed on main and home-lab."
+echo "The ops gate and its updater are installed on Mado and Kura."

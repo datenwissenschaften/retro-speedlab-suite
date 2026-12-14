@@ -83,8 +83,8 @@ secrets_for() {
                 | xargs printf 'proxy_set_header X-Gate-User "%s";\n' | write_secret "${shell}" bugs ;;
         tracking)
             printf "proxy_set_body '{\"username\":\"%s\",\"password\":\"%s\"}';\n" \
-                "$(plain_secret "${HOME_LAB}" "${LAKE}" UMAMI_USERNAME)" \
-                "$(plain_secret "${HOME_LAB}" "${LAKE}" UMAMI_PASSWORD)" | write_secret "${shell}" tracking ;;
+                "$(plain_secret "${KURA}" "${LAKE}" UMAMI_USERNAME)" \
+                "$(plain_secret "${KURA}" "${LAKE}" UMAMI_PASSWORD)" | write_secret "${shell}" tracking ;;
     esac
 }
 

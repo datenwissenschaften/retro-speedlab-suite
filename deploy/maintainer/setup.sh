@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly SERVER="${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of the Home Lab, the GPU server}"
-readonly DOKKU_HOST="${RUNNER_DOKKU:?set RUNNER_DOKKU, the ssh alias of the Home Lab dokku}"
+readonly SERVER="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
+readonly DOKKU_HOST="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of the dokku on Kura}"
 readonly APP=retro-speedlab-maintainer
-readonly WORKSPACE="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, the Home Lab folder of the autodeploy, the clones and the maintainer}/maintainer"
-readonly CACHE="${FASTDATA_DIR:?set FASTDATA_DIR, the data disk of the Home Lab}/maintainer/cache"
-readonly SEARCH_WORKING="${RUNNER_WORKING_DIR:?set RUNNER_WORKING_DIR, the working folder of the runner on the GPU server}"
+readonly WORKSPACE="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, the folder on Kura of the autodeploy, the clones and the maintainer}/maintainer"
+readonly CACHE="${FASTDATA_DIR:?set FASTDATA_DIR, the data disk of Kura}/maintainer/cache"
+readonly RUNNER_SIGNALS="${RUNNER_SIGNALS_DIR:?set RUNNER_SIGNALS_DIR, the copy of the runner signal files on Kura}"
 readonly MAINTAINER_UID=10001
 readonly AGENT_UID=10002
 
@@ -21,7 +21,7 @@ ssh "${SERVER}" sudo install --directory --owner="${AGENT_UID}" --group="${AGENT
 ssh "${SERVER}" sudo install --directory --mode=0700 --owner="${MAINTAINER_UID}" --group="${MAINTAINER_UID}" "${WORKSPACE}/codex"
 ensure_app "${DOKKU_HOST}" "${APP}"
 dokku storage:mount "${APP}" "${WORKSPACE}:/workspace"
-dokku storage:mount "${APP}" "${SEARCH_WORKING}:/signals/working:ro"
+dokku storage:mount "${APP}" "${RUNNER_SIGNALS}:/signals/working:ro"
 dokku storage:mount "${APP}" "${CACHE}:/workspace/agent/cache"
 dokku docker-options:add "${APP}" deploy,run "--oom-score-adj=1000 --cpus=4"
 dokku docker-options:add "${APP}" build "--network host"

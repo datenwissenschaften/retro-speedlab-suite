@@ -8,7 +8,7 @@ source "${BACKUP_DIR}/restic.sh"
 source "${BACKUP_DIR}/report.sh"
 
 readonly MAIN="{{MAIN}}"
-readonly HOME_LAB_DOKKU="{{RUNNER_DOKKU}}"
+readonly KURA_DOKKU="{{DATA_DOKKU}}"
 readonly BRONZE="{{FASTDATA_DIR}}/lakehouse/data/bronze"
 readonly LAKE_BUCKET="retro-speedlab-lake"
 readonly LAKE_ENDPOINT="https://lake.retrospeedlab.com"
@@ -66,10 +66,10 @@ export_services() {
 backup_postgres() {
     local directory="${STAGING}/postgres"
     fresh_directory "${directory}"
-    export_services "${DOKKU}" main "${directory}"
-    export_services "${HOME_LAB_DOKKU}" home-lab "${directory}"
+    export_services "${DOKKU}" mado "${directory}"
+    export_services "${KURA_DOKKU}" kura "${directory}"
     sudo -n docker exec "${EXPERIMENTS_CONTAINER}" pg_dump --username "${EXPERIMENTS_USER}" --format=custom \
-        --no-owner --no-acl "${EXPERIMENTS_DATABASE}" | plain_sql >"${directory}/home-lab-${EXPERIMENTS_DATABASE}.sql"
+        --no-owner --no-acl "${EXPERIMENTS_DATABASE}" | plain_sql >"${directory}/kura-${EXPERIMENTS_DATABASE}.sql"
     restic_backup postgres "${directory}"
 }
 
@@ -203,7 +203,7 @@ main() {
     log "failed: ${failed[*]}"
     push "${BACKUP_PUSH_URL}" down "failed: ${failed[*]}"
     report_ops "${ALERT}" "${HOST}" "Nightly backup failed" \
-        "The nightly backup to Dropbox failed in: ${failed[*]}. See backup.log on the Home Lab." \
+        "The nightly backup to Dropbox failed in: ${failed[*]}. See backup.log on Kura." \
         || log "the failure was not reported to Bugsink"
     return 1
 }

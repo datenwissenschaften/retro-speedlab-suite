@@ -1,7 +1,7 @@
 You write the launch article of {name}, a new open-source repository at {url}, for the engineering blog of Dr. Franke
 Datenwissenschaften, a data science and AI consultancy. The readers are data, ML and AI engineers. RetroSpeedLab is
 the showcase that runs on it: an AI game designer made 24 original 8-bit games, a speedrun AI plays them live, a Spark
-and Delta lakehouse with Kafka and Airflow runs on two servers, and a self-improving maintainer agent keeps it all
+and Delta lakehouse with Kafka and Airflow runs on three servers, and a self-improving maintainer agent keeps it all
 running. The article tells engineers what {name} solves, how RetroSpeedLab uses it in production and how they start
 with it.
 

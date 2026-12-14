@@ -5,7 +5,7 @@ readonly HERE="$(cd "$(dirname "$0")" && pwd)"
 source "${HERE}/../autodeploy/report.sh"
 
 readonly MAIN="${MAIN_SERVER:?set MAIN_SERVER, the ssh alias of the Main shell}"
-readonly HOME_LAB="${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of the Home Lab, the GPU server}"
+readonly KURA="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
 readonly MAIN_DOKKU=dokku
 readonly LIBRARY=/usr/local/lib/disk-watch
 readonly STATE=/var/lib/disk-watch
@@ -32,6 +32,6 @@ install_watch() {
 }
 
 dsn="$(ssh "${MAIN_DOKKU}" config:get "${OPS_APP}" "${OPS_DSN}")"
-install_watch "${MAIN}" main "${dsn}"
-install_watch "${HOME_LAB}" home-lab "${dsn}"
-echo "The disk watch runs every 10 minutes on main and home-lab."
+install_watch "${MAIN}" mado "${dsn}"
+install_watch "${KURA}" kura "${dsn}"
+echo "The disk watch runs every 10 minutes on Mado and Kura."

@@ -9,7 +9,7 @@ from retrospeedlab.addresses import SUITE_URL
 
 PRODUCER = SUITE_URL
 SCHEMA_URL = "https://openlineage.io/spec/2-0-2/OpenLineage.json#/$defs/RunEvent"
-BRONZE_NAMESPACE = "home-lab"
+BRONZE_NAMESPACE = "kura"
 LAKE_NAMESPACE = "lake"
 COMPLETE = "COMPLETE"
 FAIL = "FAIL"

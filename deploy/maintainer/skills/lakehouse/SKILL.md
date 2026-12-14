@@ -8,8 +8,9 @@ description: How the lakehouse runs (Kafka relay, Spark streaming, Delta tables,
 ## How it runs
 
 - The backend writes events to its outbox. The relay sends them to Kafka.
-- Spark Structured Streaming writes bronze, live and silver tables in Delta, on S3 storage on Main.
-- Airflow on the Home Lab schedules the batch jobs:
+- Spark Structured Streaming writes bronze, live and silver tables in Delta: bronze on Kura's disk, the served
+  tables in Garage, the S3 store on Kura, the data server.
+- Airflow on Kura schedules the batch jobs:
   - **hourly:** sources, engagement, gold;
   - **nightly:** from 02:30 UTC — API, sources, videos, maintenance (OPTIMIZE and VACUUM), silver, gold;
   - **mining:** from 03:30 UTC.
@@ -18,7 +19,7 @@ description: How the lakehouse runs (Kafka relay, Spark streaming, Delta tables,
 ## Limits
 
 - **Airflow has one slot.** Tasks run one after another. The hourly DAG pauses from 02:00 to 06:00 UTC, and the night's work must finish by 06:00. Give every new task a time budget that fits.
-- **Spark runs local[2] with a small driver heap** on a host it shares with the runner and the GPU search. Read only the needed columns, keep batches small, and keep file listing parallelism equal to the shuffle partitions.
+- **Spark runs local[2] with a small driver heap** on Kura, which it shares with Kafka, Grafana, the maintainer and the backups. Read only the needed columns, keep batches small, and keep file listing parallelism equal to the shuffle partitions.
 - **A failing source does not stop the others.** The sources job loads every source, then fails at the end if any failed. Fix the failing source; keep that design.
 - **Tracebacks must not print frame locals.** Settings carry secrets.
 - **The full test suite takes about 45 minutes.** Run the affected tests first, then the whole suite once before the commit.

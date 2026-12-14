@@ -27,7 +27,7 @@ scenarios("features/owner_decisions.feature")
 
 OWNER = "1001"
 STRANGER = "4242"
-TABLE = 'hosts = ["main", "home-lab"]\n'
+TABLE = 'hosts = ["mado", "kura"]\n'
 LINK = re.compile(r'href="(https://discord\.com/[^"]+)"')
 
 
@@ -48,7 +48,7 @@ def proposed(world: dict[str, Any], step: str, host: str) -> None:
     assert world["owner"].post("/maintainer/ops-proposals", json=body, headers=UPLOAD).status_code == 204
 
 
-@given("main of the suite holds an ops table for main and home-lab")
+@given("main of the suite holds an ops table for mado and kura")
 def merged_table(world: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
     world["commit"] = secrets.token_hex(20)
     monkeypatch.setattr(ops, "merged_table", lambda prefix: (world["commit"], TABLE))
@@ -148,9 +148,9 @@ def not_signed(world: dict[str, Any]) -> None:
     assert approval.status_code == 404
 
 
-@then("main and home-lab each have the table signed")
+@then("mado and kura each have the table signed")
 def tables_signed(world: dict[str, Any]) -> None:
-    for host in ("main", "home-lab"):
+    for host in ("mado", "kura"):
         found = world["owner"].get(f"/maintainer/ops-approvals/{host}").json()
         [approval] = [kept for kept in found if kept["commit"] == world["commit"]]
         assert verify_table(GATE_KEY, PURPOSE, host, approval, int(time.time()), GATE_SECONDS) == TABLE
