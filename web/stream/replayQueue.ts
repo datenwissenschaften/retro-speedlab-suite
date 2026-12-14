@@ -1,7 +1,7 @@
 import { stopwatch } from '@shared/runtime'
 import { rotated, type GameEntry, type RunSummary } from './intermission'
 
-const UP_NEXT = 3
+const UP_NEXT = 5
 
 export interface QueuedReplay {
   slug: string

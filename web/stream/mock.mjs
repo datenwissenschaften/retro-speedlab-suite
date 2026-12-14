@@ -648,21 +648,50 @@ const challenge = (name) => ({
 
 const STORED_AT = iso(600)
 const GAMES = [
-  { slug: 'pixel_pilgrim', title: 'Pixel Pilgrim', pitch: 'A pilgrim walks the pixel road to the gate.' },
+  {
+    slug: 'pixel_pilgrim',
+    title: 'Pixel Pilgrim',
+    seconds: FINISHED.seconds,
+    pitch: 'A pilgrim walks the pixel road to the gate, one tile at a time, while the road behind her folds away.',
+  },
   {
     slug: 'comet_courier',
     title: 'Comet Courier',
-    pitch: 'Pip runs parcels over the rooftops with no brakes; run hot enough and her comet tail smashes through rock.',
+    seconds: 449.2,
+    pitch:
+      'Pip runs parcels over the rooftops with no brakes; run hot enough and her comet tail smashes through rock, bots and the furnace boss.',
   },
   {
     slug: 'drumfort',
     title: 'Drumfort',
-    pitch: 'The guns never move. The keep does. Crank the drum and swing a whole garrison onto the lane.',
+    seconds: 175.13,
+    pitch:
+      'The guns never move. The keep does. Crank the drum and swing a whole garrison onto the lane the rust is chewing through.',
   },
   {
     slug: 'sumspire',
     title: 'Sumspire',
-    pitch: 'Glub swallows anything with a smaller number than hers. Eat just enough to climb, not enough to sink.',
+    seconds: 447.73,
+    pitch:
+      'Glub swallows anything with a smaller number than hers and gets heavier for it. Eat just enough to climb, not enough to sink.',
+  },
+  {
+    slug: 'caromfist',
+    title: 'Caromfist',
+    seconds: 293.66,
+    pitch: 'Punch a dock crewman hard enough and he becomes the weapon, bouncing off crates, walls and his own mates.',
+  },
+  {
+    slug: 'tiltknight',
+    title: 'Tiltknight',
+    seconds: 98.48,
+    pitch: 'Sir Tatu curls into the pinball and climbs a seven-table tower to crack the Bell Tyrant.',
+  },
+  {
+    slug: 'goose_joust',
+    title: 'Goose Joust',
+    seconds: 150.15,
+    pitch: 'Tap to flap and come down on top. Knock a rider off and they drop an egg; grab it before it hatches.',
   },
 ]
 const CLIP_RANKING = {
@@ -689,35 +718,17 @@ const rotation = (name) => ({
       ? []
       : [show(0, name === 'bestruns'), show(1, name !== 'bestruns'), show(2, false), show(3, false)],
 })
-const games = (name) => [
-  ...GAMES.slice(1).map((game) => ({
+const games = (name) =>
+  GAMES.map(({ seconds, ...game }) => ({
     ...game,
-    live: false,
+    live: game.slug === GAMES[0].slug && !OFF_STREAM_SCENARIOS.includes(name),
     searching: false,
-    run: {
-      won: true,
-      seconds: FINISHED.seconds,
-      levels_cleared: LEVELS.length,
-      levels: LEVELS.length,
-      updated_at: STORED_AT,
-    },
-  })),
-  {
-    ...GAMES[0],
-    live: !OFF_STREAM_SCENARIOS.includes(name),
-    searching: false,
-    run: {
-      won: true,
-      seconds: FINISHED.seconds,
-      levels_cleared: LEVELS.length,
-      levels: LEVELS.length,
-      updated_at: STORED_AT,
-    },
-  },
-]
+    run: { won: true, seconds, levels_cleared: LEVELS.length, levels: LEVELS.length, updated_at: STORED_AT },
+  }))
 const storedRun = (media, slug) => ({
   ...speedrun(false, 0),
   ...FINISHED,
+  seconds: GAMES.find((game) => game.slug === slug).seconds,
   game: { ...speedrun(false, 0).game, id: slug, title: GAMES.find((game) => game.slug === slug).title },
   search: undefined,
   events: undefined,

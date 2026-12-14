@@ -20,13 +20,21 @@ const game = (slug: string, played: GameEntry['run']): GameEntry => ({
 })
 
 describe('Feature: the intermission shows which replays come next', () => {
-  const games = ['a', 'b', 'c', 'd', 'e'].map((slug) => game(slug, run(true, 300, 6)))
+  const reel = ['a', 'b', 'c', 'd', 'e', 'f', 'g']
+  const games = reel.map((slug, index) => game(slug, run(true, 100 + index, 6)))
 
-  test('Scenario: the next three games of the reel follow the replayed one and wrap around', () => {
-    const next = upNext(['a', 'b', 'c', 'd', 'e'], 'd', games)
+  test('Scenario: the next five games of the reel follow the replayed one and wrap around', () => {
+    const next = upNext(reel, 'f', games)
     assert.deepEqual(
       next.map((entry) => entry.slug),
-      ['e', 'a', 'b'],
+      ['g', 'a', 'b', 'c', 'd'],
+    )
+  })
+
+  test("Scenario: every queued game shows its own run's time", () => {
+    assert.deepEqual(
+      upNext(reel, 'f', games).map((entry) => queuedResult(entry.run)),
+      ['1:46.00', '1:40.00', '1:41.00', '1:42.00', '1:43.00'],
     )
   })
 
