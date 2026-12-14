@@ -2,6 +2,7 @@ import asyncio
 from collections.abc import Awaitable, Callable
 
 import httpx
+from deltalake.exceptions import DeltaError
 from loguru import logger
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -12,7 +13,7 @@ from .line import Refusal
 from .moment import SPEEDRUN, Moment, last_shown, read_moment
 
 POLL_SECONDS = 15
-EXPECTED = (httpx.HTTPError, ValueError, KeyError, LookupError, SQLAlchemyError)
+EXPECTED = (httpx.HTTPError, ValueError, KeyError, LookupError, SQLAlchemyError, DeltaError, OSError)
 
 Observer = Callable[[Moment | None, Moment, str | None], Awaitable[None]]
 

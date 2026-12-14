@@ -75,6 +75,25 @@ def test_a_database_error_of_an_observer_is_logged_and_the_narration_goes_on(mon
     assert len(seen) == 2
 
 
+def test_an_unreadable_lake_of_an_observer_is_logged_and_the_narration_goes_on(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen: list[str] = []
+
+    async def observe(previous: Moment | None, current: Moment, kind: str | None) -> None:
+        seen.append(current.slug)
+        if len(seen) == 1:
+            raise OSError("Kernel error -> Generic S3 error: 502 Bad Gateway")
+        raise asyncio.CancelledError
+
+    monkeypatch.setattr(watcher, "POLL_SECONDS", 0)
+    monkeypatch.setattr(watcher, "live_moment", lambda store: moment(1, 10.0, None, IDLE))
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(watcher.watch(LiveStore.__new__(LiveStore), [observe]))
+
+    assert len(seen) == 2
+
+
 def test_the_snapshot_is_parsed_once_when_it_is_saved(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     store = LiveStore(tmp_path)
     store.save_document(SNAPSHOT, gzip.compress(json.dumps({"metadata": {"speedrun": {"won": True}}}).encode()))
