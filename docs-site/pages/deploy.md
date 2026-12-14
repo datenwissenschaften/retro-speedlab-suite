@@ -1,16 +1,17 @@
 ---
-description: "How RetroSpeedLab deploys itself to two own servers with Dokku: a push to main ships the backend, website, stream, games site, docs and the lake."
+description: "How RetroSpeedLab deploys itself to three own servers with Dokku: a push to main ships the backend, website, stream, games site, docs and the lake."
 ---
 
 # Deploy
 
-RetroSpeedLab runs on two own servers with [Dokku](https://dokku.com/), plus external platforms for the stream and the community. GitHub is the only way in: a push to `main` deploys itself.
+RetroSpeedLab runs on three own servers with [Dokku](https://dokku.com/), plus external platforms for the stream and the community. GitHub is the only way in: a push to `main` deploys itself.
 
-## Two servers
+## Servers
 
 | Server         | Runs                                                                                                                                                       |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Web server** | The backend, the website, the stream view, the games site, the docs, the object store, the vault, Bugsink, Uptime Kuma, Umami and the owner's sign-in gate |
+| **Web server** | The backend, the website, the stream view, the games site, the docs, the object store, the vault and the owner's sign-in |
+| **Data server** | Bugsink and Umami, each with its own Dokku Postgres, and Uptime Kuma, behind a gate that asks the sign-in on the web server |
 | **GPU server** | The runner (search, PPO, lab), the maintainer, the lakehouse (Kafka, Spark, Airflow), Grafana, Tempo, the backups and the autodeploy                       |
 
 A rented OBS host broadcasts the stream view to Twitch.
@@ -107,7 +108,7 @@ The setup scripts run once from a workstation. They read server names, folders a
 | `lake/dokku/setup.sh`                         | `RUNNER_SERVER`, `RUNNER_DOKKU`, `MAIN_SERVER`, `FASTDATA_DIR`, `RUNNER_WORKING_DIR`                              |
 | `lake/dokku/kafka-setup.sh`, `hosts-setup.sh` | `RUNNER_SERVER`, `RUNNER_DOKKU`, `FASTDATA_DIR`                                                                   |
 | `lake/dokku/grafana-setup.sh`                 | `RUNNER_SERVER`, `RUNNER_DOKKU`, `MAIN_SERVER`, `FASTDATA_DIR`                                                    |
-| `lake/dokku/gate-setup.sh`                    | `RUNNER_SERVER`, `RUNNER_DOKKU`, `MAIN_SERVER`, `DISCORD_OWNER_ID`                                                |
+| `lake/dokku/gate-setup.sh`                    | `RUNNER_SERVER`, `RUNNER_DOKKU`, `MAIN_SERVER`, `DATA_SERVER`, `DATA_DOKKU`, `DISCORD_OWNER_ID`                   |
 | `maintainer/console-setup.sh` | `RUNNER_SERVER`, `RUNNER_DOKKU`, `MAIN_SERVER`, after `lake/dokku/gate-setup.sh` |
 | `lake/dokku/lan-setup.sh`                     | `UMAMI_URL`, `BUGSINK_URL`, `UPTIME_URL`, `VAULT_HOST`, `DISCORD_GUILD_ID`, `LAN_DNS_SERVER` and the server names |
 | `certs/setup.sh`                              | `MAIN_SERVER`, `OWNER_EMAIL`                                                                                      |

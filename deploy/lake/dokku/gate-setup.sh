@@ -10,29 +10,42 @@ readonly GATE=/etc/nginx/gate
 readonly SECRETS=/etc/nginx/gate/secrets
 readonly OWNER_GATE=/etc/nginx/conf.d/owner-gate.conf
 readonly BUGSINK_GATE=/var/lib/dokku/data/storage/bugs-gate
+readonly TOOLS_SHELL="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the server of Bugsink, Umami and Uptime Kuma}"
+readonly TOOLS_DOKKU="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of the dokku on Kura}"
+# These run on Kura, whose gate asks the sign-in on Mado over HTTPS; every other gated app runs on Mado.
+readonly TOOLS_APPS=" bugs tracking uptime "
 # Owner tools on other machines that use this sign-in through their own nginx gate.
 readonly OTHER_OWNER_HOSTS=(finance.datenwissenschaften.com)
 
 source "$(dirname "${BASH_SOURCE[0]}")/apps.sh"
 readonly GATE_FILES="${APPS_SCRIPTS}/../gate"
 
+servers_of() {
+    if [[ "${TOOLS_APPS}" == *" $1 "* ]]; then
+        echo "${TOOLS_SHELL} ${TOOLS_DOKKU}"
+    else
+        echo "${MAIN_SHELL} ${MAIN_DOKKU}"
+    fi
+}
+
 install_file() {
-    local source="$1" target="$2" owner="$3" mode="$4"
-    scp -q "${source}" "${MAIN_SHELL}:/tmp/gate-file"
-    ssh "${MAIN_SHELL}" "sudo install -D -o ${owner} -g ${owner} -m ${mode} /tmp/gate-file ${target} && rm /tmp/gate-file"
+    local shell="$1" source="$2" target="$3" owner="$4" mode="$5"
+    scp -q "${source}" "${shell}:/tmp/gate-file"
+    ssh "${shell}" "sudo install -D -o ${owner} -g ${owner} -m ${mode} /tmp/gate-file ${target} && rm /tmp/gate-file"
 }
 
 write_secret() {
-    local name="$1"
-    ssh "${MAIN_SHELL}" "sudo install -d -m 700 ${SECRETS} && sudo sh -c 'umask 077 && cat > ${SECRETS}/${name}.conf'"
+    local shell="$1" name="$2"
+    ssh "${shell}" "sudo install -d -m 700 ${SECRETS} && sudo sh -c 'umask 077 && cat > ${SECRETS}/${name}.conf'"
 }
 
 owner_hosts() {
-    local conf app
+    local conf app shell dokku
     {
         for conf in "${GATE_FILES}"/apps/*.conf; do
             app="$(basename "${conf}" .conf)"
-            ssh "${MAIN_DOKKU}" domains:report "${app}" --domains-app-vhosts | tr ' ' '\n'
+            read -r shell dokku <<< "$(servers_of "${app}")"
+            ssh "${dokku}" domains:report "${app}" --domains-app-vhosts | tr ' ' '\n'
         done
         printf '%s\n' "${LAN_DOMAINS[@]}" "${OTHER_OWNER_HOSTS[@]}"
     } | paste -sd, -
@@ -53,55 +66,61 @@ sign_in_host() {
 }
 
 shared_files() {
-    install_file "${GATE_FILES}/owner-gate.conf" "${OWNER_GATE}" root 644
-    local file
-    for file in gate.conf proxy.conf signed-in.conf framed.conf umami-login.html; do
-        install_file "${GATE_FILES}/${file}" "${GATE}/${file}" root 644
+    local shell="$1" gate="$2" file
+    install_file "${shell}" "${GATE_FILES}/owner-gate.conf" "${OWNER_GATE}" root 644
+    install_file "${shell}" "${GATE_FILES}/${gate}" "${GATE}/gate.conf" root 644
+    for file in proxy.conf signed-in.conf framed.conf umami-login.html; do
+        install_file "${shell}" "${GATE_FILES}/${file}" "${GATE}/${file}" root 644
     done
 }
 
 secrets_for() {
-    case "$1" in
+    local app="$1" shell="$2"
+    case "${app}" in
         bugs)
-            ssh "${MAIN_SHELL}" "sudo docker exec bugs.web.1 bugsink-manage shell -c \
+            ssh "${shell}" "sudo docker exec bugs.web.1 bugsink-manage shell -c \
                 'from users.models import User; print(User.objects.get(is_superuser=True).username)' | tail -1" \
-                | xargs printf 'proxy_set_header X-Gate-User "%s";\n' | write_secret bugs ;;
+                | xargs printf 'proxy_set_header X-Gate-User "%s";\n' | write_secret "${shell}" bugs ;;
         tracking)
             printf "proxy_set_body '{\"username\":\"%s\",\"password\":\"%s\"}';\n" \
                 "$(plain_secret "${HOME_LAB}" "${LAKE}" UMAMI_USERNAME)" \
-                "$(plain_secret "${HOME_LAB}" "${LAKE}" UMAMI_PASSWORD)" | write_secret tracking ;;
+                "$(plain_secret "${HOME_LAB}" "${LAKE}" UMAMI_PASSWORD)" | write_secret "${shell}" tracking ;;
     esac
 }
 
 gate_app() {
-    local app="$1"
-    install_file "${GATE_FILES}/apps/${app}.conf" "/home/dokku/${app}/nginx.conf.d/gate.conf" dokku 644
-    ssh "${MAIN_SHELL}" "sudo rm -f /home/dokku/${app}/nginx.conf.d/registration.conf"
-    ssh "${MAIN_DOKKU}" proxy:build-config "${app}"
+    local app="$1" shell="$2" dokku="$3"
+    install_file "${shell}" "${GATE_FILES}/apps/${app}.conf" "/home/dokku/${app}/nginx.conf.d/gate.conf" dokku 644
+    ssh "${shell}" "sudo rm -f /home/dokku/${app}/nginx.conf.d/registration.conf"
+    ssh "${dokku}" proxy:build-config "${app}"
 }
 
 trust_gate() {
-    case "$1" in
+    local app="$1" shell="$2" dokku="$3"
+    case "${app}" in
         bugs)
-            install_file "${GATE_FILES}/bugsink/settings.py" "${BUGSINK_GATE}/settings.py" root 644
-            install_file "${GATE_FILES}/bugsink/middleware.py" "${BUGSINK_GATE}/middleware.py" root 644
-            [[ "$(ssh "${MAIN_DOKKU}" storage:list bugs)" == *"${BUGSINK_GATE}:/app/gate"* ]] \
-                || ssh "${MAIN_DOKKU}" storage:mount bugs "${BUGSINK_GATE}:/app/gate"
-            ssh "${MAIN_DOKKU}" config:set bugs DJANGO_SETTINGS_MODULE=gate.settings ;;
+            install_file "${shell}" "${GATE_FILES}/bugsink/settings.py" "${BUGSINK_GATE}/settings.py" root 644
+            install_file "${shell}" "${GATE_FILES}/bugsink/middleware.py" "${BUGSINK_GATE}/middleware.py" root 644
+            [[ "$(ssh "${dokku}" storage:list bugs)" == *"${BUGSINK_GATE}:/app/gate"* ]] \
+                || ssh "${dokku}" storage:mount bugs "${BUGSINK_GATE}:/app/gate"
+            ssh "${dokku}" config:set bugs DJANGO_SETTINGS_MODULE=gate.settings ;;
         uptime)
-            scp -q "${GATE_FILES}/uptime-disable-auth.js" "${MAIN_SHELL}:/tmp/uptime-disable-auth.js"
-            ssh "${MAIN_SHELL}" "sudo docker cp /tmp/uptime-disable-auth.js uptime.web.1:/tmp/disable-auth.js \
+            scp -q "${GATE_FILES}/uptime-disable-auth.js" "${shell}:/tmp/uptime-disable-auth.js"
+            ssh "${shell}" "sudo docker cp /tmp/uptime-disable-auth.js uptime.web.1:/tmp/disable-auth.js \
                 && sudo docker exec uptime.web.1 node /tmp/disable-auth.js && rm /tmp/uptime-disable-auth.js"
-            ssh "${MAIN_DOKKU}" ps:restart uptime ;;
+            ssh "${dokku}" ps:restart uptime ;;
     esac
 }
 
 sign_in_host
-shared_files
+shared_files "${MAIN_SHELL}" gate.conf
+shared_files "${TOOLS_SHELL}" remote-gate.conf
 for app in "$@"; do
     [[ -f "${GATE_FILES}/apps/${app}.conf" ]] || { echo "gate/apps has no ${app}.conf" >&2; exit 1; }
-    secrets_for "${app}"
-    gate_app "${app}"
-    trust_gate "${app}"
-    echo "${app} signs in through ${SSO_URL}"
+    read -r shell dokku <<< "$(servers_of "${app}")"
+    # Bugsink starts only with its gate settings mounted, so the gate is trusted before its secret is read.
+    trust_gate "${app}" "${shell}" "${dokku}"
+    secrets_for "${app}" "${shell}"
+    gate_app "${app}" "${shell}" "${dokku}"
+    echo "${app} on ${shell} signs in through ${SSO_URL}"
 done
