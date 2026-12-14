@@ -72,6 +72,7 @@ from .highscores.saving import new_claims
 from .hosts.external import Signals
 from .hosts.router import admin_router
 from .hosts.router import router as hosts_router
+from .hosts.silence import SilenceWatch, watch_silence
 from .kofi.router import kofi_router, thanks_router
 from .kuma.router import kuma_router
 from .lab_runs.router import router as lab_runs_router
@@ -208,6 +209,13 @@ def _chat_bridge() -> ChatBridge | None:
     return ChatBridge(twitch, DISCORD.token, TWITCH_CHAT_CHANNEL, DECISIONS.owner_id)
 
 
+def _silence_runs() -> list[Coroutine[None, None, None]]:
+    if DISCORD is None or DECISIONS is None:
+        logger.warning("Server silence alerts are off: set the Discord bot and DISCORD_OWNER_ID")
+        return []
+    return [watch_silence(SilenceWatch(ALERTS.rules.host_silent, DISCORD.token, DECISIONS.owner_id, utc_now()))]
+
+
 def _redemption_runs(chat: ChatBridge | None) -> list[Coroutine[None, None, None]]:
     if twitch is None:
         logger.info("Channel point rewards are off: set TWITCH_CLIENT_ID and TWITCH_CLIENT_SECRET")
@@ -257,6 +265,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     runs += [*_promotion_runs(), ship_regularly(console), follow_console(console)]
     alerts = AlertWatch(ALERTS.rules, Gatherer(ALERTS, store, overlay, TWITCH, utc_now()), bugsink_alerts)
     runs += [watch_alerts(alerts, ALERTS.check_seconds), releases.watch(), watch_seasons(DISCORD)]
+    runs += _silence_runs()
     runs += (
         [watch_badges(DISCORD, BADGES), stay_online(DISCORD.token, chat, presence), measure_recaps(DISCORD.token)]
         if DISCORD

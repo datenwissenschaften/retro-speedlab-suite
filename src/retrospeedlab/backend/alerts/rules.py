@@ -63,7 +63,6 @@ class UptimePage(Frozen):
 
 class AlertSettings(Frozen):
     check_seconds: PositiveInt
-    hosts: tuple[str, ...]
     uptime: UptimePage
     rules: Rules
 

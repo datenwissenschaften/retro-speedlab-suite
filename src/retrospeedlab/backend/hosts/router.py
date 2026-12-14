@@ -3,7 +3,6 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
-from ..alerts.rules import ALERTS
 from ..database import get_session, utc_now
 from ..lakehouse.outbox import HOST_METRICS, publish
 from ..sso.gate import Gate
@@ -31,8 +30,7 @@ def known_server(host: str) -> None:
 
 @router.put("/{host}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_upload_key)])
 def report_host(host: str, metrics: HostMetrics, session: SessionDependency) -> None:
-    if host not in ALERTS.hosts:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"No host is called {host}")
+    known_server(host)
     session.merge(host_report(host, metrics))
     publish(session, HOST_METRICS, host, lake_payload(host, metrics))
     session.commit()

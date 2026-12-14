@@ -1,11 +1,9 @@
 from datetime import date, datetime, timedelta
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..database import as_utc, engine
 from ..games.runs import latest_report
-from ..hosts.model import HostReport
 from ..lakehouse.lake import (
     PLATFORM_JOBS,
     QUALITY_FAILURES,
@@ -23,7 +21,6 @@ from .airflow import failed_tasks
 from .ci import ci_failures
 from .crash_loops import crash_loops
 from .readings import (
-    HostReading,
     OverlayReading,
     OverlayReload,
     QualityFailure,
@@ -67,11 +64,6 @@ def quality_failures(now: datetime) -> list[QualityFailure]:
         for row in [*rows(QUALITY_FAILURES), *rows(STREAM_QUALITY_FAILURES)]
         if row["checked_at"] >= now - QUALITY_WINDOW
     ]
-
-
-def host_readings(session: Session) -> list[HostReading]:
-    reports = session.scalars(select(HostReport))
-    return [HostReading(report.host, as_utc(report.measured_at)) for report in reports]
 
 
 def lab_cost_days() -> dict[date, float] | None:
@@ -124,7 +116,6 @@ class Gatherer:
             search = latest_report(session, live)
             stream = stream_reading(session, stream_status)
             airflow = failed_tasks(session, errors)
-            hosts = host_readings(session)
             relay = relay_reading(session)
             ci = ci_failures(session)
         return Readings(
@@ -136,7 +127,6 @@ class Gatherer:
             stream=stream,
             airflow=airflow,
             quality=quality,
-            hosts=hosts,
             monitors=monitors,
             lab_costs=lab_costs,
             relay=relay,

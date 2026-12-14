@@ -1,7 +1,4 @@
 check_seconds: 60
-hosts:
-  - mado
-  - kura
 uptime:
   page: retrospeedlab
 rules:
@@ -21,7 +18,7 @@ rules:
     severity: warning
     hours: 1
   host_silent:
-    title: Host metrics missing
+    title: Server silent
     severity: warning
     minutes: 5
   monitor_down:

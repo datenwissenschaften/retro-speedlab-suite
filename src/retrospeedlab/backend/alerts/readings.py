@@ -25,12 +25,6 @@ class QualityFailure:
 
 
 @dataclass(frozen=True, slots=True)
-class HostReading:
-    host: str
-    measured_at: datetime
-
-
-@dataclass(frozen=True, slots=True)
 class Monitor:
     name: str
     up: bool
@@ -85,7 +79,6 @@ class Readings:
     stream: StreamReading | None
     airflow: list[TaskFailure]
     quality: list[QualityFailure]
-    hosts: list[HostReading]
     monitors: list[Monitor] | None
     lab_costs: dict[date, float] | None
     relay: RelayReading
