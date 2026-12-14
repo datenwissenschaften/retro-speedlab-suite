@@ -9,25 +9,12 @@ source "${BACKUP_DIR}/report.sh"
 
 readonly SCRATCH_ROOT="{{FASTDATA_DIR}}/backups"
 readonly DATABASE_DUMP="${STAGING}/postgres/mado-retro-speedlab-db.sql"
-readonly DELTA_TABLE="${STAGING}/bronze/bronze/source_watermarks"
 readonly POSTGRES_IMAGE="postgres:18"
 readonly SCRATCH_CONTAINER="backup-restore-test"
-readonly LAKEHOUSE_CONTAINER="retro-speedlab-lakehouse.airflow.1"
-readonly CONTAINER_TABLE="/tmp/backup-restore-test"
 readonly READY_CHECKS=30
 readonly READY_EVERY_SECONDS=2
 readonly ALERT="restore_test_failed"
 readonly COUNT_TABLES="select count(*) from information_schema.tables where table_schema = 'public'"
-readonly READ_DELTA='
-import sys
-from pathlib import Path
-from retrospeedlab.lake.settings import load_settings
-from retrospeedlab.lake.spark.session import spark_session
-settings = load_settings(Path("/lakehouse/src/retrospeedlab/lake/config.yaml"))
-spark = spark_session("backup-restore-test", settings.spark, settings.lake)
-print(spark.read.format("delta").load(sys.argv[1]).count())
-spark.stop()
-'
 
 scratch_psql() {
     sudo -n docker exec --interactive "${SCRATCH_CONTAINER}" psql --username postgres --set ON_ERROR_STOP=1 --quiet "$@"
@@ -73,22 +60,12 @@ restore_vaultwarden() {
     log "Vaultwarden: the restored database passes its integrity check and holds users and ciphers, and its key opens"
 }
 
-restore_delta() {
-    local work="$1" rows
-    restic restore --host "${HOST}" --tag bronze latest --target "${work}/lake" --include "${DELTA_TABLE}" >/dev/null
-    sudo -n docker cp "${work}/lake${DELTA_TABLE}" "${LAKEHOUSE_CONTAINER}:${CONTAINER_TABLE}"
-    rows="$(sudo -n docker exec "${LAKEHOUSE_CONTAINER}" python -I -c "${READ_DELTA}" "${CONTAINER_TABLE}")"
-    ((rows > 0))
-    log "Delta: bronze.source_watermarks restored and read with ${rows} rows"
-}
-
 remove_scratch_database() {
     sudo -n docker rm --force "${SCRATCH_CONTAINER}" >/dev/null 2>&1 || true
 }
 
 clean_up() {
     remove_scratch_database
-    sudo -n docker exec "${LAKEHOUSE_CONTAINER}" rm -rf "${CONTAINER_TABLE}" || true
     rm -rf "$1"
 }
 
@@ -99,7 +76,6 @@ check() {
     start_scratch_postgres
     restore_postgres "${work}"
     restore_vaultwarden "${work}"
-    restore_delta "${work}"
 }
 
 main() {

@@ -10,8 +10,8 @@ readonly SPEEDLAB_DIR="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, the folder on Kura of t
 readonly FASTDATA_DIR="${FASTDATA_DIR:?set FASTDATA_DIR, the data disk of Kura}"
 readonly BACKUP_DIR="${SPEEDLAB_DIR}/backups"
 readonly STAGING="${FASTDATA_DIR}/backups/staging"
-readonly MAIN_KEYS=(videos vaultwarden)
-readonly PACKAGES=(restic rclone rsync jq sqlite3)
+readonly MAIN_KEYS=(vaultwarden)
+readonly PACKAGES=(restic rclone sqlite3)
 
 source "${HERE}/../dokku.sh"
 

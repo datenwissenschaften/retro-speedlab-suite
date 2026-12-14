@@ -127,9 +127,9 @@ The backend's and Ask me anything's start commands need `TRUSTED_PROXY_IPS`, Ask
 
 ## Backups
 
-`deploy/backups/` makes encrypted [restic](https://restic.net/) backups every night at 20:30 UTC to an offsite store: every Postgres database of Mado and Kura, the vault, the brand masters, the videos, the object store and the lake's bronze layer. It keeps 7 daily, 4 weekly and 6 monthly snapshots.
+`deploy/backups/` makes encrypted [restic](https://restic.net/) backups every night at 20:30 UTC from Kura to an offsite store, only of the small data nothing else brings back: every Postgres database of Mado and Kura, the vault and the brand masters. The object store, the lake's bronze layer and the videos stay out, and nothing big is staged on Kura. It keeps 7 daily, 4 weekly and 6 monthly snapshots.
 
-On the 1st of every month a **restore test** restores the main database into a scratch Postgres, the vault (and checks it opens), and the bronze table `bronze.source_watermarks`, which Spark must read. Uptime Kuma watches both jobs and alerts when the last restore test is older than 35 days; failures also go to Bugsink.
+On the 1st of every month a **restore test** restores the main database into a scratch Postgres and the vault, and checks it opens. Uptime Kuma watches both jobs and alerts when the last restore test is older than 35 days; failures also go to Bugsink.
 
 ## Disk watch
 

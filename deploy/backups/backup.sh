@@ -9,21 +9,15 @@ source "${BACKUP_DIR}/report.sh"
 
 readonly MAIN="{{MAIN}}"
 readonly KURA_DOKKU="{{DATA_DOKKU}}"
-readonly BRONZE="{{FASTDATA_DIR}}/lakehouse/data/bronze"
-readonly LAKE_BUCKET="retro-speedlab-lake"
-readonly LAKE_ENDPOINT="https://lake.retrospeedlab.com"
-readonly LAKE_READER="retro-speedlab-backend"
-readonly LAKE_COPY=(--quiet --fast-list --transfers 16 --checkers 32)
 readonly EXPERIMENTS_CONTAINER="retro-speedlab-experiments-postgres.web.1"
 readonly EXPERIMENTS_DATABASE="experiments"
 readonly EXPERIMENTS_USER="lakehouse"
 readonly POSTGRES_IMAGE="postgres:18"
 readonly SUITE_MIRROR="{{SPEEDLAB_DIR}}/autodeploy/retro-speedlab-suite.git"
 readonly MASTERS=(web/site/public/images/branding web/site/public/images/brand-kit)
-readonly VIDEOS_KEY="${BACKUP_DIR}/videos.key"
 readonly VAULTWARDEN_KEY="${BACKUP_DIR}/vaultwarden.key"
-readonly TRANSIENT_VIDEOS=(live rotation)
-readonly STEPS=(postgres vaultwarden masters videos lake bronze)
+# only the small things nothing else brings back: the lake, bronze and videos stay out (owner, 14 Dec)
+readonly STEPS=(postgres vaultwarden masters)
 readonly UPLOAD_KIB_PER_SECOND=1024
 readonly RETENTION=(--keep-daily 7 --keep-weekly 4 --keep-monthly 6)
 readonly PRUNE_WEEKDAY=7
@@ -71,43 +65,6 @@ backup_postgres() {
     sudo -n docker exec "${EXPERIMENTS_CONTAINER}" pg_dump --username "${EXPERIMENTS_USER}" --format=custom \
         --no-owner --no-acl "${EXPERIMENTS_DATABASE}" | plain_sql >"${directory}/kura-${EXPERIMENTS_DATABASE}.sql"
     restic_backup postgres "${directory}"
-}
-
-lake_key() {
-    ssh -o BatchMode=yes "${DOKKU}" config:get "${LAKE_READER}" "$1"
-}
-
-backup_lake() {
-    local directory="${STAGING}/lake"
-    local -x RCLONE_CONFIG_LAKE_TYPE=s3 RCLONE_CONFIG_LAKE_PROVIDER=Other RCLONE_CONFIG_LAKE_REGION=garage \
-        RCLONE_CONFIG_LAKE_ENDPOINT="${LAKE_ENDPOINT}" RCLONE_CONFIG_LAKE_FORCE_PATH_STYLE=true \
-        RCLONE_CONFIG_LAKE_ACCESS_KEY_ID RCLONE_CONFIG_LAKE_SECRET_ACCESS_KEY
-    RCLONE_CONFIG_LAKE_ACCESS_KEY_ID="$(lake_key LAKE_ACCESS_KEY_ID)"
-    RCLONE_CONFIG_LAKE_SECRET_ACCESS_KEY="$(lake_key LAKE_SECRET_ACCESS_KEY)"
-    mkdir -p "${directory}"
-    rclone sync "${LAKE_COPY[@]}" "lake:${LAKE_BUCKET}" "${directory}"
-    rclone copy "${LAKE_COPY[@]}" --exclude "_delta_log/**" "lake:${LAKE_BUCKET}" "${directory}"
-    restic_backup lake "${directory}"
-}
-
-backup_bronze() {
-    local directory="${STAGING}/bronze" owner
-    owner="$(id -u):$(id -g)"
-    mkdir -p "${directory}"
-    sudo -n rsync --archive --delete --chown="${owner}" "${BRONZE}/" "${directory}/"
-    sudo -n rsync --archive --chown="${owner}" --exclude _delta_log "${BRONZE}/" "${directory}/"
-    restic_backup bronze "${directory}"
-}
-
-backup_videos() {
-    local directory="${STAGING}/videos" transient excluded=() login
-    for transient in "${TRANSIENT_VIDEOS[@]}"; do
-        excluded+=(--exclude "/${transient}/")
-    done
-    login="$(main_ssh "${VIDEOS_KEY}")"
-    mkdir -p "${directory}"
-    rsync --archive --delete --delete-excluded "${excluded[@]}" --rsh "${login}" "${MAIN}:./" "${directory}/"
-    restic_backup videos "${directory}"
 }
 
 main_ssh() {
@@ -225,7 +182,7 @@ run() {
     case "$1" in
     all) main ;;
     schedule) schedule ;;
-    postgres | vaultwarden | lake | videos | masters | bronze) "backup_$1" ;;
+    postgres | vaultwarden | masters) "backup_$1" ;;
     prune) prune ;;
     *) echo "Unknown step $1" >&2 && return 2 ;;
     esac

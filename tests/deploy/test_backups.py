@@ -62,7 +62,7 @@ def test_a_step_after_the_deadline_has_no_time_left(home: Path) -> None:
     assert int(call(home, "seconds_left $(($(date -u +%s) - 60))")) <= 0
 
 
-@pytest.mark.parametrize("step", ["videos", "vaultwarden"])
+@pytest.mark.parametrize("step", ["vaultwarden"])
 def test_main_is_never_reached_without_the_steps_read_only_key(home: Path, step: str) -> None:
     calls = home / "calls"
     command = f'rsync() {{ echo rsync >>"{calls}"; }}; ssh() {{ echo ssh >>"{calls}"; }}; backup_{step}'
@@ -89,13 +89,10 @@ def test_a_run_first_removes_the_stale_locks_a_killed_step_left_and_never_the_li
 
     recorded = calls.read_text(encoding="utf-8").splitlines()
     assert recorded[0] == "restic unlock"
-    assert recorded[1:7] == [
+    assert [call for call in recorded[1:] if call != "step prune"] == [
         "step postgres",
         "step vaultwarden",
         "step masters",
-        "step videos",
-        "step lake",
-        "step bronze",
     ]
 
 
@@ -120,17 +117,6 @@ def test_the_brand_masters_are_archived_from_the_suite_mirror(home: Path, tmp_pa
     assert archived == ["./web/site/public/images/brand-kit/kit.txt", "./web/site/public/images/branding/logo.svg"]
 
 
-def test_the_monthly_restore_test_reads_a_bronze_table_from_the_bronze_backup(home: Path, tmp_path: Path) -> None:
-    shutil.copy(BACKUPS / "restore-test.sh", home / "restore-test.sh")
-    calls = tmp_path / "calls"
-    stubs = (
-        f'restic() {{ echo "restic $*" >>"{calls}"; }}; '
-        f'sudo() {{ echo "sudo $*" >>"{calls}"; [[ "$*" != *python* ]] || echo 3; }}; '
-    )
-    script = f'source "{home / "restore-test.sh"}"\n{stubs}restore_delta "{tmp_path}"'
-
-    said = subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=True).stdout
-
-    [restored] = [call for call in calls.read_text(encoding="utf-8").splitlines() if call.startswith("restic")]
-    assert "--tag bronze" in restored and restored.endswith("/bronze/bronze/source_watermarks")
-    assert "bronze.source_watermarks restored and read with 3 rows" in said
+def test_the_monthly_restore_test_checks_only_the_small_backups(home: Path) -> None:
+    restore = (BACKUPS / "restore-test.sh").read_text(encoding="utf-8")
+    assert "--tag bronze" not in restore and "--tag lake" not in restore
