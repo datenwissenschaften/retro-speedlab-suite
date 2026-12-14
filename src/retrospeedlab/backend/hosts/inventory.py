@@ -7,6 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from ..database import Base, as_utc
 from .model import Frozen
+from .system import HostSystem, SystemReport
 
 # Each server reports every minute; three missed reports mean it is off.
 OFFLINE_AFTER = timedelta(minutes=3)
@@ -29,12 +30,18 @@ class AppsReport(Frozen):
     apps: list[App]
 
 
+class System(SystemReport):
+    reported_at: datetime
+    stale: bool
+
+
 class Server(Frozen):
     host: str
     role: str
     online: bool
     reported_at: datetime | None
     apps: list[App]
+    system: System | None
 
 
 class HostApps(Base):
@@ -45,9 +52,18 @@ class HostApps(Base):
     apps: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
 
 
-def server(host: str, report: HostApps | None, now: datetime) -> Server:
+def system(report: HostSystem | None, now: datetime) -> System | None:
     if report is None:
-        return Server(host=host, role=SERVERS[host], online=False, reported_at=None, apps=[])
+        return None
     received = as_utc(report.received_at)
-    apps = [App.model_validate(app) for app in report.apps]
-    return Server(host=host, role=SERVERS[host], online=now - received < OFFLINE_AFTER, reported_at=received, apps=apps)
+    return System.model_validate({**report.report, "reported_at": received, "stale": now - received >= OFFLINE_AFTER})
+
+
+def server(host: str, apps: HostApps | None, report: HostSystem | None, now: datetime) -> Server:
+    shown = system(report, now)
+    if apps is None:
+        return Server(host=host, role=SERVERS[host], online=False, reported_at=None, apps=[], system=shown)
+    received = as_utc(apps.received_at)
+    listed = [App.model_validate(app) for app in apps.apps]
+    online = now - received < OFFLINE_AFTER
+    return Server(host=host, role=SERVERS[host], online=online, reported_at=received, apps=listed, system=shown)

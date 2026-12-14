@@ -65,6 +65,7 @@ costliest_share
 counted_at
 created_at
 crossings_last_hour
+data_bytes
 define_env
 domains
 ended_share
@@ -130,6 +131,7 @@ nightly
 no_inputs
 online
 pageviews
+plugin
 positions
 power_watts
 powerups
@@ -148,6 +150,7 @@ run_video
 runs_this_week
 saved_since_first_clear_seconds
 saved_since_yesterday_seconds
+services
 sewn_count
 site_experiments
 source_numbers

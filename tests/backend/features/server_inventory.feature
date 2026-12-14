@@ -42,3 +42,32 @@ Feature: The owner sees every server and the apps running on it
       | mado    | a wrong key        | 401    |
       | nowhere | the upload key     | 404    |
       | kamado  | the upload key     | 204    |
+
+  Scenario: A server's system report shows its databases, services, timers and jobs
+    Given mado reports the app retro-speedlab-backend running with 2 processes
+    And mado reports the database retro-speedlab-db running and linked to retro-speedlab-backend
+    When the owner reads the inventory
+    Then mado shows the database retro-speedlab-db running and linked to retro-speedlab-backend
+    And mado shows the service nginx active, the timer wildcard-certs failed and the job backup.sh failed
+    And the system report of mado is fresh
+
+  Scenario: A server whose agent sends only its apps has no system report yet
+    Given mado reports the app retro-speedlab-backend running with 2 processes
+    When the owner reads the inventory
+    Then mado has no system report
+
+  Scenario: A system report that stopped arriving is flagged stale
+    Given mado reports the database retro-speedlab-db running and linked to retro-speedlab-backend
+    And the system report of mado is 4 minutes old
+    When the owner reads the inventory
+    Then the system report of mado is stale
+
+  Scenario Outline: A system report needs the upload key and a known server
+    When <server> reports its system with <key>
+    Then the answer is <status>
+
+    Examples:
+      | server  | key                | status |
+      | mado    | a wrong key        | 401    |
+      | nowhere | the upload key     | 404    |
+      | kura    | the upload key     | 204    |

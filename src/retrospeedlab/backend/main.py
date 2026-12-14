@@ -56,7 +56,7 @@ from .config import (
     VIDEO_DIR,
 )
 from .database import Base, engine, utc_now
-from .discord.presence import stay_online
+from .discord.presence import BotPresence, stay_online
 from .discord.records import RecordHerald
 from .engagement.router import router as engagement_router
 from .engagement.settings import ENGAGEMENT
@@ -69,6 +69,7 @@ from .github.router import github_router
 from .highscores.router import router as highscores_router
 from .highscores.router import sign_in_router
 from .highscores.saving import new_claims
+from .hosts.external import Signals
 from .hosts.router import admin_router
 from .hosts.router import router as hosts_router
 from .kofi.router import kofi_router, thanks_router
@@ -148,6 +149,7 @@ predictions = PredictionDesk(twitch, VIDEO_DIR / PREDICTION_FILE) if twitch is n
 releases = ReleaseHerald(DISCORD, GAMES_URL)
 bugsink_alerts = BugsinkAlerts(BUGSINK_API_BASE, BUGSINK_API_TOKEN, BUGSINK_ALERTS_DSN)
 console = Console(CONSOLE_URL, CONSOLE_API_KEY, httpx.HTTPTransport())
+presence = BotPresence()
 
 
 def _observers() -> list[Observer]:
@@ -256,7 +258,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     alerts = AlertWatch(ALERTS.rules, Gatherer(ALERTS, store, overlay, TWITCH, utc_now()), bugsink_alerts)
     runs += [watch_alerts(alerts, ALERTS.check_seconds), releases.watch(), watch_seasons(DISCORD)]
     runs += (
-        [watch_badges(DISCORD, BADGES), stay_online(DISCORD.token, chat), measure_recaps(DISCORD.token)]
+        [watch_badges(DISCORD, BADGES), stay_online(DISCORD.token, chat, presence), measure_recaps(DISCORD.token)]
         if DISCORD
         else []
     )
@@ -362,7 +364,7 @@ if SSO is None:
     logger.info("The owner sign-in is off: set SSO_URL, SSO_SECRET, DISCORD_OWNER_ID and SSO_HOSTS")
 else:
     app.router.routes.insert(0, Host(SSO.host, app=sso_app(SSO, WWW_URL)))
-    app.include_router(admin_router(Gate(SSO)))
+    app.include_router(admin_router(Gate(SSO), Signals(twitch, None if DISCORD is None else presence, overlay)))
 for session in (restream, twitch):
     if session is not None:
         app.include_router(oauth_router(session))
