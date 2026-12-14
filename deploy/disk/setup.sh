@@ -12,7 +12,7 @@ readonly STATE=/var/lib/disk-watch
 readonly PACKAGES=(curl jq)
 
 install_file() {
-    ssh "$1" "sudo install -D --owner=root --group=root --mode=$3 /dev/stdin $2"
+    ssh "$1" "sudo install -d \$(dirname $2) && sudo sh -c 'umask 077 && cat > $2.new && chmod $3 $2.new && mv $2.new $2'"
 }
 
 install_watch() {
