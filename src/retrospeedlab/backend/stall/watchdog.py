@@ -13,7 +13,7 @@ from ..games.runs import latest_report
 from ..live.speedrun import Speedrun
 from ..live.store import SNAPSHOT, LiveStore
 from ..narration.line import writing_limit
-from .alarms import EVENTS, PROGRESSED, Alarm, alarms, silence_alarms
+from .alarms import EVENTS, PROGRESSED, Alarm, alarms
 
 CHECK_SECONDS = 60
 SPEEDRUN = "speedrun"
@@ -51,7 +51,7 @@ class StallWatch:
 
     def active(self, now: datetime) -> dict[str, Alarm]:
         if SNAPSHOT not in self.store.documents:
-            return silence_alarms(now - self.started)
+            return {}
         snapshot = self.store.metadata()
         if SPEEDRUN not in snapshot:
             return {}
