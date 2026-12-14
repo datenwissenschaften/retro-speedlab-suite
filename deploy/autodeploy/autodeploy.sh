@@ -217,16 +217,26 @@ turn_ends_soon() {
     ((turn_minutes - $(date -u +%s) / 60 % turn_minutes <= RUNNER_DEPLOY_MINUTES))
 }
 
+runner_stopped() {
+    [[ "$(ssh -o BatchMode=yes "${RUNNER_DOKKU}" ps:report "${RUNNER_APP}" --running 2>/dev/null)" == false ]]
+}
+
 deploy_runner() {
     local wanted="$1" deployed
     compgen -G "${LAB_MARKERS}" >/dev/null && return 0
     [[ -n "$(find "${RUNNER_STAMP}" -mmin "-${RUNNER_EVERY_MINUTES}" 2>/dev/null)" ]] && return 0
     deployed="$(read_stamp "${HOME_DIR}/.${RUNNER_APP}.deployed")"
-    changed "${RUNNER_APP}" "${deployed}" "${wanted}" && ready "${RUNNER_APP}" "${wanted}" \
-        && settled "${RUNNER_APP}" "${wanted}" || return 0
-    if ! turn_ends_soon; then
-        log "${RUNNER_APP}: holding the deploy for the last ${RUNNER_DEPLOY_MINUTES} minutes of the search turn"
-        return 0
+    # a runner without a process searches nothing, so there is no turn to wait for
+    if runner_stopped; then
+        ready "${RUNNER_APP}" "${wanted}" || return 0
+        log "${RUNNER_APP}: not running, deploying ${wanted:0:7} now"
+    else
+        changed "${RUNNER_APP}" "${deployed}" "${wanted}" && ready "${RUNNER_APP}" "${wanted}" \
+            && settled "${RUNNER_APP}" "${wanted}" || return 0
+        if ! turn_ends_soon; then
+            log "${RUNNER_APP}: holding the deploy for the last ${RUNNER_DEPLOY_MINUTES} minutes of the search turn"
+            return 0
+        fi
     fi
     touch "${RUNNER_STAMP}"
     ship "${RUNNER_APP}" "${deployed}" "${wanted}" from_suite "${wanted}" deploy/runner/deploy.sh
