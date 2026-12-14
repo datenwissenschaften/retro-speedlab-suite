@@ -195,7 +195,9 @@ def ci_finding(rule: Rule, failures: list[CiFailure]) -> Finding:
 def evaluate(rules: Rules, readings: Readings) -> dict[str, list[Finding]]:
     now = readings.now
     results = {
-        "runner_silent": runner_silent(rules.runner_silent, readings.search_reported_at, now),
+        "runner_silent": []
+        if readings.runner_paused
+        else runner_silent(rules.runner_silent, readings.search_reported_at, now),
         "stream_lag": stream_lag(rules.stream_lag, readings.stream, now),
         "airflow_failed": airflow_failed(rules.airflow_failed, readings.airflow),
         "quality_failed": quality_failed(rules.quality_failed, readings.quality, now),

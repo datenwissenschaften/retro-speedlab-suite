@@ -10,9 +10,7 @@ STALLED_AFTER = timedelta(hours=6)
 SILENT_AFTER = timedelta(minutes=15)
 PROGRESS_KINDS = ("found", "improved")
 STALLED = "stalled"
-SILENT = "silent"
 HOUR = timedelta(hours=1)
-MINUTE = timedelta(minutes=1)
 
 
 @dataclass(slots=True, frozen=True)
@@ -52,16 +50,6 @@ def stalled_alarm(run: Speedrun, quiet: timedelta) -> Alarm:
     return Alarm(f"The search has found nothing new for over {STALLED_AFTER // HOUR} hours; {where}.", known)
 
 
-def silent_alarm(quiet: timedelta) -> Alarm:
-    minutes = quiet // MINUTE
-    known = f"The speedrun search has sent no live update for {minutes} minutes, so it has probably stopped."
-    return Alarm(f"The search has not reported for over {SILENT_AFTER // MINUTE} minutes; it looks down.", known)
-
-
-def silence_alarms(silence: timedelta) -> dict[str, Alarm]:
-    return {SILENT: silent_alarm(silence)} if silence > SILENT_AFTER else {}
-
-
 def alarms(
     run: Speedrun,
     reported: datetime,
@@ -70,9 +58,9 @@ def alarms(
     on_stream: datetime,
     now: datetime,
 ) -> dict[str, Alarm]:
-    silent = silence_alarms(now - reported)
-    if silent:
-        return silent
+    # A silent search is the runner_silent alert's, which tells the owner once and stays quiet through a pause.
+    if now - reported > SILENT_AFTER:
+        return {}
     # A won run that only stopped getting faster is no problem.
     if run.won:
         return {}
