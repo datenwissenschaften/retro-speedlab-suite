@@ -13,7 +13,7 @@ from ..games.runs import latest_report
 from ..live.speedrun import Speedrun
 from ..live.store import SNAPSHOT, LiveStore
 from ..narration.line import writing_limit
-from .alarms import EVENTS, PROGRESSED, Alarm, alarms, silence_alarms
+from .alarms import EVENTS, PROGRESSED, Alarm, alarms
 
 CHECK_SECONDS = 60
 SPEEDRUN = "speedrun"
@@ -50,12 +50,9 @@ class StallWatch:
         return self.on_stream[1]
 
     def active(self, now: datetime) -> dict[str, Alarm]:
-        if SNAPSHOT not in self.store.documents:
-            return silence_alarms(now - self.started)
-        snapshot = self.store.metadata()
-        if SPEEDRUN not in snapshot:
+        if SNAPSHOT not in self.store.documents or SPEEDRUN not in self.store.metadata():
             return {}
-        metadata = snapshot[SPEEDRUN]
+        metadata = self.store.metadata()[SPEEDRUN]
         published = PROGRESSED.validate_python(metadata[PROGRESSED_FIELD]) if PROGRESSED_FIELD in metadata else None
         events = EVENTS.validate_python(metadata[EVENTS_FIELD])
         run = Speedrun.model_validate(metadata)

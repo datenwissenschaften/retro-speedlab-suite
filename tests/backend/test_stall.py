@@ -120,31 +120,6 @@ def test_a_won_run_that_stops_getting_faster_is_no_stall(tmp_path: Path) -> None
 
 
 @respx.mock
-def test_a_snapshot_that_stops_updating_means_the_search_is_down(tmp_path: Path) -> None:
-    posted = respx.post(f"{DISCORD_API}/channels/lab/messages").mock(return_value=httpx.Response(200))
-    store = LiveStore(tmp_path)
-    watch = StallWatch(store, SETTINGS, None, FOUND)
-
-    publish(store, FOUND, FOUND)
-    asyncio.run(watch.check(FOUND + timedelta(minutes=20)))
-    asyncio.run(watch.check(FOUND + timedelta(minutes=40)))
-
-    assert texts(posted) == ["⚠️ The search has not reported for over 15 minutes; it looks down."]
-
-
-@respx.mock
-def test_a_search_that_never_reports_after_a_start_means_it_is_down(tmp_path: Path) -> None:
-    posted = respx.post(f"{DISCORD_API}/channels/lab/messages").mock(return_value=httpx.Response(200))
-    watch = StallWatch(LiveStore(tmp_path), SETTINGS, None, FOUND)
-
-    asyncio.run(watch.check(FOUND + timedelta(minutes=10)))
-    asyncio.run(watch.check(FOUND + timedelta(minutes=20)))
-    asyncio.run(watch.check(FOUND + timedelta(minutes=40)))
-
-    assert texts(posted) == ["⚠️ The search has not reported for over 15 minutes; it looks down."]
-
-
-@respx.mock
 def test_a_snapshot_without_the_run_yet_raises_no_alarm(tmp_path: Path) -> None:
     posted = respx.post(f"{DISCORD_API}/channels/lab/messages").mock(return_value=httpx.Response(200))
     store = LiveStore(tmp_path)
@@ -176,31 +151,20 @@ def test_the_model_words_the_alert_from_the_facts(tmp_path: Path) -> None:
 
 @respx.mock
 def test_an_alert_the_model_cannot_write_goes_out_in_the_fixed_words(tmp_path: Path) -> None:
-    respx.post(COMPLETIONS_URL).mock(return_value=completed("The search has been down for 3 hours."))
+    respx.post(COMPLETIONS_URL).mock(return_value=completed("The search has been stuck for 3 hours."))
     posted = respx.post(f"{DISCORD_API}/channels/lab/messages").mock(return_value=httpx.Response(200))
     errors: list[str] = []
     sink = logger.add(lambda message: errors.append(message.record["message"]), level="ERROR")
     store = LiveStore(tmp_path)
-    publish(store, FOUND, FOUND)
+    now = FOUND + timedelta(hours=6, minutes=30)
+    publish(store, FOUND, now)
 
-    asyncio.run(StallWatch(store, SETTINGS, OPENROUTER, FOUND).check(FOUND + timedelta(minutes=20)))
+    asyncio.run(StallWatch(store, SETTINGS, OPENROUTER, FOUND).check(now))
     logger.remove(sink)
 
-    assert texts(posted) == ["⚠️ The search has not reported for over 15 minutes; it looks down."]
-    assert errors == ["The search has not reported for over 15 minutes; it looks down."]
-
-
-def test_one_outage_logs_the_same_line_however_long_it_lasts(tmp_path: Path) -> None:
-    errors: list[str] = []
-    sink = logger.add(lambda message: errors.append(message.record["message"]), level="ERROR")
-    store = LiveStore(tmp_path)
-    publish(store, FOUND, FOUND)
-
-    for restarted in (timedelta(minutes=20), timedelta(minutes=243), timedelta(minutes=246)):
-        asyncio.run(StallWatch(store, None, None, FOUND).check(FOUND + restarted))
-    logger.remove(sink)
-
-    assert set(errors) == {"The search has not reported for over 15 minutes; it looks down."}
+    fixed = "The search has found nothing new for over 6 hours; stuck in Level 8 after 12 searches."
+    assert texts(posted) == [f"⚠️ {fixed}"]
+    assert errors == [fixed]
 
 
 def test_a_silent_live_run_is_no_outage_while_a_game_still_reports(tmp_path: Path) -> None:
