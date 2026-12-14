@@ -20,3 +20,11 @@ def test_the_remote_gate_asks_the_sign_in_over_https_with_a_verified_certificate
     assert "proxy_ssl_verify on;" in remote
     assert "proxy_cache owner_gate;" in remote
     assert "keys_zone=owner_gate:" in (GATE / "owner-gate.conf").read_text(encoding="utf-8")
+
+
+def test_the_tools_page_and_grafana_on_kura_answer_only_after_the_sign_in() -> None:
+    for app, port in (("retro-speedlab-tools", 5000), ("retro-speedlab-grafana", 3000)):
+        conf = (GATE / "apps" / f"{app}.conf").read_text(encoding="utf-8")
+        assert conf.startswith("include /etc/nginx/gate/gate.conf;")
+        assert conf.count("include /etc/nginx/gate/signed-in.conf;") == conf.count("proxy_pass ") == 1
+        assert f"proxy_pass http://{app}-{port};" in conf
