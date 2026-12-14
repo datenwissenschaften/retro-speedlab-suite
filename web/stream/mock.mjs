@@ -516,7 +516,7 @@ const CHANNEL = {
 }
 
 const STUCK_SCENARIOS = ['lab', 'stuck']
-const OFF_STREAM_SCENARIOS = ['down', 'bestruns']
+const OFF_STREAM_SCENARIOS = ['down', 'bestruns', 'paused']
 const RESTART_SECONDS = [30, 90]
 const restarting = (name, seconds) =>
   name === 'restart' && seconds >= RESTART_SECONDS[0] && seconds < RESTART_SECONDS[1]
@@ -648,11 +648,58 @@ const challenge = (name) => ({
 
 const STORED_AT = iso(600)
 const GAMES = [
-  { slug: 'pixel_pilgrim', title: 'Pixel Pilgrim' },
-  { slug: 'comet_courier', title: 'Comet Courier' },
-  { slug: 'drumfort', title: 'Drumfort' },
-  { slug: 'sumspire', title: 'Sumspire' },
+  {
+    slug: 'pixel_pilgrim',
+    title: 'Pixel Pilgrim',
+    seconds: FINISHED.seconds,
+    pitch: 'A pilgrim walks the pixel road to the gate, one tile at a time, while the road behind her folds away.',
+  },
+  {
+    slug: 'comet_courier',
+    title: 'Comet Courier',
+    seconds: 449.2,
+    pitch:
+      'Pip runs parcels over the rooftops with no brakes; run hot enough and her comet tail smashes through rock, bots and the furnace boss.',
+  },
+  {
+    slug: 'drumfort',
+    title: 'Drumfort',
+    seconds: 175.13,
+    pitch:
+      'The guns never move. The keep does. Crank the drum and swing a whole garrison onto the lane the rust is chewing through.',
+  },
+  {
+    slug: 'sumspire',
+    title: 'Sumspire',
+    seconds: 447.73,
+    pitch:
+      'Glub swallows anything with a smaller number than hers and gets heavier for it. Eat just enough to climb, not enough to sink.',
+  },
+  {
+    slug: 'caromfist',
+    title: 'Caromfist',
+    seconds: 293.66,
+    pitch: 'Punch a dock crewman hard enough and he becomes the weapon, bouncing off crates, walls and his own mates.',
+  },
+  {
+    slug: 'tiltknight',
+    title: 'Tiltknight',
+    seconds: 98.48,
+    pitch: 'Sir Tatu curls into the pinball and climbs a seven-table tower to crack the Bell Tyrant.',
+  },
+  {
+    slug: 'goose_joust',
+    title: 'Goose Joust',
+    seconds: 150.15,
+    pitch: 'Tap to flap and come down on top. Knock a rider off and they drop an egg; grab it before it hatches.',
+  },
 ]
+const CLIP_RANKING = {
+  surface: 'stream_clips',
+  mode: 'adaptive',
+  reason: 'learned order',
+  items: GAMES.map((game) => ({ item: game.slug, share: 1 / GAMES.length })),
+}
 const TURN_MS = 2 * 60 * 60 * 1000
 const turnAt = (index) => new Date((Math.floor(Date.now() / TURN_MS) + index) * TURN_MS).toISOString()
 const lineup = (first) => [0, 1, 2].map((offset) => GAMES[(first + offset) % GAMES.length])
@@ -665,39 +712,23 @@ const show = (index, bestRuns) => ({
 })
 const rotation = (name) => ({
   published_at: turnAt(0),
-  paused: false,
-  shows: [show(0, name === 'bestruns'), show(1, name !== 'bestruns'), show(2, false), show(3, false)],
+  paused: name === 'paused',
+  shows:
+    name === 'paused'
+      ? []
+      : [show(0, name === 'bestruns'), show(1, name !== 'bestruns'), show(2, false), show(3, false)],
 })
-const games = (name) => [
-  ...GAMES.slice(1).map((game) => ({
+const games = (name) =>
+  GAMES.map(({ seconds, ...game }) => ({
     ...game,
-    live: false,
+    live: game.slug === GAMES[0].slug && !OFF_STREAM_SCENARIOS.includes(name),
     searching: false,
-    run: {
-      won: true,
-      seconds: FINISHED.seconds,
-      levels_cleared: LEVELS.length,
-      levels: LEVELS.length,
-      updated_at: STORED_AT,
-    },
-  })),
-  {
-    slug: 'pixel_pilgrim',
-    title: 'Pixel Pilgrim',
-    live: !OFF_STREAM_SCENARIOS.includes(name),
-    searching: false,
-    run: {
-      won: true,
-      seconds: FINISHED.seconds,
-      levels_cleared: LEVELS.length,
-      levels: LEVELS.length,
-      updated_at: STORED_AT,
-    },
-  },
-]
+    run: { won: true, seconds, levels_cleared: LEVELS.length, levels: LEVELS.length, updated_at: STORED_AT },
+  }))
 const storedRun = (media, slug) => ({
   ...speedrun(false, 0),
   ...FINISHED,
+  seconds: GAMES.find((game) => game.slug === slug).seconds,
   game: { ...speedrun(false, 0).game, id: slug, title: GAMES.find((game) => game.slug === slug).title },
   search: undefined,
   events: undefined,
@@ -762,7 +793,7 @@ const handle = (request, response, media) => {
     '/games/releases': () => json(response, releases()),
     '/engagement/variants/stream': () => json(response, streamVariants(request)),
     '/engagement/rankings/stream_scenes': () => json(response, fixedRanking('stream_scenes')),
-    '/engagement/rankings/stream_clips': () => json(response, fixedRanking('stream_clips')),
+    '/engagement/rankings/stream_clips': () => json(response, CLIP_RANKING),
     '/engagement/exposures': () => json(response, { kept: false }),
     '/live/heartbeat': () => respond(response, 204, {}, ''),
     '/rotation': () => json(response, rotation(name)),
@@ -794,5 +825,5 @@ const server = await createServer({
 await server.listen()
 server.printUrls()
 console.log(
-  `Stream: http://localhost:${PORT}/?scenario=mid|search|lab|stuck|won|null|down|restart|bestruns#api_key=x${media ? '' : ' (no ffmpeg: no movie, comparison or mosaic)'}`,
+  `Stream: http://localhost:${PORT}/?scenario=mid|search|lab|stuck|won|null|down|restart|bestruns|paused#api_key=x${media ? '' : ' (no ffmpeg: no movie, comparison or mosaic)'}`,
 )

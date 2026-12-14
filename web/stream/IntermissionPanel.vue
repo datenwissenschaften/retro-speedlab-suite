@@ -3,9 +3,10 @@ import { clockTime } from './speedrun'
 import { levelsBeaten } from '@shared/speedrun'
 import { stopwatch } from '@shared/runtime'
 import type { GameSpeedrun } from '@shared/types'
-import { intermissionCopy } from './intermission'
+import { challenge } from './highscore'
+import { intermissionCopy, type GameEntry } from './intermission'
 
-defineProps<{ run: GameSpeedrun | null; liveAt: string | null; paused: boolean }>()
+defineProps<{ run: GameSpeedrun | null; game: GameEntry | null; liveAt: string | null; paused: boolean }>()
 </script>
 
 <template>
@@ -13,6 +14,7 @@ defineProps<{ run: GameSpeedrun | null; liveAt: string | null; paused: boolean }
     <span class="panel-title">{{ liveAt === null ? 'Intermission' : 'Best runs' }}</span>
     <template v-if="run">
       <strong class="intermission-game">{{ run.game?.title }}</strong>
+      <p v-if="game" class="intermission-pitch">{{ game.pitch }}</p>
       <dl class="intermission-facts">
         <div>
           <dt>{{ run.won ? 'Full run' : 'Furthest run' }}</dt>
@@ -27,6 +29,11 @@ defineProps<{ run: GameSpeedrun | null; liveAt: string | null; paused: boolean }
           <dd class="tabular">{{ clockTime(run.updated_at) }} UTC</dd>
         </div>
       </dl>
+      <div v-if="game" class="intermission-challenge">
+        <span class="intermission-challenge-kicker">{{ challenge(game.title, run.won).kicker }}</span>
+        <strong v-if="run.won" class="intermission-challenge-time tabular">{{ stopwatch(run.seconds) }}</strong>
+        <span class="intermission-challenge-line">{{ challenge(game.title, run.won).line }}</span>
+      </div>
     </template>
     <p v-if="liveAt === null" class="intermission-copy">{{ intermissionCopy(paused) }}</p>
     <p v-else class="intermission-copy">

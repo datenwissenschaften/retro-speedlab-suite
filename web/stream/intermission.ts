@@ -8,11 +8,21 @@ export const INTERMISSION_AFTER_MS = 30_000
 const REPLAY_REFRESH_MS = 60_000
 const GAME_STORAGE = 'stream-live-game'
 
+export interface RunSummary {
+  updated_at: string
+  won: boolean
+  seconds: number
+  levels_cleared: number
+  levels: number
+}
+
 export interface GameEntry {
   slug: string
+  title: string
+  pitch: string
   released: string
   live: boolean
-  run: { updated_at: string; won: boolean } | null
+  run: RunSummary | null
 }
 
 export interface Replay {
@@ -72,7 +82,7 @@ export const intermissionLine = (title: string | null, kind: ReplayKind | null, 
 
 export const intermissionCopy = (paused: boolean) =>
   paused
-    ? `${searchState(paused)}. The stream replays its fastest runs and switches back to the live search by itself once it resumes.`
+    ? `${searchState(paused)}. The live search returns here by itself once it resumes.`
     : `${searchState(paused)}. The stream switches back to the live search by itself as soon as it reports again.`
 
 export const bestRunsLine = (title: string | null, kind: ReplayKind | null) => {
@@ -170,6 +180,7 @@ export const useIntermission = (
     active,
     replay,
     video: computed(() => (replay.value ? replayVideo(replay.value) : null)),
+    reel,
     loop: computed(() => reel.value.length <= 1),
     advance,
   }

@@ -3,14 +3,17 @@ import { test } from 'vitest'
 import { beatenLine } from './collection'
 import type { GameEntry } from './intermission'
 
-const game = (slug: string, run: GameEntry['run']): GameEntry => ({ slug, released: '2026-11-14', live: false, run })
+const game = (slug: string, won: boolean | null): GameEntry => ({
+  slug,
+  title: slug,
+  pitch: '',
+  released: '2026-11-14',
+  live: false,
+  run: won === null ? null : { updated_at: '2026-11-24T07:59:59Z', won, seconds: 300, levels_cleared: 6, levels: 6 },
+})
 
 test('the collection line counts the games with a full run', () => {
-  const games = [
-    game('comet_courier', { updated_at: '2026-11-24T07:59:59Z', won: true }),
-    game('scarabogey', { updated_at: '2026-11-23T08:00:06Z', won: false }),
-    game('hourgrit', null),
-  ]
+  const games = [game('comet_courier', true), game('scarabogey', false), game('hourgrit', null)]
   assert.equal(beatenLine('RetroSpeedLab24', games), 'RetroSpeedLab24 · 1 of 3 beaten')
 })
 

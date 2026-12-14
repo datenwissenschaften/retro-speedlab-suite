@@ -1,6 +1,19 @@
 import assert from 'node:assert/strict'
-import { test } from 'vitest'
-import { invitation, shownEntries } from './highscore'
+import { describe, test } from 'vitest'
+import { challenge, invitation, shownEntries } from './highscore'
+
+describe('Feature: the intermission dares viewers to beat the AI', () => {
+  test('Scenario: a game the AI beat dares viewers to beat its time', () => {
+    assert.deepEqual(challenge('Caromfist', true), {
+      kicker: 'Beat the AI',
+      line: 'Play Caromfist at games.retrospeedlab.com',
+    })
+  })
+
+  test('Scenario: a game the AI has not beaten dares viewers to finish first', () => {
+    assert.equal(challenge('Caromfist', false).kicker, 'Finish before the AI')
+  })
+})
 
 const entry = (place: number, name: string, ai = false) => ({
   place,
