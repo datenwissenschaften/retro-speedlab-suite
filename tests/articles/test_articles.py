@@ -191,6 +191,22 @@ def test_a_brand_figure_becomes_a_1200_by_675_png_and_a_font_without_fallback_st
         rendered(FIGURE.replace("'Josefin Sans', sans-serif", "Arial"))
 
 
+@pytest.mark.parametrize(
+    "family",
+    [
+        "font-family='Josefin Sans'",
+        "style=\"font-family: 'Josefin Sans', sans-serif\"",
+        "style='font-family:\"Josefin Sans\";fill:#fff'",
+    ],
+)
+def test_a_figure_in_a_bundled_font_or_with_a_css_fallback_renders(family: str) -> None:
+    figure = FIGURE.replace("<text ", f"<text {family} ")
+
+    assert rendered(figure).startswith(b"\x89PNG")
+    with pytest.raises(ValueError, match="Arial"):
+        rendered(figure.replace("Josefin Sans", "Arial").replace("sans-serif", "Arial"))
+
+
 def test_the_cover_asks_codex_in_the_brand_style_with_the_reference_images_attached(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
