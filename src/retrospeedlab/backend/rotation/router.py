@@ -1,12 +1,19 @@
 from datetime import datetime
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
 
+from ..alerts.checks import runner_silent
+from ..alerts.gather import runner_reported_at
+from ..alerts.rules import ALERTS
 from ..config import VIDEO_DIR
-from ..database import utc_now
+from ..database import get_session, utc_now
 from ..engagement.featured import STREAM_GAMES
 from ..engagement.settings import ENGAGEMENT, EngagementSettings
 from ..games.collection import collection
+from ..games.runs import latest_report
+from ..live.router import store as live_store
 from ..upload_key import require_upload_key
 from .model import PublishedSchedule, Schedule, ScheduledTurn, Show, StreamGame, StreamSchedule
 from .store import ScheduleStore
@@ -52,9 +59,15 @@ def publish_schedule(schedule: Schedule) -> None:
 
 
 @router.get("")
-async def read_schedule() -> StreamSchedule:
+async def read_schedule(session: Annotated[Session, Depends(get_session)]) -> StreamSchedule:
     if store.published is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "The runner has not published its schedule yet")
+    now = utc_now()
+    # Without a live report yet, publishing the schedule is the runner's last sign of life.
+    reported_at = latest_report(session, runner_reported_at(live_store, store.published.published_at))
+    paused = bool(runner_silent(ALERTS.rules.runner_silent, reported_at, now))
+    if paused:
+        return StreamSchedule(published_at=store.published.published_at, paused=True, shows=[])
     titles = {game.slug: game.title for game in (await collection()).games}
-    shows = upcoming(store.published.schedule, titles, picked_on_stream(ENGAGEMENT), utc_now())
-    return StreamSchedule(published_at=store.published.published_at, shows=shows)
+    shows = upcoming(store.published.schedule, titles, picked_on_stream(ENGAGEMENT), now)
+    return StreamSchedule(published_at=store.published.published_at, paused=False, shows=shows)

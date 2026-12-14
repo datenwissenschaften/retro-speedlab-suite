@@ -19,6 +19,7 @@ export interface Show {
 
 export interface StreamSchedule {
   published_at: string
+  paused: boolean
   shows: Show[]
 }
 
@@ -45,13 +46,17 @@ const fetchSchedule = () => getJson<StreamSchedule>('/rotation', REQUEST_TIMEOUT
 
 export const useSchedule = () => {
   const shows = ref<Show[]>([])
+  const paused = ref(false)
   let timer: number | undefined
   const load = async () => {
     try {
-      shows.value = (await fetchSchedule()).shows
+      const schedule = await fetchSchedule()
+      shows.value = schedule.shows
+      paused.value = schedule.paused
     } catch (error) {
       console.error('The stream schedule is unavailable', error)
       shows.value = []
+      paused.value = false
     }
   }
   onMounted(() => {
@@ -59,5 +64,5 @@ export const useSchedule = () => {
     timer = window.setInterval(load, SCHEDULE_REFRESH_MS)
   })
   onBeforeUnmount(() => window.clearInterval(timer))
-  return shows
+  return { shows, paused }
 }

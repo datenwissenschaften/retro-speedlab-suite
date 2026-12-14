@@ -665,6 +665,7 @@ const show = (index, bestRuns) => ({
 })
 const rotation = (name) => ({
   published_at: turnAt(0),
+  paused: false,
   shows: [show(0, name === 'bestruns'), show(1, name !== 'bestruns'), show(2, false), show(3, false)],
 })
 const games = (name) => [

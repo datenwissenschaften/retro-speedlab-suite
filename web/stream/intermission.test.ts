@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
-import { test } from 'vitest'
+import { describe, test } from 'vitest'
 import {
   INTERMISSION_AFTER_MS,
   bestRunsLine,
   bestRunsReel,
   clipOrder,
+  intermissionCopy,
   intermissionLine,
   lastSearchedGame,
   releaseReplay,
@@ -48,13 +49,35 @@ test('the full run video is replayed before the best attempt, and nothing is mad
   assert.equal(replayVideo({ game: 'comet_courier', run: run(null, null) }), null)
 })
 
-test('the banner names what is replayed and never claims a live search', () => {
-  assert.equal(
-    intermissionLine('Comet Courier', 'run'),
-    "The AI's search is restarting, replaying its fastest full run of Comet Courier so far",
-  )
-  assert.equal(intermissionLine(null, 'movie'), "The AI's search is restarting, replaying its best attempt so far")
-  assert.equal(intermissionLine('Comet Courier', null), "The AI's search is restarting")
+describe('Feature: the intermission says whether the search restarts or is paused', () => {
+  test('Scenario: a short silence names what is replayed while the search restarts', () => {
+    assert.equal(
+      intermissionLine('Comet Courier', 'run', false),
+      "The AI's search is restarting, replaying its fastest full run of Comet Courier so far",
+    )
+    assert.equal(
+      intermissionLine(null, 'movie', false),
+      "The AI's search is restarting, replaying its best attempt so far",
+    )
+    assert.equal(intermissionLine('Comet Courier', null, false), "The AI's search is restarting")
+    assert.equal(
+      intermissionCopy(false),
+      "The AI's search is restarting. The stream switches back to the live search by itself as soon as it reports again.",
+    )
+  })
+
+  test('Scenario: a long silence tells viewers the search is paused', () => {
+    assert.equal(
+      intermissionLine('Comet Courier', 'run', true),
+      "The AI's search is paused, replaying its fastest full run of Comet Courier so far",
+    )
+    assert.equal(intermissionLine(null, 'movie', true), "The AI's search is paused, replaying its best attempt so far")
+    assert.equal(intermissionLine('Comet Courier', null, true), "The AI's search is paused")
+    assert.equal(
+      intermissionCopy(true),
+      "The AI's search is paused. The stream replays its fastest runs and switches back to the live search by itself once it resumes.",
+    )
+  })
 })
 
 test('a fixed clip ranking replays only the game shown today', () => {
