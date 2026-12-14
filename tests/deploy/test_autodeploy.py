@@ -120,9 +120,9 @@ def changed_apps(host: Host, deployed: str, wanted: str) -> set[str]:
         ("docs-site/pages/deploy.md", {DOCS, LAKEHOUSE}),
         ("docs-site/mkdocs.yml", {DOCS}),
         ("src/retrospeedlab/docs_site/macros.py", {DOCS}),
-        ("src/retrospeedlab/games/collection.yaml", {RUNNER, BACKEND, DOCS, SITE, LAKEHOUSE, WWW}),
+        ("src/retrospeedlab/games/collection.yaml", {RUNNER, BACKEND, DOCS, SITE, LAKEHOUSE, WWW, STREAM}),
         ("deploy/www/www.conf", {WWW}),
-        ("web/gamePages.js", {WWW}),
+        ("web/gamePages.js", {WWW, STREAM}),
         ("src/retrospeedlab/retry.py", PYTHON_APPS),
         ("uv.lock", PYTHON_APPS),
         ("src/retrospeedlab/games/comet_courier/game.py", {RUNNER, BACKEND, SITE, LAKEHOUSE}),
@@ -503,3 +503,9 @@ def test_a_failed_docs_rebuild_waits_for_the_next_hour(host: Host) -> None:
     assert f"{DOCS}: the hourly rebuild failed, see {DOCS}.deploy.log" in said
     refresh_docs(host, "failing")
     assert host.calls() == [f"docker-options:clear {DOCS} build"]
+
+
+@pytest.mark.parametrize("app", ["www", "stream"])
+def test_every_vite_build_gets_the_game_list_its_config_reads(app: str) -> None:
+    dockerfile = (AUTODEPLOY.parents[1] / app / "Dockerfile").read_text(encoding="utf-8")
+    assert "COPY src/retrospeedlab/games/collection.yaml /src/retrospeedlab/games/collection.yaml" in dockerfile
