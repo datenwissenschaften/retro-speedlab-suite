@@ -225,6 +225,7 @@ BULKY_FILES = {
     "reports/summary.md",
 }
 LOCAL_RSYNC = 'rsync() { command rsync "${@/#${RUNNER_SERVER}:/}"; }'
+NEEDS_RSYNC = pytest.mark.skipif(shutil.which("rsync") is None, reason="mirror_signals needs rsync")
 
 
 def mirrored(host: Host) -> set[str]:
@@ -232,6 +233,7 @@ def mirrored(host: Host) -> set[str]:
     return {path.relative_to(host.signals).as_posix() for path in host.signals.rglob("*") if path.is_file()}
 
 
+@NEEDS_RSYNC
 def test_kura_mirrors_only_the_runner_s_signal_files_and_drops_what_the_runner_removed(host: Host) -> None:
     for path in SIGNAL_FILES | BULKY_FILES:
         (host.working / path).parent.mkdir(parents=True, exist_ok=True)
