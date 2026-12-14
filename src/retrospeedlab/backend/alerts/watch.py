@@ -7,6 +7,8 @@ from deltalake.exceptions import DeltaError
 from loguru import logger
 from sqlalchemy.exc import SQLAlchemyError
 
+from retrospeedlab.retry import transient
+
 from ..database import utc_now
 from .bugsink import BugsinkAlerts
 from .checks import evaluate
@@ -43,4 +45,7 @@ async def watch_alerts(watch: AlertWatch, seconds: int) -> None:
         try:
             await watch.check(utc_now())
         except EXPECTED as error:
-            logger.error(f"The alert watch failed: {error!r}")
+            if transient(error):
+                logger.warning(f"The alert watch retries next round after {error!r}")
+            else:
+                logger.error(f"The alert watch failed: {error!r}")

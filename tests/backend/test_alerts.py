@@ -10,6 +10,7 @@ import httpx
 import pytest
 import respx
 from fastapi.testclient import TestClient
+from loguru import logger
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -33,7 +34,7 @@ from retrospeedlab.backend.alerts.readings import (
     StreamReading,
 )
 from retrospeedlab.backend.alerts.rules import ALERTS, SETTINGS_FILE, Severity, UptimePage, parse_alerts
-from retrospeedlab.backend.alerts.watch import AlertWatch
+from retrospeedlab.backend.alerts.watch import AlertWatch, watch_alerts
 from retrospeedlab.backend.config import GITHUB_WEBHOOK_SECRET, STREAM_API_KEY
 from retrospeedlab.backend.database import Base, engine
 from retrospeedlab.backend.github.signature import PREFIX
@@ -404,6 +405,29 @@ def test_a_rule_whose_data_cannot_be_read_keeps_its_bugsink_issue_open() -> None
 
     [issue] = issues.values()
     assert (issue["transaction"], issue["is_resolved"], len(issue["events"])) == ("monitor_down:Website", False, 1)
+
+
+class FailingWatch(AlertWatch):
+    def __init__(self, error: Exception) -> None:
+        self.errors: list[BaseException] = [asyncio.CancelledError(), error]
+
+    async def check(self, now: datetime) -> None:
+        raise self.errors.pop()
+
+
+def test_a_bugsink_gateway_error_is_a_warning_and_a_broken_reading_an_error() -> None:
+    bad_gateway = httpx.Response(502, request=httpx.Request("GET", f"{BUGSINK_API}/issues/"))
+    gateway = httpx.HTTPStatusError("502 Bad Gateway", request=bad_gateway.request, response=bad_gateway)
+    levels = []
+    sink = logger.add(lambda message: levels.append(message.record["level"].name), level="WARNING")
+    try:
+        for error in (gateway, httpx.ConnectError("refused"), KeyError("monitors")):
+            with pytest.raises(asyncio.CancelledError):
+                asyncio.run(watch_alerts(FailingWatch(error), 0))
+    finally:
+        logger.remove(sink)
+
+    assert levels == ["WARNING", "WARNING", "ERROR"]
 
 
 @respx.mock
