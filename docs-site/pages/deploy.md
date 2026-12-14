@@ -103,6 +103,7 @@ The setup scripts run once from a workstation. They read server names, folders a
 | `backups/authorize-main.sh`                   | `RUNNER_SERVER`, `MAIN_SERVER`, `SPEEDLAB_DIR`                                                                    |
 | `ops/setup.sh`                                | `RUNNER_SERVER`, `MAIN_SERVER`, `RUNNER_DOKKU`, `SPEEDLAB_DIR`                                                    |
 | `vaultwarden/setup.sh`                        | `MAIN_SERVER`, `VAULT_HOST`, `VAULTWARDEN_OWNER_EMAIL`                                                            |
+| `hardening/setup.sh <server>` | `MAIN_SERVER`, `RUNNER_SERVER`, `LAB_SERVER`, `HOME_NETWORK` |
 | `lake/dokku/setup.sh`                         | `RUNNER_SERVER`, `RUNNER_DOKKU`, `MAIN_SERVER`, `FASTDATA_DIR`, `RUNNER_WORKING_DIR`                              |
 | `lake/dokku/kafka-setup.sh`, `hosts-setup.sh` | `RUNNER_SERVER`, `RUNNER_DOKKU`, `FASTDATA_DIR`                                                                   |
 | `lake/dokku/grafana-setup.sh`                 | `RUNNER_SERVER`, `RUNNER_DOKKU`, `MAIN_SERVER`, `FASTDATA_DIR`                                                    |
@@ -130,6 +131,10 @@ On the 1st of every month a **restore test** restores the main database into a s
 ## Vaultwarden
 
 `deploy/vaultwarden/` sets up the vault hardened: no sign-ups, invitations, hints, Sends or emergency access, rate-limited logins and fail2ban. A watch every 15 minutes reports admin logins, failed logins, bans and new devices to Bugsink, and a weekly update backs up first and rolls back when the new version is unhealthy.
+
+## Hardening
+
+`deploy/hardening/setup.sh <server>` gives a server the web server's protection: fail2ban with the `sshd` jail and [CrowdSec](https://www.crowdsec.net/) from its official apt repository with the community blocklist, the `linux` and `sshd` collections, `nginx` and `base-http-scenarios` where nginx runs, and the nftables firewall bouncer, which also drops forwarded traffic to Docker's published ports. CrowdSec is never enrolled in its Console. Both allow every server's own address and the owner's home network (`HOME_NETWORK`, in CIDR form), because the servers ssh into each other for deploys, secrets and backups. A re-run changes nothing; it never touches the sshd configuration or ufw, and it fails when the local API, the bouncer, the `sshd` jail or the allowlist does not check out.
 
 ## Unknown subdomains
 
