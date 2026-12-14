@@ -13,7 +13,7 @@ readonly BUGSINK_GATE=/var/lib/dokku/data/storage/bugs-gate
 readonly TOOLS_SHELL="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the server of Bugsink, Umami and Uptime Kuma}"
 readonly TOOLS_DOKKU="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of the dokku on Kura}"
 # These run on Kura, whose gate asks the sign-in on Mado over HTTPS; every other gated app runs on Mado.
-readonly TOOLS_APPS=" bugs tracking uptime "
+readonly TOOLS_APPS=" bugs tracking uptime retro-speedlab-tools retro-speedlab-grafana "
 # Owner tools on other machines that use this sign-in through their own nginx gate.
 readonly OTHER_OWNER_HOSTS=(finance.datenwissenschaften.com)
 
@@ -47,7 +47,7 @@ owner_hosts() {
             read -r shell dokku <<< "$(servers_of "${app}")"
             ssh "${dokku}" domains:report "${app}" --domains-app-vhosts | tr ' ' '\n'
         done
-        printf '%s\n' "${LAN_DOMAINS[@]}" "${OTHER_OWNER_HOSTS[@]}"
+        printf '%s\n' "${OTHER_OWNER_HOSTS[@]}"
     } | paste -sd, -
 }
 

@@ -3,7 +3,6 @@ readonly KURA_DOKKU="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of the dokku on
 readonly MAIN_DOKKU=dokku
 readonly MAIN_SHELL="${MAIN_SERVER:?set MAIN_SERVER, the ssh alias of the Main shell}"
 readonly INTERACTIVE_CPU_SHARES=2048
-readonly LAN_DOMAINS=(tools.retrospeedlab.com grafana.retrospeedlab.com)
 readonly SECRET_CHARACTERS='^[A-Za-z0-9._~@+-]+$'
 APPS_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly APPS_SCRIPTS

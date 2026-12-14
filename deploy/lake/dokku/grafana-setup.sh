@@ -7,8 +7,8 @@ readonly POSTGRES=retro-speedlab-experiments-postgres
 readonly POSTGRES_IMAGE=postgres:16.15-alpine@sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139
 readonly GRAFANA=retro-speedlab-grafana
 readonly GRAFANA_IMAGE=grafana/grafana:13.3.0@sha256:488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205
-readonly GRAFANA_URL=https://grafana.retrospeedlab.com/
-readonly GRAFANA_PORT=18094
+readonly GRAFANA_DOMAIN=grafana.retrospeedlab.com
+readonly GRAFANA_URL="https://${GRAFANA_DOMAIN}/"
 readonly FASTDATA="${FASTDATA_DIR:?set FASTDATA_DIR, the data disk of Kura}"
 readonly TEMPO_DATA="${FASTDATA}/tempo"
 readonly GRAFANA_DATA="${FASTDATA}/grafana"
@@ -65,7 +65,11 @@ dokku config:set --no-restart "${POSTGRES}" POSTGRES_USER="${WRITER}" POSTGRES_D
 set_once "${POSTGRES}" POSTGRES_PASSWORD "openssl rand -hex 24"
 deploy_image "${POSTGRES}" "${POSTGRES_IMAGE}"
 
-kura_app "${GRAFANA}" "${LAKEHOUSE_NETWORK}" 384m 0.5 "--publish 127.0.0.1:${GRAFANA_PORT}:3000"
+kura_app "${GRAFANA}" "${LAKEHOUSE_NETWORK}" 384m 0.5 ""
+# the owner reaches Grafana on its own name, behind the sign-in that gate-setup.sh adds
+dokku proxy:enable "${GRAFANA}"
+dokku domains:set "${GRAFANA}" "${GRAFANA_DOMAIN}"
+dokku ports:set "${GRAFANA}" http:80:3000
 ensure_mount "${GRAFANA}" "${GRAFANA_DATA}/data" /var/lib/grafana
 ensure_mount "${GRAFANA}" "${GRAFANA_DATA}/config/provisioning" /etc/grafana/provisioning
 ensure_mount "${GRAFANA}" "${GRAFANA_DATA}/config/dashboards" /etc/grafana/dashboards
