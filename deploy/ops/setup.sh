@@ -48,8 +48,8 @@ REMOTE
 }
 
 write_keys_file() {
-    ssh "${KURA}" sudo --non-interactive install --mode=0600 --owner="${MAINTAINER_UID}" \
-        --group="${MAINTAINER_UID}" /dev/stdin "${KEYS}/$1"
+    ssh "${KURA}" "sudo --non-interactive sh -c 'umask 077 && cat > ${KEYS}/$1 \
+        && chown ${MAINTAINER_UID}:${MAINTAINER_UID} ${KEYS}/$1'"
 }
 
 client_config() {
