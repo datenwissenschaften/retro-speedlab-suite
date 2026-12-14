@@ -114,7 +114,7 @@ const attempts = useAttempts(() => Boolean(speedrun.value?.search))
 const sceneRanking = useRanking('stream_scenes')
 const clipRanking = useRanking('stream_clips')
 const variants = useStreamVariants()
-const shows = useSchedule()
+const { shows, paused: searchPaused } = useSchedule()
 const games = useGames()
 const freshGames = computed(() => newGames(games.value, now.value))
 const beaten = computed(() => (speedrun.value?.game ? beatenLine(speedrun.value.game.collection, games.value) : null))
@@ -398,6 +398,7 @@ const mood = computed(() =>
             :video="replayVideo"
             :loop="replayLoop"
             :best-runs="bestRuns"
+            :paused="searchPaused"
             @ended="nextReplay"
           />
         </Transition>
@@ -437,7 +438,11 @@ const mood = computed(() =>
       </div>
 
       <div v-if="inIntermission" class="stream-right">
-        <IntermissionPanel :run="replay?.run ?? null" :live-at="bestRuns && onNow ? onNow.ends_at : null" />
+        <IntermissionPanel
+          :run="replay?.run ?? null"
+          :live-at="bestRuns && onNow ? onNow.ends_at : null"
+          :paused="searchPaused"
+        />
         <NextOnStream :shows="shows" :now="now" />
       </div>
       <div v-else class="stream-right">

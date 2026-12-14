@@ -61,12 +61,19 @@ export const releaseReplay = (video: Pick<HTMLVideoElement, 'pause' | 'removeAtt
   video.load()
 }
 
-export const intermissionLine = (title: string | null, kind: ReplayKind | null) => {
+const searchState = (paused: boolean) => `The AI's search is ${paused ? 'paused' : 'restarting'}`
+
+export const intermissionLine = (title: string | null, kind: ReplayKind | null, paused: boolean) => {
   const game = title === null ? '' : ` of ${title}`
-  if (kind === 'run') return `The AI's search is restarting, replaying its fastest full run${game} so far`
-  if (kind === 'movie') return `The AI's search is restarting, replaying its best attempt${game} so far`
-  return "The AI's search is restarting"
+  if (kind === 'run') return `${searchState(paused)}, replaying its fastest full run${game} so far`
+  if (kind === 'movie') return `${searchState(paused)}, replaying its best attempt${game} so far`
+  return searchState(paused)
 }
+
+export const intermissionCopy = (paused: boolean) =>
+  paused
+    ? `${searchState(paused)}. The stream replays its fastest runs and switches back to the live search by itself once it resumes.`
+    : `${searchState(paused)}. The stream switches back to the live search by itself as soon as it reports again.`
 
 export const bestRunsLine = (title: string | null, kind: ReplayKind | null) => {
   const game = title === null ? '' : ` of ${title}`

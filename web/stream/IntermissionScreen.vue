@@ -2,7 +2,13 @@
 import { computed, ref, watch } from 'vue'
 import { bestRunsLine, intermissionLine, releaseReplay, restartReplay, type ReplayVideo } from './intermission'
 
-const props = defineProps<{ title: string | null; video: ReplayVideo | null; loop: boolean; bestRuns: boolean }>()
+const props = defineProps<{
+  title: string | null
+  video: ReplayVideo | null
+  loop: boolean
+  bestRuns: boolean
+  paused: boolean
+}>()
 const emit = defineEmits<{ ended: [] }>()
 const screen = ref<HTMLVideoElement | null>(null)
 
@@ -27,7 +33,7 @@ const replayAgain = (event: Event) => {
 }
 const kind = computed(() => (props.video ? props.video.kind : null))
 const line = computed(() =>
-  props.bestRuns ? bestRunsLine(props.title, kind.value) : intermissionLine(props.title, kind.value),
+  props.bestRuns ? bestRunsLine(props.title, kind.value) : intermissionLine(props.title, kind.value, props.paused),
 )
 const kicker = computed(() => (props.bestRuns ? 'Best runs' : 'Intermission'))
 const waitingCopy = computed(() =>

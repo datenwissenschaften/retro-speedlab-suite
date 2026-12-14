@@ -45,6 +45,7 @@ def test_the_first_game_is_on_stream_unless_the_engagement_ranking_picks_among_t
 
 def test_the_runner_publishes_the_schedule_the_stream_reads(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(rotation, "utc_now", lambda: START + TURN)
+    monkeypatch.setattr(rotation, "latest_report", lambda session, live: START + TURN)
     day = date(2026, 11, 14)
     games = [
         CollectionGame(

@@ -43,4 +43,5 @@ class Show(Frozen):
 
 class StreamSchedule(Frozen):
     published_at: datetime
+    paused: bool
     shows: list[Show]
