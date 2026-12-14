@@ -1,0 +1,83 @@
+from typing import Any
+
+import pytest
+from pytest_bdd import given, parsers, scenarios, then, when
+
+from deploy.hosts.uptime.kuma import MONITORS_FILE, load, missing, report
+
+scenarios("features/kuma_uptime.feature")
+
+BEATS = {"up": 1, "down": 0, "pending": 2, "maintenance": 3}
+INTERVAL_SECONDS = 60
+SHORTEST_SECONDS = 60
+LONGEST_SECONDS = 600
+HTTPS = "https://"
+PERCENTS = "with {day:g} % over a day and {month:g} % over a month"
+
+
+@pytest.fixture
+def kuma() -> dict[str, Any]:
+    return {"monitors": [], "heartbeats": {}, "uptime": {}}
+
+
+def key_of(kuma: dict[str, Any], name: str) -> int:
+    return next(monitor["id"] for monitor in kuma["monitors"] if monitor["name"] == name)
+
+
+@given(parsers.parse("Kuma watches {url} as the {state:w} monitor {name} whose last beat is {beat:w}"))
+def kuma_watches(kuma: dict[str, Any], url: str, state: str, name: str, beat: str) -> None:
+    key = len(kuma["monitors"]) + 1
+    kuma["monitors"].append({"id": key, "name": name, "url": url, "active": state == "active"})
+    kuma["heartbeats"][key] = [] if beat == "missing" else [{"status": BEATS[beat]}]
+
+
+@given(parsers.parse("Kuma measured {day:g} of a day and {month:g} of a month for {name}"))
+def kuma_measured(kuma: dict[str, Any], day: float, month: float, name: str) -> None:
+    kuma["uptime"][key_of(kuma, name)] = {24: day, 720: month}
+
+
+@when("the reader turns what Kuma shows into the report", target_fixture="reported")
+def reader_reports(kuma: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return {monitor["name"]: monitor for monitor in report(kuma["monitors"], kuma["heartbeats"], kuma["uptime"])}
+
+
+@when(parsers.parse("the list asks for {first} and {second}"), target_fixture="added")
+def list_asks(kuma: dict[str, Any], first: str, second: str) -> dict[str, int]:
+    return missing({first: INTERVAL_SECONDS, second: INTERVAL_SECONDS}, kuma["monitors"])
+
+
+@when("the reader loads the monitor list", target_fixture="listed")
+def reader_loads() -> dict[str, int]:
+    return load(MONITORS_FILE)
+
+
+@then(parsers.parse(f"{{name}} is reported for {{domain}} {{status:w}} {PERCENTS}"))
+def reported_fully(
+    reported: dict[str, dict[str, Any]], name: str, domain: str, status: str, day: float, month: float
+) -> None:
+    found = reported[name]
+    assert (found["name"], found["domain"], found["status"]) == (name, domain, status)
+    assert (found["day_percent"], found["month_percent"]) == (pytest.approx(day), pytest.approx(month))
+
+
+@then(parsers.parse("{name} is reported as {status:w}"))
+def reported_status(reported: dict[str, dict[str, Any]], name: str, status: str) -> None:
+    assert reported[name]["status"] == status
+
+
+@then(parsers.parse("{name} is reported without a domain"))
+def reported_without_domain(reported: dict[str, dict[str, Any]], name: str) -> None:
+    assert reported[name]["domain"] is None
+
+
+@then(parsers.parse("only {url} is added"))
+def only_added(added: dict[str, int], url: str) -> None:
+    assert added == {url: INTERVAL_SECONDS}
+
+
+@then("every listed URL is HTTPS, listed once, and checked every one to ten minutes")
+def list_sound(listed: dict[str, int]) -> None:
+    lines = [line.split(": ")[0].strip() for line in MONITORS_FILE.read_text(encoding="utf-8").splitlines()]
+    written = [line for line in lines if line.startswith(HTTPS)]
+    assert sorted(written) == sorted(listed)
+    assert all(SHORTEST_SECONDS <= interval <= LONGEST_SECONDS for interval in listed.values())

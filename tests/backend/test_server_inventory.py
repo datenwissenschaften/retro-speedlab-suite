@@ -16,16 +16,17 @@ from retrospeedlab.backend.database import engine, utc_now
 from retrospeedlab.backend.hosts.external import RDAP_URL, REGISTRARS, REGISTRY_CACHE
 from retrospeedlab.backend.hosts.inventory import HostApps
 from retrospeedlab.backend.hosts.system import HostSystem
+from retrospeedlab.backend.hosts.uptime import HostUptime
 from retrospeedlab.backend.live.overlay import Heartbeat
 from retrospeedlab.backend.live.router import overlay
 from retrospeedlab.backend.main import app
 from retrospeedlab.backend.sso.gate import SESSION_COOKIE, SESSION_SALT, Gate
 
-scenarios("features/server_inventory.feature", "features/external_services.feature")
+scenarios("features/server_inventory.feature", "features/external_services.feature", "features/kuma_uptime.feature")
 
 UPLOAD = {"X-API-Key": "upload-key"}
 KEYS: dict[str, dict[str, str]] = {"no key": {}, "a wrong key": {"X-API-Key": "wrong"}, "the upload key": UPLOAD}
-DOMAIN = "api.retrospeedlab.com"
+DOMAINS = ["api.retrospeedlab.com", "sso.retrospeedlab.com"]
 RUN_AT = "2026-12-14T01:25:01Z"
 NGINX = {"name": "nginx", "state": "active"}
 CERTIFICATES = {"name": "wildcard-certs", "last_run": RUN_AT, "result": "exit-code"}
@@ -35,6 +36,11 @@ BACKUPS = {
     "unlogged": {"name": "backup.sh", "schedule": "30 20 * * *", "last_run": None, "failed": None},
 }
 AIR = {"on air": True, "off air": False}
+PERCENTS = "with {day:f} % over a day and {month:f} % over a month"
+
+
+def monitor(name: str, domain: str | None, status: str, day: float, month: float) -> dict[str, Any]:
+    return {"name": name, "domain": domain, "status": status, "day_percent": day, "month_percent": month}
 
 
 def app_report(name: str, state: str, processes: int) -> dict[str, Any]:
@@ -45,7 +51,7 @@ def app_report(name: str, state: str, processes: int) -> dict[str, Any]:
         "processes": processes,
         "cpu_percent": 1.5 if running else 0.0,
         "memory_bytes": 52428800 if running else 0,
-        "domains": [DOMAIN],
+        "domains": DOMAINS,
     }
 
 
@@ -86,7 +92,7 @@ def heartbeat(on_air: bool) -> Heartbeat:
 @pytest.fixture(autouse=True)
 def no_reports() -> None:
     with Session(engine) as session:
-        for table in (HostApps, HostSystem, CiRun):
+        for table in (HostApps, HostSystem, HostUptime, CiRun):
             session.execute(delete(table))
         session.commit()
     overlay.pages = {}
@@ -171,6 +177,34 @@ def overlay_reported(air: str) -> None:
     overlay.receive(heartbeat(AIR[air]), utc_now() - timedelta(minutes=1))
 
 
+@pytest.fixture
+def monitors() -> list[dict[str, Any]]:
+    return []
+
+
+def report_monitors(monitors: list[dict[str, Any]]) -> None:
+    assert TestClient(app).put("/hosts/kura/uptime", json={"monitors": monitors}, headers=UPLOAD).status_code == 204
+
+
+@given(parsers.parse(f"kura reports the monitor of {{domain}} {{status:w}} {PERCENTS}"))
+def kura_reports_monitor(monitors: list[dict[str, Any]], domain: str, status: str, day: float, month: float) -> None:
+    monitors.append(monitor(domain, domain, status, day, month))
+    report_monitors(monitors)
+
+
+@given(parsers.parse(f"kura reports the push monitor {{name}} {{status:w}} {PERCENTS}"))
+def kura_reports_push(monitors: list[dict[str, Any]], name: str, status: str, day: float, month: float) -> None:
+    monitors.append(monitor(name, None, status, day, month))
+    report_monitors(monitors)
+
+
+@given(parsers.parse("the uptime report is {minutes:d} minutes old"))
+def uptime_aged(minutes: int) -> None:
+    with Session(engine) as session:
+        session.execute(update(HostUptime).values(received_at=utc_now() - timedelta(minutes=minutes)))
+        session.commit()
+
+
 @given(parsers.parse("a visitor {signed_in}"))
 def visitor_signs_in(visitor: TestClient, signed_in: str) -> None:
     assert SSO is not None
@@ -212,6 +246,12 @@ def server_reports(server: str, key: str, answer: dict[str, httpx.Response]) -> 
 def server_reports_system(server: str, key: str, answer: dict[str, httpx.Response]) -> None:
     report = system_report([], [BACKUPS["unlogged"]])
     answer["response"] = TestClient(app).put(f"/hosts/{server}/system", json=report, headers=KEYS[key])
+
+
+@when(parsers.parse("{server} reports its uptime with {key}"))
+def server_reports_uptime(server: str, key: str, answer: dict[str, httpx.Response]) -> None:
+    report = {"monitors": [monitor("Backup nightly", None, "up", 100.0, 100.0)]}
+    answer["response"] = TestClient(app).put(f"/hosts/{server}/uptime", json=report, headers=KEYS[key])
 
 
 @then(parsers.parse("the answer is {status:d}"))
@@ -280,3 +320,48 @@ def unknown_services(external: list[dict[str, Any]], names: str) -> None:
 @then(parsers.parse("the outside service {name} is {status}"))
 def service_status(external: list[dict[str, Any]], name: str, status: str) -> None:
     assert {service["name"]: service["status"] for service in external}[name] == status
+
+
+@then(parsers.parse(f"mado shows the monitor of {{domain}} {{status:w}} {PERCENTS}"))
+def mado_monitor(inventory: dict[str, dict[str, Any]], domain: str, status: str, day: float, month: float) -> None:
+    assert inventory["mado"]["monitors"] == [monitor(domain, domain, status, day, month)]
+
+
+@then(parsers.parse(f"mado sums up {{count:d}} {{noun:w}} and {{down:d}} down {PERCENTS}"))
+def mado_summary(
+    inventory: dict[str, dict[str, Any]], count: int, noun: str, down: int, day: float, month: float
+) -> None:
+    expected = {"monitors": count, "down": down, "day_percent": day, "month_percent": month}
+    assert inventory["mado"]["uptime"] == expected
+
+
+@then("kura and kamado show no monitors")
+def others_unwatched(inventory: dict[str, dict[str, Any]]) -> None:
+    for host in ("kura", "kamado"):
+        assert (inventory[host]["monitors"], inventory[host]["uptime"]) == ([], None)
+
+
+@then("mado shows no monitors")
+def mado_unwatched(inventory: dict[str, dict[str, Any]]) -> None:
+    assert (inventory["mado"]["monitors"], inventory["mado"]["uptime"]) == ([], None)
+
+
+@then("the uptime is fresh without other checks")
+def uptime_fresh() -> None:
+    uptime = owner_inventory()["uptime"]
+    assert (uptime["stale"], uptime["others"]) == (False, [])
+
+
+@then(parsers.parse("the other checks are {names}"))
+def other_checks(names: str) -> None:
+    assert [check["name"] for check in owner_inventory()["uptime"]["others"]] == named(names)
+
+
+@then("the uptime is stale")
+def uptime_stale() -> None:
+    assert owner_inventory()["uptime"]["stale"] is True
+
+
+@then("the inventory has no uptime")
+def no_uptime() -> None:
+    assert owner_inventory()["uptime"] is None

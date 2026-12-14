@@ -1,0 +1,45 @@
+# Every public domain of every running app on Mado and Kura, with its check interval in seconds.
+# Kura's uptime reader adds each URL that no monitor watches yet as an HTTP monitor named after its domain;
+# a gated owner tool answers with the sign-in, so its monitor proves nginx and the gate answer.
+monitors:
+  # Mado, RetroSpeedLab
+  https://www.retrospeedlab.com: 60
+  https://retrospeedlab.com: 60
+  https://speedlab.datenwissenschaften.com: 300
+  https://api.retrospeedlab.com/games: 60
+  https://sso.retrospeedlab.com: 60
+  https://ask.retrospeedlab.com/health: 60
+  https://docs.retrospeedlab.com: 300
+  https://games.retrospeedlab.com: 60
+  https://stream.retrospeedlab.com: 60
+  https://lake.retrospeedlab.com: 60
+  https://steward.retrospeedlab.com: 300
+  https://tools.retrospeedlab.com: 300
+  https://grafana.retrospeedlab.com: 300
+  https://coverage.datenwissenschaften.com: 300
+  # Mado, the owner's other sites
+  https://www.datenwissenschaften.com: 120
+  https://datenwissenschaften.com: 300
+  https://ask.datenwissenschaften.com/health: 300
+  https://book.datenwissenschaften.com/health: 300
+  https://docs.datenwissenschaften.com: 300
+  https://finance.datenwissenschaften.com: 300
+  https://vault.datenwissenschaften.com: 600
+  https://books.teeam.me: 300
+  https://helderbergremote.com: 300
+  https://www.helderbergremote.com: 300
+  https://knotbase.io: 300
+  https://www.knotbase.io: 300
+  https://remote-bewerben.de: 300
+  https://www.remote-bewerben.de: 300
+  https://remotebewerben.de: 300
+  https://www.remotebewerben.de: 300
+  https://remote-kompass.de: 300
+  https://www.remote-kompass.de: 300
+  # Kura
+  https://bugs.datenwissenschaften.com: 300
+  https://tracking.datenwissenschaften.com: 300
+  https://uptime.datenwissenschaften.com: 300
+  https://sitari.life: 300
+  https://www.sitari.life: 300
+  https://api.sitari.life/docs: 300

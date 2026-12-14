@@ -103,6 +103,7 @@ dev = [
     "pytest-cov>=7.1.0,<8.0.0",
     "respx==0.23.1",
     "ruff==0.15.20",
+    "uptime-kuma-api==1.2.1",
     "vulture==2.16",
 ]
 
@@ -131,12 +132,13 @@ ignore_decorators = [
 ignore_names = ["model_config", "_on_step", "_on_rollout_start"]
 
 [tool.pyright]
-include = ["src", "tests", "deploy/autodeploy", "deploy/coverage", "deploy/lake/dags", "deploy/lake/hosts"]
+include = ["src", "tests", "deploy/autodeploy", "deploy/coverage", "deploy/hosts", "deploy/lake/dags", "deploy/lake/hosts"]
 exclude = ["src/retrospeedlab/backend", "tests/backend"]
 executionEnvironments = [
     { root = "src/retrospeedlab/lake", extraPaths = ["."], reportUnknownMemberType = false },
     { root = "tests/lake", extraPaths = ["."], reportUnknownMemberType = false },
     { root = "deploy/lake", extraPaths = ["."], reportUnknownMemberType = false },
+    { root = "deploy/hosts", extraPaths = ["."], reportUnknownMemberType = false },
     { root = "." },
 ]
 typeCheckingMode = "strict"

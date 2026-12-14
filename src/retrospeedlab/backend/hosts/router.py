@@ -12,6 +12,7 @@ from .external import External, Signals, external_services
 from .inventory import SERVERS, AppsReport, HostApps, Server, server
 from .model import Frozen, HostMetrics, host_report, lake_payload
 from .system import HostSystem, SystemReport
+from .uptime import HostUptime, Uptime, UptimeReport, latest, reported, uptime
 
 router = APIRouter(prefix="/hosts", tags=["hosts"])
 SessionDependency = Annotated[Session, Depends(get_session)]
@@ -19,6 +20,7 @@ SessionDependency = Annotated[Session, Depends(get_session)]
 
 class Inventory(Frozen):
     servers: list[Server]
+    uptime: Uptime | None
     external: list[External]
 
 
@@ -51,6 +53,14 @@ def report_system(host: str, report: SystemReport, session: SessionDependency) -
     session.commit()
 
 
+@router.put("/{host}/uptime", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_upload_key)])
+def report_uptime(host: str, report: UptimeReport, session: SessionDependency) -> None:
+    known_server(host)
+    monitors = [monitor.model_dump() for monitor in report.monitors]
+    session.merge(HostUptime(host=host, received_at=utc_now(), monitors=monitors))
+    session.commit()
+
+
 def admin_router(gate: Gate, signals: Signals) -> APIRouter:
     admin = APIRouter(prefix="/admin", tags=["admin"], include_in_schema=False)
 
@@ -61,7 +71,14 @@ def admin_router(gate: Gate, signals: Signals) -> APIRouter:
     @admin.get("/inventory", dependencies=[Depends(owner)])
     def inventory(session: SessionDependency) -> Inventory:
         now = utc_now()
-        servers = [server(host, session.get(HostApps, host), session.get(HostSystem, host), now) for host in SERVERS]
-        return Inventory(servers=servers, external=external_services(signals, session, now))
+        kuma = latest(session)
+        monitors = reported(kuma)
+        servers = [
+            server(host, session.get(HostApps, host), session.get(HostSystem, host), monitors, now) for host in SERVERS
+        ]
+        others = [monitor for monitor in monitors if not any(monitor in shown.monitors for shown in servers)]
+        return Inventory(
+            servers=servers, uptime=uptime(kuma, others, now), external=external_services(signals, session, now)
+        )
 
     return admin

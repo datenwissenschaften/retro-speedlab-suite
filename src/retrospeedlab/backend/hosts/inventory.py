@@ -6,15 +6,15 @@ from sqlalchemy import JSON, DateTime, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..database import Base, as_utc
-from .model import Frozen
+from .model import Domain, Frozen
 from .system import HostSystem, SystemReport
+from .uptime import Monitor, ServerUptime, summary, watching
 
 # Each server reports every minute; three missed reports mean it is off.
 OFFLINE_AFTER = timedelta(minutes=3)
 SERVERS = {"mado": "web server", "kura": "data server", "kamado": "GPU server"}
 
 AppName = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9-]*$", max_length=64)]
-Domain = Annotated[str, Field(pattern=r"^[A-Za-z0-9.*-]+$", max_length=253)]
 
 
 class App(Frozen):
@@ -42,6 +42,8 @@ class Server(Frozen):
     reported_at: datetime | None
     apps: list[App]
     system: System | None
+    monitors: list[Monitor]
+    uptime: ServerUptime | None
 
 
 class HostApps(Base):
@@ -59,11 +61,31 @@ def system(report: HostSystem | None, now: datetime) -> System | None:
     return System.model_validate({**report.report, "reported_at": received, "stale": now - received >= OFFLINE_AFTER})
 
 
-def server(host: str, apps: HostApps | None, report: HostSystem | None, now: datetime) -> Server:
+def server(
+    host: str, apps: HostApps | None, report: HostSystem | None, monitors: list[Monitor], now: datetime
+) -> Server:
     shown = system(report, now)
     if apps is None:
-        return Server(host=host, role=SERVERS[host], online=False, reported_at=None, apps=[], system=shown)
+        return Server(
+            host=host,
+            role=SERVERS[host],
+            online=False,
+            reported_at=None,
+            apps=[],
+            system=shown,
+            monitors=[],
+            uptime=None,
+        )
     received = as_utc(apps.received_at)
     listed = [App.model_validate(app) for app in apps.apps]
-    online = now - received < OFFLINE_AFTER
-    return Server(host=host, role=SERVERS[host], online=online, reported_at=received, apps=listed, system=shown)
+    watched = watching({domain for app in listed if app.running for domain in app.domains}, monitors)
+    return Server(
+        host=host,
+        role=SERVERS[host],
+        online=now - received < OFFLINE_AFTER,
+        reported_at=received,
+        apps=listed,
+        system=shown,
+        monitors=watched,
+        uptime=summary(watched),
+    )

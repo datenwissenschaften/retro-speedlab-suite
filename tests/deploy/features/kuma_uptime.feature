@@ -1,0 +1,39 @@
+Feature: Kura reads Uptime Kuma and keeps every public domain watched
+  As the owner of RetroSpeedLab
+  I want a reader on Kura to send Uptime Kuma's uptime and add the monitors the list asks for
+  So that every public domain is watched and its uptime reaches the admin page without exposing Kuma
+
+  Scenario: A monitor is reported with its domain, its status and its uptime over a day and a month
+    Given Kuma watches https://api.retrospeedlab.com/games as the active monitor API whose last beat is up
+    And Kuma measured 0.995 of a day and 0.98 of a month for API
+    When the reader turns what Kuma shows into the report
+    Then API is reported for api.retrospeedlab.com up with 99.5 % over a day and 98.0 % over a month
+
+  Scenario Outline: The status follows the monitor and its last beat
+    Given Kuma watches https://www.sitari.life as the <state> monitor Sitari whose last beat is <beat>
+    And Kuma measured 1 of a day and 1 of a month for Sitari
+    When the reader turns what Kuma shows into the report
+    Then Sitari is reported as <status>
+
+    Examples:
+      | state  | beat        | status      |
+      | active | down        | down        |
+      | active | pending     | pending     |
+      | active | maintenance | maintenance |
+      | active | missing     | pending     |
+      | paused | up          | paused      |
+
+  Scenario: A push monitor has no domain
+    Given Kuma watches https:// as the active monitor Backup nightly whose last beat is down
+    And Kuma measured 0 of a day and 0.14 of a month for Backup nightly
+    When the reader turns what Kuma shows into the report
+    Then Backup nightly is reported without a domain
+
+  Scenario: Only the listed URLs that no monitor watches yet are added
+    Given Kuma watches https://www.retrospeedlab.com as the active monitor Website whose last beat is up
+    When the list asks for https://www.retrospeedlab.com and https://books.teeam.me
+    Then only https://books.teeam.me is added
+
+  Scenario: The monitor list covers every public domain once with a sensible interval
+    When the reader loads the monitor list
+    Then every listed URL is HTTPS, listed once, and checked every one to ten minutes
