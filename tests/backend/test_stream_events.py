@@ -58,3 +58,15 @@ def test_stream_events_retries_a_channel_connect_timeout(timeout_once: bool) -> 
     else:
         assert paths == [CHANNEL_PATH, CHANNEL_PATH]
         assert response.status_code == 500
+
+
+def test_stream_events_answer_bad_gateway_when_streamelements_refuses_the_token() -> None:
+    def upstream(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(401, json={"message": "Unauthorized"}, request=request)
+
+    upstream_client = httpx.AsyncClient(transport=httpx.MockTransport(upstream))
+
+    with patch.object(events.httpx, "AsyncClient", return_value=upstream_client):
+        response = TestClient(app).get("/live/stream-events", headers=STREAM_KEY)
+
+    assert response.status_code == 502
