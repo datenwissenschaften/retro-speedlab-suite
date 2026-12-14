@@ -8,6 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from ..database import Base
 
 Percent = Annotated[float, Field(ge=0, le=100)]
+Domain = Annotated[str, Field(pattern=r"^[A-Za-z0-9.*-]+$", max_length=253)]
 
 
 class Frozen(BaseModel):
