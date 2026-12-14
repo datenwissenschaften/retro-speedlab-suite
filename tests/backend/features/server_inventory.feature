@@ -57,6 +57,17 @@ Feature: The owner sees every server and the apps running on it
     And mado shows the service nginx active, the timer wildcard-certs failed and the job backup.sh failed
     And the system report of mado is fresh
 
+  Scenario Outline: A service says whether it is enabled, so the admin page tells a disabled one from a broken one
+    Given mado reports the service redis-server inactive <unit file state>
+    When the owner reads the inventory
+    Then mado shows the service redis-server inactive <unit file state>
+
+    Examples:
+      | unit file state      |
+      | and disabled         |
+      | and enabled          |
+      | from an older agent  |
+
   Scenario: A server whose agent sends only its apps has no system report yet
     Given mado reports the app retro-speedlab-backend running with 2 processes
     When the owner reads the inventory

@@ -33,10 +33,11 @@ esac
 """
 FAKE_SYSTEMCTL = """#!/bin/sh
 case "$*" in
-    "show --property=Id,LoadState,ActiveState "*)
-        printf 'Id=nginx.service\\nLoadState=loaded\\nActiveState=active\\n\\n'
-        printf 'Id=fail2ban.service\\nLoadState=loaded\\nActiveState=failed\\n\\n'
-        printf 'Id=nsd.service\\nLoadState=not-found\\nActiveState=inactive\\n' ;;
+    "show --property=Id,LoadState,ActiveState,UnitFileState "*)
+        printf 'Id=nginx.service\\nLoadState=loaded\\nActiveState=active\\nUnitFileState=enabled\\n\\n'
+        printf 'Id=fail2ban.service\\nLoadState=loaded\\nActiveState=failed\\nUnitFileState=enabled\\n\\n'
+        printf 'Id=redis-server.service\\nLoadState=loaded\\nActiveState=inactive\\nUnitFileState=disabled\\n\\n'
+        printf 'Id=nsd.service\\nLoadState=not-found\\nActiveState=inactive\\nUnitFileState=\\n' ;;
     "list-timers --all --output=json")
         echo '[{"unit": "certs.timer", "activates": "certs.service", "last": 1797200000123456},'
         echo ' {"unit": "fresh.timer", "activates": "fresh.service", "last": 0},'
@@ -183,7 +184,11 @@ def test_the_system_report_puts_databases_units_timers_and_cron_jobs_without_the
         },
     ]
     assert system["services"][1]["data_bytes"] >= 1000
-    assert system["units"] == [{"name": "nginx", "state": "active"}, {"name": "fail2ban", "state": "failed"}]
+    assert system["units"] == [
+        {"name": "nginx", "state": "active", "enabled": True},
+        {"name": "fail2ban", "state": "failed", "enabled": True},
+        {"name": "redis-server", "state": "inactive", "enabled": False},
+    ]
     assert system["timers"] == [
         {"name": "certs", "last_run": "2026-12-13T22:13:20Z", "result": "exit-code"},
         {"name": "fresh", "last_run": None, "result": "success"},
