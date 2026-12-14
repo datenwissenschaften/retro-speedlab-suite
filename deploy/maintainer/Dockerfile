@@ -5,7 +5,7 @@ FROM ghcr.io/astral-sh/uv:0.13.0@sha256:cdc6093146eb3ff6a40107b38f008b789e050e77
 FROM python:3.12-slim@sha256:a0f57064cbdcd6285fa45f51237ab0b35ea8ebaed06a1f5973e89e19dfb86704
 ENV PYTHONUNBUFFERED=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 RUN apt-get update \
-    && apt-get install --yes --no-install-recommends git ca-certificates curl ffmpeg libgl1 libglib2.0-0 openssh-client procps sudo unzip \
+    && apt-get install --yes --no-install-recommends git ca-certificates curl ffmpeg jq libgl1 libglib2.0-0 openssh-client procps sudo unzip \
         openjdk-21-jre-headless \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --uid 10001 --create-home maintainer \

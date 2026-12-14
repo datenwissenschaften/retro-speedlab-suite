@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -57,6 +58,8 @@ url="${*: -1}"
 echo "${url}" >>"${CALLS}/urls"
 cat >"${CALLS}/${url##*/}"
 """
+# The servers, CI and the maintainer image have jq; elsewhere only the report tests that reach it skip.
+NEEDS_JQ = pytest.mark.skipif(shutil.which("jq") is None, reason="apps-report.sh needs jq")
 
 
 @pytest.fixture
@@ -132,6 +135,7 @@ def sent(server: Path, path: str) -> object:
     return json.loads((server / "calls" / path).read_text(encoding="utf-8"))
 
 
+@NEEDS_JQ
 def test_the_report_puts_every_dokku_app_with_its_processes_usage_and_domains(server: Path) -> None:
     done = report(server, "")
     assert done.returncode == 0, done.stderr
@@ -156,6 +160,7 @@ def test_the_report_puts_every_dokku_app_with_its_processes_usage_and_domains(se
     }
 
 
+@NEEDS_JQ
 def test_the_system_report_puts_databases_units_timers_and_cron_jobs_without_their_arguments(server: Path) -> None:
     done = report(server, "")
     assert done.returncode == 0, done.stderr
