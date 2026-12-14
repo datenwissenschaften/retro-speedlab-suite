@@ -37,3 +37,10 @@ Feature: Kura reads Uptime Kuma and keeps every public domain watched
   Scenario: The monitor list covers every public domain once with a sensible interval
     When the reader loads the monitor list
     Then every listed URL is HTTPS, listed once, and checked every one to ten minutes
+
+  Scenario: A heartbeat list that Kuma sent twice still gives the last beat
+    Given Kuma watches https://sitari.life as the active monitor Sitari whose last beat is up
+    And Kuma sent the heartbeat list of Sitari again ending with down
+    And Kuma measured 1 of a day and 1 of a month for Sitari
+    When the reader turns what Kuma shows into the report
+    Then Sitari is reported as down

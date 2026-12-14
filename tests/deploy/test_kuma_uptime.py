@@ -31,6 +31,11 @@ def kuma_watches(kuma: dict[str, Any], url: str, state: str, name: str, beat: st
     kuma["heartbeats"][key] = [] if beat == "missing" else [{"status": BEATS[beat]}]
 
 
+@given(parsers.parse("Kuma sent the heartbeat list of {name} again ending with {beat:w}"))
+def kuma_sent_again(kuma: dict[str, Any], name: str, beat: str) -> None:
+    kuma["heartbeats"][key_of(kuma, name)].append([{"status": BEATS["up"]}, {"status": BEATS[beat]}])
+
+
 @given(parsers.parse("Kuma measured {day:g} of a day and {month:g} of a month for {name}"))
 def kuma_measured(kuma: dict[str, Any], day: float, month: float, name: str) -> None:
     kuma["uptime"][key_of(kuma, name)] = {24: day, 720: month}
