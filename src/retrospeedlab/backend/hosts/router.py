@@ -9,7 +9,7 @@ from ..sso.gate import Gate
 from ..upload_key import require_upload_key
 from .external import External, Signals, external_services
 from .inventory import SERVERS, AppsReport, HostApps, Server, server
-from .model import Frozen, HostMetrics, host_report, lake_payload
+from .model import Frozen, HostMetrics, HostReport, host_report, lake_payload
 from .system import HostSystem, SystemReport
 from .uptime import HostUptime, Uptime, UptimeReport, latest, reported, uptime
 
@@ -72,7 +72,15 @@ def admin_router(gate: Gate, signals: Signals) -> APIRouter:
         kuma = latest(session)
         monitors = reported(kuma)
         servers = [
-            server(host, session.get(HostApps, host), session.get(HostSystem, host), monitors, now) for host in SERVERS
+            server(
+                host,
+                session.get(HostReport, host),
+                session.get(HostApps, host),
+                session.get(HostSystem, host),
+                monitors,
+                now,
+            )
+            for host in SERVERS
         ]
         others = [monitor for monitor in monitors if not any(monitor in shown.monitors for shown in servers)]
         return Inventory(

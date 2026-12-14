@@ -6,7 +6,7 @@ from sqlalchemy import JSON, DateTime, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..database import Base, as_utc
-from .model import Domain, Frozen
+from .model import Domain, Frozen, HostMetrics, HostReport
 from .system import HostSystem, SystemReport
 from .uptime import Monitor, ServerUptime, summary, watching
 
@@ -40,6 +40,7 @@ class Server(Frozen):
     role: str
     online: bool
     reported_at: datetime | None
+    metrics: HostMetrics | None
     apps: list[App]
     system: System | None
     monitors: list[Monitor]
@@ -62,15 +63,22 @@ def system(report: HostSystem | None, now: datetime) -> System | None:
 
 
 def server(
-    host: str, apps: HostApps | None, report: HostSystem | None, monitors: list[Monitor], now: datetime
+    host: str,
+    measured: HostReport | None,
+    apps: HostApps | None,
+    report: HostSystem | None,
+    monitors: list[Monitor],
+    now: datetime,
 ) -> Server:
     shown = system(report, now)
+    metrics = None if measured is None else HostMetrics.model_validate(measured.metrics)
     if apps is None:
         return Server(
             host=host,
             role=SERVERS[host],
             online=False,
             reported_at=None,
+            metrics=metrics,
             apps=[],
             system=shown,
             monitors=[],
@@ -84,6 +92,7 @@ def server(
         role=SERVERS[host],
         online=now - received < OFFLINE_AFTER,
         reported_at=received,
+        metrics=metrics,
         apps=listed,
         system=shown,
         monitors=watched,

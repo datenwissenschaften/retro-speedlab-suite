@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Annotated, Any
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, NonNegativeFloat, NonNegativeInt, PositiveInt
-from sqlalchemy import DateTime, String
+from sqlalchemy import JSON, DateTime, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..database import Base
@@ -50,10 +50,11 @@ class HostMetrics(Frozen):
 
 
 class HostReport(Base):
-    __tablename__ = "host_reports"
+    __tablename__ = "host_metrics"
 
     host: Mapped[str] = mapped_column(String(64), primary_key=True)
     measured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    metrics: Mapped[dict[str, Any]] = mapped_column(JSON)
 
 
 def lake_payload(host: str, metrics: HostMetrics) -> dict[str, Any]:
@@ -76,4 +77,4 @@ def lake_payload(host: str, metrics: HostMetrics) -> dict[str, Any]:
 
 
 def host_report(host: str, metrics: HostMetrics) -> HostReport:
-    return HostReport(host=host, measured_at=metrics.measured_at)
+    return HostReport(host=host, measured_at=metrics.measured_at, metrics=metrics.model_dump(mode="json"))

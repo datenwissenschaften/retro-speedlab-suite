@@ -15,7 +15,7 @@ from retrospeedlab.backend.alerts.rules import ALERTS
 from retrospeedlab.backend.database import engine
 from retrospeedlab.backend.discord.post import DISCORD_API
 from retrospeedlab.backend.hosts.inventory import HostApps
-from retrospeedlab.backend.hosts.model import HostReport
+from retrospeedlab.backend.hosts.model import HostMetrics, HostReport, host_report
 from retrospeedlab.backend.hosts.silence import SilenceWatch
 from retrospeedlab.backend.hosts.system import HostSystem
 from retrospeedlab.backend.main import app
@@ -95,7 +95,7 @@ def kura_system(minutes: int) -> None:
 
 @given("kura sends only host metrics now")
 def kura_metrics() -> None:
-    stored(HostReport(host="kura", measured_at=NOW))
+    stored(host_report("kura", HostMetrics.model_validate(METRICS)))
 
 
 @given(parsers.parse("the backend started {minutes:d} minutes ago"))
