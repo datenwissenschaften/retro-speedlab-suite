@@ -34,6 +34,16 @@ Feature: Kura reads Uptime Kuma and keeps every public domain watched
     When the list asks for https://www.retrospeedlab.com and https://books.teeam.me
     Then only https://books.teeam.me is added
 
+  Scenario: A monitor whose URL the list retired is removed
+    Given Kuma watches https://www.retrospeedlab.com as the active monitor Website whose last beat is up
+    And Kuma watches https://finance.datenwissenschaften.com as the active monitor Finance whose last beat is down
+    When the list retires https://finance.datenwissenschaften.com
+    Then only the monitor Finance is removed
+
+  Scenario: A retired URL is no longer in the monitor list
+    When the reader loads the monitor list
+    Then no retired URL is listed
+
   Scenario: The monitor list covers every public domain once with a sensible interval
     When the reader loads the monitor list
     Then every listed URL is HTTPS, listed once, and checked every one to ten minutes

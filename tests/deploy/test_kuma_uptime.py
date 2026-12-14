@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
-from deploy.hosts.uptime.kuma import MONITORS_FILE, load, missing, report
+from deploy.hosts.uptime.kuma import MONITORS_FILE, load, missing, report, retired, stale
 
 scenarios("features/kuma_uptime.feature")
 
@@ -51,6 +51,11 @@ def list_asks(kuma: dict[str, Any], first: str, second: str) -> dict[str, int]:
     return missing({first: INTERVAL_SECONDS, second: INTERVAL_SECONDS}, kuma["monitors"])
 
 
+@when(parsers.parse("the list retires {url}"), target_fixture="removed")
+def list_retires(kuma: dict[str, Any], url: str) -> list[int]:
+    return stale([url], kuma["monitors"])
+
+
 @when("the reader loads the monitor list", target_fixture="listed")
 def reader_loads() -> dict[str, int]:
     return load(MONITORS_FILE)
@@ -86,3 +91,14 @@ def list_sound(listed: dict[str, int]) -> None:
     written = [line for line in lines if line.startswith(HTTPS)]
     assert sorted(written) == sorted(listed)
     assert all(SHORTEST_SECONDS <= interval <= LONGEST_SECONDS for interval in listed.values())
+
+
+@then(parsers.parse("only the monitor {name} is removed"))
+def only_removed(kuma: dict[str, Any], removed: list[int], name: str) -> None:
+    assert removed == [key_of(kuma, name)]
+
+
+@then("no retired URL is listed")
+def retired_not_listed(listed: dict[str, int]) -> None:
+    assert retired(MONITORS_FILE)
+    assert not set(retired(MONITORS_FILE)) & listed.keys()
