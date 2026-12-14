@@ -1,5 +1,5 @@
 readonly KURA="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
-readonly KURA_DOKKU="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of Kura's dokku}"
+readonly KURA_DOKKU="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of the dokku on Kura}"
 readonly MAIN_DOKKU=dokku
 readonly MAIN_SHELL="${MAIN_SERVER:?set MAIN_SERVER, the ssh alias of the Main shell}"
 readonly INTERACTIVE_CPU_SHARES=2048

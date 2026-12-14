@@ -2,11 +2,11 @@
 set -euo pipefail
 
 readonly SERVER="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
-readonly DOKKU_HOST="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of Kura's dokku}"
+readonly DOKKU_HOST="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of the dokku on Kura}"
 readonly APP=retro-speedlab-maintainer
-readonly WORKSPACE="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, Kura's folder of the autodeploy, the clones and the maintainer}/maintainer"
+readonly WORKSPACE="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, the folder on Kura of the autodeploy, the clones and the maintainer}/maintainer"
 readonly CACHE="${FASTDATA_DIR:?set FASTDATA_DIR, the data disk of Kura}/maintainer/cache"
-readonly RUNNER_SIGNALS="${RUNNER_SIGNALS_DIR:?set RUNNER_SIGNALS_DIR, Kura's copy of the runner's signal files}"
+readonly RUNNER_SIGNALS="${RUNNER_SIGNALS_DIR:?set RUNNER_SIGNALS_DIR, the copy of the runner signal files on Kura}"
 readonly MAINTAINER_UID=10001
 readonly AGENT_UID=10002
 

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly HOST="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of Kura's dokku}"
+readonly HOST="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of the dokku on Kura}"
 readonly SERVER="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
 readonly APP=retro-speedlab-lakehouse
 readonly LAKEHOUSE_USER=10002
 readonly DATA="${FASTDATA_DIR:?set FASTDATA_DIR, the data disk of Kura}/lakehouse/data"
 readonly NETWORK=retro-speedlab-lakehouse
 readonly TRACES_NETWORK=retro-speedlab-traces
-readonly RUNNER_SIGNALS="${RUNNER_SIGNALS_DIR:?set RUNNER_SIGNALS_DIR, Kura's copy of the runner's signal files}"
+readonly RUNNER_SIGNALS="${RUNNER_SIGNALS_DIR:?set RUNNER_SIGNALS_DIR, the copy of the runner signal files on Kura}"
 
 source "$(dirname "${BASH_SOURCE[0]}")/apps.sh"
 

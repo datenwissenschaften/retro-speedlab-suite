@@ -2,12 +2,12 @@
 set -euo pipefail
 
 readonly SERVER="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
-readonly DATA_DOKKU="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of Kura's dokku}"
+readonly DATA_DOKKU="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of the dokku on Kura}"
 readonly RUNNER_SERVER="${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of Kamado, the GPU server, as Kura knows it}"
-readonly RUNNER_DOKKU="${RUNNER_DOKKU:?set RUNNER_DOKKU, the ssh alias of Kamado's dokku, as Kura knows it}"
-readonly SPEEDLAB_DIR="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, Kura's folder of the autodeploy, the clones and the maintainer}"
+readonly RUNNER_DOKKU="${RUNNER_DOKKU:?set RUNNER_DOKKU, the ssh alias of the dokku on Kamado, as Kura knows it}"
+readonly SPEEDLAB_DIR="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, the folder on Kura of the autodeploy, the clones and the maintainer}"
 readonly RUNNER_WORKING_DIR="${RUNNER_WORKING_DIR:?set RUNNER_WORKING_DIR, the working folder of the runner on Kamado}"
-readonly RUNNER_SIGNALS_DIR="${RUNNER_SIGNALS_DIR:?set RUNNER_SIGNALS_DIR, Kura's copy of the runner's signal files}"
+readonly RUNNER_SIGNALS_DIR="${RUNNER_SIGNALS_DIR:?set RUNNER_SIGNALS_DIR, the copy of the runner signal files on Kura}"
 readonly WHEELHOUSE_DIR="${WHEELHOUSE_DIR:?set WHEELHOUSE_DIR, the wheelhouse folder on Kura and Kamado}"
 readonly HOME_DIR="${SPEEDLAB_DIR}/autodeploy"
 readonly SUITE_REPOSITORY=datenwissenschaften/retro-speedlab-suite

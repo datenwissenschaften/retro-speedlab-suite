@@ -2,7 +2,7 @@
 set -euo pipefail
 
 readonly SERVER="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
-readonly DOKKU_HOST="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of Kura's dokku}"
+readonly DOKKU_HOST="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of the dokku on Kura}"
 readonly APP=retro-speedlab-pypi
 readonly IMAGE=epicwink/proxpi:1.3.1@sha256:c1c21a5dba50385918116bea30a96fd7227193deef85fdde2d015897dcf4eb5c
 readonly CACHE="${FASTDATA_DIR:?set FASTDATA_DIR, the data disk of Kura}/pypi"

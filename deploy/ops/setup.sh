@@ -4,10 +4,10 @@ set -euo pipefail
 readonly HERE="$(cd "$(dirname "$0")" && pwd)"
 readonly KURA="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
 readonly MAIN="${MAIN_SERVER:?set MAIN_SERVER, the ssh alias of the Main shell}"
-readonly DOKKU_HOST="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of Kura's dokku}"
+readonly DOKKU_HOST="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of the dokku on Kura}"
 readonly APP=retro-speedlab-maintainer
 readonly MAINTAINER_UID=10001
-readonly KEYS="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, Kura's folder of the autodeploy, the clones and the maintainer}/maintainer-ops"
+readonly KEYS="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, the folder on Kura of the autodeploy, the clones and the maintainer}/maintainer-ops"
 readonly MOUNT=/ops
 readonly MAIN_DOKKU=dokku
 readonly BACKEND=retro-speedlab-backend

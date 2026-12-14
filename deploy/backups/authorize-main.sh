@@ -3,7 +3,7 @@ set -euo pipefail
 
 readonly SERVER="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
 readonly MAIN="${MAIN_SERVER:?set MAIN_SERVER, the ssh alias of the Main shell}"
-readonly KEYS="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, Kura's folder of the autodeploy, the clones and the maintainer}/backups"
+readonly KEYS="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, the folder on Kura of the autodeploy, the clones and the maintainer}/backups"
 readonly VIDEOS_STORAGE=/var/lib/dokku/data/storage/retro-speedlab-videos
 readonly EXPORT=/usr/local/sbin/retro-speedlab-vaultwarden-export
 

@@ -3,10 +3,10 @@ set -euo pipefail
 
 readonly HERE="$(cd "$(dirname "$0")" && pwd)"
 readonly SERVER="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
-readonly DATA_DOKKU="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of Kura's dokku}"
+readonly DATA_DOKKU="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of the dokku on Kura}"
 readonly MAIN="${MAIN_SERVER:?set MAIN_SERVER, the ssh alias of the Main shell}"
 readonly MAIN_DOKKU=dokku
-readonly SPEEDLAB_DIR="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, Kura's folder of the autodeploy, the clones and the maintainer}"
+readonly SPEEDLAB_DIR="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, the folder on Kura of the autodeploy, the clones and the maintainer}"
 readonly FASTDATA_DIR="${FASTDATA_DIR:?set FASTDATA_DIR, the data disk of Kura}"
 readonly BACKUP_DIR="${SPEEDLAB_DIR}/backups"
 readonly STAGING="${FASTDATA_DIR}/backups/staging"

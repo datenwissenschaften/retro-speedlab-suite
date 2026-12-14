@@ -6,7 +6,7 @@ readonly BACKEND_URL=https://api.retrospeedlab.com
 readonly STORAGE=/var/lib/dokku/data/storage
 readonly KURA_DATA="${FASTDATA_DIR:?set FASTDATA_DIR, the data disk of Kura}/retro-speedlab-hosts"
 readonly KURA="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
-readonly KURA_DOKKU="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of Kura's dokku}"
+readonly KURA_DOKKU="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of the dokku on Kura}"
 
 setup() {
     local host="$1" name="$2"
