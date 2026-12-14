@@ -34,15 +34,24 @@ def domain(url: str | None) -> str | None:
     return None if url is None else urlsplit(url).hostname
 
 
-def status(monitor: dict[str, Any], beats: list[dict[str, Any]]) -> str:
+# uptime-kuma-api 1.2.1 appends a heartbeat list that Kuma sends again as one nested item
+def flat(beats: list[Any]) -> list[dict[str, Any]]:
+    found: list[dict[str, Any]] = []
+    for item in beats:
+        found.extend(cast(list[dict[str, Any]], item) if isinstance(item, list) else [item])
+    return found
+
+
+def status(monitor: dict[str, Any], beats: list[Any]) -> str:
     if not monitor["active"]:
         return "paused"
+    found = flat(beats)
     # a monitor without a beat yet has not finished its first check
-    return STATUSES[beats[-1]["status"]] if beats else "pending"
+    return STATUSES[found[-1]["status"]] if found else "pending"
 
 
 def report(
-    monitors: list[dict[str, Any]], heartbeats: dict[int, list[dict[str, Any]]], uptime: dict[int, dict[int, float]]
+    monitors: list[dict[str, Any]], heartbeats: dict[int, list[Any]], uptime: dict[int, dict[int, float]]
 ) -> list[dict[str, Any]]:
     return [
         {
@@ -100,7 +109,7 @@ def main() -> None:
     try:
         monitors = cast(list[dict[str, Any]], api.get_monitors())
         uptime = measured(api, [monitor["id"] for monitor in monitors])
-        heartbeats = cast(dict[int, list[dict[str, Any]]], api.get_heartbeats())
+        heartbeats = cast(dict[int, list[Any]], api.get_heartbeats())
         found = report(monitors, heartbeats, uptime)
         listed = cast(list[dict[str, Any]], api.get_notifications())
         notifications: list[int] = [notification["id"] for notification in listed if notification["isDefault"]]
