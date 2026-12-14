@@ -69,6 +69,7 @@ from .github.router import github_router
 from .highscores.router import router as highscores_router
 from .highscores.router import sign_in_router
 from .highscores.saving import new_claims
+from .hosts.router import admin_router
 from .hosts.router import router as hosts_router
 from .kofi.router import kofi_router, thanks_router
 from .kuma.router import kuma_router
@@ -361,6 +362,7 @@ if SSO is None:
     logger.info("The owner sign-in is off: set SSO_URL, SSO_SECRET, DISCORD_OWNER_ID and SSO_HOSTS")
 else:
     app.router.routes.insert(0, Host(SSO.host, app=sso_app(SSO, WWW_URL)))
+    app.include_router(admin_router(Gate(SSO)))
 for session in (restream, twitch):
     if session is not None:
         app.include_router(oauth_router(session))

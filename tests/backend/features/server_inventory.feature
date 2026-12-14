@@ -1,0 +1,44 @@
+Feature: The owner sees every server and the apps running on it
+  As the owner of RetroSpeedLab
+  I want each server to report its Dokku apps every minute
+  So that the admin page shows which servers are up and what runs on them
+
+  Scenario: A server's latest report shows it online with its apps
+    Given mado reports the app retro-speedlab-backend running with 2 processes
+    When the owner reads the inventory
+    Then mado is online with the app retro-speedlab-backend running with 2 processes
+    And kura and kamado are off without a report
+
+  Scenario: A server that stopped reporting is off since its last report
+    Given mado reports the app retro-speedlab-backend running with 2 processes
+    And the report of mado is 4 minutes old
+    When the owner reads the inventory
+    Then mado is off since its last report with the app retro-speedlab-backend still listed
+
+  Scenario: A new report replaces the last one
+    Given mado reports the app retro-speedlab-backend running with 2 processes
+    And mado reports the app retro-speedlab-backend stopped with 0 processes
+    When the owner reads the inventory
+    Then mado is online with the app retro-speedlab-backend stopped with 0 processes
+
+  Scenario Outline: Only the owner reads the inventory
+    Given a visitor <signed in>
+    When the visitor reads the inventory
+    Then the answer is <status>
+
+    Examples:
+      | signed in                              | status |
+      | without a session                      | 401    |
+      | with a session of another account      | 401    |
+      | with the owner's session               | 200    |
+
+  Scenario Outline: A report needs the upload key and a known server
+    When <server> reports its apps with <key>
+    Then the answer is <status>
+
+    Examples:
+      | server  | key                | status |
+      | mado    | no key             | 422    |
+      | mado    | a wrong key        | 401    |
+      | nowhere | the upload key     | 404    |
+      | kamado  | the upload key     | 204    |

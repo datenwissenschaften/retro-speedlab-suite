@@ -66,6 +66,7 @@ counted_at
 created_at
 crossings_last_hour
 define_env
+domains
 ended_share
 enemies
 entropy
@@ -116,6 +117,7 @@ loss
 maintainer
 means
 median_response_ms
+memory_bytes
 messages_last_hour
 messages_last_minute
 metric_since
@@ -126,6 +128,7 @@ movie_video
 needed_per_arm
 nightly
 no_inputs
+online
 pageviews
 positions
 power_watts
