@@ -82,6 +82,13 @@ def test_a_new_server_gets_crowdsec_with_the_bouncer_and_allows_every_peer(serve
     assert ignore == f"[DEFAULT]\nignoreip = 127.0.0.1/8 ::1 {' '.join(ALLOWED)}\n"
 
 
+def test_the_crowdsec_repository_outranks_the_old_ubuntu_pro_package(server: Path) -> None:
+    harden(server, "inactive", ALLOWED, WHITELISTED)
+    pin = (server / "etc" / "apt" / "preferences.d" / "crowdsec").read_text(encoding="utf-8")
+    assert "Pin: origin packagecloud.io" in pin
+    assert "Pin-Priority: 600" in pin
+
+
 def test_a_second_run_changes_nothing(server: Path) -> None:
     harden(server, "active", ALLOWED, WHITELISTED)
     status, _, calls = harden(server, "active", ALLOWED, WHITELISTED)

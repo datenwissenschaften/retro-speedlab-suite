@@ -3,6 +3,11 @@ set -euo pipefail
 
 readonly REPOSITORY_SCRIPT=https://install.crowdsec.net
 readonly REPOSITORY=/etc/apt/sources.list.d/crowdsec_crowdsec.list
+readonly PIN=/etc/apt/preferences.d/crowdsec
+# Ubuntu Pro ranks its old CrowdSec 1.4 at 510, above the CrowdSec repository's current release.
+readonly PIN_RULE="Package: crowdsec*
+Pin: origin packagecloud.io
+Pin-Priority: 600"
 readonly BOUNCER=crowdsec-firewall-bouncer-nftables
 readonly COLLECTIONS=(crowdsecurity/linux crowdsecurity/sshd)
 readonly WEB_COLLECTIONS=(crowdsecurity/nginx crowdsecurity/base-http-scenarios)
@@ -113,6 +118,7 @@ main() {
     export DEBIAN_FRONTEND=noninteractive
     install_packages fail2ban
     [[ -e "${REPOSITORY}" ]] || curl --fail --silent --show-error --location "${REPOSITORY_SCRIPT}" | sh >/dev/null
+    changed_file "${PIN}" "${PIN_RULE}" || true
     install_packages crowdsec
     # The bouncer registers itself with the local API only when CrowdSec is already installed.
     install_packages "${BOUNCER}"
