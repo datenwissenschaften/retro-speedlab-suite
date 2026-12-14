@@ -43,16 +43,16 @@ def table(tmp_path: Path) -> Table:
 @when(parsers.parse('the maintainer runs "{command}" on main'), target_fixture="host")
 def runs(table: Table, command: str, tmp_path: Path) -> Host:
     host = Host()
-    gate(table, "main", APPROVER, command, tmp_path / "state.json", host.run)
+    gate(table, "mado", APPROVER, command, tmp_path / "state.json", host.run)
     return host
 
 
 @when(parsers.parse('the owner approves "{command}" on main'), target_fixture="host")
 def approved(table: Table, command: str, tmp_path: Path) -> Host:
     owner, host = Ed25519PrivateKey.generate(), Host()
-    token = sign_run(owner, table["purpose"], "main", tuple(command.split(" ")), int(time.time()) + 60)
+    token = sign_run(owner, table["purpose"], "mado", tuple(command.split(" ")), int(time.time()) + 60)
     approver = owner.public_key().public_bytes_raw()
-    gate(table, "main", approver, f"{command} {token}", tmp_path / "state.json", host.run)
+    gate(table, "mado", approver, f"{command} {token}", tmp_path / "state.json", host.run)
     return host
 
 
@@ -74,7 +74,7 @@ def allowed(table: Table) -> None:
 @then(parsers.parse('"{command}" is refused as not a valid cache_size'))
 def refused(table: Table, command: str, tmp_path: Path) -> None:
     with pytest.raises(Refused, match="is not a valid cache_size"):
-        gate(table, "main", APPROVER, command, tmp_path / "state.json", Host().run)
+        gate(table, "mado", APPROVER, command, tmp_path / "state.json", Host().run)
 
 
 @then("the gate runs docker volume prune without --all under sudo")
@@ -95,4 +95,4 @@ def volumes_allowed(table: Table) -> None:
 @then(parsers.parse('"{command}" is refused as needing approval'))
 def needs_approval(table: Table, command: str, tmp_path: Path) -> None:
     with pytest.raises(Refused, match="needs approval"):
-        gate(table, "main", APPROVER, command, tmp_path / "state.json", Host().run)
+        gate(table, "mado", APPROVER, command, tmp_path / "state.json", Host().run)

@@ -31,7 +31,7 @@ PLATFORM = msgspec.convert(
     {
         "tables": [
             table("silver.reports", "silver", "lake", 4),
-            table("bronze.events", "bronze", "home-lab", 100),
+            table("bronze.events", "bronze", "kura", 100),
             table("silver.games", "silver", "lake", 9),
         ],
         "since_yesterday": [

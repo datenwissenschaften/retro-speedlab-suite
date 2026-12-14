@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly HOST="${RUNNER_DOKKU:?set RUNNER_DOKKU, the ssh alias of the dokku on the GPU server}"
-readonly SERVER="${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of the GPU server}"
-readonly WHEELHOUSE="${WHEELHOUSE_DIR:?set WHEELHOUSE_DIR, the wheelhouse folder on the GPU server}"
+readonly HOST="${RUNNER_DOKKU:?set RUNNER_DOKKU, the ssh alias of the dokku on Kamado, the GPU server}"
+readonly SERVER="${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of Kamado, the GPU server}"
+readonly WHEELHOUSE="${WHEELHOUSE_DIR:?set WHEELHOUSE_DIR, the wheelhouse folder on Kura and Kamado}"
 readonly APP=retro-speedlab-runner
 readonly WHEELHOUSE_PORT=8765
 SUITE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

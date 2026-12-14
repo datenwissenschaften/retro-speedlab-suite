@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly SERVER="${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of the Home Lab, the GPU server}"
-readonly RUNNER_DOKKU="${RUNNER_DOKKU:?set RUNNER_DOKKU, the ssh alias of the Home Lab dokku}"
-readonly SPEEDLAB_DIR="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, the Home Lab folder of the autodeploy, the clones and the maintainer}"
-readonly FASTDATA_DIR="${FASTDATA_DIR:?set FASTDATA_DIR, the data disk of the Home Lab}"
-readonly RUNNER_WORKING_DIR="${RUNNER_WORKING_DIR:?set RUNNER_WORKING_DIR, the working folder of the runner on the GPU server}"
-readonly WHEELHOUSE_DIR="${WHEELHOUSE_DIR:?set WHEELHOUSE_DIR, the wheelhouse folder on the GPU server}"
+readonly SERVER="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
+readonly DATA_DOKKU="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of Kura's dokku}"
+readonly RUNNER_SERVER="${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of Kamado, the GPU server, as Kura knows it}"
+readonly RUNNER_DOKKU="${RUNNER_DOKKU:?set RUNNER_DOKKU, the ssh alias of Kamado's dokku, as Kura knows it}"
+readonly SPEEDLAB_DIR="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, Kura's folder of the autodeploy, the clones and the maintainer}"
+readonly RUNNER_WORKING_DIR="${RUNNER_WORKING_DIR:?set RUNNER_WORKING_DIR, the working folder of the runner on Kamado}"
+readonly RUNNER_SIGNALS_DIR="${RUNNER_SIGNALS_DIR:?set RUNNER_SIGNALS_DIR, Kura's copy of the runner's signal files}"
+readonly WHEELHOUSE_DIR="${WHEELHOUSE_DIR:?set WHEELHOUSE_DIR, the wheelhouse folder on Kura and Kamado}"
 readonly HOME_DIR="${SPEEDLAB_DIR}/autodeploy"
 readonly SUITE_REPOSITORY=datenwissenschaften/retro-speedlab-suite
 readonly MIRROR="${HOME_DIR}/retro-speedlab-suite.git"
@@ -29,7 +31,7 @@ readonly HERE="$(cd "$(dirname "$0")" && pwd)"
 
 source "${HERE}/../dokku.sh"
 
-ssh "${SERVER}" mkdir -p "${HOME_DIR}/coverage"
+ssh "${SERVER}" mkdir -p "${HOME_DIR}/coverage" "${RUNNER_SIGNALS_DIR}"
 
 ssh "${SERVER}" "test -f ${MIRROR_KEY} || ssh-keygen -q -t ed25519 -N '' -C retro-speedlab-suite-autodeploy -f ${MIRROR_KEY}"
 if ! ssh "${SERVER}" "test -d ${MIRROR} || GIT_SSH_COMMAND='${MIRROR_SSH}' \
@@ -51,7 +53,7 @@ build_from_the_suite() {
 for app in "${!MAIN_BUILDS[@]}"; do
     build_from_the_suite "${MAIN_DOKKU}" "${app}" "${MAIN_BUILDS[${app}]}"
 done
-build_from_the_suite "${RUNNER_DOKKU}" retro-speedlab-maintainer maintainer
+build_from_the_suite "${DATA_DOKKU}" retro-speedlab-maintainer maintainer
 # the backend image exposes 5000, which Dokku would otherwise publish as the host's port 5000
 ssh "${MAIN_DOKKU}" ports:set retro-speedlab-backend http:80:5000 https:443:5000
 
@@ -61,9 +63,9 @@ install_script() {
 }
 
 install_script report.sh <"${HERE}/report.sh"
-templated "${HERE}/autodeploy.sh" DOKKU="${dokku_target}" RUNNER_DOKKU="${RUNNER_DOKKU}" \
-    RUNNER_WORKING_DIR="${RUNNER_WORKING_DIR}" FASTDATA_DIR="${FASTDATA_DIR}" \
-    WHEELHOUSE_DIR="${WHEELHOUSE_DIR}" | install_script autodeploy.sh
+templated "${HERE}/autodeploy.sh" DOKKU="${dokku_target}" DATA_DOKKU="${DATA_DOKKU}" \
+    RUNNER_SERVER="${RUNNER_SERVER}" RUNNER_DOKKU="${RUNNER_DOKKU}" RUNNER_WORKING_DIR="${RUNNER_WORKING_DIR}" \
+    RUNNER_SIGNALS_DIR="${RUNNER_SIGNALS_DIR}" WHEELHOUSE_DIR="${WHEELHOUSE_DIR}" | install_script autodeploy.sh
 install_script secrets.py <"${HERE}/secrets.py"
 install_script secrets.yaml <"${HERE}/secrets.yaml"
 install_script coverage/Dockerfile <"${HERE}/../coverage/Dockerfile"
@@ -74,6 +76,6 @@ ssh "${SERVER}" "mkdir -p -m 700 ${SECRETS_DIR} && test \"\$(${SECRETS_DIR}/bw -
         && install -m 755 bw ${SECRETS_DIR}/bw)"
 ssh "${SERVER}" "(crontab -l 2>/dev/null | grep -v -e autodeploy.sh -e secrets.py -e warmup.sh; \
     echo '${SCHEDULE} ${HOME_DIR}/autodeploy.sh >>${HOME_DIR}/autodeploy.log 2>&1'; \
-    echo '${SECRETS_SCHEDULE} timeout ${SECRETS_LIMIT} python3 ${HOME_DIR}/secrets.py --main ${dokku_target} --home-lab ${RUNNER_DOKKU} sync >>${HOME_DIR}/secrets.log 2>&1') | crontab -"
+    echo '${SECRETS_SCHEDULE} timeout ${SECRETS_LIMIT} python3 ${HOME_DIR}/secrets.py --mado ${dokku_target} --kura ${DATA_DOKKU} --kamado ${RUNNER_DOKKU} sync >>${HOME_DIR}/secrets.log 2>&1') | crontab -"
 echo "Autodeploy runs every 5 minutes; log: ${SERVER}:${HOME_DIR}/autodeploy.log"
 echo "The secrets sync runs every 15 minutes once ${SECRETS_DIR}/sync.env exists; log: ${SERVER}:${HOME_DIR}/secrets.log"

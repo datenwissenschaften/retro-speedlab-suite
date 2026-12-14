@@ -6,13 +6,15 @@ description: "How RetroSpeedLab deploys itself to three own servers with Dokku: 
 
 RetroSpeedLab runs on three own servers with [Dokku](https://dokku.com/), plus external platforms for the stream and the community. GitHub is the only way in: a push to `main` deploys itself.
 
-## Servers
+## Three servers
 
-| Server         | Runs                                                                                                                                                       |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Web server** | The backend, the website, the stream view, the games site, the docs, the object store, the vault and the owner's sign-in |
-| **Data server** | Bugsink and Umami, each with its own Dokku Postgres, and Uptime Kuma, behind a gate that asks the sign-in on the web server |
-| **GPU server** | The runner (search, PPO, lab), the maintainer, the lakehouse (Kafka, Spark, Airflow), Grafana, Tempo, the backups and the autodeploy                       |
+| Server                     | Runs                                                                                                                                                                                           |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Mado** (窓), web server  | The backend with its database and the owner's sign-in, the website, the stream view, the games site, the docs, the coverage site, the vault and its DNS                                         |
+| **Kura** (蔵), data server | The lakehouse (Kafka, Spark, Airflow), the object store, Grafana, Tempo, the experiments database, Bugsink and Umami (each with its own Dokku Postgres) and Uptime Kuma behind a gate that asks the sign-in on Mado, the owner's tools, the maintainer, the autodeploy, the secrets sync and the backups |
+| **Kamado** (竈), GPU server | Only the runner (search, PPO, lab); often switched off to save power                                                                                                                          |
+
+Mado and Kura each run a host metrics collector, a disk watch and an ops gate. Kamado is no monitored host: while it is off, the autodeploy and the secrets sync skip it quietly and catch up once it answers.
 
 A rented OBS host broadcasts the stream view to Twitch.
 
@@ -22,37 +24,38 @@ A rented OBS host broadcasts the stream view to Twitch.
 
 | Folder        | App                                                                                                                                     | Server |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `runner/`     | The rotation image with FFmpeg and the Claude Code CLI; `power-on` runs before every deploy; the lab runs only by hand                 | GPU    |
-| `backend/`    | `uvicorn retrospeedlab.backend.main:app` with a health check on `/health`                                                               | Web    |
-| `www/`        | The website, built with Node and served by nginx                                                                                        | Web    |
-| `stream/`     | The stream view, served by nginx with an uncached `index.html`                                                                          | Web    |
-| `docs/`       | These docs, built with Zensical and served by nginx; rebuilt hourly for fresh numbers                                                   | Web    |
-| `site/`       | The games site, built by `retrospeedlab.arcade.site` and served by nginx                                                                | Web    |
-| `maintainer/` | repo-steward with its sandbox users; `inbox` with the owner's console and the article board run always, `run`, `article` and `launch` from cron; `console-setup.sh` carries `steward.retrospeedlab.com` from Main through an ssh tunnel                  | GPU    |
-| `ask/`        | Ask me anything: `uvicorn retrospeedlab.ask.main:app` serves the jar's script and the analyst on `/api`, and sends its own address to the website                                         | Web    |
-| `lake/`       | The lakehouse processes (`stream`, `relay`, `chat`, `airflow`), Kafka, Grafana, Tempo, the object store and the host metrics collectors | Both   |
+| `runner/`     | The rotation image with FFmpeg and the Claude Code CLI; `power-on` runs before every deploy; the lab runs only by hand                 | Kamado |
+| `backend/`    | `uvicorn retrospeedlab.backend.main:app` with a health check on `/health`                                                               | Mado   |
+| `www/`        | The website, built with Node and served by nginx                                                                                        | Mado   |
+| `stream/`     | The stream view, served by nginx with an uncached `index.html`                                                                          | Mado   |
+| `docs/`       | These docs, built with Zensical and served by nginx; rebuilt hourly for fresh numbers                                                   | Mado   |
+| `site/`       | The games site, built by `retrospeedlab.arcade.site` and served by nginx                                                                | Mado   |
+| `maintainer/` | repo-steward with its sandbox users; `inbox` with the owner's console and the article board run always, `run`, `article` and `launch` from cron; `console-setup.sh` carries `steward.retrospeedlab.com` from Mado through an ssh tunnel                  | Kura   |
+| `ask/`        | Ask me anything: `uvicorn retrospeedlab.ask.main:app` serves the jar's script and the analyst on `/api`, and sends its own address to the website                                         | Mado   |
+| `lake/`       | The lakehouse processes (`stream`, `relay`, `chat`, `airflow`), Kafka, Grafana, Tempo, the object store and the host metrics collectors | Kura; a collector on Mado |
 
 The nginx apps send a Content Security Policy, a referrer policy and `nosniff` with every response.
 
 ## Autodeploy
 
-`deploy/autodeploy/` runs every five minutes on the GPU server. It fetches `main` into one mirror of this repository and deploys each app **one at a time**, only when the app's folders changed since its last deploy and only after the commit's CI run passed. The shared Python is `pyproject.toml`, `uv.lock` and the modules directly in `src/retrospeedlab/`.
+`deploy/autodeploy/` runs every five minutes on Kura. It fetches `main` into one mirror of this repository and deploys each app **one at a time**, only when the app's folders changed since its last deploy and only after the commit's CI run passed. The shared Python is `pyproject.toml`, `uv.lock` and the modules directly in `src/retrospeedlab/`.
 
 | App             | Deploys when these change                                                                         | Server |
 | --------------- | ------------------------------------------------------------------------------------------------- | ------ |
-| Runner          | The shared Python, engine, games, search, runner, `deploy/runner/`                                | GPU    |
-| Backend         | The shared Python, engine, games, backend, `deploy/backend/`                                      | Web    |
-| Website         | `web/` with `site/` and `shared/`, `deploy/www/`                                                  | Web    |
-| Stream view     | `web/` with `stream/` and `shared/`, `deploy/stream/`                                             | Web    |
-| Docs            | The shared Python, engine, docs code, `collection.yaml`, `docs-site/`, `deploy/docs/`             | Web    |
-| Games site      | The shared Python, engine, games, arcade, `deploy/site/`                                          | Web    |
-| Lakehouse       | The shared Python, engine, games, search, lake, `deploy/lake/`                                    | GPU    |
-| Maintainer      | The shared Python, `src/retrospeedlab/articles/`, `deploy/maintainer/`                            | GPU    |
-| Ask me anything | The shared Python, `web/` with `ask/` and `shared/`, ask, the lake's ask transport, `deploy/ask/` | Web    |
+| Runner          | The shared Python, engine, games, search, runner, `deploy/runner/`                                | Kamado |
+| Backend         | The shared Python, engine, games, backend, `deploy/backend/`                                      | Mado   |
+| Website         | `web/` with `site/` and `shared/`, `deploy/www/`                                                  | Mado   |
+| Stream view     | `web/` with `stream/` and `shared/`, `deploy/stream/`                                             | Mado   |
+| Docs            | The shared Python, engine, docs code, `collection.yaml`, `docs-site/`, `deploy/docs/`             | Mado   |
+| Games site      | The shared Python, engine, games, arcade, `deploy/site/`                                          | Mado   |
+| Lakehouse       | The shared Python, engine, games, search, lake, `deploy/lake/`                                    | Kura   |
+| Maintainer      | The shared Python, `src/retrospeedlab/articles/`, `deploy/maintainer/`                            | Kura   |
+| Ask me anything | The shared Python, `web/` with `ask/` and `shared/`, ask, the lake's ask transport, `deploy/ask/` | Mado   |
 
-The web server's apps and the maintainer build the pushed commit with the Dockerfile in their `deploy/` folder; the runner and the lakehouse build through their `deploy.sh`. On top:
+Mado's apps and the maintainer build the pushed commit with the Dockerfile in their `deploy/` folder; the runner and the lakehouse build through their `deploy.sh`. On top:
 
-- The runner deploys only in the last 30 minutes of a search turn, never during a lab session, and at most every three hours. A runner that is not running is deployed again at once, still at most every three hours.
+- The runner deploys only while Kamado answers, in the last 30 minutes of a search turn, never during a lab session, and at most every three hours. A runner that is not running is deployed again at once, still at most every three hours.
+- While Kamado answers, each run also copies the runner's small signal files (search logs, routes, records, lab reports) to Kura, where the lakehouse mines the records and the maintainer reads the rest; the archives and videos stay on Kamado.
 - The lakehouse pauses its DAGs and waits until no task runs.
 - The maintainer deploys only between sessions, checks its health afterwards and rolls back to the last good commit when unhealthy; a refused commit stays refused until the maintainer's folders change again.
 - The docs read the API's numbers when they build, so the autodeploy rebuilds them every hour with a new build argument that skips Docker's cache for that step.
@@ -62,8 +65,8 @@ A failed fetch is retried three times; a failed deploy is retried at the next ru
 
 The autodeploy ships the apps, not itself. After a merge that changes them, run from WSL:
 
-- `deploy/autodeploy/setup.sh` when `autodeploy.sh`, `secrets.py` or `secrets.yaml` change: the Home Lab runs installed copies, so a new app or a new secret mapping waits for it.
-- `deploy/wheelhouse.sh` when `uv.lock` changes a pin of the `lake` or `runner` extra: the lakehouse and the runner build offline from the Home Lab's wheelhouse.
+- `deploy/autodeploy/setup.sh` when `autodeploy.sh`, `secrets.py` or `secrets.yaml` change: Kura runs installed copies, so a new app or a new secret mapping waits for it.
+- `deploy/wheelhouse.sh` when `uv.lock` changes a pin of the `lake` or `runner` extra: the lakehouse and the runner build offline from the wheelhouse copies on Kura and Kamado.
 
 ## Secrets
 
@@ -94,22 +97,29 @@ The setup scripts run once from a workstation. They read server names, folders a
 
 | Script                                        | Requires                                                                                                          |
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `autodeploy/setup.sh`                         | `RUNNER_SERVER`, `RUNNER_DOKKU`, `SPEEDLAB_DIR`, `FASTDATA_DIR`, `RUNNER_WORKING_DIR`, `WHEELHOUSE_DIR`           |
-| `maintainer/setup.sh`                         | `RUNNER_SERVER`, `RUNNER_DOKKU`, `SPEEDLAB_DIR`, `FASTDATA_DIR`, `RUNNER_WORKING_DIR`                             |
-| `autodeploy/pypi.sh`                          | `RUNNER_SERVER`, `RUNNER_DOKKU`, `FASTDATA_DIR`                                                                   |
-| `runner/setup.sh`                             | `RUNNER_SERVER`, `RUNNER_DOKKU`, `BACKEND_DOKKU`, `RUNNER_WORKING_DIR`                                            |
-| `runner/deploy.sh`, `lake/dokku/deploy.sh`    | `RUNNER_SERVER`, `RUNNER_DOKKU`, `WHEELHOUSE_DIR`                                                                 |
-| `wheelhouse.sh`                               | `RUNNER_SERVER`, `WHEELHOUSE_DIR`                                                                                 |
-| `backups/setup.sh`                            | `RUNNER_SERVER`, `RUNNER_DOKKU`, `MAIN_SERVER`, `SPEEDLAB_DIR`, `FASTDATA_DIR`                                    |
-| `backups/authorize-main.sh`                   | `RUNNER_SERVER`, `MAIN_SERVER`, `SPEEDLAB_DIR`                                                                    |
-| `ops/setup.sh`                                | `RUNNER_SERVER`, `MAIN_SERVER`, `RUNNER_DOKKU`, `SPEEDLAB_DIR`                                                    |
-| `vaultwarden/setup.sh`                        | `MAIN_SERVER`, `VAULT_HOST`, `VAULTWARDEN_OWNER_EMAIL`                                                            |
-| `hardening/setup.sh <server>` | `MAIN_SERVER`, `RUNNER_SERVER`, `LAB_SERVER`, `HOME_NETWORK` |
-| `lake/dokku/setup.sh`                         | `RUNNER_SERVER`, `RUNNER_DOKKU`, `MAIN_SERVER`, `FASTDATA_DIR`, `RUNNER_WORKING_DIR`                              |
-| `lake/dokku/kafka-setup.sh`, `hosts-setup.sh` | `RUNNER_SERVER`, `RUNNER_DOKKU`, `FASTDATA_DIR`                                                                   |
-| `lake/dokku/grafana-setup.sh`                 | `RUNNER_SERVER`, `RUNNER_DOKKU`, `MAIN_SERVER`, `FASTDATA_DIR`                                                    |
-| `lake/dokku/gate-setup.sh`                    | `RUNNER_SERVER`, `RUNNER_DOKKU`, `MAIN_SERVER`, `DATA_SERVER`, `DATA_DOKKU`, `DISCORD_OWNER_ID`                   |
-| `maintainer/console-setup.sh` | `RUNNER_SERVER`, `RUNNER_DOKKU`, `MAIN_SERVER`, after `lake/dokku/gate-setup.sh` |
+The servers are SSH aliases: `MAIN_SERVER` and `dokku` for Mado, `DATA_SERVER` and `DATA_DOKKU` for Kura, `RUNNER_SERVER` and `RUNNER_DOKKU` for Kamado. `autodeploy/setup.sh` installs Kamado's aliases into Kura's autodeploy, so Kura's SSH config must know them too.
+
+| Script                                        | Requires                                                                                                                                        |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `autodeploy/setup.sh`                         | `DATA_SERVER`, `DATA_DOKKU`, `RUNNER_SERVER`, `RUNNER_DOKKU`, `SPEEDLAB_DIR`, `RUNNER_WORKING_DIR`, `RUNNER_SIGNALS_DIR`, `WHEELHOUSE_DIR`       |
+| `maintainer/setup.sh`                         | `DATA_SERVER`, `DATA_DOKKU`, `SPEEDLAB_DIR`, `FASTDATA_DIR`, `RUNNER_SIGNALS_DIR`                                                               |
+| `autodeploy/pypi.sh`                          | `DATA_SERVER`, `DATA_DOKKU`, `FASTDATA_DIR`                                                                                                     |
+| `runner/setup.sh`                             | `RUNNER_SERVER`, `RUNNER_DOKKU`, `RUNNER_WORKING_DIR`                                                                                           |
+| `runner/deploy.sh`                            | `RUNNER_SERVER`, `RUNNER_DOKKU`, `WHEELHOUSE_DIR`                                                                                               |
+| `lake/dokku/deploy.sh`                        | `DATA_SERVER`, `DATA_DOKKU`, `WHEELHOUSE_DIR`                                                                                                   |
+| `wheelhouse.sh`                               | `DATA_SERVER`, `RUNNER_SERVER`, `WHEELHOUSE_DIR`                                                                                                |
+| `backups/setup.sh`                            | `DATA_SERVER`, `DATA_DOKKU`, `MAIN_SERVER`, `SPEEDLAB_DIR`, `FASTDATA_DIR`                                                                      |
+| `backups/authorize-main.sh`                   | `DATA_SERVER`, `MAIN_SERVER`, `SPEEDLAB_DIR`                                                                                                    |
+| `ops/setup.sh`                                | `DATA_SERVER`, `DATA_DOKKU`, `MAIN_SERVER`, `SPEEDLAB_DIR`                                                                                      |
+| `disk/setup.sh`                               | `DATA_SERVER`, `MAIN_SERVER`                                                                                                                    |
+| `vaultwarden/setup.sh`                        | `MAIN_SERVER`, `VAULT_HOST`, `VAULTWARDEN_OWNER_EMAIL`                                                                                          |
+| `hardening/setup.sh <server>` | `MAIN_SERVER`, `RUNNER_SERVER`, `DATA_SERVER`, `HOME_NETWORK` |
+| `lake/dokku/setup.sh`                         | `DATA_SERVER`, `DATA_DOKKU`, `MAIN_SERVER`, `FASTDATA_DIR`, `RUNNER_SIGNALS_DIR`                                                                |
+| `lake/dokku/kafka-setup.sh`, `hosts-setup.sh` | `DATA_SERVER`, `DATA_DOKKU`, `FASTDATA_DIR`                                                                                                     |
+| `lake/dokku/grafana-setup.sh`                 | `DATA_SERVER`, `DATA_DOKKU`, `MAIN_SERVER`, `FASTDATA_DIR`                                                                                      |
+| `lake/dokku/lake-setup.sh`, `lake-keys.sh`    | `DATA_SERVER`, `DATA_DOKKU`, `MAIN_SERVER`                                                                                                      |
+| `lake/dokku/gate-setup.sh`                    | `DATA_SERVER`, `DATA_DOKKU`, `MAIN_SERVER`, `DISCORD_OWNER_ID`                                                                                  |
+| `maintainer/console-setup.sh`                 | `DATA_SERVER`, `DATA_DOKKU`, `MAIN_SERVER`, after `lake/dokku/gate-setup.sh`                                                                    |
 | `lake/dokku/lan-setup.sh`                     | `UMAMI_URL`, `BUGSINK_URL`, `UPTIME_URL`, `VAULT_HOST`, `DISCORD_GUILD_ID`, `LAN_DNS_SERVER` and the server names |
 | `certs/setup.sh`                              | `MAIN_SERVER`, `OWNER_EMAIL`                                                                                      |
 
@@ -117,13 +127,13 @@ The backend's and Ask me anything's start commands need `TRUSTED_PROXY_IPS`, Ask
 
 ## Backups
 
-`deploy/backups/` makes encrypted [restic](https://restic.net/) backups every night at 20:30 UTC to an offsite store: every Postgres database, the vault, the brand masters, the videos, the object store and the lake's bronze layer. It keeps 7 daily, 4 weekly and 6 monthly snapshots.
+`deploy/backups/` makes encrypted [restic](https://restic.net/) backups every night at 20:30 UTC to an offsite store: every Postgres database of Mado and Kura, the vault, the brand masters, the videos, the object store and the lake's bronze layer. It keeps 7 daily, 4 weekly and 6 monthly snapshots.
 
 On the 1st of every month a **restore test** restores the main database into a scratch Postgres, the vault (and checks it opens), and the bronze table `bronze.source_watermarks`, which Spark must read. Uptime Kuma watches both jobs and alerts when the last restore test is older than 35 days; failures also go to Bugsink.
 
 ## Disk watch
 
-`deploy/disk/` installs a watch on both servers that checks every local disk every 10 minutes. Above 85 % it reports to Uptime Kuma and Bugsink (rule `disk_full`), above 90 % as critical; it reports itself down when the check fails.
+`deploy/disk/` installs a watch on Mado and Kura that checks every local disk every 10 minutes. Above 85 % it reports to Uptime Kuma and Bugsink (rule `disk_full`), above 90 % as critical; it reports itself down when the check fails.
 
 ## Server inventory
 
@@ -133,7 +143,7 @@ The owner sees every server at `https://www.datenwissenschaften.com/en/admin`, b
 
 ## Ops gate
 
-`deploy/ops/` installs the [ops gate](code/maintainer.md#the-ops-gate) on both servers: `ops-gate` from PyPI in a root-owned venv at `/opt/ops-gate`, a user whose SSH key may only run `ops-gate serve`, sudo rules generated by `ops-gate sudoers` from `verbs.toml`, the backend's public signing key as `/etc/ops-gate/approver.pub`, the backend's approvals URL and a timer that runs `ops-gate update` every two minutes to install newly enabled verb tables.
+`deploy/ops/` installs the [ops gate](code/maintainer.md#the-ops-gate) on Mado and Kura: `ops-gate` from PyPI in a root-owned venv at `/opt/ops-gate`, a user whose SSH key may only run `ops-gate serve`, sudo rules generated by `ops-gate sudoers` from `verbs.toml`, the backend's public signing key as `/etc/ops-gate/approver.pub`, the backend's approvals URL and a timer that runs `ops-gate update` every two minutes to install newly enabled verb tables.
 
 ## Vaultwarden
 
@@ -155,7 +165,7 @@ The owner sees every server at `https://www.datenwissenschaften.com/en/admin`, b
 | --------------- | ------------------------------------------------------------------------------------------------------------- |
 | Bugsink         | Application errors, the backend's alert rules, deploy rollbacks, secrets sync, backups, the vault             |
 | Uptime Kuma     | Every public service, the nightly backup, the restore test and the vault watch                                |
-| Grafana + Tempo | OpenTelemetry traces of the lab, experiments, the search bandit, search turns, PPO training and both machines |
+| Grafana + Tempo | OpenTelemetry traces of the lab, experiments, the search bandit, search turns, PPO training and the machines  |
 
 All three sit behind the owner's single sign-on and are never linked from the public site.
 

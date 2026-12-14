@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly HOST="${RUNNER_DOKKU:?set RUNNER_DOKKU, the ssh alias of the Home Lab dokku}"
-readonly SERVER="${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of the Home Lab, the GPU server}"
+readonly HOST="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of Kura's dokku}"
+readonly SERVER="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
 readonly APP=retro-speedlab-lakehouse
 readonly LAKEHOUSE_USER=10002
-readonly DATA="${FASTDATA_DIR:?set FASTDATA_DIR, the data disk of the Home Lab}/lakehouse/data"
+readonly DATA="${FASTDATA_DIR:?set FASTDATA_DIR, the data disk of Kura}/lakehouse/data"
 readonly NETWORK=retro-speedlab-lakehouse
 readonly TRACES_NETWORK=retro-speedlab-traces
-readonly RUNNER_WORKING="${RUNNER_WORKING_DIR:?set RUNNER_WORKING_DIR, the working folder of the runner on the GPU server}"
+readonly RUNNER_SIGNALS="${RUNNER_SIGNALS_DIR:?set RUNNER_SIGNALS_DIR, Kura's copy of the runner's signal files}"
 
 source "$(dirname "${BASH_SOURCE[0]}")/apps.sh"
 
@@ -20,7 +20,7 @@ ssh "${SERVER}" "mkdir -p ${DATA}/state ${DATA}/bronze ${DATA}/checkpoints ${DAT
     && sudo chown -R ${LAKEHOUSE_USER}:${LAKEHOUSE_USER} ${DATA}"
 dokku apps:create "${APP}"
 dokku storage:mount "${APP}" "${DATA}:/lake"
-dokku storage:mount "${APP}" "${RUNNER_WORKING}:/runner:ro"
+dokku storage:mount "${APP}" "${RUNNER_SIGNALS}:/runner:ro"
 dokku docker-options:add "${APP}" build "--network host"
 dokku docker-options:add "${APP}" deploy "--cpu-shares 2048 --init"
 dokku ps:set "${APP}" restart-policy unless-stopped

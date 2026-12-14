@@ -5,6 +5,8 @@ HOME_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly HOME_DIR
 readonly DOKKU="{{DOKKU}}"
 readonly DOKKU_SSH="ssh -o BatchMode=yes"
+declare -rx DATA_DOKKU="{{DATA_DOKKU}}"
+declare -rx RUNNER_SERVER="{{RUNNER_SERVER}}"
 declare -rx RUNNER_DOKKU="{{RUNNER_DOKKU}}"
 declare -rx WHEELHOUSE_DIR="{{WHEELHOUSE_DIR}}"
 readonly SPEEDLAB_DIR="${HOME_DIR%/*}"
@@ -32,7 +34,16 @@ readonly DOCS_APP="retro-speedlab-docs"
 readonly DOCS_NUMBERS_STAMP="${HOME_DIR}/.${DOCS_APP}.numbers"
 readonly DOCS_NUMBERS_MINUTES=60
 readonly RUNNER_APP="retro-speedlab-runner"
-readonly LAB_MARKERS="{{RUNNER_WORKING_DIR}}/*/.lab-run"
+readonly RUNNER_WORKING="{{RUNNER_WORKING_DIR}}"
+readonly RUNNER_SIGNALS="{{RUNNER_SIGNALS_DIR}}"
+readonly LAB_MARKERS="${RUNNER_SIGNALS}/*/.lab-run"
+readonly SIGNALS_LOG="${HOME_DIR}/runner-signals.log"
+# what the lakehouse and the maintainer read of the runner's working folder, without its archives and videos
+readonly SIGNAL_FILES=(--include='*/' --include='/*/.lab-run' --include='/*/cache/tas/record.msgpack'
+    --include='/*/cache/tas/search.log' --include='/*/cache/tas/stuck.json' --include='/*/cache/tas/journal.json'
+    --include='/*/cache/tas/levels.msgpack' --include='/*/cache/tas/progress.msgpack' --include='/*/agent/reports/***'
+    --include='/*/lab/***' --include='/*/hints.json' --include='/*/knowledge.yaml' --exclude='*')
+readonly RUNNER_SSH="ssh -o BatchMode=yes -o ConnectTimeout=10"
 readonly RUNNER_STAMP="${HOME_DIR}/.runner-deployed"
 readonly RUNNER_EVERY_MINUTES=180
 readonly RUNNER_CONFIG="src/retrospeedlab/runner/config.yaml"
@@ -188,7 +199,7 @@ from_suite() {
     tree="$(mktemp -d)"
     git clone --quiet --shared --no-checkout "${MIRROR}" "${tree}" \
         && git -C "${tree}" checkout --quiet --detach "${commit}" \
-        && RUNNER_SERVER="$(hostname)" bash "${tree}/${script}" "${@:3}" || status=$?
+        && DATA_SERVER="$(hostname)" bash "${tree}/${script}" "${@:3}" || status=$?
     rm -rf "${tree}"
     return "${status}"
 }
@@ -316,7 +327,7 @@ came_up() {
 }
 
 push_maintainer() {
-    push "${RUNNER_DOKKU}" "${MAINTAINER_APP}" "$1" >>"${MAINTAINER_DEPLOY_LOG}" 2>&1
+    push "${DATA_DOKKU}" "${MAINTAINER_APP}" "$1" >>"${MAINTAINER_DEPLOY_LOG}" 2>&1
 }
 
 roll_back() {
@@ -367,11 +378,22 @@ deploy_maintainer() {
     exec {session}<&-
 }
 
+mirror_signals() {
+    rsync --archive --delete --prune-empty-dirs --timeout 60 --chmod=D755,F644 --rsh "${RUNNER_SSH}" \
+        "${SIGNAL_FILES[@]}" "${RUNNER_SERVER}:${RUNNER_WORKING}/" "${RUNNER_SIGNALS}/"
+}
+
 deploy_suite() {
-    local wanted app
+    local wanted app runner_on=false
+    # Kamado, the GPU server, is often switched off: its signals and its runner deploy catch up once it answers
+    if mirror_signals >"${SIGNALS_LOG}" 2>&1; then
+        runner_on=true
+    fi
     fetch "${SUITE}" "${MIRROR}" +main:main || return 0
     wanted="$(git -C "${MIRROR}" rev-parse main)"
-    deploy_runner "${wanted}"
+    if "${runner_on}"; then
+        deploy_runner "${wanted}"
+    fi
     for app in "${MAIN_APPS[@]}"; do
         deploy_app "${app}" "${wanted}"
     done

@@ -94,7 +94,7 @@ def test_the_rules_file_parses_with_its_thresholds() -> None:
     assert ALERTS.rules.stream_lag.minutes == 20
     assert ALERTS.rules.lab_cost_spike.factor == 2
     assert ALERTS.rules.monitor_down.severity is Severity.CRITICAL
-    assert ALERTS.hosts == ("main", "home-lab")
+    assert ALERTS.hosts == ("mado", "kura")
 
 
 @pytest.mark.parametrize(
@@ -207,7 +207,7 @@ def test_each_rule_fires_past_its_threshold() -> None:
             stream=StreamReading(30.0, NOW - timedelta(minutes=27)),
             hosts=[
                 HostReading("main", NOW - timedelta(minutes=1)),
-                HostReading("home-lab", NOW - timedelta(minutes=9)),
+                HostReading("kura", NOW - timedelta(minutes=9)),
             ],
             monitors=[Monitor("Website", False, 97.5), Monitor("API", True, 100.0)],
             lab_costs={**{NOW.date() - timedelta(days=day): 2.0 for day in range(1, 8)}, NOW.date(): 4.5},
@@ -223,7 +223,7 @@ def test_each_rule_fires_past_its_threshold() -> None:
         "stream_offline": ["twitch"],
         "runner_silent": ["runner"],
         "stream_lag": ["stream"],
-        "host_silent": ["home-lab"],
+        "host_silent": ["kura"],
         "monitor_down": ["Website"],
         "lab_cost_spike": ["tempo"],
         "relay_stopped": ["relay"],
@@ -345,8 +345,8 @@ def finding(subject: str) -> Finding:
 
 
 def test_only_open_alerts_of_evaluated_rules_without_their_signal_recover() -> None:
-    open_keys = {("disk_full", "main"), ("disk_full", "home-lab"), ("stream_lag", "stream")}
-    assert recovered(open_keys, {"disk_full": [finding("main")]}) == [("disk_full", "home-lab")]
+    open_keys = {("disk_full", "main"), ("disk_full", "kura"), ("stream_lag", "stream")}
+    assert recovered(open_keys, {"disk_full": [finding("main")]}) == [("disk_full", "kura")]
     assert recovered(open_keys, {}) == []
 
 
@@ -425,7 +425,7 @@ def test_open_alerts_follow_bugsink_pages_and_skip_resolved_issues() -> None:
     )
     first = [
         {"id": "a", "transaction": "disk_full:main", "is_resolved": False},
-        {"id": "c", "transaction": "disk_full:home-lab", "is_resolved": True},
+        {"id": "c", "transaction": "disk_full:kura", "is_resolved": True},
     ]
     respx.get(f"{BUGSINK_API}/issues/", params={"project": "12"}).mock(
         return_value=httpx.Response(200, json={"results": first, "next": next_page})
@@ -460,14 +460,15 @@ def test_host_metrics_are_kept_and_published_to_the_lake() -> None:
             }
         ],
     }
-    assert client.put("/hosts/main", json=metrics).status_code == 422
+    assert client.put("/hosts/mado", json=metrics).status_code == 422
     assert client.put("/hosts/nowhere", json=metrics, headers=UPLOAD).status_code == 404
-    assert client.put("/hosts/main", json=metrics, headers=UPLOAD).status_code == 204
+    assert client.put("/hosts/kamado", json=metrics, headers=UPLOAD).status_code == 404
+    assert client.put("/hosts/mado", json=metrics, headers=UPLOAD).status_code == 204
     with Session(engine) as session:
         [report] = session.scalars(select(HostReport))
         [event] = session.scalars(select(LakeEvent).where(LakeEvent.topic == HOST_METRICS))
-    assert (report.host, report.measured_at.replace(tzinfo=NOW.tzinfo)) == ("main", NOW)
-    assert event.key == "main"
+    assert (report.host, report.measured_at.replace(tzinfo=NOW.tzinfo)) == ("mado", NOW)
+    assert event.key == "mado"
     assert (event.payload["disk_percent"], event.payload["cpu_percent"]) == (61.5, 12.5)
     assert event.payload["gpus"][0]["power_watts"] == 34.1
 

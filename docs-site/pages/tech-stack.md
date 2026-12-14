@@ -5,7 +5,7 @@ render_macros: true
 
 # Tech stack
 
-RetroSpeedLab runs on self-hosted open source on two own servers: a web server and a GPU desktop from 2017. The agents run on Claude and Codex, a rented OBS host broadcasts the stream, and Discord, Twitch, YouTube, Bluesky, itch.io and GitHub are external platforms. Everything in this repository is MIT licensed.
+RetroSpeedLab runs on self-hosted open source on three own servers: Mado (窓, window), the web server; Kura (蔵, storehouse), the data server; and Kamado (竈, hearth), a GPU desktop from 2017 that runs the search. The agents run on Claude and Codex, a rented OBS host broadcasts the stream, and Discord, Twitch, YouTube, Bluesky, itch.io and GitHub are external platforms. Everything in this repository is MIT licensed.
 
 ## The tools, by role
 

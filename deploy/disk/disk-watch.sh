@@ -34,7 +34,7 @@ finish() {
 }
 
 main() {
-    local host="${1:?pass the server name, main or home-lab}" disks full critical
+    local host="${1:?pass the server name, mado or kura}" disks full critical
     disks="$(usage)"
     full="$(over "${FULL_PERCENT}" "${disks}")"
     critical="$(over "${CRITICAL_PERCENT}" "${disks}")"

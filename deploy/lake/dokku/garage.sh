@@ -1,4 +1,4 @@
-readonly LAKE_HOST=dokku
+readonly LAKE_HOST="${KURA_DOKKU}"
 readonly LAKE_APP=retro-speedlab-lake
 readonly BUCKET=retro-speedlab-lake
 

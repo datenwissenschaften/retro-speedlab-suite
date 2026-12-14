@@ -16,7 +16,7 @@ RetroSpeedLab is one repository and one product. A deterministic 8-bit console r
     </defs>
     <g class="box"><rect x="20" y="30" width="150" height="60" rx="10" /><text x="95" y="56">Engine</text><text x="95" y="76" class="small">8-bit console</text></g>
     <g class="box"><rect x="20" y="130" width="150" height="60" rx="10" /><text x="95" y="156">Games</text><text x="95" y="176" class="small">24 cartridges</text></g>
-    <g class="box accent"><rect x="230" y="80" width="170" height="60" rx="10" /><text x="315" y="106">Search + PPO</text><text x="315" y="126" class="small">runner, GPU server</text></g>
+    <g class="box accent"><rect x="230" y="80" width="170" height="60" rx="10" /><text x="315" y="106">Search + PPO</text><text x="315" y="126" class="small">runner, Kamado</text></g>
     <g class="box"><rect x="450" y="80" width="140" height="60" rx="10" /><text x="520" y="106">Verified movie</text><text x="520" y="126" class="small">replays from power-on</text></g>
     <g class="box accent"><rect x="450" y="200" width="140" height="60" rx="10" /><text x="520" y="226">Backend</text><text x="520" y="246" class="small">API, boards, bots</text></g>
     <g class="box"><rect x="640" y="140" width="110" height="50" rx="10" /><text x="695" y="170">Site</text></g>
@@ -61,7 +61,7 @@ RetroSpeedLab is one repository and one product. A deterministic 8-bit console r
 
 ## A record, step by step
 
-1. The **runner** gives each game a turn on the GPU server and starts its **search**.
+1. The **runner** gives each game a turn on Kamado, the GPU server, and starts its **search**.
 2. The search plays the **game** on headless **engine** consoles, level by level, and keeps the fastest segments.
 3. After every segment the whole movie replays from power-on. Only a run that replays is a record.
 4. The search relays the live run to the **backend** and publishes its events to **Kafka**.

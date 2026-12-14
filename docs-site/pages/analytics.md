@@ -14,15 +14,15 @@ Every number on the website comes from our own lakehouse. Events stream through 
 
 ## The road of an event
 
-| Step | Server     | Part            | What it does                                      |
-| ---- | ---------- | --------------- | ------------------------------------------------- |
-| 1    | Web server | API             | Records every run, record, lab run and highscore  |
-| 2    | GPU server | Relay and Kafka | Forwards new events every second, one stream each |
-| 3    | GPU server | Spark Streaming | The live run every 30 s, the rest every 5 minutes |
-| 4    | GPU server | Airflow + Spark | Public sources hourly, full rebuild nightly       |
-| 5    | GPU server | Raw history     | Every event as it arrived, kept 12 months         |
-| 6    | Web server | Delta Lake      | Cleaned tables and answers on S3 storage          |
-| 7    | Web server | API and website | Read the lake, cached for seconds                 |
+| Step | Server            | Part            | What it does                                      |
+| ---- | ----------------- | --------------- | ------------------------------------------------- |
+| 1    | Mado, web server  | API             | Records every run, record, lab run and highscore  |
+| 2    | Kura, data server | Relay and Kafka | Forwards new events every second, one stream each |
+| 3    | Kura, data server | Spark Streaming | The live run every 30 s, the rest every 5 minutes |
+| 4    | Kura, data server | Airflow + Spark | Public sources hourly, full rebuild nightly       |
+| 5    | Kura, data server | Raw history     | Every event as it arrived, kept 12 months         |
+| 6    | Kura, data server | Delta Lake      | Cleaned tables and answers on S3 storage          |
+| 7    | Mado, web server  | API and website | Read the lake, cached for seconds                 |
 
 ## The lake
 

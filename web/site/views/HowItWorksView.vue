@@ -59,12 +59,14 @@ import { DOCS_URL } from '@/channels'
     <section aria-labelledby="open-title" class="panel p-6 text-sm leading-relaxed text-text-secondary md:p-8">
       <p class="eyebrow">Open source</p>
       <h2 id="open-title" class="display-type mt-2 text-2xl tracking-wide text-text-primary">
-        Open-source tools, two own servers
+        Open-source tools, three own servers
       </h2>
       <p class="mt-3">
-        A web server and a GPU desktop from 2017 run the studio on self-hosted open-source software. The agents run on
-        Claude and Codex, a rented OBS host broadcasts the stream, and Discord, Twitch, YouTube, Bluesky, itch.io and
-        GitHub are the external platforms. The whole code is becoming open source under the MIT licence.
+        Three servers run the studio on self-hosted open-source software: Mado (窓, window) serves the website and the
+        stream, Kura (蔵, storehouse) keeps the data and the agents, and Kamado (竈, hearth), a GPU desktop from 2017,
+        runs the search. The agents run on Claude and Codex, a rented OBS host broadcasts the stream, and Discord,
+        Twitch, YouTube, Bluesky, itch.io and GitHub are the external platforms. The whole code is becoming open source
+        under the MIT licence.
       </p>
       <a
         :href="`${DOCS_URL}/tech-stack`"

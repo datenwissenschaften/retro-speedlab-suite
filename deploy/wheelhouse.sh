@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly SERVER="${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of the Home Lab, the GPU server}"
-readonly WHEELHOUSE="${WHEELHOUSE_DIR:?set WHEELHOUSE_DIR, the wheelhouse folder on the GPU server}"
+# the lakehouse builds on Kura and the runner on Kamado, both offline from their own copy
+readonly SERVERS=("${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
+    "${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of Kamado, the GPU server}")
+readonly WHEELHOUSE="${WHEELHOUSE_DIR:?set WHEELHOUSE_DIR, the wheelhouse folder on Kura and Kamado}"
 readonly EXTRAS=(lake runner)
 readonly MAVEN=https://repo1.maven.org/maven2
 readonly JAVA=https://api.adoptium.net/v3/binary/version/jdk-21.0.13%2B9/linux/x64/jre/hotspot/normal/eclipse
@@ -39,4 +41,6 @@ read -r java_sum java_file <"${LAKE}/java.lock"
 curl --fail --silent --show-error --location --output "${wheels}/java/${java_file}" "${JAVA}"
 echo "${java_sum}  ${wheels}/java/${java_file}" | sha256sum --check --quiet
 curl --fail --silent --show-error --location --output "${wheels}/$(basename "${CLAUDE_CODE}")" "${CLAUDE_CODE}"
-rsync --archive --partial --whole-file "${wheels}/" "${SERVER}:${WHEELHOUSE}/"
+for server in "${SERVERS[@]}"; do
+    rsync --archive --partial --whole-file "${wheels}/" "${server}:${WHEELHOUSE}/"
+done

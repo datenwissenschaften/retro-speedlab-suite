@@ -40,7 +40,7 @@ The backend writes each event to an outbox table in the same transaction as its 
 
 | Layer  | Where           | Holds                                                                             |
 | ------ | --------------- | --------------------------------------------------------------------------------- |
-| Bronze | GPU server disk | Raw events, API snapshots, external sources, replay traces                        |
+| Bronze | Kura's disk     | Raw events, API snapshots, external sources, replay traces                        |
 | Silver | Object store    | Cleaned entities: games, runs, splits, highscores, lab runs, PPO rounds           |
 | Gold   | Object store    | Summaries, improvement curves, experiments, bandit shares, heatmaps, humans vs AI |
 | Live   | Object store    | One-row pulses for the site: the live run, search, policy, lab, chat              |

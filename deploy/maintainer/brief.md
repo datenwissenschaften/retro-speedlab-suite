@@ -2,11 +2,12 @@
 
 RetroSpeedLab speedruns RetroSpeedLab24, a collection of original 8-bit games written with Claude, live on Twitch.
 The whole product lives in one repository, retro-speedlab-suite: the games in src/retrospeedlab/games run on the
-console in src/retrospeedlab/engine. On the GPU server, the runner (src/retrospeedlab/runner) searches three games at
-a time in two-hour turns with the TAS search (src/retrospeedlab/search) and proves every run frame-exact from
-power-on; the game on stream also trains a PPO policy on the GPU. The lab, which used to improve a game's speedrun
-package with a Claude Code session, no longer runs on its own: the times are decent. The stream and the website show
-the runs live.
+console in src/retrospeedlab/engine. On Kamado, the GPU server, the runner (src/retrospeedlab/runner) searches three
+games at a time in two-hour turns with the TAS search (src/retrospeedlab/search) and proves every run frame-exact from
+power-on; the game on stream also trains a PPO policy on the GPU. Kamado is often switched off to save power, and the
+search is paused for now. The lab, which used to improve a game's speedrun package with a Claude Code session, no
+longer runs on its own: the times are decent. The stream and the website show the runs live. Mado, the web server,
+serves the website, the stream view and the API; Kura, the data server, runs the lakehouse and this agent.
 
 ### Product phases
 
@@ -77,6 +78,9 @@ worse than the version before needs a restore.
 - The stream looks professional. It never shows raw commands, outputs or prompts.
 
 ### Signals
+
+/signals/working is Kura's copy of the runner's signal files on Kamado; the autodeploy refreshes it every 5 minutes
+while Kamado is on, so while it is off the files show the state of its last run.
 
 - /signals/working/<slug>/cache/tas/search.log, stuck.json, journal.json, levels.msgpack and progress.msgpack: each
   game's search log, where it is stuck, its journal and its routes.

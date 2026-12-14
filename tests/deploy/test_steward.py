@@ -112,12 +112,12 @@ def no_shortcuts(config: Config) -> None:
     assert config.console.shortcuts == ()
 
 
-@given("Main's nginx include for steward.retrospeedlab.com", target_fixture="include")
+@given("Mado's nginx include for steward.retrospeedlab.com", target_fixture="include")
 def include() -> str:
     return CONSOLE_INCLUDE.read_text()
 
 
-@then("it passes every request to the tunnel on Main's loopback with the event stream unbuffered")
+@then("it passes every request to the tunnel on Mado's loopback with the event stream unbuffered")
 def unbuffered(include: str) -> None:
     assert f"proxy_pass http://{TUNNEL};" in include
     assert "proxy_buffering off;" in include
@@ -129,7 +129,7 @@ def no_gate(include: str) -> None:
     assert "gate.conf" not in include
 
 
-@then("the maintainer publishes its console only on the Home Lab's loopback at the tunnel's port")
+@then("the maintainer publishes its console only on Kura's loopback at the tunnel's port")
 def loopback_only() -> None:
     assert "--publish 127.0.0.1:${TUNNEL_PORT}:${CONSOLE_PORT}" in CONSOLE_SETUP.read_text()
 

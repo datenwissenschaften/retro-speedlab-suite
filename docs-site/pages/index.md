@@ -65,6 +65,6 @@ Every part of RetroSpeedLab is run by agents. A game studio of agents writes the
 
 Everything that goes out passes automated checks and a critic, and A/B tests decide what players and viewers see. The owner watches from one Discord server with one control, **Pause**; alerts come with their own threads, and only server actions and changes to the deployment or the agents themselves wait for the owner. Daily operations need no laptop.
 
-## Open source on two servers
+## Open source on three servers
 
 The agents run on Claude and Codex. Discord, Twitch, YouTube, Bluesky, itch.io and GitHub are external platforms; everything else is self-hosted open source under the MIT licence. The [tech stack](tech-stack.md) lists every tool by role, with the suite's live numbers.

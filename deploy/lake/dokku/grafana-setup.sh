@@ -9,7 +9,7 @@ readonly GRAFANA=retro-speedlab-grafana
 readonly GRAFANA_IMAGE=grafana/grafana:13.3.0@sha256:488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205
 readonly GRAFANA_URL=https://grafana.retrospeedlab.com/
 readonly GRAFANA_PORT=18094
-readonly FASTDATA="${FASTDATA_DIR:?set FASTDATA_DIR, the data disk of the Home Lab}"
+readonly FASTDATA="${FASTDATA_DIR:?set FASTDATA_DIR, the data disk of Kura}"
 readonly TEMPO_DATA="${FASTDATA}/tempo"
 readonly GRAFANA_DATA="${FASTDATA}/grafana"
 readonly POSTGRES_DATA="${FASTDATA}/experiments"
@@ -26,22 +26,22 @@ readonly READY_TRIES=60
 source "$(dirname "${BASH_SOURCE[0]}")/apps.sh"
 
 dokku() {
-    ssh "${HOME_LAB_DOKKU}" "$@"
+    ssh "${KURA_DOKKU}" "$@"
 }
 
 copy_config() {
-    ssh "${HOME_LAB}" "sudo -n install -d -m 700 -o ${TEMPO_USER} -g ${TEMPO_USER} ${TEMPO_DATA} ${TEMPO_DATA}/data \
+    ssh "${KURA}" "sudo -n install -d -m 700 -o ${TEMPO_USER} -g ${TEMPO_USER} ${TEMPO_DATA} ${TEMPO_DATA}/data \
         && sudo -n install -d -m 700 -o ${GRAFANA_USER} -g ${GRAFANA_USER} ${GRAFANA_DATA} ${GRAFANA_DATA}/data \
         && sudo -n install -d -m 700 ${POSTGRES_DATA} ${POSTGRES_DATA}/postgres \
         && sudo -n rm -rf ${TEMPO_DATA}/config ${GRAFANA_DATA}/config"
-    ssh "${HOME_LAB}" "sudo -n install -d ${TEMPO_DATA}/config && sudo -n tee ${TEMPO_DATA}/config/tempo.yaml >/dev/null" \
+    ssh "${KURA}" "sudo -n install -d ${TEMPO_DATA}/config && sudo -n tee ${TEMPO_DATA}/config/tempo.yaml >/dev/null" \
         <"${CONFIG}/tempo.yaml"
     tar -C "${CONFIG}" -c provisioning dashboards \
-        | ssh "${HOME_LAB}" "sudo -n install -d ${GRAFANA_DATA}/config && sudo -n tar -C ${GRAFANA_DATA}/config -x --no-same-owner"
+        | ssh "${KURA}" "sudo -n install -d ${GRAFANA_DATA}/config && sudo -n tar -C ${GRAFANA_DATA}/config -x --no-same-owner"
 }
 
 create_reader() {
-    ssh "${HOME_LAB}" "for try in \$(seq ${READY_TRIES}); do \
+    ssh "${KURA}" "for try in \$(seq ${READY_TRIES}); do \
         sudo -n docker exec ${POSTGRES}.web.1 pg_isready -q -U ${WRITER} && break; sleep 5; done; \
         { printf '\\set password %s\n' \"\$(dokku config:get ${GRAFANA} EXPERIMENTS_READER_PASSWORD)\"; cat; } \
         | sudo -n docker exec -i ${POSTGRES}.web.1 psql -q -v ON_ERROR_STOP=1 -U ${WRITER} -d ${DATABASE}" \
@@ -52,20 +52,20 @@ copy_config
 ensure_network "${TRACES_NETWORK}"
 ensure_network "${LAKEHOUSE_NETWORK}"
 
-home_app "${TEMPO}" "${TRACES_NETWORK}" 384m 0.5 ""
+kura_app "${TEMPO}" "${TRACES_NETWORK}" 384m 0.5 ""
 ensure_mount "${TEMPO}" "${TEMPO_DATA}/config" /etc/tempo
 ensure_mount "${TEMPO}" "${TEMPO_DATA}/data" /var/tempo
 dokku config:set --no-restart "${TEMPO}" GOMEMLIMIT=320MiB >/dev/null
 dokku ps:set -- "${TEMPO}" dockerfile-start-cmd -config.file=/etc/tempo/tempo.yaml
 deploy_image "${TEMPO}" "${TEMPO_IMAGE}"
 
-home_app "${POSTGRES}" "${LAKEHOUSE_NETWORK}" 256m 0.5 ""
+kura_app "${POSTGRES}" "${LAKEHOUSE_NETWORK}" 256m 0.5 ""
 ensure_mount "${POSTGRES}" "${POSTGRES_DATA}/postgres" /var/lib/postgresql/data
 dokku config:set --no-restart "${POSTGRES}" POSTGRES_USER="${WRITER}" POSTGRES_DB="${DATABASE}" >/dev/null
 set_once "${POSTGRES}" POSTGRES_PASSWORD "openssl rand -hex 24"
 deploy_image "${POSTGRES}" "${POSTGRES_IMAGE}"
 
-home_app "${GRAFANA}" "${LAKEHOUSE_NETWORK}" 384m 0.5 "--publish 127.0.0.1:${GRAFANA_PORT}:3000"
+kura_app "${GRAFANA}" "${LAKEHOUSE_NETWORK}" 384m 0.5 "--publish 127.0.0.1:${GRAFANA_PORT}:3000"
 ensure_mount "${GRAFANA}" "${GRAFANA_DATA}/data" /var/lib/grafana
 ensure_mount "${GRAFANA}" "${GRAFANA_DATA}/config/provisioning" /etc/grafana/provisioning
 ensure_mount "${GRAFANA}" "${GRAFANA_DATA}/config/dashboards" /etc/grafana/dashboards

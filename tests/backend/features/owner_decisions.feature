@@ -22,11 +22,11 @@ Feature: The owner decides the steward's ops steps on the backend's own page
     And the step is not signed
 
   Scenario: The owner enables a merged ops table on every host it names
-    Given main of the suite holds an ops table for main and home-lab
+    Given main of the suite holds an ops table for mado and kura
     When the owner opens the decision page to enable that commit
     And Discord confirms the owner
     Then the owner is back in the console with the decision
-    And main and home-lab each have the table signed
+    And mado and kura each have the table signed
 
   Scenario: Another Discord account decides nothing
     Given the steward proposed "vacuum-journal 500M" on main

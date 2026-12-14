@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly HOST="${RUNNER_DOKKU:?set RUNNER_DOKKU, the ssh alias of the Home Lab dokku}"
-readonly SERVER="${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of the Home Lab, the GPU server}"
+readonly HOST="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of Kura's dokku}"
+readonly SERVER="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
 readonly APP=retro-speedlab-kafka
 readonly IMAGE=apache/kafka:4.3.2@sha256:852a0d49fc4e656b022e7f23785411802c9a088c78a7c5e39f33969de9c227a7
-readonly DATA="${FASTDATA_DIR:?set FASTDATA_DIR, the data disk of the Home Lab}/lakehouse/kafka"
+readonly DATA="${FASTDATA_DIR:?set FASTDATA_DIR, the data disk of Kura}/lakehouse/kafka"
 readonly NETWORK=retro-speedlab-lakehouse
 readonly ADDRESS=retro-speedlab-kafka.web
 

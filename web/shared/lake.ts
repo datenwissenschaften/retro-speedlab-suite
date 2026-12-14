@@ -1,7 +1,7 @@
 import { countLabel } from './naming'
 
 type Layer = 'bronze' | 'silver' | 'gold' | 'live'
-type Store = 'home-lab' | 'lake'
+type Store = 'kura' | 'lake'
 type JobStatus = 'success' | 'failed'
 type LineagePage = 'home' | 'progress' | 'data'
 
