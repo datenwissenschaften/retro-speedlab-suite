@@ -337,8 +337,8 @@ def finding(subject: str) -> Finding:
 
 
 def test_only_open_alerts_of_evaluated_rules_without_their_signal_recover() -> None:
-    open_keys = {("disk_full", "main"), ("disk_full", "home-lab"), ("stream_lag", "stream")}
-    assert recovered(open_keys, {"disk_full": [finding("main")]}) == [("disk_full", "home-lab")]
+    open_keys = {("disk_full", "main"), ("disk_full", "kura"), ("stream_lag", "stream")}
+    assert recovered(open_keys, {"disk_full": [finding("main")]}) == [("disk_full", "kura")]
     assert recovered(open_keys, {}) == []
 
 
@@ -417,7 +417,7 @@ def test_open_alerts_follow_bugsink_pages_and_skip_resolved_issues() -> None:
     )
     first = [
         {"id": "a", "transaction": "disk_full:main", "is_resolved": False},
-        {"id": "c", "transaction": "disk_full:home-lab", "is_resolved": True},
+        {"id": "c", "transaction": "disk_full:kura", "is_resolved": True},
     ]
     respx.get(f"{BUGSINK_API}/issues/", params={"project": "12"}).mock(
         return_value=httpx.Response(200, json={"results": first, "next": next_page})
