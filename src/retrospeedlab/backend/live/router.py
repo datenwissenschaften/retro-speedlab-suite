@@ -4,6 +4,7 @@ import json
 from email.utils import format_datetime
 from typing import Annotated
 
+import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
 from fastapi.responses import FileResponse
 from loguru import logger
@@ -173,7 +174,12 @@ def receive_obs_report(report: ObsReport) -> None:
 
 @router.get("/stream-events", dependencies=StreamKey)
 async def read_events() -> StreamEvents:
-    return await read_stream_events()
+    try:
+        return await read_stream_events()
+    except httpx.HTTPStatusError as error:
+        # The lake's hourly StreamElements load raises the alert when the token stays refused.
+        logger.warning(f"StreamElements did not answer the stream events: {error!r}")
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="StreamElements is unreachable") from error
 
 
 def validated_run(reported: dict) -> Speedrun:
