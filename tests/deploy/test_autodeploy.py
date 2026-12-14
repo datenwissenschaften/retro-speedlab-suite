@@ -223,6 +223,7 @@ git() {
 }
 bash() { echo "deploy ${1#"${TMPDIR}"/*/} wheelhouse ${WHEELHOUSE_DIR}" >>"${CALLS}"; [[ "${DEPLOY}" == ok ]]; }
 date() { echo "${NOW}"; }
+ssh() { [[ "$*" == *" ps:report retro-speedlab-runner --running" ]] && echo "${RUNNING:-true}"; }
 """
 TURN_BOUNDARY = 1795557600
 TURN_ENDS = str(TURN_BOUNDARY - 10 * 60)
@@ -230,8 +231,9 @@ MID_TURN = str(TURN_BOUNDARY - 90 * 60)
 RUNNER_DEPLOYED = "deploy deploy/runner/deploy.sh wheelhouse {{WHEELHOUSE_DIR}}"
 
 
-def deploy_runner(host: Host, now: str, deploy: str) -> str:
-    return host.run(f"{PASSING_CI}{RUNNER_FAKES}\ndeploy_runner {GOOD}", {"NOW": now, "DEPLOY": deploy})
+def deploy_runner(host: Host, now: str, deploy: str, running: str) -> str:
+    environment = {"NOW": now, "DEPLOY": deploy, "RUNNING": running}
+    return host.run(f"{PASSING_CI}{RUNNER_FAKES}\ndeploy_runner {GOOD}", environment)
 
 
 @pytest.fixture
@@ -252,17 +254,17 @@ def test_the_runner_deploys_only_in_the_last_half_hour_of_a_search_turn(
 
 
 def test_the_runner_deploys_a_commit_once_it_is_settled_at_the_end_of_a_search_turn(host: Host) -> None:
-    said = deploy_runner(host, TURN_ENDS, "ok")
+    said = deploy_runner(host, TURN_ENDS, "ok", "true")
     assert "new commits, deploying once they are unchanged" in said
     assert host.calls() == []
-    said = deploy_runner(host, TURN_ENDS, "ok")
+    said = deploy_runner(host, TURN_ENDS, "ok", "true")
     assert f"{RUNNER}: {GOOD[:7]} deployed" in said
     assert host.calls() == [RUNNER_DEPLOYED]
     assert host.stamp(RUNNER, "deployed").read_text(encoding="utf-8").strip() == GOOD
 
 
 def test_the_runner_holds_a_settled_commit_until_the_search_turn_ends(settled_runner: Host) -> None:
-    said = deploy_runner(settled_runner, MID_TURN, "ok")
+    said = deploy_runner(settled_runner, MID_TURN, "ok", "true")
     assert "holding the deploy for the last 30 minutes of the search turn" in said
     assert settled_runner.calls() == []
 
@@ -270,16 +272,23 @@ def test_the_runner_holds_a_settled_commit_until_the_search_turn_ends(settled_ru
 def test_a_lab_session_holds_the_runner_deploy(settled_runner: Host) -> None:
     (settled_runner.working / "comet_courier").mkdir()
     (settled_runner.working / "comet_courier" / ".lab-run").touch()
-    assert deploy_runner(settled_runner, TURN_ENDS, "ok") == ""
+    assert deploy_runner(settled_runner, TURN_ENDS, "ok", "true") == ""
     assert settled_runner.calls() == []
 
 
 def test_a_failed_runner_deploy_waits_three_hours_for_the_next_attempt(settled_runner: Host) -> None:
-    said = deploy_runner(settled_runner, TURN_ENDS, "failing")
+    said = deploy_runner(settled_runner, TURN_ENDS, "failing", "true")
     assert f"{RUNNER}: deploy of {GOOD[:7]} failed" in said
     assert not settled_runner.stamp(RUNNER, "deployed").exists()
-    assert deploy_runner(settled_runner, TURN_ENDS, "ok") == ""
+    assert deploy_runner(settled_runner, TURN_ENDS, "ok", "true") == ""
     assert settled_runner.calls() == [RUNNER_DEPLOYED]
+
+
+def test_a_stopped_runner_is_deployed_again_mid_turn_without_new_commits(host: Host) -> None:
+    host.stamp(RUNNER, "deployed").write_text(GOOD + "\n", encoding="utf-8")
+    said = deploy_runner(host, MID_TURN, "ok", "false")
+    assert f"{RUNNER}: not running, deploying {GOOD[:7]} now" in said
+    assert host.calls() == [RUNNER_DEPLOYED]
 
 
 MAINTAINER_FAKES = """

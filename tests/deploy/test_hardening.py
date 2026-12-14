@@ -1,4 +1,5 @@
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -58,7 +59,7 @@ def harden(server: Path, nginx: str, ignored: tuple[str, ...], explain: str) -> 
         text=True,
         check=False,
         env={
-            "PATH": "/usr/bin:/bin",
+            "PATH": f"{Path(sys.executable).parent}:/usr/bin:/bin",
             "CALLS": str(calls),
             "INSTALLED": str(server / "installed"),
             "NGINX": nginx,

@@ -51,7 +51,7 @@ The nginx apps send a Content Security Policy, a referrer policy and `nosniff` w
 
 The web server's apps and the maintainer build the pushed commit with the Dockerfile in their `deploy/` folder; the runner and the lakehouse build through their `deploy.sh`. On top:
 
-- The runner deploys only in the last 30 minutes of a search turn, never during a lab session, and at most every three hours.
+- The runner deploys only in the last 30 minutes of a search turn, never during a lab session, and at most every three hours. A runner that is not running is deployed again at once, still at most every three hours.
 - The lakehouse pauses its DAGs and waits until no task runs.
 - The maintainer deploys only between sessions, checks its health afterwards and rolls back to the last good commit when unhealthy; a refused commit stays refused until the maintainer's folders change again.
 - The docs read the API's numbers when they build, so the autodeploy rebuilds them every hour with a new build argument that skips Docker's cache for that step.
