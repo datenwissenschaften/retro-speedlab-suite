@@ -134,6 +134,8 @@ On the 1st of every month a **restore test** restores the main database into a s
 
 ## Vaultwarden
 
+`deploy/dns/secondary.sh` makes the data server the second nameserver: every zone on the web server notifies it and transfers to it over a shared key, and the script checks that both answer with the same serial for every zone.
+
 `deploy/vaultwarden/` sets up the vault hardened: no sign-ups, invitations, hints, Sends or emergency access, rate-limited logins and fail2ban. A watch every 15 minutes reports admin logins, failed logins, bans and new devices to Bugsink, and a weekly update backs up first and rolls back when the new version is unhealthy.
 
 ## Hardening
