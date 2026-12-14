@@ -10,7 +10,7 @@ import sentry_sdk
 import uvicorn
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from loguru import logger
 from sqlalchemy.orm import Session
 from starlette.routing import Host
@@ -76,6 +76,7 @@ from .hosts.silence import SilenceWatch, watch_silence
 from .kofi.router import kofi_router, thanks_router
 from .kuma.router import kuma_router
 from .lab_runs.router import router as lab_runs_router
+from .lakehouse.lake import LakeUnavailable
 from .lakehouse.outbox import prune_events_regularly
 from .lakehouse.router import router as lakehouse_router
 from .live.router import commentary, overlay, perks, questions, store
@@ -306,6 +307,11 @@ app.add_middleware(
     expose_headers=["ETag", "X-Seeds"],
 )
 app.middleware("http")(secure_headers)
+
+
+@app.exception_handler(LakeUnavailable)
+async def lake_unavailable(_: Request, error: LakeUnavailable) -> JSONResponse:
+    return JSONResponse({"detail": str(error)}, status_code=503)
 
 
 def _client(request: Request) -> str:
