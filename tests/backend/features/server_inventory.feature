@@ -9,6 +9,12 @@ Feature: The owner sees every server and the apps running on it
     Then mado is online with the app retro-speedlab-backend running with 2 processes
     And kura and kamado are off without a report
 
+  Scenario: A server's latest metrics show its CPU, memory and disks
+    Given mado reports its metrics with 12.5 % CPU, 40 % memory and the disk root at 61.5 %
+    When the owner reads the inventory
+    Then mado shows 12.5 % CPU, 40 % memory and the disk root at 61.5 %
+    And kura and kamado show no metrics
+
   Scenario: A server that stopped reporting is off since its last report
     Given mado reports the app retro-speedlab-backend running with 2 processes
     And the report of mado is 4 minutes old

@@ -15,6 +15,7 @@ from retrospeedlab.backend.config import SSO
 from retrospeedlab.backend.database import engine, utc_now
 from retrospeedlab.backend.hosts.external import RDAP_URL, REGISTRARS, REGISTRY_CACHE
 from retrospeedlab.backend.hosts.inventory import HostApps
+from retrospeedlab.backend.hosts.model import HostReport
 from retrospeedlab.backend.hosts.system import HostSystem
 from retrospeedlab.backend.hosts.uptime import HostUptime
 from retrospeedlab.backend.live.overlay import Heartbeat
@@ -41,6 +42,13 @@ PERCENTS = "with {day:f} % over a day and {month:f} % over a month"
 
 def monitor(name: str, domain: str | None, status: str, day: float, month: float) -> dict[str, Any]:
     return {"name": name, "domain": domain, "status": status, "day_percent": day, "month_percent": month}
+
+
+def metrics(cpu: float, memory: float, disk: str, used: float) -> dict[str, Any]:
+    usage = {"memory_percent": memory, "memory_used_bytes": 4, "memory_total_bytes": 10, "cpus": 8, "cpu_percent": cpu}
+    loads = {"load_1": 1.5, "load_5": 1.0, "load_15": 0.5}
+    disks = {disk: {"percent": used, "used_bytes": 615, "total_bytes": 1000}}
+    return {"measured_at": RUN_AT, "disks": disks, **usage, **loads, "gpus": []}
 
 
 def app_report(name: str, state: str, processes: int) -> dict[str, Any]:
@@ -92,7 +100,7 @@ def heartbeat(on_air: bool) -> Heartbeat:
 @pytest.fixture(autouse=True)
 def no_reports() -> None:
     with Session(engine) as session:
-        for table in (HostApps, HostSystem, HostUptime, CiRun):
+        for table in (HostApps, HostSystem, HostUptime, HostReport, CiRun):
             session.execute(delete(table))
         session.commit()
     overlay.pages = {}
@@ -121,6 +129,14 @@ def answer() -> dict[str, httpx.Response]:
 def mado_reports(name: str, state: str, processes: int) -> None:
     report = {"apps": [app_report(name, state, processes)]}
     assert TestClient(app).put("/hosts/mado/apps", json=report, headers=UPLOAD).status_code == 204
+
+
+@given(
+    parsers.parse("mado reports its metrics with {cpu:g} % CPU, {memory:g} % memory and the disk {disk} at {used:g} %")
+)
+def mado_reports_metrics(cpu: float, memory: float, disk: str, used: float) -> None:
+    report = metrics(cpu, memory, disk, used)
+    assert TestClient(app).put("/hosts/mado", json=report, headers=UPLOAD).status_code == 204
 
 
 @given(parsers.parse("the report of mado is {minutes:d} minutes old"))
@@ -270,6 +286,16 @@ def mado_online(inventory: dict[str, dict[str, Any]], name: str, state: str, pro
 def others_off(inventory: dict[str, dict[str, Any]]) -> None:
     for host in ("kura", "kamado"):
         assert (inventory[host]["online"], inventory[host]["reported_at"], inventory[host]["apps"]) == (False, None, [])
+
+
+@then(parsers.parse("mado shows {cpu:g} % CPU, {memory:g} % memory and the disk {disk} at {used:g} %"))
+def mado_metrics(inventory: dict[str, dict[str, Any]], cpu: float, memory: float, disk: str, used: float) -> None:
+    assert inventory["mado"]["metrics"] == metrics(cpu, memory, disk, used)
+
+
+@then("kura and kamado show no metrics")
+def others_unmeasured(inventory: dict[str, dict[str, Any]]) -> None:
+    assert (inventory["kura"]["metrics"], inventory["kamado"]["metrics"]) == (None, None)
 
 
 @then(parsers.parse("mado is off since its last report with the app {name} still listed"))
