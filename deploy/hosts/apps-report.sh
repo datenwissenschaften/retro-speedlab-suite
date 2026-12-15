@@ -7,7 +7,8 @@ readonly KEY_FILE=/etc/apps-report/upload-key
 readonly SERVICES=/var/lib/dokku/services
 readonly USER_CRONTABS=/var/spool/cron/crontabs
 readonly SYSTEM_CRONTABS=/etc/cron.d
-readonly UNITS=(nginx nsd crowdsec crowdsec-firewall-bouncer fail2ban docker postgresql redis-server wg-quick@wg0)
+readonly UNITS=(nginx nsd crowdsec crowdsec-firewall-bouncer fail2ban docker postgresql redis-server wg-quick@wg0
+    beszel-agent pihole-FTL unbound)
 # shortcut: a job's last log line mentioning a failure or error marks its run failed; exit codes would need a wrapper
 readonly FAILED_LINE='fail|error'
 readonly DOKKU_WORD='^[a-z0-9][a-z0-9:-]*$'
@@ -57,6 +58,8 @@ def moment: if . == 0 then null else floor | todate end;
 
 apps() {
     local names app domains
+    # the home server runs Docker without Dokku, so it has no Dokku apps to report
+    command -v dokku >/dev/null || return 0
     names="$(dokku --quiet apps:list)"
     for app in ${names}; do
         domains="$(dokku domains:report "${app}" --domains-app-vhosts)"
@@ -166,7 +169,7 @@ put() {
 }
 
 main() {
-    local host="${1:?pass the server label: mado, kura or kamado}" apps system
+    local host="${1:?pass the server label: mado, kura, kamado or torii}" apps system
     apps="$(snapshot)"
     system="$(system)"
     put "${host}" apps "${apps}"

@@ -23,7 +23,7 @@ Feature: The owner hears on Discord when a server goes silent
     Then the owner gets no message
 
   Scenario: A server that never reported counts as silent from the backend's start
-    Given mado and kura report their apps now
+    Given mado, kura and torii report their apps now
     And the backend started 6 minutes ago
     When the silence watch checks twice
     Then the owner gets one message: kamado, the GPU server, has sent nothing for 6 min
@@ -37,4 +37,5 @@ Feature: The owner hears on Discord when a server goes silent
       | mado    | 204    |
       | kura    | 204    |
       | kamado  | 204    |
+      | torii   | 204    |
       | main    | 404    |

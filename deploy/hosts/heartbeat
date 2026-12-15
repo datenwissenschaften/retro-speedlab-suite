@@ -1,0 +1,2 @@
+# The home server resolves through its own Pi-hole, so a beat that reaches Kuma also proves its DNS answers.
+* * * * * root curl --fail --silent --show-error --output /dev/null --max-time 15 --config /etc/apps-report/heartbeat
