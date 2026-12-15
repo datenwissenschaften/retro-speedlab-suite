@@ -7,6 +7,7 @@ from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from retrospeedlab.console import Component, Console, button, card, text
 from retrospeedlab.experiments import EXPERIMENTS
+from retrospeedlab.retry import transient
 
 from ..autonomy.switch import paused
 from ..database import Base, engine
@@ -69,7 +70,10 @@ async def ship_winners(console: Console) -> None:
         try:
             lines = shipping_lines(session, winners())
         except LAKE_ERRORS as error:
-            logger.error(f"Experiments: no winner shipped, the lake's verdicts are unreadable: {error!r}")
+            if transient(error):
+                logger.warning(f"Experiments: the lake is unreachable, the next round ships the winners: {error!r}")
+            else:
+                logger.error(f"Experiments: no winner shipped, the lake's verdicts are unreadable: {error!r}")
             return
     for name, line in lines.items():
         logger.info(f"Experiments: {line}")

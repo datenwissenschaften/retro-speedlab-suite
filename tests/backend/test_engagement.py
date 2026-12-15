@@ -1,7 +1,7 @@
 import asyncio
 import shutil
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -10,6 +10,7 @@ import pytest
 from deltalake import write_deltalake
 from experimentation_toolkit import hashed_variant, in_holdout, switchback_block, switchback_variant
 from fastapi.testclient import TestClient
+from loguru import logger
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
@@ -17,6 +18,7 @@ from retrospeedlab.backend.autonomy.switch import SWITCH_ID, AutonomySwitch
 from retrospeedlab.backend.config import LAKE_URL, STREAM_API_KEY
 from retrospeedlab.backend.database import engine
 from retrospeedlab.backend.engagement import router as engagement_router
+from retrospeedlab.backend.engagement import shipped
 from retrospeedlab.backend.engagement.assignment import period_of
 from retrospeedlab.backend.engagement.featured import STREAM_GAMES, featured, turn_weights
 from retrospeedlab.backend.engagement.promotion import draft_order
@@ -343,3 +345,28 @@ def test_the_data_platform_shows_experiments_with_enough_data_and_holdouts_still
         "gathering data",
         None,
     )
+
+
+def unreadable(error: OSError) -> Callable[[], dict[str, str]]:
+    def winners() -> dict[str, str]:
+        raise error
+
+    return winners
+
+
+def test_a_lake_gateway_error_is_a_warning_and_a_refused_lake_read_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    gateway = OSError(
+        "Kernel error -> Generic S3 error: Error performing GET https://lake.example.com/gold/engagement_experiments/"
+        "_delta_log/_last_checkpoint, after 10 retries - Server returned non-2xx status code: 502 Bad Gateway"
+    )
+    refused = OSError("Generic S3 error: Server returned non-2xx status code: 403 Forbidden")
+    levels = []
+    sink = logger.add(lambda message: levels.append(message.record["level"].name), level="WARNING")
+    try:
+        for error in (gateway, refused):
+            monkeypatch.setattr(shipped, "winners", unreadable(error))
+            assert shipped_lines() == []
+    finally:
+        logger.remove(sink)
+
+    assert levels == ["WARNING", "ERROR"]
