@@ -10,3 +10,8 @@ Feature: A failed lakehouse job records the error that caused it
     Given bronze.events holds a file whose bytes no longer match its checksum
     When a job that reads bronze.events fails
     Then the job's recorded error starts with org.apache.hadoop.fs.ChecksumException
+
+  Scenario: A cause without a message names where it was thrown
+    Given a job that waits on a future which failed with a timeout
+    When the job fails
+    Then the job's recorded error starts with java.util.concurrent.TimeoutException at
