@@ -1,3 +1,5 @@
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from threading import Lock
@@ -5,7 +7,7 @@ from typing import Any
 
 from cachetools import TTLCache
 from deltalake import DeltaTable
-from deltalake.exceptions import TableNotFoundError
+from deltalake.exceptions import DeltaError, TableNotFoundError
 from pydantic import BaseModel
 
 from ..config import LAKE_STORAGE, LAKE_URL
@@ -16,6 +18,11 @@ TABLES = 64
 MILLISECONDS = 1000
 
 Row = dict[str, Any]
+
+
+# An OSError, so the background loops that already expect lake errors keep catching it.
+class LakeUnavailable(OSError):
+    pass
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,9 +101,18 @@ def opened(table: LakeTable) -> DeltaTable | None:
         return None
 
 
+@contextmanager
+def reading(table: LakeTable) -> Iterator[None]:
+    try:
+        yield
+    except (DeltaError, OSError) as error:
+        raise LakeUnavailable(f"The lake cannot read {table.full_name}: {error}") from error
+
+
 def loaded(table: LakeTable) -> list[Row]:
-    delta = opened(table)
-    return [] if delta is None else delta.to_pyarrow_table().to_pylist()
+    with reading(table):
+        delta = opened(table)
+        return [] if delta is None else delta.to_pyarrow_table().to_pylist()
 
 
 def rows(table: LakeTable) -> list[Row]:
@@ -121,11 +137,12 @@ def models[T: BaseModel](model: type[T], found: list[Row]) -> list[T]:
 
 
 def rows_as_of(table: LakeTable, moment: datetime) -> list[Row] | None:
-    delta = opened(table)
-    if delta is None or moment < earliest(delta):
-        return None
-    delta.load_as_version(moment)
-    return delta.to_pyarrow_table().to_pylist()
+    with reading(table):
+        delta = opened(table)
+        if delta is None or moment < earliest(delta):
+            return None
+        delta.load_as_version(moment)
+        return delta.to_pyarrow_table().to_pylist()
 
 
 def earliest(delta: DeltaTable) -> datetime:
