@@ -7,6 +7,8 @@ from zoneinfo import ZoneInfo
 
 from loguru import logger
 from sqlalchemy import DateTime, ForeignKey, select
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import TimeoutError as PoolTimeout
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from ..autonomy.switch import paused
@@ -21,6 +23,8 @@ OWNER_TIME = ZoneInfo("Africa/Johannesburg")
 HOUR = timedelta(hours=1)
 PUBLISH_CHECK_SECONDS = 60
 QUEUED = (APPROVED, PUBLISHING)
+# A busy pool or a lost database passes; the next check publishes what is still due.
+DATABASE_BUSY = (PoolTimeout, OperationalError)
 
 
 class PromotionSchedule(Base):
@@ -130,5 +134,8 @@ async def publish_due(publisher: Publisher) -> None:
 
 async def publish_regularly(publisher: Publisher) -> None:
     while True:
-        await publish_due(publisher)
+        try:
+            await publish_due(publisher)
+        except DATABASE_BUSY as error:
+            logger.error(f"Promotion: due drafts wait for the next check, the database did not answer: {error!r}")
         await asyncio.sleep(PUBLISH_CHECK_SECONDS)
