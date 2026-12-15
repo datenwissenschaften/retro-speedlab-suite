@@ -1,7 +1,10 @@
 from datetime import datetime, timedelta
+from typing import cast
 
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import DAG, TriggerRule, chain
+from airflow.sdk.definitions.context import Context
+from airflow.sdk.exceptions import AirflowException
 
 from retrospeedlab.lake.alerts.airflow import FAILED, SUCCESS, TaskReporter
 from retrospeedlab.lake.batch.night import NIGHT_END, NIGHT_START
@@ -36,6 +39,19 @@ TASK_TIMEOUT = timedelta(minutes=40)
 NIGHTLY_TASK_TIMEOUT = timedelta(minutes=90)
 MINING_TIMEOUT = timedelta(hours=2, minutes=30)
 ABSOLUTE = "absolute"
+BASH = "bash"
+ENCODING = "utf-8"
+
+
+class LakeJob(BashOperator):
+    # BashOperator's failure names only the exit code; the job's last output line is the error the alert needs.
+    def execute(self, context: Context) -> str:
+        env = cast(dict[str, str], self.get_env(context))
+        result = self.subprocess_hook.run_command([BASH, "-c", cast(str, self.bash_command)], env, ENCODING, None)
+        output = cast(str, result.output)
+        if result.exit_code != 0:
+            raise AirflowException(f"The job exited with code {result.exit_code}: {output}")
+        return output
 
 
 def job(name: str, priority: int, timeout: timedelta, trigger_rule: TriggerRule) -> BashOperator:
@@ -43,7 +59,7 @@ def job(name: str, priority: int, timeout: timedelta, trigger_rule: TriggerRule)
         f"nice -n {NICE} python -m retrospeedlab.lake job {name} {CONFIG} "
         "--dag {{ dag.dag_id }} --run-id {{ run_id }}"
     )
-    return BashOperator(
+    return LakeJob(
         task_id=name,
         bash_command=command,
         retries=RETRIES,
