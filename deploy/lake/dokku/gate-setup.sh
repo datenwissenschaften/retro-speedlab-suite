@@ -81,6 +81,15 @@ secrets_for() {
             ssh "${shell}" "sudo docker exec bugs.web.1 bugsink-manage shell -c \
                 'from users.models import User; print(User.objects.get(is_superuser=True).username)' | tail -1" \
                 | xargs printf 'proxy_set_header X-Gate-User "%s";\n' | write_secret "${shell}" bugs ;;
+        beszel)
+            # the hub's one user is the owner, so the gate signs everyone it lets through in as them
+            ssh "${shell}" "sudo python3 -I -" <<'PY' \
+                | xargs printf 'proxy_set_header X-Gate-Email "%s";\n' | write_secret "${shell}" beszel
+import sqlite3
+hub = sqlite3.connect("file:/var/lib/dokku/data/storage/beszel/data.db?mode=ro", uri=True)
+print(hub.execute("select email from users where role = 'admin'").fetchone()[0])
+PY
+            ;;
         tracking)
             printf "proxy_set_body '{\"username\":\"%s\",\"password\":\"%s\"}';\n" \
                 "$(plain_secret "${KURA}" "${LAKE}" UMAMI_USERNAME)" \
