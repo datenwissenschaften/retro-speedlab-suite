@@ -5,12 +5,14 @@ from pathlib import Path
 
 import pytest
 from sqlalchemy import delete
+from sqlalchemy.exc import TimeoutError as PoolTimeout
 from sqlalchemy.orm import Session
 
 from retrospeedlab.backend.autonomy.switch import SWITCH_ID, AutonomySwitch
 from retrospeedlab.backend.database import as_utc, engine, utc_now
 from retrospeedlab.backend.promotion import hours
 from retrospeedlab.backend.promotion import publisher as publishing
+from retrospeedlab.backend.promotion import schedule as scheduling
 from retrospeedlab.backend.promotion.dimensions import CTA, HOOK, LENGTH, LINK, MEDIA, TAG_SETS, TAGS, VIDEO
 from retrospeedlab.backend.promotion.drafts import APPROVED, FAILED, PUBLISHED, PromotionDraft
 from retrospeedlab.backend.promotion.event import RECORD
@@ -18,7 +20,7 @@ from retrospeedlab.backend.promotion.metrics import PromotionMetric
 from retrospeedlab.backend.promotion.networks import bluesky
 from retrospeedlab.backend.promotion.networks.posted import Posted
 from retrospeedlab.backend.promotion.publisher import Publisher
-from retrospeedlab.backend.promotion.schedule import PromotionSchedule, publish_due, schedule
+from retrospeedlab.backend.promotion.schedule import PromotionSchedule, publish_due, publish_regularly, schedule
 from retrospeedlab.backend.promotion.settings import BLUESKY, YOUTUBE, PromotionSettings
 from tests.backend.test_promotion import SETTINGS
 
@@ -214,3 +216,25 @@ def test_a_bluesky_post_goes_out_as_its_dimensions_say(monkeypatch: pytest.Monke
             FAILED,
         ]
         assert "predates" in str(session.get_one(PromotionDraft, old).error)
+
+
+class Stopped(Exception):
+    pass
+
+
+def test_a_database_pool_timeout_waits_for_the_next_check(monkeypatch: pytest.MonkeyPatch) -> None:
+    checks: list[int] = []
+
+    async def publish_due(_: Publisher) -> None:
+        checks.append(len(checks))
+        if len(checks) == 1:
+            raise PoolTimeout("QueuePool limit of size 10 overflow 20 reached")
+        raise Stopped
+
+    monkeypatch.setattr(scheduling, "publish_due", publish_due)
+    monkeypatch.setattr(scheduling, "PUBLISH_CHECK_SECONDS", 0)
+
+    with pytest.raises(Stopped):
+        asyncio.run(publish_regularly(Publisher(SETTINGS)))
+
+    assert checks == [0, 1]
