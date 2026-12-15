@@ -5,6 +5,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import pytest
+from loguru import logger
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
@@ -13,6 +14,7 @@ from retrospeedlab.backend.engagement.settings import ENGAGEMENT
 from retrospeedlab.backend.narration.line import Refusal, writing_limit
 from retrospeedlab.backend.promotion import desk as desking
 from retrospeedlab.backend.promotion import publisher as publishing
+from retrospeedlab.backend.promotion import scout as scouting
 from retrospeedlab.backend.promotion.copy import (
     CAPTION_LIMIT,
     HOOK_LIMIT,
@@ -486,3 +488,30 @@ def test_a_render_is_removed_once_no_open_draft_needs_it(tmp_path: Path) -> None
 
 def test_nothing_is_pruned_before_the_first_render(tmp_path: Path) -> None:
     prune_renders(tmp_path / "promotion", utc_now())
+
+
+class FailingScout(scouting.PromotionScout):
+    def __init__(self, error: Exception) -> None:
+        self.errors: list[BaseException] = [asyncio.CancelledError(), error]
+
+    def owed_short(self) -> PromotionEvent | None:
+        raise self.errors.pop()
+
+
+def test_a_lake_gateway_error_is_a_warning_and_a_refused_lake_read_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(scouting, "CATCH_UP_SECONDS", 0)
+    gateway = OSError(
+        "Kernel error -> Generic S3 error: Error performing GET https://lake.example.com/gold/game_summary/"
+        "_delta_log/_last_checkpoint, after 10 retries - Server returned non-2xx status code: 502 Bad Gateway"
+    )
+    refused = OSError("Generic S3 error: Server returned non-2xx status code: 403 Forbidden")
+    levels = []
+    sink = logger.add(lambda message: levels.append(message.record["level"].name), level="WARNING")
+    try:
+        for error in (gateway, refused):
+            with pytest.raises(asyncio.CancelledError):
+                asyncio.run(FailingScout(error).catch_up_shorts())
+    finally:
+        logger.remove(sink)
+
+    assert levels == ["WARNING", "ERROR"]

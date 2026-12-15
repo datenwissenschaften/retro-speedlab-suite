@@ -7,6 +7,7 @@ from loguru import logger
 from sqlalchemy import String, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
+from ...retry import transient
 from ..database import Base, engine, utc_now
 from ..lakehouse.lake import GAME_PLAYS, GAME_SUMMARY, rows
 from ..lakehouse.serving import collection, game_runs
@@ -22,6 +23,13 @@ RECAP_HOUR_UTC = 17
 WEEK = timedelta(days=7)
 NEW_GAMES_EVERY_SECONDS = 1800
 LAKE_ERRORS = (DeltaError, OSError, KeyError, ValueError)
+
+
+def lake_missed(what: str, error: Exception) -> None:
+    if transient(error):
+        logger.warning(f"Promotion: {what} were not read, the next round retries after {error!r}")
+    else:
+        logger.error(f"Promotion: {what} were not read: {error!r}")
 
 
 class PromotedGame(Base):
@@ -72,7 +80,7 @@ class PromotionScout:
                 for event in await asyncio.to_thread(self.new_games):
                     self.desk.submit(event)
             except LAKE_ERRORS as error:
-                logger.error(f"Promotion: the new games were not read: {error!r}")
+                lake_missed("the new games", error)
             await asyncio.sleep(NEW_GAMES_EVERY_SECONDS)
 
     def owed_short(self) -> PromotionEvent | None:
@@ -90,7 +98,7 @@ class PromotionScout:
                 if event is not None:
                     self.desk.submit(event)
             except LAKE_ERRORS as error:
-                logger.error(f"Promotion: the owed Shorts were not looked up: {error!r}")
+                lake_missed("the owed Shorts", error)
             await asyncio.sleep(CATCH_UP_SECONDS)
 
     async def recap_weekly(self) -> None:
@@ -101,4 +109,4 @@ class PromotionScout:
                 week = f"{at.isocalendar().year}-W{at.isocalendar().week:02d}"
                 self.desk.submit(weekly_event(week, rows(GAME_SUMMARY), rows(GAME_PLAYS), f"{self.frontend}/progress"))
             except LAKE_ERRORS as error:
-                logger.error(f"Promotion: the weekly recap was not read: {error!r}")
+                lake_missed("the weekly recap facts", error)
