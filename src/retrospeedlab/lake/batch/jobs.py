@@ -47,6 +47,7 @@ FAILED = "failed"
 ERROR_LENGTH = 500
 CAUSED_BY = "Caused by: "
 FRAME = "\tat "
+CIRCULAR = "[CIRCULAR REFERENCE: "
 
 
 def now() -> datetime:
@@ -55,7 +56,12 @@ def now() -> datetime:
 
 def root_cause(error: Exception) -> str:
     lines = str(error).splitlines()
-    causes = [index for index, line in enumerate(lines) if line.startswith(CAUSED_BY)]
+    # A cause chain that loops back ends in a marker that repeats an outer wrapper, not the root error.
+    causes = [
+        index
+        for index, line in enumerate(lines)
+        if line.startswith(CAUSED_BY) and not line.removeprefix(CAUSED_BY).startswith(CIRCULAR)
+    ]
     if not causes:
         return str(error)
     # Spark's wrappers fill the recorded characters; the last cause and the frames that threw it say what failed.

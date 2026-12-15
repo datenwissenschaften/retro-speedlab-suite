@@ -15,3 +15,8 @@ Feature: A failed lakehouse job records the error that caused it
     Given a job that waits on a future which failed with a timeout
     When the job fails
     Then the job's recorded error starts with java.util.concurrent.TimeoutException at
+
+  Scenario: A cause chain that loops back names the cause before the loop
+    Given a job whose stage failure reports a read error whose causes loop back to it
+    When the job fails
+    Then the job's recorded error starts with java.io.IOException: bad block at org.apache.hadoop
