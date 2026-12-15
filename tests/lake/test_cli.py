@@ -1,3 +1,5 @@
+import subprocess
+import sys
 import time
 from concurrent.futures import Future
 from datetime import datetime
@@ -131,3 +133,12 @@ def test_the_stream_runs_again_when_the_live_query_hangs(
     cli.run_stream.retry_with(wait=wait_none(), stop=stop_after_attempt(3))(spark, stalling)  # pyright: ignore[reportFunctionMemberAccess]
 
     assert attempts == [0, 1]
+
+
+# The lakehouse image installs only the lake extra, which has no deltalake: only the backend reads Delta tables with it.
+def test_the_lakehouse_starts_without_the_backends_deltalake() -> None:
+    blocked = "import sys; sys.modules['deltalake'] = None; import retrospeedlab.lake.cli"
+
+    started = subprocess.run([sys.executable, "-c", blocked], capture_output=True, text=True, check=False)
+
+    assert started.returncode == 0, started.stderr
