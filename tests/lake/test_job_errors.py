@@ -18,6 +18,16 @@ scenarios("features/job_errors.feature")
 
 FAILING = "reads-events"
 TIMED_OUT = "times-out"
+LOOPED = "loops"
+READ_FAILED = "org.apache.spark.SparkException: [FAILED_READ_FILE.NO_HINT] Encountered error while reading file"
+STAGE_FAILURE = (
+    f"Job aborted due to stage failure: Task 0 in stage 1.0 failed 1 times: {READ_FAILED}",
+    "\tat org.apache.spark.sql.errors.QueryExecutionErrors$.cannotReadFilesError(QueryExecutionErrors.scala:1)",
+    "Caused by: java.io.IOException: bad block",
+    "\tat org.apache.hadoop.fs.FSInputChecker.read(FSInputChecker.java:1)",
+    f"Caused by: [CIRCULAR REFERENCE: {READ_FAILED}]",
+    "Driver stacktrace:",
+)
 CORRUPTED = slice(4, 64)
 
 
@@ -51,6 +61,18 @@ def timing_out(monkeypatch: pytest.MonkeyPatch) -> str:
     job: Job = waits
     monkeypatch.setitem(jobs.JOBS, TIMED_OUT, job)
     return TIMED_OUT
+
+
+@given("a job whose stage failure reports a read error whose causes loop back to it", target_fixture="job_name")
+def looping(monkeypatch: pytest.MonkeyPatch) -> str:
+    def loops(spark: SparkSession, settings: Settings, gate: Gate) -> int:
+        jvm: Any = spark.sparkContext._jvm  # pyright: ignore[reportPrivateUsage]
+        failed = jvm.org.apache.spark.SparkException("\n".join(STAGE_FAILURE))
+        return jvm.java.util.concurrent.CompletableFuture.failedFuture(failed).get()
+
+    job: Job = loops
+    monkeypatch.setitem(jobs.JOBS, LOOPED, job)
+    return LOOPED
 
 
 @when("the job fails")
