@@ -430,6 +430,24 @@ def test_a_bugsink_gateway_error_is_a_warning_and_a_broken_reading_an_error() ->
     assert levels == ["WARNING", "WARNING", "ERROR"]
 
 
+def test_a_lake_gateway_error_is_a_warning_and_a_refused_lake_read_an_error() -> None:
+    gateway = OSError(
+        "Kernel error -> Generic S3 error: Error performing GET https://lake.example.com/live/stream_status/"
+        "_delta_log/_last_checkpoint, after 10 retries - Server returned non-2xx status code: 502 Bad Gateway"
+    )
+    refused = OSError("Generic S3 error: Server returned non-2xx status code: 403 Forbidden")
+    levels = []
+    sink = logger.add(lambda message: levels.append(message.record["level"].name), level="WARNING")
+    try:
+        for error in (gateway, refused):
+            with pytest.raises(asyncio.CancelledError):
+                asyncio.run(watch_alerts(FailingWatch(error), 0))
+    finally:
+        logger.remove(sink)
+
+    assert levels == ["WARNING", "ERROR"]
+
+
 @respx.mock
 def test_open_alerts_follow_bugsink_pages_and_skip_resolved_issues() -> None:
     next_page = f"{BUGSINK_API}/issues/?cursor=abc&project=12"

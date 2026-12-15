@@ -1,6 +1,8 @@
+import re
 from typing import TypeGuard
 
 import httpx
+from deltalake.exceptions import DeltaError
 from loguru import logger
 from tenacity import RetryCallState, retry, retry_if_exception, stop_after_attempt, wait_exponential
 
@@ -10,6 +12,8 @@ RETRY_AFTER = "Retry-After"
 TOO_MANY_REQUESTS = 429
 SERVER_ERROR = 500
 backoff = wait_exponential(multiplier=2, max=30)
+# How the lake's object store reports a server error once its own retries ran out.
+LAKE_SERVER_ERROR = re.compile(r"non-2xx status code: 5\d\d")
 
 
 def rate_limited(error: BaseException) -> TypeGuard[httpx.HTTPStatusError]:
@@ -26,6 +30,8 @@ def transient(error: BaseException) -> bool:
     if isinstance(error, httpx.TransportError):
         return True
     if isinstance(error, httpx.HTTPStatusError) and error.response.status_code >= SERVER_ERROR:
+        return True
+    if isinstance(error, (OSError, DeltaError)) and LAKE_SERVER_ERROR.search(str(error)):
         return True
     return rate_limited(error) and asked_wait(error) <= LONGEST_RETRY_AFTER_SECONDS
 
