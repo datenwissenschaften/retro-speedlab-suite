@@ -122,6 +122,7 @@ The servers are SSH aliases: `MAIN_SERVER` and `dokku` for Mado, `DATA_SERVER` a
 | `lake/dokku/gate-setup.sh`                    | `DATA_SERVER`, `DATA_DOKKU`, `MAIN_SERVER`, `DISCORD_OWNER_ID`                                                                                  |
 | `maintainer/console-setup.sh`                 | `DATA_SERVER`, `DATA_DOKKU`, `MAIN_SERVER`, after `lake/dokku/gate-setup.sh`                                                                    |
 | `lake/dokku/tools-setup.sh`                   | `DATA_SERVER`, `DATA_DOKKU`, `MAIN_SERVER`, `UMAMI_URL`, `BUGSINK_URL`, `UPTIME_URL`, `VAULT_HOST`, `DISCORD_GUILD_ID` |
+| `lake/dokku/beszel-setup.sh`                  | `DATA_SERVER`, `DATA_DOKKU`, `MAIN_SERVER`, then `lake/dokku/gate-setup.sh beszel`                                |
 | `certs/setup.sh`                              | `MAIN_SERVER`, `OWNER_EMAIL`                                                                                      |
 
 The backend's and Ask me anything's start commands need `TRUSTED_PROXY_IPS`, Ask me anything also its own read-only `LAKE_ACCESS_KEY_ID` and `LAKE_SECRET_ACCESS_KEY`; the host metrics collector needs `HOST_NAME`, `GPU`, `UPLOAD_API_KEY` and `BACKEND_URL`.
