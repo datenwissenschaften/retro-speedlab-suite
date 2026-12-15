@@ -8,9 +8,9 @@ from time import perf_counter
 import httpx
 import sentry_sdk
 import uvicorn
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from loguru import logger
 from sqlalchemy.orm import Session
 from starlette.routing import Host
@@ -76,6 +76,7 @@ from .hosts.silence import SilenceWatch, watch_silence
 from .kofi.router import kofi_router, thanks_router
 from .kuma.router import kuma_router
 from .lab_runs.router import router as lab_runs_router
+from .lakehouse.lake import SERVED_SECONDS, LakeUnavailable
 from .lakehouse.outbox import prune_events_regularly
 from .lakehouse.router import router as lakehouse_router
 from .live.router import commentary, overlay, perks, questions, store
@@ -306,6 +307,18 @@ app.add_middleware(
     expose_headers=["ETag", "X-Seeds"],
 )
 app.middleware("http")(secure_headers)
+
+
+async def lake_unavailable(request: Request, error: LakeUnavailable) -> Response:
+    logger.warning(f'"{request.method} {request.url.path}" waits for the lake: {error}')
+    return JSONResponse(
+        {"detail": "The lake is unavailable"},
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        headers={"Retry-After": str(SERVED_SECONDS)},
+    )
+
+
+app.exception_handler(LakeUnavailable)(lake_unavailable)
 
 
 def _client(request: Request) -> str:
