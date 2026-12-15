@@ -209,6 +209,17 @@ def test_the_system_report_puts_databases_units_timers_and_cron_jobs_without_the
     assert "s3cret" not in json.dumps(system)
 
 
+@NEEDS_JQ
+def test_a_server_without_dokku_reports_no_apps_and_its_system(server: Path) -> None:
+    (server / "bin" / "dokku").unlink()
+    done = report(server, "")
+    assert done.returncode == 0, done.stderr
+    assert sent(server, "apps") == {"apps": []}
+    system = sent(server, "system")
+    assert isinstance(system, dict)
+    assert system["units"][0] == {"name": "nginx", "state": "active", "enabled": True}
+
+
 def test_a_failing_dokku_sends_no_report(server: Path) -> None:
     done = report(server, "yes")
     assert done.returncode != 0

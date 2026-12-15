@@ -12,7 +12,7 @@ from .uptime import Monitor, ServerUptime, summary, watching
 
 # Each server reports every minute; three missed reports mean it is off.
 OFFLINE_AFTER = timedelta(minutes=3)
-SERVERS = {"mado": "web server", "kura": "data server", "kamado": "GPU server"}
+SERVERS = {"mado": "web server", "kura": "data server", "kamado": "GPU server", "torii": "home server"}
 
 AppName = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9-]*$", max_length=64)]
 

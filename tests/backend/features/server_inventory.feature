@@ -48,6 +48,7 @@ Feature: The owner sees every server and the apps running on it
       | mado    | a wrong key        | 401    |
       | nowhere | the upload key     | 404    |
       | kamado  | the upload key     | 204    |
+      | torii   | the upload key     | 204    |
 
   Scenario: A server's system report shows its databases, services, timers and jobs
     Given mado reports the app retro-speedlab-backend running with 2 processes

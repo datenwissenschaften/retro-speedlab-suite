@@ -3,8 +3,8 @@ set -euo pipefail
 
 readonly HERE="$(cd "$(dirname "$0")" && pwd)"
 readonly SERVER="${1:?pass the ssh alias of the server}"
-readonly LABEL="${2:?pass the server label: mado, kura or kamado}"
-readonly LABELS=(mado kura kamado)
+readonly LABEL="${2:?pass the server label: mado, kura, kamado or torii}"
+readonly LABELS=(mado kura kamado torii)
 readonly MAIN_DOKKU=dokku
 readonly BACKEND=retro-speedlab-backend
 readonly LIBRARY=/usr/local/lib/apps-report
@@ -16,6 +16,9 @@ readonly KUMA_SERVER=kura
 readonly UPTIME_LIBRARY=/usr/local/lib/uptime-report
 readonly UPTIME_FILES=(kuma.py monitors.yaml requirements.txt)
 readonly UPTIME_UNITS=(uptime-report.service uptime-report.timer)
+# Kura cannot reach the home server behind its router, so the home server beats its Kuma push monitor itself.
+readonly HEARTBEAT_SERVER=torii
+readonly HEARTBEAT_CONFIG="${KEY_DIRECTORY}/heartbeat"
 
 [[ " ${LABELS[*]} " == *" ${LABEL} "* ]] || { echo "The label must be one of: ${LABELS[*]}" >&2; exit 1; }
 
@@ -40,6 +43,15 @@ install_uptime_report() {
     echo "${SERVER} reports Uptime Kuma's monitors every five minutes."
 }
 
+install_heartbeat() {
+    ssh "${SERVER}" "sudo test -s ${HEARTBEAT_CONFIG}" || {
+        echo "Write url = \"<push URL of the Kuma push monitor Heartbeat ${LABEL}>\" to ${HEARTBEAT_CONFIG} first" >&2
+        exit 1
+    }
+    install_file /etc/cron.d/heartbeat 0644 <"${HERE}/heartbeat"
+    echo "${SERVER} beats Uptime Kuma every minute while its own DNS answers."
+}
+
 ssh "${SERVER}" sudo --non-interactive env DEBIAN_FRONTEND=noninteractive apt-get install --yes --quiet \
     "${PACKAGES[@]}" >/dev/null
 ssh "${SERVER}" "sudo install -d -m 0700 ${KEY_DIRECTORY}"
@@ -51,3 +63,4 @@ ssh "${SERVER}" "sudo systemctl daemon-reload && sudo systemctl start apps-repor
     && sudo systemctl enable --now apps-report@${LABEL}.timer"
 echo "${SERVER} reports its apps as ${LABEL} every minute."
 [[ "${LABEL}" != "${KUMA_SERVER}" ]] || install_uptime_report
+[[ "${LABEL}" != "${HEARTBEAT_SERVER}" ]] || install_heartbeat

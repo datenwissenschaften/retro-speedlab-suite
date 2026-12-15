@@ -82,9 +82,9 @@ def messages(discord: respx.MockRouter) -> list[str]:
     return [json.loads(call.request.content)["content"] for call in discord.routes["message"].calls]
 
 
-@given(parsers.parse("{first} and {second} report their apps now"))
-def report_apps(first: str, second: str) -> None:
-    for host in (first, second):
+@given(parsers.parse("{hosts} report their apps now"))
+def report_apps(hosts: str) -> None:
+    for host in hosts.replace(" and ", ", ").split(", "):
         stored(apps(host))
 
 
