@@ -1,7 +1,8 @@
 # Every public domain of every running app on Mado and Kura, with its check interval in seconds.
 # Kura's uptime reader adds each URL that no monitor watches yet as an HTTP monitor named after its domain;
-# a gated owner tool answers with the sign-in, so its monitor proves nginx and the gate answer; the finance tool is
-# left out because Mado answers Kura there with a 404, so a check from Kura would always be down.
+# a gated owner tool answers with the sign-in, so its monitor proves nginx and the gate answer.
+# The reader deletes the monitor of each retired URL: the finance tool, because Mado answers Kura there with a 404,
+# and sitari, which no longer runs on either server.
 monitors:
   # Mado, RetroSpeedLab
   https://www.retrospeedlab.com: 60
@@ -40,3 +41,8 @@ monitors:
   https://bugs.datenwissenschaften.com: 300
   https://tracking.datenwissenschaften.com: 300
   https://uptime.datenwissenschaften.com: 300
+retired:
+  - https://finance.datenwissenschaften.com
+  - https://sitari.life
+  - https://www.sitari.life
+  - https://api.sitari.life/docs

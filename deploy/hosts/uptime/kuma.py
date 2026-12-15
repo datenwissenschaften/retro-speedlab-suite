@@ -30,6 +30,10 @@ def load(path: Path) -> dict[str, int]:
     return yaml.safe_load(path.read_text(encoding="utf-8"))["monitors"]
 
 
+def retired(path: Path) -> list[str]:
+    return yaml.safe_load(path.read_text(encoding="utf-8"))["retired"]
+
+
 def domain(url: str | None) -> str | None:
     return None if url is None else urlsplit(url).hostname
 
@@ -70,6 +74,11 @@ def missing(wanted: dict[str, int], monitors: list[dict[str, Any]]) -> dict[str,
     return {url: interval for url, interval in wanted.items() if url not in watched}
 
 
+# the reader only ever adds monitors, so a URL dropped from the list keeps its monitor until it is retired
+def stale(gone: list[str], monitors: list[dict[str, Any]]) -> list[int]:
+    return [monitor["id"] for monitor in monitors if monitor["url"] in gone]
+
+
 def kuma_url() -> str:
     command = ["docker", "inspect", "--format", ADDRESS, CONTAINER]
     found = subprocess.run(command, capture_output=True, text=True, check=True, timeout=TIMEOUT_SECONDS)
@@ -104,10 +113,14 @@ def add(api: UptimeKumaApi, wanted: dict[str, int], notifications: list[int]) ->
 
 
 def main() -> None:
-    wanted, key = load(MONITORS_FILE), KEY_FILE.read_text(encoding="utf-8").strip()
+    wanted, gone, key = load(MONITORS_FILE), retired(MONITORS_FILE), KEY_FILE.read_text(encoding="utf-8").strip()
     api = UptimeKumaApi(kuma_url(), timeout=TIMEOUT_SECONDS)
     try:
         monitors = cast(list[dict[str, Any]], api.get_monitors())
+        for monitor_id in stale(gone, monitors):
+            api.delete_monitor(monitor_id)
+            logger.info(f"Uptime Kuma no longer watches the retired monitor #{monitor_id}")
+        monitors = [monitor for monitor in monitors if monitor["url"] not in gone]
         uptime = measured(api, [monitor["id"] for monitor in monitors])
         heartbeats = cast(dict[int, list[Any]], api.get_heartbeats())
         found = report(monitors, heartbeats, uptime)
