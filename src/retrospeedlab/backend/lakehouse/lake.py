@@ -8,6 +8,7 @@ from typing import Any
 from cachetools import TTLCache
 from deltalake import DeltaTable
 from deltalake.exceptions import DeltaError, TableNotFoundError
+from loguru import logger
 from pydantic import BaseModel
 
 from ..config import LAKE_STORAGE, LAKE_URL
@@ -90,6 +91,8 @@ LINEAGE_EDGES = LakeTable("gold", "lineage_edges")
 
 live_rows: TTLCache[LakeTable, list[Row]] = TTLCache(maxsize=TABLES, ttl=LIVE_SECONDS)
 served_rows: TTLCache[LakeTable, list[Row]] = TTLCache(maxsize=TABLES, ttl=SERVED_SECONDS)
+# The last rows of every served table, so a lake outage shows a slightly old board instead of none.
+kept_rows: dict[LakeTable, list[Row]] = {}
 # TTLCache is not thread-safe and FastAPI runs sync endpoints in a thread pool.
 caching = Lock()
 
@@ -121,9 +124,19 @@ def rows(table: LakeTable) -> list[Row]:
         found = cache.get(table)
     if found is not None:
         return found
-    found = loaded(table)
+    try:
+        found = loaded(table)
+    except LakeUnavailable as error:
+        with caching:
+            kept = kept_rows.get(table)
+        if kept is None:
+            raise
+        logger.warning(f"{error}; serving its last rows")
+        return kept
     with caching:
         cache[table] = found
+        if cache is served_rows:
+            kept_rows[table] = found
     return found
 
 
