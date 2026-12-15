@@ -112,6 +112,7 @@ The servers are SSH aliases: `MAIN_SERVER` and `dokku` for Mado, `DATA_SERVER` a
 | `backups/authorize-main.sh`                   | `DATA_SERVER`, `MAIN_SERVER`, `SPEEDLAB_DIR`                                                                                                    |
 | `ops/setup.sh`                                | `DATA_SERVER`, `DATA_DOKKU`, `MAIN_SERVER`, `SPEEDLAB_DIR`                                                                                      |
 | `disk/setup.sh`                               | `DATA_SERVER`, `MAIN_SERVER`                                                                                                                    |
+| `proxy/setup.sh`                              | `DATA_SERVER`, `MAIN_SERVER`                                                                                                                    |
 | `vaultwarden/setup.sh`                        | `MAIN_SERVER`, `VAULT_HOST`, `VAULTWARDEN_OWNER_EMAIL`                                                                                          |
 | `hardening/setup.sh <server>` | `MAIN_SERVER`, `RUNNER_SERVER`, `DATA_SERVER`, `HOME_NETWORK` |
 | `lake/dokku/setup.sh`                         | `DATA_SERVER`, `DATA_DOKKU`, `MAIN_SERVER`, `FASTDATA_DIR`, `RUNNER_SIGNALS_DIR`                                                                |
