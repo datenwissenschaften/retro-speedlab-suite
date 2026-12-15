@@ -1,0 +1,12 @@
+Feature: A failed lakehouse job records the error that caused it
+  As the owner of RetroSpeedLab
+  I want the Airflow alert of a failed job to name the root error
+  So that I can fix the job without reading the task log
+
+  Spark wraps a failed read in several exceptions, and the job keeps 500 characters of its error. The wrapper's
+  text fills them, so the job records the deepest cause instead.
+
+  Scenario: A bronze file that fails its checksum names the checksum error
+    Given bronze.events holds a file whose bytes no longer match its checksum
+    When a job that reads bronze.events fails
+    Then the job's recorded error starts with org.apache.hadoop.fs.ChecksumException

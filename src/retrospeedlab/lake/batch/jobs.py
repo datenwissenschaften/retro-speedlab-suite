@@ -44,10 +44,18 @@ ALL_TABLES: tuple[Table, ...] = CORE_TABLES + MINING_TABLES + SOURCE_TABLES + EN
 SUCCESS = "success"
 FAILED = "failed"
 ERROR_LENGTH = 500
+CAUSED_BY = "Caused by: "
 
 
 def now() -> datetime:
     return datetime.now(UTC)
+
+
+def root_cause(error: Exception) -> str:
+    text = str(error)
+    # Spark's wrappers fill the recorded characters; the last cause of its Java trace says what failed.
+    causes = [line.removeprefix(CAUSED_BY) for line in text.splitlines() if line.startswith(CAUSED_BY)]
+    return causes[-1] if causes else text
 
 
 def configured_sources(settings: Settings) -> list[Source]:
@@ -149,7 +157,7 @@ def run_job(spark: SparkSession, settings: Settings, name: str, dag: str, run_id
         rows = JOBS[name](spark, settings, gate)
     except Exception as error:
         gate.flush(spark, settings.lake)
-        failure = JobRun(dag, run_id, name, started_at, now(), FAILED, 0, str(error)[:ERROR_LENGTH])
+        failure = JobRun(dag, run_id, name, started_at, now(), FAILED, 0, root_cause(error)[:ERROR_LENGTH])
         record_job(spark, settings.lake, gate, failure)
         record_job_lineage(spark, settings, gate, dag, run_id, name, True, failure.finished_at)
         raise
