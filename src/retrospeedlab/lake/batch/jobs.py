@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from datetime import UTC, datetime
+from itertools import takewhile
 
 from loguru import logger
 from pyspark.sql import SparkSession
@@ -45,6 +46,7 @@ SUCCESS = "success"
 FAILED = "failed"
 ERROR_LENGTH = 500
 CAUSED_BY = "Caused by: "
+FRAME = "\tat "
 
 
 def now() -> datetime:
@@ -52,10 +54,14 @@ def now() -> datetime:
 
 
 def root_cause(error: Exception) -> str:
-    text = str(error)
-    # Spark's wrappers fill the recorded characters; the last cause of its Java trace says what failed.
-    causes = [line.removeprefix(CAUSED_BY) for line in text.splitlines() if line.startswith(CAUSED_BY)]
-    return causes[-1] if causes else text
+    lines = str(error).splitlines()
+    causes = [index for index, line in enumerate(lines) if line.startswith(CAUSED_BY)]
+    if not causes:
+        return str(error)
+    # Spark's wrappers fill the recorded characters; the last cause and the frames that threw it say what failed.
+    cause = lines[causes[-1]].removeprefix(CAUSED_BY)
+    frames = takewhile(lambda line: line.startswith(FRAME), lines[causes[-1] + 1 :])
+    return " ".join([cause, *(frame.strip() for frame in frames)])
 
 
 def configured_sources(settings: Settings) -> list[Source]:

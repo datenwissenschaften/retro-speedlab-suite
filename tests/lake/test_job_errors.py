@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Any
 
 import pytest
 from py4j.protocol import Py4JJavaError
@@ -16,6 +17,7 @@ from tests.lake.test_pipeline import events, stream_events
 scenarios("features/job_errors.feature")
 
 FAILING = "reads-events"
+TIMED_OUT = "times-out"
 CORRUPTED = slice(4, 64)
 
 
@@ -39,7 +41,25 @@ def failing_job(spark: SparkSession, settings: Settings, monkeypatch: pytest.Mon
         run_job(spark, settings, FAILING, "lakehouse_hourly", "run-1")
 
 
+@given("a job that waits on a future which failed with a timeout", target_fixture="job_name")
+def timing_out(monkeypatch: pytest.MonkeyPatch) -> str:
+    def waits(spark: SparkSession, settings: Settings, gate: Gate) -> int:
+        jvm: Any = spark.sparkContext._jvm  # pyright: ignore[reportPrivateUsage]
+        concurrent = jvm.java.util.concurrent
+        return concurrent.CompletableFuture.failedFuture(concurrent.TimeoutException()).get()
+
+    job: Job = waits
+    monkeypatch.setitem(jobs.JOBS, TIMED_OUT, job)
+    return TIMED_OUT
+
+
+@when("the job fails")
+def job_fails(spark: SparkSession, settings: Settings, job_name: str) -> None:
+    with pytest.raises(Py4JJavaError):
+        run_job(spark, settings, job_name, "lakehouse_hourly", "run-1")
+
+
 @then(parsers.parse("the job's recorded error starts with {cause}"))
 def recorded_error(spark: SparkSession, settings: Settings, cause: str) -> None:
-    recorded = read(spark, PLATFORM_JOBS, settings.lake).where(f"job = '{FAILING}'").collect()
+    recorded = read(spark, PLATFORM_JOBS, settings.lake).collect()
     assert recorded[0]["error"].startswith(cause)
