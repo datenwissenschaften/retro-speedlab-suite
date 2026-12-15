@@ -287,12 +287,6 @@ def deploy_runner(host: Host, now: str, deploy: str, running: str) -> str:
     return host.run(f"{PASSING_CI}{RUNNER_FAKES}\ndeploy_runner {GOOD}", environment)
 
 
-@pytest.fixture
-def settled_runner(host: Host) -> Host:
-    host.stamp(RUNNER, "wanted").write_text(GOOD + "\n", encoding="utf-8")
-    return host
-
-
 @pytest.mark.parametrize(
     ("minutes_before_the_boundary", "ends_soon"), [(120, False), (31, False), (30, True), (1, True)]
 )
@@ -304,35 +298,32 @@ def test_the_runner_deploys_only_in_the_last_half_hour_of_a_search_turn(
     assert said.strip() == ("soon" if ends_soon else "later")
 
 
-def test_the_runner_deploys_a_commit_once_it_is_settled_at_the_end_of_a_search_turn(host: Host) -> None:
-    said = deploy_runner(host, TURN_ENDS, "ok", "true")
-    assert "new commits, deploying once they are unchanged" in said
-    assert host.calls() == []
+def test_the_runner_deploys_a_commit_with_a_passed_ci_run_at_the_end_of_a_search_turn(host: Host) -> None:
     said = deploy_runner(host, TURN_ENDS, "ok", "true")
     assert f"{RUNNER}: {GOOD[:7]} deployed" in said
     assert host.calls() == [RUNNER_DEPLOYED]
     assert host.stamp(RUNNER, "deployed").read_text(encoding="utf-8").strip() == GOOD
 
 
-def test_the_runner_holds_a_settled_commit_until_the_search_turn_ends(settled_runner: Host) -> None:
-    said = deploy_runner(settled_runner, MID_TURN, "ok", "true")
+def test_the_runner_holds_a_commit_until_the_search_turn_ends(host: Host) -> None:
+    said = deploy_runner(host, MID_TURN, "ok", "true")
     assert "holding the deploy for the last 30 minutes of the search turn" in said
-    assert settled_runner.calls() == []
+    assert host.calls() == []
 
 
-def test_a_lab_session_holds_the_runner_deploy(settled_runner: Host) -> None:
-    (settled_runner.signals / "comet_courier").mkdir()
-    (settled_runner.signals / "comet_courier" / ".lab-run").touch()
-    assert deploy_runner(settled_runner, TURN_ENDS, "ok", "true") == ""
-    assert settled_runner.calls() == []
+def test_a_lab_session_holds_the_runner_deploy(host: Host) -> None:
+    (host.signals / "comet_courier").mkdir()
+    (host.signals / "comet_courier" / ".lab-run").touch()
+    assert deploy_runner(host, TURN_ENDS, "ok", "true") == ""
+    assert host.calls() == []
 
 
-def test_a_failed_runner_deploy_waits_three_hours_for_the_next_attempt(settled_runner: Host) -> None:
-    said = deploy_runner(settled_runner, TURN_ENDS, "failing", "true")
+def test_a_failed_runner_deploy_waits_three_hours_for_the_next_attempt(host: Host) -> None:
+    said = deploy_runner(host, TURN_ENDS, "failing", "true")
     assert f"{RUNNER}: deploy of {GOOD[:7]} failed" in said
-    assert not settled_runner.stamp(RUNNER, "deployed").exists()
-    assert deploy_runner(settled_runner, TURN_ENDS, "ok", "true") == ""
-    assert settled_runner.calls() == [RUNNER_DEPLOYED]
+    assert not host.stamp(RUNNER, "deployed").exists()
+    assert deploy_runner(host, TURN_ENDS, "ok", "true") == ""
+    assert host.calls() == [RUNNER_DEPLOYED]
 
 
 def test_a_stopped_runner_is_deployed_again_mid_turn_without_new_commits(host: Host) -> None:
@@ -434,7 +425,6 @@ UNREADABLE = "unreadable"
 
 
 def deploy_lakehouse(host: Host, worker: str, failing: str) -> str:
-    host.stamp(LAKEHOUSE, "wanted").write_text(GOOD + "\n", encoding="utf-8")
     environment = {"WORKER": worker, "UNREADABLE": UNREADABLE, "FAILING": failing}
     return host.run(f"{PASSING_CI}{LAKEHOUSE_FAKES}\ndeploy_lakehouse {GOOD}", environment)
 
@@ -445,6 +435,7 @@ def test_a_running_airflow_task_holds_the_lakehouse_deploy_with_the_dags_paused(
     assert host.calls() == PAUSES
 
 
+# a second check after the passed CI run let every new merge in between restart the wait, so the lake never shipped
 def test_an_idle_airflow_deploys_the_lakehouse_between_pausing_and_unpausing_the_dags(host: Host) -> None:
     said = deploy_lakehouse(host, IDLE, "none")
     assert f"{GOOD[:7]} deployed" in said

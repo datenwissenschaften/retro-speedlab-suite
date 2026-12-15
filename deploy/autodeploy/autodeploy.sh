@@ -182,14 +182,6 @@ deploy_coverage() {
     rm -rf "${site}"
 }
 
-settled() {
-    local name="$1" wanted="$2" seen="${HOME_DIR}/.$1.wanted"
-    [[ -f "${seen}" && "$(cat "${seen}")" == "${wanted}" ]] && return 0
-    echo "${wanted}" >"${seen}"
-    log "${name}: new commits, deploying once they are unchanged at the next check"
-    return 1
-}
-
 push() {
     git -C "${MIRROR}" -c core.sshCommand="${DOKKU_SSH}" push --quiet --force "$1:$2" "$3:refs/heads/main"
 }
@@ -242,8 +234,7 @@ deploy_runner() {
         ready "${RUNNER_APP}" "${wanted}" || return 0
         log "${RUNNER_APP}: not running, deploying ${wanted:0:7} now"
     else
-        changed "${RUNNER_APP}" "${deployed}" "${wanted}" && ready "${RUNNER_APP}" "${wanted}" \
-            && settled "${RUNNER_APP}" "${wanted}" || return 0
+        changed "${RUNNER_APP}" "${deployed}" "${wanted}" && ready "${RUNNER_APP}" "${wanted}" || return 0
         if ! turn_ends_soon; then
             log "${RUNNER_APP}: holding the deploy for the last ${RUNNER_DEPLOY_MINUTES} minutes of the search turn"
             return 0
@@ -276,8 +267,7 @@ set_dags() {
 deploy_lakehouse() {
     local wanted="$1" deployed processes
     deployed="$(read_stamp "${HOME_DIR}/.${LAKEHOUSE_APP}.deployed")"
-    changed "${LAKEHOUSE_APP}" "${deployed}" "${wanted}" && ready "${LAKEHOUSE_APP}" "${wanted}" \
-        && settled "${LAKEHOUSE_APP}" "${wanted}" || return 0
+    changed "${LAKEHOUSE_APP}" "${deployed}" "${wanted}" && ready "${LAKEHOUSE_APP}" "${wanted}" || return 0
     if ! set_dags pause; then
         resume_dags
         return 0
