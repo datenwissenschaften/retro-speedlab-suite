@@ -68,7 +68,7 @@ CALM = Readings(
     runner_reported_at=NOW - timedelta(minutes=1),
     search_reported_at=NOW - timedelta(minutes=1),
     overlays=[ON_AIR],
-    stream=StreamReading(12.0, None),
+    stream=StreamReading(None),
     airflow=[],
     quality=[],
     monitors=[Monitor("Website", True, 100.0)],
@@ -123,7 +123,7 @@ def test_the_stream_is_not_behind_while_no_game_is_live() -> None:
     quiet_live = readings(
         runner_reported_at=NOW - timedelta(minutes=50),
         search_reported_at=NOW - timedelta(minutes=1),
-        stream=StreamReading(30.0, None),
+        stream=StreamReading(None),
     )
     assert "stream_lag" not in firing(evaluate(ALERTS.rules, quiet_live))
 
@@ -167,16 +167,17 @@ def test_alert_gathering_leaves_pool_connections_free_during_external_reads(
         gather.TRACE_DAILY: 0,
         ALERTS.uptime.url: 0,
     }
-    assert found.stream == StreamReading(30.0, NOW)
+    assert found.stream == StreamReading(NOW)
     assert found.monitors == [Monitor("Website", True, 100.0)]
     assert found.twitch_live_at is None
 
 
-def stream_after_idle(unread_for: timedelta) -> StreamReading | None:
+def stream_after_idle(unread: list[timedelta]) -> StreamReading | None:
     idle_since = NOW - timedelta(minutes=110)
-    status = {"lag_seconds": 30.0, "last_event_at": idle_since, "updated_at": idle_since + timedelta(seconds=40)}
+    # The last batch before the idle hours read its events 26 min late, and the status keeps that lag.
+    status = {"lag_seconds": 1564.3, "last_event_at": idle_since, "updated_at": idle_since + timedelta(seconds=40)}
     with Session(engine) as session:
-        for created in (idle_since, NOW - unread_for, NOW):
+        for created in [idle_since, *(NOW - unread_for for unread_for in unread)]:
             session.add(LakeEvent(topic=RUNS_LIVE, key="comet_courier", payload={}, created=created))
         session.add(LakeEvent(topic=HOST_METRICS, key="main", payload={}, created=idle_since + timedelta(minutes=1)))
         session.commit()
@@ -185,13 +186,19 @@ def stream_after_idle(unread_for: timedelta) -> StreamReading | None:
 
 @pytest.mark.usefixtures("outbox_at_now")
 def test_the_stream_is_not_behind_when_a_live_run_starts_after_hours_without_one() -> None:
-    stream = stream_after_idle(timedelta(minutes=3))
+    stream = stream_after_idle([timedelta(minutes=3), timedelta(0)])
+    assert "stream_lag" not in firing(evaluate(ALERTS.rules, readings(stream=stream)))
+
+
+@pytest.mark.usefixtures("outbox_at_now")
+def test_the_stream_is_not_behind_while_no_live_event_waits_after_hours_without_one() -> None:
+    stream = stream_after_idle([])
     assert "stream_lag" not in firing(evaluate(ALERTS.rules, readings(stream=stream)))
 
 
 @pytest.mark.usefixtures("outbox_at_now")
 def test_the_stream_is_behind_by_its_oldest_unread_live_event() -> None:
-    stream = stream_after_idle(timedelta(minutes=25))
+    stream = stream_after_idle([timedelta(minutes=25), timedelta(0)])
     [lag] = evaluate(ALERTS.rules, readings(stream=stream))["stream_lag"]
     assert lag.cause == "Spark streaming is 25 min behind the backend's events"
 
@@ -202,7 +209,7 @@ def test_each_rule_fires_past_its_threshold() -> None:
         readings(
             runner_reported_at=NOW - timedelta(minutes=6),
             search_reported_at=NOW - timedelta(minutes=6),
-            stream=StreamReading(30.0, NOW - timedelta(minutes=27)),
+            stream=StreamReading(NOW - timedelta(minutes=27)),
             monitors=[Monitor("Website", False, 97.5), Monitor("API", True, 100.0)],
             lab_costs={**{NOW.date() - timedelta(days=day): 2.0 for day in range(1, 8)}, NOW.date(): 4.5},
             relay=RelayReading(NOW - timedelta(seconds=1), 37, NOW - timedelta(minutes=14)),

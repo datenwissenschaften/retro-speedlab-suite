@@ -36,8 +36,10 @@ def runner_silent(rule: MinutesRule, reported_at: datetime, now: datetime) -> li
 def stream_lag(rule: MinutesRule, stream: StreamReading | None, now: datetime) -> list[Finding] | None:
     if stream is None:
         return None
-    unread = 0.0 if stream.unread_since is None else minutes_since(stream.unread_since, now)
-    lag = max(stream.lag_seconds / SECONDS_PER_MINUTE, unread)
+    # The status keeps its last batch's lag while no event comes, so the oldest waiting event measures the lag.
+    if stream.unread_since is None:
+        return []
+    lag = minutes_since(stream.unread_since, now)
     if lag <= rule.minutes:
         return []
     cause = f"Spark streaming is {lag:.0f} min behind the backend's events"
