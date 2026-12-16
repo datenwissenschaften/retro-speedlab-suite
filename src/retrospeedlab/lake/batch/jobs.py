@@ -46,7 +46,7 @@ SUCCESS = "success"
 FAILED = "failed"
 ERROR_LENGTH = 500
 CAUSED_BY = "Caused by: "
-FRAME = "\tat "
+FRAME = "at "
 CIRCULAR = "[CIRCULAR REFERENCE: "
 
 
@@ -55,7 +55,8 @@ def now() -> datetime:
 
 
 def root_cause(error: Exception) -> str:
-    lines = str(error).splitlines()
+    # Stages that fail together print their causes indented under the wrapper's suppressed errors.
+    lines = [line.strip() for line in str(error).splitlines()]
     # A cause chain that loops back ends in a marker that repeats an outer wrapper, not the root error.
     causes = [
         index
@@ -67,7 +68,7 @@ def root_cause(error: Exception) -> str:
     # Spark's wrappers fill the recorded characters; the last cause and the frames that threw it say what failed.
     cause = lines[causes[-1]].removeprefix(CAUSED_BY)
     frames = takewhile(lambda line: line.startswith(FRAME), lines[causes[-1] + 1 :])
-    return " ".join([cause, *(frame.strip() for frame in frames)])
+    return " ".join([cause, *frames])
 
 
 def configured_sources(settings: Settings) -> list[Source]:
