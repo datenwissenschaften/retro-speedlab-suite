@@ -15,7 +15,7 @@ async def channel_id(client: httpx.AsyncClient) -> str:
 
 
 @retry(
-    retry=retry_if_exception_type(httpx.ConnectTimeout),
+    retry=retry_if_exception_type(httpx.TransportError),
     stop=stop_after_attempt(SESSION_READ_ATTEMPTS),
     reraise=True,
 )

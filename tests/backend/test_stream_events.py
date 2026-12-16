@@ -12,16 +12,17 @@ CHANNEL_PATH = "/kappa/v2/channels/me"
 SESSION_PATH = "/kappa/v2/sessions/channel"
 
 
-@pytest.mark.parametrize("timeout_once", [True, False])
-def test_stream_events_retries_a_channel_connect_timeout(timeout_once: bool) -> None:
+@pytest.mark.parametrize("fails_once", [True, False])
+@pytest.mark.parametrize("failure", [httpx.ConnectTimeout, httpx.ConnectError])
+def test_stream_events_retry_a_channel_connect_failure(failure: type[httpx.TransportError], fails_once: bool) -> None:
     paths: list[str] = []
 
     def upstream(request: httpx.Request) -> httpx.Response:
         path = request.url.path
         paths.append(path)
         if path == CHANNEL_PATH:
-            if paths == [CHANNEL_PATH] or not timeout_once:
-                raise httpx.ConnectTimeout("channel connection timed out", request=request)
+            if paths == [CHANNEL_PATH] or not fails_once:
+                raise failure("channel connection failed", request=request)
             return httpx.Response(200, json={"_id": "channel"})
         assert path == SESSION_PATH
         return httpx.Response(
@@ -38,13 +39,13 @@ def test_stream_events_retries_a_channel_connect_timeout(timeout_once: bool) -> 
             },
         )
 
-    client = TestClient(app, raise_server_exceptions=timeout_once)
+    client = TestClient(app, raise_server_exceptions=fails_once)
     upstream_client = httpx.AsyncClient(transport=httpx.MockTransport(upstream))
 
     with patch.object(events.httpx, "AsyncClient", return_value=upstream_client):
         response = client.get("/live/stream-events", headers=STREAM_KEY)
 
-    if timeout_once:
+    if fails_once:
         assert paths == [CHANNEL_PATH, CHANNEL_PATH, SESSION_PATH]
         assert response.status_code == 200
         assert response.json() == {
