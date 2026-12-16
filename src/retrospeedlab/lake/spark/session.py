@@ -48,6 +48,8 @@ def session_builder(name: str, spark: SparkSettings, lake: LakeSettings) -> Spar
         .config("spark.sql.shuffle.partitions", str(spark.shuffle_partitions))
         .config("spark.sql.sources.parallelPartitionDiscovery.parallelism", str(spark.shuffle_partitions))
         .config("spark.sql.parquet.columnarReaderBatchSize", PARQUET_BATCH_ROWS)
+        # a vectored read gives up after 300 s on a busy disk and fails the whole job; a plain read waits
+        .config("spark.hadoop.parquet.hadoop.vectored.io.enabled", "false")
         .config("spark.databricks.delta.snapshotPartitions", str(spark.shuffle_partitions))
         .config("spark.databricks.delta.stalenessLimit", SNAPSHOT_STALENESS)
         .config("spark.sql.extensions", DELTA_EXTENSION)
