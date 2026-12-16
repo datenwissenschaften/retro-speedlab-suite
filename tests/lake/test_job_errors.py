@@ -19,6 +19,8 @@ scenarios("features/job_errors.feature")
 FAILING = "reads-events"
 TIMED_OUT = "times-out"
 LOOPED = "loops"
+TOGETHER = "fails-together"
+STAGES = 2
 READ_FAILED = "org.apache.spark.SparkException: [FAILED_READ_FILE.NO_HINT] Encountered error while reading file"
 STAGE_FAILURE = (
     f"Job aborted due to stage failure: Task 0 in stage 1.0 failed 1 times: {READ_FAILED}",
@@ -73,6 +75,23 @@ def looping(monkeypatch: pytest.MonkeyPatch) -> str:
     job: Job = loops
     monkeypatch.setitem(jobs.JOBS, LOOPED, job)
     return LOOPED
+
+
+@given("a job whose two stages fail together on read errors", target_fixture="job_name")
+def failing_together(monkeypatch: pytest.MonkeyPatch) -> str:
+    def fails_together(spark: SparkSession, settings: Settings, gate: Gate) -> int:
+        jvm: Any = spark.sparkContext._jvm  # pyright: ignore[reportPrivateUsage]
+        bad_block = jvm.java.io.IOException("bad block")
+        reads = [jvm.org.apache.spark.SparkException(READ_FAILED, bad_block) for _ in range(STAGES)]
+        failures = jvm.scala.jdk.javaapi.CollectionConverters.asScala(reads).toSeq()
+        failed = jvm.org.apache.spark.sql.errors.QueryExecutionErrors.multiFailuresInStageMaterializationError(failures)
+        for read_error in reads:
+            failed.addSuppressed(read_error)
+        return jvm.scala.util.Failure(failed).get()
+
+    job: Job = fails_together
+    monkeypatch.setitem(jobs.JOBS, TOGETHER, job)
+    return TOGETHER
 
 
 @when("the job fails")

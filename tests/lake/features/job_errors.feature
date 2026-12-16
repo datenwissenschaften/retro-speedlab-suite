@@ -20,3 +20,8 @@ Feature: A failed lakehouse job records the error that caused it
     Given a job whose stage failure reports a read error whose causes loop back to it
     When the job fails
     Then the job's recorded error starts with java.io.IOException: bad block at org.apache.hadoop
+
+  Scenario: Stages that fail together name the read error behind them
+    Given a job whose two stages fail together on read errors
+    When the job fails
+    Then the job's recorded error starts with java.io.IOException: bad block
