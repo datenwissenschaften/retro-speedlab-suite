@@ -4,7 +4,6 @@ from datetime import date, datetime
 
 @dataclass(frozen=True, slots=True)
 class StreamReading:
-    lag_seconds: float
     unread_since: datetime | None
 
 

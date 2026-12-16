@@ -47,7 +47,7 @@ def runner_reported_at(store: LiveStore, started: datetime) -> datetime:
 def stream_reading(session: Session, found: list[Row]) -> StreamReading | None:
     if not found:
         return None
-    return StreamReading(found[0]["lag_seconds"], oldest_after(session, RUNS_LIVE, found[0]["last_event_at"]))
+    return StreamReading(oldest_after(session, RUNS_LIVE, found[0]["last_event_at"]))
 
 
 def job_errors() -> dict[tuple[str, str, str], str]:
