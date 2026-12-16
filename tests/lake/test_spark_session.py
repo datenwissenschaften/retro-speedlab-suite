@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from typing import Any
 
 from pyspark.sql import SparkSession
 
@@ -40,3 +41,11 @@ def test_each_streaming_query_runs_its_batches_in_its_own_fair_pool(spark: Spark
 
     assert spark.conf.get("spark.scheduler.mode") == "FAIR"
     assert spark.sparkContext.getLocalProperty(SCHEDULER_POOL) == LIVE_QUERY
+
+
+def test_a_slow_parquet_read_waits_for_the_disk_instead_of_failing_after_five_minutes(spark: SparkSession) -> None:
+    jvm: Any = spark.sparkContext._jvm  # pyright: ignore[reportPrivateUsage]
+    context: Any = spark.sparkContext._jsc  # pyright: ignore[reportPrivateUsage]
+    options = jvm.org.apache.parquet.HadoopReadOptions.builder(context.hadoopConfiguration()).build()
+
+    assert not options.useHadoopVectoredIo()
