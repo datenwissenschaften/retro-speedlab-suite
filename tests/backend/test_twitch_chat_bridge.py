@@ -125,6 +125,20 @@ def starts_without_scopes(bridge: ChatBridge, mock: respx.MockRouter, logged: li
     _start(bridge, mock, ["bits:read"])
 
 
+@when("the bridge starts on a Twitch session that already follows the chat")
+def starts_already_following(bridge: ChatBridge, mock: respx.MockRouter) -> None:
+    conflict = httpx.Response(409, json={"error": "Conflict", "status": 409, "message": "subscription already exists"})
+    mock.post(f"{HELIX_BASE}/eventsub/subscriptions").mock(return_value=conflict)
+    _start(bridge, mock, CHAT_SCOPES)
+
+
+@then("the owner's Discord message is sent to the Twitch chat")
+def sent_to_twitch(bridge: ChatBridge, mock: respx.MockRouter) -> None:
+    message = writes(bridge, "the owner", "hello")
+    message.add_reaction.assert_awaited_once_with("✅")
+    assert [said["message"] for said in _said(mock)] == ["hello"]
+
+
 @when(parsers.parse('a viewer named "{name}" writes "{text}" in the Twitch chat'))
 def viewer_writes(bridge: ChatBridge, name: str, text: str) -> None:
     _deliver(bridge, _chat_notification("v1", name, text))
