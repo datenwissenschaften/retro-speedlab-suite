@@ -52,7 +52,12 @@ class ChatBridge:
         condition = {"broadcaster_user_id": self.broadcaster, "user_id": self.broadcaster}
         transport = {"method": "websocket", "session_id": self.socket}
         body = {"type": CHAT_MESSAGE, "version": "1", "condition": condition, "transport": transport}
-        await send(client, "POST", SUBSCRIPTIONS_PATH, {}, body)
+        try:
+            await send(client, "POST", SUBSCRIPTIONS_PATH, {}, body)
+        except httpx.HTTPStatusError as error:
+            # Twitch answers 409 when this session already follows the chat, as after a retried POST it had taken
+            if error.response.status_code != httpx.codes.CONFLICT:
+                raise
         self.followed = True
         logger.info("The Twitch chat bridge follows the Twitch chat")
 

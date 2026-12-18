@@ -49,3 +49,7 @@ Feature: The Twitch chat and the owner's Discord channel talk to each other
     Then it follows nothing
     And the backend warns "The Twitch chat bridge waits for the owner to sign Twitch in again with user:read:chat user:write:chat"
     And the owner's Discord message gets "❌"
+
+  Scenario: The bridge follows a chat that Twitch already sends to its session
+    When the bridge starts on a Twitch session that already follows the chat
+    Then the owner's Discord message is sent to the Twitch chat
