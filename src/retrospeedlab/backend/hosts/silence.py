@@ -3,12 +3,12 @@ from datetime import datetime, timedelta
 
 import httpx
 from loguru import logger
-from sqlalchemy import select
+from sqlalchemy import String, delete, select
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from ..alerts.rules import MinutesRule
-from ..database import as_utc, engine, utc_now
+from ..database import Base, as_utc, engine, utc_now
 from ..discord.post import direct_channel, post
 from .inventory import SERVERS, HostApps
 from .model import HostReport
@@ -21,6 +21,27 @@ REPORTS = (
     (HostApps.host, HostApps.received_at),
     (HostSystem.host, HostSystem.received_at),
 )
+
+
+# kept in the database, so a restart during a silence neither announces it again nor misses its end
+class SilentHost(Base):
+    __tablename__ = "silent_hosts"
+
+    host: Mapped[str] = mapped_column(String(64), primary_key=True)
+
+
+def announced() -> set[str]:
+    with Session(engine) as session:
+        return set(session.scalars(select(SilentHost.host)))
+
+
+def remember(host: str, silent: bool) -> None:
+    with Session(engine) as session:
+        if silent:
+            session.add(SilentHost(host=host))
+        else:
+            session.execute(delete(SilentHost).where(SilentHost.host == host))
+        session.commit()
 
 
 def last_heard() -> dict[str, datetime]:
@@ -36,7 +57,6 @@ class SilenceWatch:
         self.token = token
         self.owner = owner
         self.started = started
-        self.silent: set[str] = set()
 
     def quiet(self, now: datetime) -> dict[str, timedelta]:
         heard = last_heard()
@@ -45,17 +65,23 @@ class SilenceWatch:
 
     async def check(self, now: datetime) -> None:
         quiet = await asyncio.to_thread(self.quiet, now)
-        texts = [
-            f"🔴 **{self.rule.title}:** {host}, the {SERVERS[host]}, has sent nothing for "
-            f"{quiet[host] // timedelta(minutes=1)} min"
-            for host in sorted(quiet.keys() - self.silent)
-        ] + [f"🟢 {host}, the {SERVERS[host]}, reports again" for host in sorted(self.silent - quiet.keys())]
-        if texts:
-            channel = await direct_channel(self.token, self.owner)
-            for text in texts:
-                logger.warning(text)
-                await post(self.token, channel, {"content": text, "allowed_mentions": {"parse": []}})
-        self.silent = set(quiet)
+        told = await asyncio.to_thread(announced)
+        changes = [
+            (
+                host,
+                True,
+                f"🔴 **{self.rule.title}:** {host}, the {SERVERS[host]}, has sent nothing for "
+                f"{quiet[host] // timedelta(minutes=1)} min",
+            )
+            for host in sorted(quiet.keys() - told)
+        ] + [(host, False, f"🟢 {host}, the {SERVERS[host]}, reports again") for host in sorted(told - quiet.keys())]
+        if not changes:
+            return
+        channel = await direct_channel(self.token, self.owner)
+        for host, silent, text in changes:
+            logger.warning(text)
+            await post(self.token, channel, {"content": text, "allowed_mentions": {"parse": []}})
+            await asyncio.to_thread(remember, host, silent)
 
 
 async def watch_silence(watch: SilenceWatch) -> None:
