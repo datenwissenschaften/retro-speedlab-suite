@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from ..games.router import SEARCHING_WITHIN
 from ..highscores.model import Board, BoardEntry
 from ..live.speedrun import Speedrun
 from ..narration.facts import clock
@@ -52,6 +53,8 @@ def now_line(run: Speedrun, now: datetime, link: str) -> str:
     saved = 0 if change is None or change > 0 else round(-change * run.frame_rate)
     level, state = searched_level(run), words(run.searching)
     place = level if level == state else f"{level} ({state})"
+    if now - run.updated_at > SEARCHING_WITHIN:
+        return f"{run.game.title}: the search is paused, last on {place} {ago(run.updated_at, now)}. {link}"
     return f"{run.game.title}: the search is on {place}. {saved} frames saved today. {link}"
 
 
