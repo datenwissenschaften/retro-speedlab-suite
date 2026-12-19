@@ -1,3 +1,4 @@
+import asyncio
 from unittest.mock import patch
 
 import httpx
@@ -5,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from retrospeedlab.backend.main import app
-from retrospeedlab.backend.streamelements import events
+from retrospeedlab.backend.streamelements import events, session
 
 STREAM_KEY = {"X-API-Key": "stream-key"}
 CHANNEL_PATH = "/kappa/v2/channels/me"
@@ -71,3 +72,22 @@ def test_stream_events_answer_bad_gateway_when_streamelements_refuses_the_token(
         response = TestClient(app).get("/live/stream-events", headers=STREAM_KEY)
 
     assert response.status_code == 502
+
+
+def test_stream_events_retry_a_server_error_from_streamelements() -> None:
+    paths: list[str] = []
+
+    def upstream(request: httpx.Request) -> httpx.Response:
+        paths.append(request.url.path)
+        if paths == [CHANNEL_PATH]:
+            return httpx.Response(502, request=request)
+        if request.url.path == CHANNEL_PATH:
+            return httpx.Response(200, json={"_id": "channel"})
+        return httpx.Response(200, json={"data": {"follower-latest": {"name": "player"}}}, request=request)
+
+    upstream_client = httpx.AsyncClient(transport=httpx.MockTransport(upstream))
+
+    data = asyncio.run(session.session_data(upstream_client))
+
+    assert paths == [CHANNEL_PATH, CHANNEL_PATH, SESSION_PATH]
+    assert data == {"follower-latest": {"name": "player"}}

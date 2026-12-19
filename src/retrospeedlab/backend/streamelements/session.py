@@ -1,5 +1,7 @@
 import httpx
-from tenacity import retry, retry_if_exception_type, stop_after_attempt
+from tenacity import retry, retry_if_exception, stop_after_attempt
+
+from retrospeedlab.retry import transient
 
 from ..config import STREAM_ELEMENTS_JWT
 
@@ -15,7 +17,7 @@ async def channel_id(client: httpx.AsyncClient) -> str:
 
 
 @retry(
-    retry=retry_if_exception_type(httpx.TransportError),
+    retry=retry_if_exception(transient),
     stop=stop_after_attempt(SESSION_READ_ATTEMPTS),
     reraise=True,
 )
