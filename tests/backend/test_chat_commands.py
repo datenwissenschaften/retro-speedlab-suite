@@ -156,6 +156,13 @@ def test_ideas_reach_discord_once_per_viewer_every_ten_minutes(monkeypatch: pyte
     assert body["allowed_mentions"] == {"parse": []}
 
 
+def test_now_says_the_search_is_paused_when_the_run_has_not_reported_for_a_while() -> None:
+    run = speedrun([("2026-11-24T10:00:00+00:00", 300.0)], True)
+    run.updated_at = datetime(2026, 11, 20, 20, 0, tzinfo=UTC)
+    line = now_line(run, NOW, LINK)
+    assert line == f"Pixel Pilgrim: the search is paused, last on Level 2 (Bridge 2) 5 days ago. {LINK}"
+
+
 def test_now_names_a_state_only_when_it_is_not_the_level() -> None:
     run = speedrun([("2026-11-24T10:00:00+00:00", 300.0)], True)
     run.levels[1].name = "Bridge 2"
