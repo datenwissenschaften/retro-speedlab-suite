@@ -59,9 +59,10 @@ export const useExposures = (
 ) => {
   let showing: Showing | null = null
   watch(
-    [item, game],
-    ([shownItem, shownGame]) => {
-      if (showing !== null && showing.item === shownItem) {
+    // a scene running into the next switchback block starts a new exposure, so each block counts for its own variant
+    [item, game, () => JSON.stringify(context().variants)],
+    ([shownItem, shownGame, shownVariants]) => {
+      if (showing !== null && showing.item === shownItem && JSON.stringify(showing.variants) === shownVariants) {
         showing = { ...showing, game: shownGame }
         return
       }
