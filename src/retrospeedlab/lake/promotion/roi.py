@@ -114,7 +114,8 @@ def per_dollar(total: int | None, count: int, spread: float | None, mean_cost: f
     if count < 2 or spread is None:
         return PerDollar(value, None, None)
     half = float(stats.t.ppf(CONFIDENCE, count - 1)) * spread / sqrt(count) / mean_cost
-    return PerDollar(value, value - half, value + half)
+    # Views and likes never go negative, so neither does their range.
+    return PerDollar(value, max(value - half, 0.0), value + half)
 
 
 def promotion_row(row: Row, now: datetime) -> tuple[object, ...]:

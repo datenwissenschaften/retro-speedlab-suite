@@ -11,7 +11,7 @@ from retrospeedlab.lake.experiments.roi import NO_CHANGE, Effect, LabRun, Spend,
 from retrospeedlab.lake.experiments.sequential import Harm, harm
 from retrospeedlab.lake.lake.catalog import EVENTS, PROMOTION_ROI, SPLIT_COMPARISON
 from retrospeedlab.lake.lake.tables import append_rows, read
-from retrospeedlab.lake.promotion.roi import build_promotion_roi
+from retrospeedlab.lake.promotion.roi import build_promotion_roi, per_dollar
 from retrospeedlab.lake.quality.gate import batch_gate
 from retrospeedlab.lake.settings import Settings
 from retrospeedlab.lake.sources.catalog import HUMAN_DROPOFF
@@ -173,3 +173,10 @@ def test_promotion_roi_replaces_the_scores_written_before_the_kind_split(
     assert build_promotion_roi(spark, settings.lake, batch_gate("gold"), NOW) == 2
     found = read(spark, PROMOTION_ROI, settings.lake).collect()
     assert sorted(row["kind"] for row in found) == ["record", "spotlight"]
+
+
+def test_a_per_dollar_range_never_reaches_below_zero() -> None:
+    likes = per_dollar(3, 2, 2.1213, 0.00031945)
+    assert likes.value == pytest.approx(4695.6, abs=0.1)
+    assert likes.lower == 0.0
+    assert likes.upper == pytest.approx(64358, abs=5)
