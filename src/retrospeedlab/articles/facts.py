@@ -1,6 +1,7 @@
 import json
 import re
 import subprocess
+from html import unescape
 from pathlib import Path
 from typing import Any
 
@@ -40,8 +41,9 @@ def known(facts: dict[str, Any], log: str) -> set[str]:
     return {reading for value in values for reading in readings(value)}
 
 
+# a reader sees &#160; as a space, so a character reference is no number to check
 def unverified(text: str, sources: set[str]) -> list[str]:
-    found = [normal(number) for number in NUMBER.findall(text)]
+    found = [normal(number) for number in NUMBER.findall(unescape(text))]
     checked = [number for number in found if float(number) > LARGEST_UNCHECKED and number not in sources]
     return list(dict.fromkeys(checked))
 
