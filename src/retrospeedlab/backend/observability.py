@@ -14,6 +14,7 @@ EVENT_FORMAT = "{name}:{function} - {message}"
 SECRET_NAME = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|DSN|JWT|DATABASE_URL", re.IGNORECASE)
 SHORTEST_SECRET = 8
 FILTERED = "[Filtered]"
+NUMBERS = re.compile(r"\d+")
 
 
 def secret_values(environment: Mapping[str, str]) -> list[str]:
@@ -25,6 +26,13 @@ def scrubbed(event: Event, secrets: list[str]) -> Event:
     for secret in secrets:
         text = text.replace(json.dumps(secret)[1:-1], FILTERED)
     return json.loads(text)
+
+
+def grouped(event: Event) -> Event:
+    # Timings and counts change with every retry; without them, one outage stays one Bugsink issue.
+    if "logentry" in event and "exception" not in event:
+        event["fingerprint"] = [NUMBERS.sub("", event["logentry"]["message"] or "")]
+    return event
 
 
 def init_error_reporting() -> None:
@@ -42,5 +50,5 @@ def init_error_reporting() -> None:
         auto_session_tracking=False,
         include_local_variables=False,
         event_scrubber=EventScrubber(recursive=True),
-        before_send=lambda event, hint: scrubbed(event, secrets),
+        before_send=lambda event, hint: grouped(scrubbed(event, secrets)),
     )
