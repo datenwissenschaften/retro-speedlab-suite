@@ -17,6 +17,7 @@ const SITE_LINKS = [
   { to: '/', label: 'Home' },
   { to: '/how-it-works', label: 'How it works' },
   { to: '/progress', label: 'The run' },
+  { to: '/blog', label: 'Blog' },
   { to: '/press', label: 'Press' },
 ]
 const links = computed(() => [...SITE_LINKS, { to: '/me', label: player.value === null ? 'Sign in' : 'My runs' }])

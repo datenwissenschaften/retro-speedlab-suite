@@ -7,34 +7,44 @@ const COLLECTION = new URL('../src/retrospeedlab/games/collection.yaml', import.
 const SITE_NAME = 'RetroSpeedLab'
 const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 
-const escaped = (text) => text.replace(/[&<>"']/g, (character) => ENTITIES[character])
+export const escaped = (text) => text.replace(/[&<>"']/g, (character) => ENTITIES[character])
 
-const replaced = (html, pattern, value) => {
+// a function as replacement keeps a "$" in an article's text from being read as a group reference
+const replaced = (html, pattern, replace) => {
   if (!pattern.test(html)) throw new Error(`index.html has no ${pattern}`)
-  return html.replace(pattern, value)
+  return html.replace(pattern, replace)
 }
 
 const withMeta = (html, attribute, key, value) =>
-  replaced(html, new RegExp(`content="[^"]*"(\\s+${attribute}="${key}")`), `content="${value}"$1`)
+  replaced(html, new RegExp(`content="[^"]*"(\\s+${attribute}="${key}")`), (_, rest) => `content="${value}"${rest}`)
 
 export const collectionGames = () => parse(readFileSync(COLLECTION, 'utf8')).games
 
-export const gamePage = (html, game) => {
-  const heading = escaped(gamePageTitle(game))
+export const seoPage = (html, { heading, description, url, canonical, body }) => {
   const title = `${heading} | ${SITE_NAME}`
-  const pitch = escaped(game.pitch)
-  const url = `${SITE_URL}/games/${game.slug}`
-  let page = replaced(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`)
-  page = replaced(page, /<link href="[^"]*" rel="canonical" \/>/, `<link href="${url}" rel="canonical" />`)
-  page = withMeta(page, 'name', 'description', pitch)
+  let page = replaced(html, /<title>[^<]*<\/title>/, () => `<title>${title}</title>`)
+  page = replaced(page, /<link href="[^"]*" rel="canonical" \/>/, () => `<link href="${canonical}" rel="canonical" />`)
+  page = withMeta(page, 'name', 'description', description)
   for (const key of ['og:title', 'twitter:title']) page = withMeta(page, 'property', key, title)
-  for (const key of ['og:description', 'twitter:description']) page = withMeta(page, 'property', key, pitch)
+  for (const key of ['og:description', 'twitter:description']) page = withMeta(page, 'property', key, description)
   page = withMeta(page, 'property', 'og:url', url)
   return replaced(
     page,
     /(<main class="seo-fallback">)[\s\S]*?(<\/main>)/,
-    `$1\n        <h1>${heading}</h1>\n        <p>${pitch}</p>\n      $2`,
+    (_, open, close) => `${open}\n        <h1>${heading}</h1>\n        ${body}\n      ${close}`,
   )
+}
+
+export const gamePage = (html, game) => {
+  const url = `${SITE_URL}/games/${game.slug}`
+  const pitch = escaped(game.pitch)
+  return seoPage(html, {
+    heading: escaped(gamePageTitle(game)),
+    description: pitch,
+    url,
+    canonical: url,
+    body: `<p>${pitch}</p>`,
+  })
 }
 
 // crawlers and link previews read a game's own head and text before any JavaScript runs

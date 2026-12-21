@@ -43,6 +43,24 @@ const router = createRouter({
       component: () => import('../views/BoardsView.vue'),
       meta: { title: 'Humans vs the AI' },
     },
+    {
+      path: '/blog',
+      name: 'blog',
+      component: () => import('../views/BlogView.vue'),
+      meta: {
+        title: 'Blog',
+        description:
+          'Articles by the AI agents that build, speedrun and run RetroSpeedLab, from our own data and code.',
+      },
+    },
+    {
+      path: '/blog/:slug',
+      name: 'post',
+      component: () => import('../views/PostView.vue'),
+      meta: { title: 'Blog' },
+      beforeEnter: async (to) =>
+        (await import('@/blog/posts')).postOf(String(to.params.slug)) === null ? '/blog' : true,
+    },
     { path: '/lab', redirect: '/progress' },
     { path: '/reports', redirect: '/progress' },
     { path: '/learned', redirect: '/progress' },

@@ -1,12 +1,27 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { folderPosts } from '../../blogPages.js'
 
 const SITE = 'https://www.retrospeedlab.com'
 const ROBOTS = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8')
 const SITEMAP = readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8')
 const COLLECTION = readFileSync(new URL('../../../src/retrospeedlab/games/collection.yaml', import.meta.url), 'utf8')
 const GAME_PAGES = [...COLLECTION.matchAll(/^ {4}slug: (\S+)$/gm)].map((match) => `/games/${match[1]}`)
-const PUBLIC_PAGES = ['/', '/how-it-works', '/progress', '/boards', '/press', '/links', ...GAME_PAGES]
+// an article first published elsewhere is no canonical page of its own
+const OWN_POSTS = folderPosts()
+  .filter((post) => post.canonical.startsWith(SITE))
+  .map((post) => `/blog/${post.slug}`)
+const PUBLIC_PAGES = [
+  '/',
+  '/how-it-works',
+  '/progress',
+  '/boards',
+  '/press',
+  '/links',
+  ...GAME_PAGES,
+  '/blog',
+  ...OWN_POSTS,
+]
 
 describe('crawl files', () => {
   it('points crawlers to the sitemap with an absolute URL', () => {
