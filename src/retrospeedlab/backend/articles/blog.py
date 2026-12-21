@@ -1,19 +1,24 @@
-from base64 import b64encode
+from base64 import b64decode, b64encode
 from datetime import date
 
 import httpx
 import yaml
 
+from retrospeedlab.addresses import SUITE_REPOSITORY, WWW_URL
 from retrospeedlab.utm import utm_links
 
 from .model import Article
-from .settings import ARTICLE, BOT_NOTE, COVER, WEBSITE_BRANCH, WEBSITE_REPOSITORY, file_path, post_url
+from .settings import ARTICLE, BOT_NOTE, COVER, WEBSITE_BRANCH, file_path, post_url
 
 GITHUB_API = "https://api.github.com"
 TIMEOUT_SECONDS = 60.0
 FILE_MODE = "100644"
 BLOG = "blog"
 APPROVED_BY = "Passed by the critic of RetroSpeedLab's autonomous publishing."
+SUITE_POSTS = "web/site/blog/posts"
+SUITE_PUBLIC = "web/site/public"
+SITEMAP = f"{SUITE_PUBLIC}/sitemap.xml"
+BLOG_INDEX = f"    <url>\n        <loc>{WWW_URL}/blog</loc>\n    </url>\n"
 
 
 def blog_markdown(article: Article, day: date) -> str:
@@ -30,24 +35,51 @@ def blog_markdown(article: Article, day: date) -> str:
 
 
 def website_files(article: Article, day: date) -> dict[str, str]:
-    markdown = b64encode(blog_markdown(article, day).encode()).decode()
+    markdown = encoded(blog_markdown(article, day))
     images = {f"public{file_path(article.slug, name)}": data for name, data in article.files.items()}
     return {f"src/content/blog/{article.slug}.md": markdown, **images}
+
+
+def encoded(text: str) -> str:
+    return b64encode(text.encode()).decode()
+
+
+def listed(sitemap: str, slug: str) -> str:
+    entry = f"    <url>\n        <loc>{WWW_URL}/{BLOG}/{slug}</loc>\n    </url>\n"
+    if entry in sitemap:
+        return sitemap
+    if BLOG_INDEX not in sitemap:
+        raise LookupError(f"{SITEMAP} has no {WWW_URL}/blog entry")
+    # the newest post follows the blog index, as the site lists posts newest first
+    return sitemap.replace(BLOG_INDEX, BLOG_INDEX + entry)
+
+
+def suite_files(article: Article, day: date, sitemap: str) -> dict[str, str]:
+    images = {f"{SUITE_PUBLIC}{file_path(article.slug, name)}": data for name, data in article.files.items()}
+    return {
+        f"{SUITE_POSTS}/{article.slug}.md": encoded(blog_markdown(article, day)),
+        **images,
+        SITEMAP: encoded(listed(sitemap, article.slug)),
+    }
 
 
 def commit_message(article: Article) -> str:
     return f"feat(blog): {article.title}\n\n{post_url(article.slug)}\n\n{APPROVED_BY}"
 
 
-def github(token: str) -> httpx.AsyncClient:
+def github(token: str, repository: str) -> httpx.AsyncClient:
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
-    return httpx.AsyncClient(
-        base_url=f"{GITHUB_API}/repos/{WEBSITE_REPOSITORY}", headers=headers, timeout=TIMEOUT_SECONDS
-    )
+    return httpx.AsyncClient(base_url=f"{GITHUB_API}/repos/{repository}", headers=headers, timeout=TIMEOUT_SECONDS)
 
 
-async def commit(token: str, files: dict[str, str], message: str) -> str:
-    async with github(token) as client:
+async def suite_sitemap(token: str) -> str:
+    async with github(token, SUITE_REPOSITORY) as client:
+        found = await client.get(f"/contents/{SITEMAP}", params={"ref": WEBSITE_BRANCH})
+    return b64decode(found.raise_for_status().json()["content"]).decode()
+
+
+async def commit(token: str, repository: str, files: dict[str, str], message: str) -> str:
+    async with github(token, repository) as client:
         head = (await client.get(f"/git/ref/heads/{WEBSITE_BRANCH}")).raise_for_status().json()["object"]["sha"]
         base = (await client.get(f"/git/commits/{head}")).raise_for_status().json()["tree"]["sha"]
         tree = []

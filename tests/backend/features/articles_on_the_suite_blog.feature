@@ -1,0 +1,16 @@
+Feature: Every article also lands on the RetroSpeedLab blog
+  As the owner of RetroSpeedLab
+  I want each approved article committed to www.retrospeedlab.com/blog as well
+  So that the RetroSpeedLab post can become the canonical one for dev.to
+
+  Scenario: The post, its images and its sitemap entry reach the suite before datenwissenschaften.com
+    Given an approved article and a suite sitemap that lists the blog index
+    When the publisher runs a round
+    Then the suite gets the post, its 2 images and the sitemap in one commit
+    And the suite commit comes before the datenwissenschaften commit
+    And the sitemap lists the post once, right after the blog index
+
+  Scenario: A retried commit does not list the post twice
+    Given an approved article and a suite sitemap that already lists it
+    When the publisher runs a round
+    Then the sitemap lists the post once, right after the blog index
