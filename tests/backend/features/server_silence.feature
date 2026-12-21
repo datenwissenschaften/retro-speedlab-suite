@@ -16,6 +16,21 @@ Feature: The owner hears on Discord when a server goes silent
     When kura reports its apps now and the silence watch checks
     Then the owner's latest message says kura, the data server, reports again
 
+  Scenario: A restart during a silence announces nothing new
+    Given mado and kamado report their apps now
+    And kura last reported its system 6 minutes ago
+    And the silence watch has checked
+    When the backend restarts and the silence watch checks
+    Then the owner gets one message: kura, the data server, has sent nothing for 6 min
+
+  Scenario: A server back after a restart is announced back once
+    Given mado and kamado report their apps now
+    And kura last reported its system 6 minutes ago
+    And the silence watch has checked
+    When the backend restarts, kura reports its apps now and the silence watch checks twice
+    Then the owner's latest message says kura, the data server, reports again
+    And the owner got 2 messages
+
   Scenario: Host metrics alone keep a server heard
     Given mado and kamado report their apps now
     And kura sends only host metrics now

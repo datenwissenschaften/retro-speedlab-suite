@@ -16,7 +16,7 @@ from retrospeedlab.backend.database import engine
 from retrospeedlab.backend.discord.post import DISCORD_API
 from retrospeedlab.backend.hosts.inventory import HostApps
 from retrospeedlab.backend.hosts.model import HostMetrics, HostReport, host_report
-from retrospeedlab.backend.hosts.silence import SilenceWatch
+from retrospeedlab.backend.hosts.silence import SilenceWatch, SilentHost
 from retrospeedlab.backend.hosts.system import HostSystem
 from retrospeedlab.backend.main import app
 
@@ -45,7 +45,7 @@ METRICS = {
 @pytest.fixture(autouse=True)
 def no_reports() -> None:
     with Session(engine) as session:
-        for table in (HostApps, HostSystem, HostReport):
+        for table in (HostApps, HostSystem, HostReport, SilentHost):
             session.execute(delete(table))
         session.commit()
 
@@ -120,6 +120,23 @@ def kura_back(watch: SilenceWatch, discord: respx.MockRouter) -> None:
     asyncio.run(watch.check(NOW))
 
 
+def restarted(watch: SilenceWatch) -> SilenceWatch:
+    return SilenceWatch(watch.rule, watch.token, watch.owner, NOW)
+
+
+@when("the backend restarts and the silence watch checks")
+def restart_checks(watch: SilenceWatch, discord: respx.MockRouter) -> None:
+    asyncio.run(restarted(watch).check(NOW + timedelta(minutes=1)))
+
+
+@when("the backend restarts, kura reports its apps now and the silence watch checks twice")
+def restart_back(watch: SilenceWatch, discord: respx.MockRouter) -> None:
+    fresh = restarted(watch)
+    stored(apps("kura"))
+    asyncio.run(fresh.check(NOW))
+    asyncio.run(fresh.check(NOW + timedelta(seconds=30)))
+
+
 @when(parsers.parse("{server} sends host metrics with the upload key"), target_fixture="answered")
 def send_metrics(server: str) -> int:
     return TestClient(app).put(f"/hosts/{server}", json=METRICS, headers=UPLOAD).status_code
@@ -134,6 +151,11 @@ def one_message(discord: respx.MockRouter, text: str) -> None:
 @then(parsers.parse("the owner's latest message says {text}"))
 def latest_message(discord: respx.MockRouter, text: str) -> None:
     assert messages(discord)[-1] == f"🟢 {text}"
+
+
+@then(parsers.parse("the owner got {count:d} messages"))
+def message_count(discord: respx.MockRouter, count: int) -> None:
+    assert len(messages(discord)) == count
 
 
 @then("the owner gets no message")
