@@ -67,6 +67,7 @@ CALM = Readings(
     started=NOW - timedelta(hours=1),
     runner_reported_at=NOW - timedelta(minutes=1),
     search_reported_at=NOW - timedelta(minutes=1),
+    runner_paused=False,
     overlays=[ON_AIR],
     stream=StreamReading(None),
     airflow=[],
