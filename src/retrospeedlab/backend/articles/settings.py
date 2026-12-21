@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from retrospeedlab.addresses import WWW_URL
+
 SITE_URL = "https://www.datenwissenschaften.com"
 BLOG_PATH = "/blog"
 WEBSITE_REPOSITORY = "datenwissenschaften/datenwissenschaften.github.io"
@@ -19,6 +21,10 @@ class ArticleKeys:
 
 def post_url(slug: str) -> str:
     return f"{SITE_URL}{BLOG_PATH}/{slug}"
+
+
+def suite_post_url(slug: str) -> str:
+    return f"{WWW_URL}{BLOG_PATH}/{slug}"
 
 
 def file_path(slug: str, name: str) -> str:

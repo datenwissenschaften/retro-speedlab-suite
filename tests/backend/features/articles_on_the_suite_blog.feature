@@ -14,3 +14,10 @@ Feature: Every article also lands on the RetroSpeedLab blog
     Given an approved article and a suite sitemap that already lists it
     When the publisher runs a round
     Then the sitemap lists the post once, right after the blog index
+
+  Scenario: dev.to waits for the RetroSpeedLab post and names it canonical
+    Given an approved article whose RetroSpeedLab post is deployed in the third round
+    When the publisher runs two rounds
+    Then dev.to has not got the article
+    When the publisher runs a round
+    Then dev.to's canonical link, cover and first-published line point to the RetroSpeedLab post

@@ -3,17 +3,18 @@ from typing import Any
 
 import httpx
 
+from retrospeedlab.addresses import WWW_URL
 from retrospeedlab.utm import utm_links
 
 from .model import Article
-from .settings import ARTICLE, BLOG_PATH, BOT_NOTE, COVER, SITE_URL, file_path, post_url
+from .settings import ARTICLE, BLOG_PATH, BOT_NOTE, COVER, file_path, suite_post_url
 
 API = "https://dev.to/api"
 DEVTO = "devto"
 ACCEPT = "application/vnd.forem.api-v1+json"
 TIMEOUT_SECONDS = 60.0
 PAGE_SIZE = 1000
-FIRST_PUBLISHED = "*First published on [datenwissenschaften.com]({url}).*"
+FIRST_PUBLISHED = "*First published on [www.retrospeedlab.com]({url}).*"
 
 
 @dataclass(slots=True, frozen=True)
@@ -28,15 +29,16 @@ def client(key: str) -> httpx.AsyncClient:
 
 
 def article_body(article: Article) -> dict[str, Any]:
-    markdown = article.markdown.strip().replace(f"]({BLOG_PATH}/", f"]({SITE_URL}{BLOG_PATH}/")
+    markdown = article.markdown.strip().replace(f"]({BLOG_PATH}/", f"]({WWW_URL}{BLOG_PATH}/")
     markdown = utm_links(markdown, DEVTO, ARTICLE, article.slug)
+    post = suite_post_url(article.slug)
     return {
         "article": {
             "title": article.title,
-            "body_markdown": f"*{BOT_NOTE}*\n\n{markdown}\n\n{FIRST_PUBLISHED.format(url=post_url(article.slug))}\n",
+            "body_markdown": f"*{BOT_NOTE}*\n\n{markdown}\n\n{FIRST_PUBLISHED.format(url=post)}\n",
             "published": True,
-            "canonical_url": post_url(article.slug),
-            "main_image": f"{SITE_URL}{file_path(article.slug, COVER)}",
+            "canonical_url": post,
+            "main_image": f"{WWW_URL}{file_path(article.slug, COVER)}",
             "description": article.description,
             "tags": article.tags,
         }

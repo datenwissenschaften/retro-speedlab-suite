@@ -62,7 +62,7 @@ async def advance(session: Session, article: Article, keys: ArticleKeys, now: da
     if not article.live:
         if not await blog.is_live(article.slug):
             if now - as_utc(article.approved) > LIVE_WITHIN:
-                raise TimeoutError(f"{article.blog_url} is not live; check the website's Deploy to Dokku run")
+                raise TimeoutError(f"{article.slug} is not on both blogs; check both websites' deploys")
             return
         article.live = True
         session.commit()

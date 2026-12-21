@@ -8,10 +8,11 @@ from retrospeedlab.addresses import SUITE_REPOSITORY, WWW_URL
 from retrospeedlab.utm import utm_links
 
 from .model import Article
-from .settings import ARTICLE, BOT_NOTE, COVER, WEBSITE_BRANCH, file_path, post_url
+from .settings import ARTICLE, BOT_NOTE, COVER, WEBSITE_BRANCH, file_path, post_url, suite_post_url
 
 GITHUB_API = "https://api.github.com"
 TIMEOUT_SECONDS = 60.0
+JPEG = "image/jpeg"
 FILE_MODE = "100644"
 BLOG = "blog"
 APPROVED_BY = "Passed by the critic of RetroSpeedLab's autonomous publishing."
@@ -45,7 +46,7 @@ def encoded(text: str) -> str:
 
 
 def listed(sitemap: str, slug: str) -> str:
-    entry = f"    <url>\n        <loc>{WWW_URL}/{BLOG}/{slug}</loc>\n    </url>\n"
+    entry = f"    <url>\n        <loc>{suite_post_url(slug)}</loc>\n    </url>\n"
     if entry in sitemap:
         return sitemap
     if BLOG_INDEX not in sitemap:
@@ -95,5 +96,11 @@ async def commit(token: str, repository: str, files: dict[str, str], message: st
 
 async def is_live(slug: str) -> bool:
     async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS) as client:
-        response = await client.get(post_url(slug))
-    return response.status_code == httpx.codes.OK
+        page = await client.get(post_url(slug))
+        cover = await client.get(f"{WWW_URL}{file_path(slug, COVER)}")
+    # www.retrospeedlab.com answers every path with its app page, so only the deployed cover proves the post is out
+    return (
+        page.status_code == httpx.codes.OK
+        and cover.status_code == httpx.codes.OK
+        and cover.headers.get("content-type") == JPEG
+    )
