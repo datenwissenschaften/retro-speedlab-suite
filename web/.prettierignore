@@ -1,3 +1,5 @@
 dist
 package-lock.json
 coverage
+# articles stay byte for byte as the backend publishes them
+site/blog/posts
