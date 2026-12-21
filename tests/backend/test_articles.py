@@ -1,7 +1,9 @@
 import asyncio
-from base64 import b64encode
+import json
+from base64 import b64decode, b64encode
 from collections.abc import Iterator
 from datetime import timedelta
+from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import httpx
@@ -44,7 +46,12 @@ DRAFT = {
 client = TestClient(app)
 GRANT_DAYS = {"holds for nine days": 9, "expired a day ago": -1, "was never made": None}
 
-scenarios("features/articles_without_linkedin.feature")
+SUITE = "https://api.github.com/repos/datenwissenschaften/retro-speedlab-suite"
+SITEMAP = Path(__file__).parents[2] / "web/site/public/sitemap.xml"
+BLOG_INDEX = "<loc>https://www.retrospeedlab.com/blog</loc>"
+POST_ENTRY = f"    <url>\n        <loc>https://www.retrospeedlab.com/blog/{SLUG}</loc>\n    </url>\n"
+
+scenarios("features/articles_without_linkedin.feature", "features/articles_on_the_suite_blog.feature")
 
 
 def uploaded() -> None:
@@ -180,7 +187,24 @@ def test_little_text_escapes_reserved_characters_but_keeps_hashtags() -> None:
     assert little_text("a (b) [c] *d* _e_ #tag # f@g") == "a \\(b\\) \\[c\\] \\*d\\* \\_e\\_ #tag \\# f\\@g"
 
 
+def suite_answers(sitemap: str) -> tuple[respx.Route, respx.Route]:
+    content = {"content": b64encode(sitemap.encode()).decode()}
+    respx.get(f"{SUITE}/contents/web/site/public/sitemap.xml", params={"ref": "main"}).respond(json=content)
+    respx.get(f"{SUITE}/git/ref/heads/main").respond(json={"object": {"sha": "suite-head"}})
+    respx.get(f"{SUITE}/git/commits/suite-head").respond(json={"tree": {"sha": "suite-tree"}})
+    respx.post(f"{SUITE}/git/blobs").respond(json={"sha": "suite-blob"})
+    tree = respx.post(f"{SUITE}/git/trees").respond(json={"sha": "suite-new-tree"})
+    respx.post(f"{SUITE}/git/commits").respond(json={"sha": "suite-new"})
+    moved = respx.patch(f"{SUITE}/git/refs/heads/main").respond(json={})
+    return tree, moved
+
+
 def channels_answer() -> tuple[respx.Route, respx.Route, respx.Route]:
+    suite_answers(SITEMAP.read_text())
+    return website_answers()
+
+
+def website_answers() -> tuple[respx.Route, respx.Route, respx.Route]:
     repository = "https://api.github.com/repos/datenwissenschaften/datenwissenschaften.github.io"
     respx.get(f"{repository}/git/ref/heads/main").respond(json={"object": {"sha": "head"}})
     respx.get(f"{repository}/git/commits/head").respond(json={"tree": {"sha": "tree"}})
@@ -298,3 +322,53 @@ def on_blog_and_devto() -> None:
 def linkedin_link(linkedin_posts: respx.Route, posts: int, link: str) -> None:
     expected = {"set": "https://www.linkedin.com/feed/update/urn:li:share:9/", "empty": None}[link]
     assert (linkedin_posts.call_count, state()["linkedin_url"]) == (posts, expected)
+
+
+@pytest.fixture
+def suite_commit() -> Iterator[dict[str, respx.Route]]:
+    with respx.mock:
+        yield {}
+
+
+@given(parsers.parse("an approved article and a suite sitemap that {listing}"))
+def suite_sitemap(suite_commit: dict[str, respx.Route], listing: str) -> None:
+    sitemap = SITEMAP.read_text()
+    if listing == "already lists it":
+        index = f"    <url>\n        {BLOG_INDEX}\n    </url>\n"
+        sitemap = sitemap.replace(index, index + POST_ENTRY)
+    uploaded()
+    suite_commit["tree"], suite_commit["suite"] = suite_answers(sitemap)
+    website_answers()
+
+
+@when("the publisher runs a round")
+def one_round(monkeypatch: pytest.MonkeyPatch) -> None:
+    self_approved(monkeypatch, KEYS)
+
+
+@then(parsers.parse("the suite gets the post, its {images:d} images and the sitemap in one commit"))
+def suite_files(suite_commit: dict[str, respx.Route], images: int) -> None:
+    sent = json.loads(suite_commit["tree"].calls.last.request.content)["tree"]
+    pictures = [f"web/site/public/blog/{SLUG}/{name}" for name in DRAFT["files"]]
+    assert len(pictures) == images
+    expected = [f"web/site/blog/posts/{SLUG}.md", *pictures, "web/site/public/sitemap.xml"]
+    assert [entry["path"] for entry in sent] == expected
+    assert suite_commit["suite"].call_count == 1
+
+
+@then("the suite commit comes before the datenwissenschaften commit")
+def suite_first() -> None:
+    moves = [call.request.url.path for call in respx.calls if call.request.method == "PATCH"]
+    assert moves == [
+        "/repos/datenwissenschaften/retro-speedlab-suite/git/refs/heads/main",
+        "/repos/datenwissenschaften/datenwissenschaften.github.io/git/refs/heads/main",
+    ]
+
+
+@then("the sitemap lists the post once, right after the blog index")
+def sitemap_entry() -> None:
+    suite_blobs = f"{urlparse(SUITE).path}/git/blobs"
+    blobs = [call.request for call in respx.calls if call.request.url.path == suite_blobs]
+    sitemap = b64decode(json.loads(blobs[-1].content)["content"]).decode()
+    assert sitemap.count(POST_ENTRY) == 1
+    assert f"{BLOG_INDEX}\n    </url>\n{POST_ENTRY}" in sitemap

@@ -9,6 +9,8 @@ from loguru import logger
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from retrospeedlab.addresses import SUITE_REPOSITORY
+
 from ..autonomy.critic import Critic
 from ..autonomy.switch import paused
 from ..database import as_utc, engine, utc_now
@@ -51,8 +53,10 @@ def current_grant(session: Session, now: datetime) -> LinkedInGrant | None:
 
 async def advance(session: Session, article: Article, keys: ArticleKeys, now: datetime) -> None:
     if article.blog_url is None:
-        files = blog.website_files(article, as_utc(article.approved).date())
-        await blog.commit(keys.website_token, files, blog.commit_message(article))
+        day, message = as_utc(article.approved).date(), blog.commit_message(article)
+        sitemap = await blog.suite_sitemap(keys.website_token)
+        await blog.commit(keys.website_token, SUITE_REPOSITORY, blog.suite_files(article, day, sitemap), message)
+        await blog.commit(keys.website_token, WEBSITE_REPOSITORY, blog.website_files(article, day), message)
         article.blog_url = post_url(article.slug)
         session.commit()
     if not article.live:
