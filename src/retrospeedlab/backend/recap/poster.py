@@ -15,6 +15,7 @@ from ..engagement.assignment import period_of
 from ..engagement.next_variant import next_variant
 from ..engagement.settings import ENGAGEMENT
 from ..lab_runs.router import summaries
+from ..lakehouse.lake import LakeUnavailable
 from ..live.speedrun import Speedrun
 from ..live.store import SNAPSHOT, LiveStore
 from ..streamelements.chat import say
@@ -28,7 +29,7 @@ MIN_GAP = timedelta(hours=12)
 REPORT_WAIT_SECONDS = 60
 SPEEDRUN = "speedrun"
 MILESTONES = "milestones"
-EXPECTED = (httpx.HTTPError, KeyError, ValueError, LookupError)
+EXPECTED = (httpx.HTTPError, KeyError, ValueError, LookupError, LakeUnavailable)
 TWITCH, RECAP = "twitch", "recap"
 
 
