@@ -10,7 +10,7 @@ const RELOADS_STORAGE = 'stream-reloads'
 const MEDIA_EVENTS = ['stalled', 'waiting', 'error'] as const
 
 export type Remedy = 'none' | 'recover' | 'reload'
-export type ReloadReason = 'picture' | 'data'
+type ReloadReason = 'picture' | 'data'
 type MediaEvent = (typeof MEDIA_EVENTS)[number]
 
 export interface Reloads {
@@ -38,6 +38,10 @@ export const remedy = (staleMs: number, sinceRecoverMs: number | null, sinceRelo
   if (staleMs >= RECOVER_AFTER_MS && (sinceRecoverMs === null || sinceRecoverMs >= RECOVER_AFTER_MS)) return 'recover'
   return 'none'
 }
+
+// The probe asks for the same snapshot, so a backend that answers it has already ended a data freeze.
+export const reloadsAfterProbe = (pictureAgeMs: number, backendAnswers: boolean) =>
+  backendAnswers && pictureAgeMs >= RELOAD_AFTER_MS
 
 const readReloads = (): Reloads => {
   const stored = window.sessionStorage.getItem(RELOADS_STORAGE)
@@ -69,13 +73,15 @@ export const useWatchdog = (moving: () => boolean, recover: () => void) => {
   const markData = () => {
     marks.data = Date.now()
   }
-  const reload = async (reason: ReloadReason) => {
+  const reload = async () => {
     reloading = true
-    if (!(await backendAnswers())) {
+    const answers = await backendAnswers()
+    if (answers) markData()
+    if (!reloadsAfterProbe(Date.now() - marks.picture, answers)) {
       reloading = false
       return
     }
-    const reloads = { count: readReloads().count + 1, at: Date.now(), reason }
+    const reloads = { count: readReloads().count + 1, at: Date.now(), reason: 'picture' }
     window.sessionStorage.setItem(RELOADS_STORAGE, JSON.stringify(reloads))
     await reloadWhenServed()
   }
@@ -90,7 +96,7 @@ export const useWatchdog = (moving: () => boolean, recover: () => void) => {
       recoveredAt = now
       recover()
     }
-    if (action === 'reload' && !reloading) reload(picture >= data ? 'picture' : 'data')
+    if (action === 'reload' && !reloading) reload()
   }
   const listen = <Name extends keyof DocumentEventMap>(name: Name, handle: (event: DocumentEventMap[Name]) => void) =>
     document.addEventListener(name, handle, { capture: true, signal: listening.signal })
