@@ -8,9 +8,9 @@ from pydantic import BaseModel
 
 from retrospeedlab.brand import IMITATION_RULE
 
-from ..promotion.writer import MODEL
+from ..narration.retry import refusal_retry
+from ..promotion.writer import MAX_TOKENS, MODEL
 
-MAX_TOKENS = 1000
 PNG = "image/png"
 JPEG = "image/jpeg"
 CRITIC = f"""You review what RetroSpeedLab, a game studio run by AI agents, is about to publish on its own; no \
@@ -55,6 +55,8 @@ class Critic:
     def __init__(self, api_key: str) -> None:
         self.client = AsyncAnthropic(api_key=api_key)
 
+    # a verdict cut off mid-sentence fails as a ValueError and is asked for once more
+    @refusal_retry
     async def review(self, item: Item) -> Verdict:
         response = await self.client.messages.parse(
             model=MODEL,
