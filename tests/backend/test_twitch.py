@@ -45,6 +45,7 @@ from retrospeedlab.backend.twitch.profile import (
     channel_title,
 )
 from retrospeedlab.backend.twitch.raid import RAID_SCOPE
+from retrospeedlab.backend.twitch.schedule import SCHEDULE_SCOPE
 from retrospeedlab.backend.twitch.settings import TwitchSettings
 
 from .moments import IDLE, moment
@@ -134,7 +135,7 @@ def test_authorize_url_asks_for_the_scopes() -> None:
     scopes = set(query["scope"][0].split())
     assert {"channel:manage:broadcast", "channel:read:redemptions", "clips:edit"} <= scopes
     assert {"moderator:manage:chat_settings", "moderator:manage:blocked_terms", "channel:manage:moderators"} <= scopes
-    assert RAID_SCOPE in scopes
+    assert {RAID_SCOPE, SCHEDULE_SCOPE} <= scopes
     assert query["redirect_uri"] == [REDIRECT_URI]
 
 
@@ -405,3 +406,68 @@ def test_clip_errors_other_than_create_404_still_surface(path: str, status_code:
     with pytest.raises(httpx.HTTPStatusError) as error:
         asyncio.run(maker.shown("First"))
     assert error.value.response.status_code == status_code
+
+
+@respx.mock
+def test_the_first_block_puts_a_daily_retro_schedule_on_twitch_once() -> None:
+    seed_refresh_token(PROVIDER, "first")
+    _mock_helix([RETRO, RETRO], NONE)
+    respx.get(VALIDATE_URL).mock(return_value=httpx.Response(200, json={"scopes": [SCHEDULE_SCOPE]}))
+    respx.get(f"{HELIX_BASE}/schedule").mock(return_value=httpx.Response(404, json={"message": "no segments"}))
+    segments = respx.post(f"{HELIX_BASE}/schedule/segment").mock(return_value=httpx.Response(200, json={}))
+    keeper = ChannelKeeper(OAuthSession(twitch_client(TWITCH)), SWITCHED_OFF)
+    run = moment(7, 74.76, None, IDLE)
+    asyncio.run(keeper.observe(None, run, None))
+    keeper.tried_at -= 600
+    asyncio.run(keeper.observe(run, replace(run, slug="drumfort", game="Drumfort"), None))
+    bodies = [json.loads(call.request.content) for call in segments.calls]
+    assert len(bodies) == 7
+    assert len({body["start_time"] for body in bodies}) == 7
+    assert all(body["start_time"].endswith("T00:00:00Z") for body in bodies)
+    assert {(body["category_id"], body["is_recurring"], body["duration"]) for body in bodies} == {
+        ("27284", True, "1380")
+    }
+    assert segments.calls.last.request.url.params["broadcaster_id"] == "42"
+
+
+@respx.mock
+def test_an_existing_twitch_schedule_stays_as_it_is() -> None:
+    seed_refresh_token(PROVIDER, "first")
+    _mock_helix([RETRO], NONE)
+    respx.get(VALIDATE_URL).mock(return_value=httpx.Response(200, json={"scopes": [SCHEDULE_SCOPE]}))
+    respx.get(f"{HELIX_BASE}/schedule").mock(return_value=httpx.Response(200, json={"data": {"segments": []}}))
+    segments = respx.post(f"{HELIX_BASE}/schedule/segment").mock(return_value=httpx.Response(200, json={}))
+    asyncio.run(
+        ChannelKeeper(OAuthSession(twitch_client(TWITCH)), SWITCHED_OFF).observe(
+            None, moment(7, 74.76, None, IDLE), None
+        )
+    )
+    assert segments.call_count == 0
+
+
+@respx.mock
+def test_without_the_schedule_scope_the_channel_still_changes_and_asks_again_next_block() -> None:
+    seed_refresh_token(PROVIDER, "first")
+    channel, _, _ = _mock_helix([RETRO, RETRO], NONE)
+    schedule = respx.get(f"{HELIX_BASE}/schedule").mock(return_value=httpx.Response(404, json={}))
+    keeper = ChannelKeeper(OAuthSession(twitch_client(TWITCH)), SWITCHED_OFF)
+    run = moment(7, 74.76, None, IDLE)
+    asyncio.run(keeper.observe(None, run, None))
+    assert schedule.call_count == 0 and not keeper.scheduled
+    keeper.tried_at -= 600
+    asyncio.run(keeper.observe(run, replace(run, slug="drumfort", game="Drumfort"), None))
+    assert channel.call_count == 2
+
+
+@respx.mock
+def test_a_refused_schedule_keeps_the_block_and_is_not_asked_again() -> None:
+    seed_refresh_token(PROVIDER, "first")
+    _mock_helix([RETRO], NONE)
+    respx.get(VALIDATE_URL).mock(return_value=httpx.Response(200, json={"scopes": [SCHEDULE_SCOPE]}))
+    respx.get(f"{HELIX_BASE}/schedule").mock(return_value=httpx.Response(404, json={}))
+    segments = respx.post(f"{HELIX_BASE}/schedule/segment").mock(return_value=httpx.Response(400, json={}))
+    keeper = ChannelKeeper(OAuthSession(twitch_client(TWITCH)), SWITCHED_OFF)
+    run = moment(7, 74.76, None, IDLE)
+    asyncio.run(keeper.observe(None, run, None))
+    assert segments.call_count == 1
+    assert keeper.scheduled and keeper.applied == (run.game, run.collection, run.category)

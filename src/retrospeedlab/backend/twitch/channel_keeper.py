@@ -17,6 +17,7 @@ from ..oauth.session import OAuthSession
 from .helix import broadcaster_id, category_id, helix_client, update_bio, update_channel
 from .profile import CATEGORY, CHANNEL_ARMS, channel_bio, channel_tags, channel_title
 from .raid import raid_next_door
+from .schedule import keep_schedule
 
 RETRY_SECONDS = 300
 UNAUTHORIZED = 401
@@ -36,6 +37,7 @@ class ChannelKeeper:
         self.engagement = engagement
         self.applied: tuple[str, str, str] | None = None
         self.shown: Shown | None = None
+        self.scheduled = False
         self.tried_at = -math.inf
 
     async def observe(self, previous: Moment | None, current: Moment, kind: str | None) -> None:
@@ -63,6 +65,8 @@ class ChannelKeeper:
             game_id = await category_id(client, CATEGORY)
             await update_channel(client, broadcaster, title, game_id, channel_tags(current.collection, arm.tags))
             await update_bio(client, channel_bio(current.game, current.category))
+            if not self.scheduled:
+                self.scheduled = await keep_schedule(self.session, client, broadcaster, game_id, utc_now())
             if block_ended:
                 await raid_next_door(self.session, client, broadcaster, game_id)
         logger.info(f"Twitch shows {title!r} in {CATEGORY} ({pick.mode}: {pick.reason})")
