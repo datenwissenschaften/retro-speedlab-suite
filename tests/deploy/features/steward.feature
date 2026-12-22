@@ -15,7 +15,7 @@ Feature: RetroSpeedLab's maintainer runs on repo-steward
     When repo-steward loads deploy/maintainer/steward.yaml
     Then it reads and answers the owner's channel from the vault
     And its digest goes out at 8 in Africa/Johannesburg
-    And the maintainer has the bot token and the owner's channel from the vault, and no console secret
+    And the maintainer has the bot token from the vault, and no console secret
 
   Scenario: The final checks run the tests in parts that each fit the steward's time limit
     When repo-steward reads the checks from the suite's rules

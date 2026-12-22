@@ -85,13 +85,11 @@ def digest_hour(config: Config) -> None:
     assert (config.discord.digest_hour, config.discord.time_zone.key) == (8, ZONE)
 
 
-@then("the maintainer has the bot token and the owner's channel from the vault, and no console secret")
+@then("the maintainer has the bot token from the vault, and no console secret")
 def maintainer_secrets() -> None:
     synced = yaml.safe_load(SECRETS.read_text(encoding="utf-8"))
     mapped = {**synced["shared"], **synced["per_app"]}
-    assert all(
-        MAINTAINER in mapped[name] for name in ("DISCORD_BOT_TOKEN", "DISCORD_STEWARD_CHANNEL", "DISCORD_OWNER_ID")
-    )
+    assert all(MAINTAINER in mapped[name] for name in ("DISCORD_BOT_TOKEN", "DISCORD_OWNER_ID"))
     assert not any(MAINTAINER in mapped[name] for name in CONSOLE_SECRETS if name in mapped)
 
 

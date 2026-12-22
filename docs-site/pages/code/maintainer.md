@@ -40,4 +40,4 @@ The backend tells the owner the same channel when it ships an A/B winner, the [a
 
 ## Configuration
 
-The image sets `REPO_STEWARD_CONFIG` to `/app/deploy/maintainer/steward.yaml`. Vaultwarden fills `GITHUB_TOKEN`, `BACKEND_API_KEY` (the value of `UPLOAD_API_KEY`), `BUGSINK_API_BASE`, `BUGSINK_API_TOKEN`, `BUGSINK_TEAM_ID`, `BUGSINK_DSN`, `DISCORD_BOT_TOKEN`, `DISCORD_OWNER_ID`, `DISCORD_STEWARD_CHANNEL` and `CLAUDE_CODE_OAUTH_TOKEN`.
+The image sets `REPO_STEWARD_CONFIG` to `/app/deploy/maintainer/steward.yaml`. Vaultwarden fills `GITHUB_TOKEN`, `BACKEND_API_KEY` (the value of `UPLOAD_API_KEY`), `BUGSINK_API_BASE`, `BUGSINK_API_TOKEN`, `BUGSINK_TEAM_ID`, `BUGSINK_DSN`, `DISCORD_BOT_TOKEN`, `DISCORD_OWNER_ID` and `CLAUDE_CODE_OAUTH_TOKEN`. `DISCORD_STEWARD_CHANNEL`, the id of the owner's private channel, is plain configuration on the maintainer and the backend, like the guild id.
