@@ -1,4 +1,5 @@
 import json
+import logging
 
 import pytest
 import sentry_sdk
@@ -66,3 +67,21 @@ def test_a_logged_error_that_differs_only_in_numbers_is_one_bugsink_issue(monkey
     first, second, other = (json.loads(event)["fingerprint"] for event in recorded.events)
     assert first == second
     assert first != other
+
+
+def test_a_discord_gateway_retry_is_no_bugsink_issue_but_other_discord_errors_are(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(observability, "BUGSINK_DSN", "https://public@bugs.invalid/1")
+    init_error_reporting()
+    recorded = Recorded()
+    sentry_sdk.get_client().transport = recorded
+    discord_log = logging.getLogger("discord.client")
+    try:
+        raise TimeoutError
+    except TimeoutError:
+        discord_log.exception("Attempting a reconnect in %.2fs", 1.23)
+        discord_log.exception("Ignoring exception in %s", "on_message")
+    sentry_sdk.get_client().close()
+
+    assert [json.loads(event)["logentry"]["message"] for event in recorded.events] == ["Ignoring exception in %s"]
