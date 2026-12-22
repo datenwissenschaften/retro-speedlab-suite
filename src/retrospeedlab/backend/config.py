@@ -5,13 +5,11 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from retrospeedlab.console import CONSOLE_KEY
-
 from .articles.settings import ArticleKeys
 from .badges.settings import BadgeSettings
+from .discord.owner import OwnerChannel
 from .discord.settings import DiscordSettings
 from .highscores.settings import DiscordLogin
-from .maintainer.settings import DecisionSettings
 from .promotion.settings import SETTINGS_FILE as PROMOTION_FILE
 from .promotion.settings import promotion_file, promotion_setup
 from .restream.settings import RestreamSettings
@@ -126,14 +124,6 @@ def _discord_login() -> DiscordLogin | None:
     return None if settings is None else DiscordLogin(**settings)
 
 
-def _decisions(login: DiscordLogin | None) -> DecisionSettings | None:
-    if "DISCORD_OWNER_ID" not in os.environ:
-        return None
-    if login is None:
-        raise ValueError("DISCORD_OWNER_ID needs DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET")
-    return DecisionSettings(login=login, owner_id=os.environ["DISCORD_OWNER_ID"])
-
-
 def _sso(login: DiscordLogin | None) -> SsoSettings | None:
     names = {"url": "SSO_URL", "secret": "SSO_SECRET", "owner_id": "DISCORD_OWNER_ID", "hosts": "SSO_HOSTS"}
     settings = _optional_settings(names)
@@ -181,7 +171,6 @@ BUGSINK_API_TOKEN = os.environ["BUGSINK_API_TOKEN"]
 BUGSINK_ALERTS_DSN = os.environ["BUGSINK_ALERTS_DSN"]
 UPTIME_URL = os.environ["UPTIME_URL"].rstrip("/")
 STREAM_ELEMENTS_JWT = os.environ["STREAM_ELEMENTS_JWT"]
-CONSOLE_API_KEY = os.environ[CONSOLE_KEY]
 KUMA_WEBHOOK_TOKEN = os.environ["KUMA_WEBHOOK_TOKEN"] if "KUMA_WEBHOOK_TOKEN" in os.environ else None
 # Shared with Ask me anything, which tells the stream what the Oracle answered.
 ORACLE_FEED_KEY = os.environ["ORACLE_FEED_KEY"] if "ORACLE_FEED_KEY" in os.environ else None
@@ -208,7 +197,13 @@ TWITCH_CHAT_CHANNEL = os.environ["DISCORD_TWITCH_CHAT_CHANNEL"] if "DISCORD_TWIT
 BADGES = BadgeSettings(guild=os.environ["DISCORD_GUILD_ID"], beat_ai_role=os.environ["DISCORD_BEAT_AI_ROLE"])
 DISCORD_LOGIN = _discord_login()
 SSO = _sso(DISCORD_LOGIN)
-DECISIONS = _decisions(DISCORD_LOGIN)
+DISCORD_OWNER = os.environ["DISCORD_OWNER_ID"]
+# the owner's channel, which repo-steward reads; the backend tells the owner there what it shipped
+OWNER = (
+    None
+    if DISCORD is None or "DISCORD_STEWARD_CHANNEL" not in os.environ
+    else OwnerChannel(DISCORD.token, os.environ["DISCORD_STEWARD_CHANNEL"], DISCORD_OWNER)
+)
 ARTICLE_KEYS = _article_keys()
 PROMOTION_SETTINGS = promotion_file(PROMOTION_FILE)
 PROMOTION = promotion_setup(os.environ, PROMOTION_SETTINGS)

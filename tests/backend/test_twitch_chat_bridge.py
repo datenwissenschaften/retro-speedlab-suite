@@ -230,7 +230,7 @@ def test_the_owner_grant_asks_for_the_chat_scopes() -> None:
 
 
 def test_only_the_bridge_asks_discord_for_message_content(bridge: ChatBridge) -> None:
-    assert not presence_client(None).intents.message_content
-    client = presence_client(bridge)
+    assert not presence_client(None, "1001", "900").intents.message_content
+    client = presence_client(bridge, "1001", "900")
     assert client.intents.message_content and client.intents.guild_messages
     assert vars(client)["on_message"] == bridge.on_message

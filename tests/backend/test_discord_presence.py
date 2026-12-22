@@ -33,7 +33,7 @@ def test_presence_retries_after_first_gateway_connection_times_out(monkeypatch: 
     monkeypatch.setattr(discord.client.ExponentialBackoff, "delay", lambda self: 0)
 
     with pytest.raises(asyncio.CancelledError):
-        asyncio.run(presence.stay_online("bot-token", None, presence.BotPresence()))
+        asyncio.run(presence.stay_online("bot-token", None, presence.BotPresence(), "1001", "900"))
 
     assert len(clients) == 2
     assert all(client.is_closed() for client in clients)

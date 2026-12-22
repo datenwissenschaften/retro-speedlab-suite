@@ -136,6 +136,7 @@ def changed_apps(host: Host, deployed: str, wanted: str) -> set[str]:
         ("src/retrospeedlab/search/beam.py", {RUNNER, LAKEHOUSE}),
         ("src/retrospeedlab/arcade/site.py", {SITE}),
         ("src/retrospeedlab/articles/board.py", {MAINTAINER}),
+        ("src/retrospeedlab/backend/discord/owner.py", {BACKEND, MAINTAINER}),
         ("deploy/backend/Dockerfile", {BACKEND}),
         ("deploy/lake/dags/hourly.py", {LAKEHOUSE}),
         ("tests/search/test_beam.py", set[str]()),

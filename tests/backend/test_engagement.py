@@ -34,7 +34,6 @@ from retrospeedlab.backend.promotion.event import LAB, RECORD, WEEKLY, Promotion
 from retrospeedlab.backend.twitch.channel_keeper import TWITCH_CHANNEL
 from retrospeedlab.backend.twitch.profile import CHANNEL_ARMS
 from retrospeedlab.experiments import BLOCK_MINUTES, HOLDOUT_SHARE
-from tests.console_server import ConsoleServer
 
 from .switches import SWITCHED_OFF
 
@@ -237,10 +236,13 @@ def lake_winner(winner: str) -> None:
 
 
 def shipped_lines() -> list[str]:
-    server = ConsoleServer()
-    asyncio.run(ship_winners(server.console()))
-    shown = [component for body in server.cards.values() for component in body["components"]]
-    return [component["text"] for component in shown if component["id"] == "shipped"]
+    told: list[str] = []
+
+    async def tell(text: str) -> None:
+        told.append(text)
+
+    asyncio.run(ship_winners(tell))
+    return told
 
 
 def test_visits_split_evenly_and_a_shipped_winner_stays_after_the_lake_forgets_it() -> None:

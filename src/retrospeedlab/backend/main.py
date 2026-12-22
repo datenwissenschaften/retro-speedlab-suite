@@ -5,7 +5,6 @@ from contextlib import asynccontextmanager
 from functools import partial
 from time import perf_counter
 
-import httpx
 import sentry_sdk
 import uvicorn
 from fastapi import FastAPI, Request, Response, status
@@ -16,7 +15,6 @@ from sqlalchemy.orm import Session
 from starlette.routing import Host
 
 from retrospeedlab.addresses import GAMES_URL, STREAM_URL, WWW_URL
-from retrospeedlab.console import CONSOLE_URL, Console
 
 from .alerts.bugsink import BugsinkAlerts
 from .alerts.gather import Gatherer
@@ -26,7 +24,6 @@ from .alerts.watch import AlertWatch, watch_alerts
 from .articles.metrics import measure_articles
 from .articles.publisher import publish_articles
 from .articles.router import articles_router
-from .autonomy.desk import follow_console
 from .autonomy.router import router as autonomy_router
 from .autonomy.switch import set_up_switch
 from .badges.herald import watch_badges
@@ -40,14 +37,14 @@ from .config import (
     BUGSINK_ALERTS_DSN,
     BUGSINK_API_BASE,
     BUGSINK_API_TOKEN,
-    CONSOLE_API_KEY,
-    DECISIONS,
     DISCORD,
     DISCORD_LOGIN,
+    DISCORD_OWNER,
     KOFI_VERIFICATION_TOKEN,
     KUMA_WEBHOOK_TOKEN,
     OPENROUTER,
     ORACLE_FEED_KEY,
+    OWNER,
     RESTREAM,
     SSO,
     STAGE,
@@ -56,6 +53,7 @@ from .config import (
     VIDEO_DIR,
 )
 from .database import Base, engine, utc_now
+from .discord.owner import tell
 from .discord.presence import BotPresence, stay_online
 from .discord.records import RecordHerald
 from .engagement.router import router as engagement_router
@@ -81,7 +79,6 @@ from .lakehouse.outbox import prune_events_regularly
 from .lakehouse.router import router as lakehouse_router
 from .live.router import commentary, overlay, perks, questions, store
 from .live.router import router as live_router
-from .maintainer.decisions import decisions_router
 from .maintainer.router import router as maintainer_router
 from .narration.watcher import Observer, watch
 from .oauth.router import oauth_router
@@ -150,7 +147,6 @@ clips = ClipMaker(twitch, DISCORD) if twitch is not None else None
 predictions = PredictionDesk(twitch, VIDEO_DIR / PREDICTION_FILE) if twitch is not None else None
 releases = ReleaseHerald(DISCORD, GAMES_URL)
 bugsink_alerts = BugsinkAlerts(BUGSINK_API_BASE, BUGSINK_API_TOKEN, BUGSINK_ALERTS_DSN)
-console = Console(CONSOLE_URL, CONSOLE_API_KEY, httpx.HTTPTransport())
 presence = BotPresence()
 
 
@@ -201,20 +197,19 @@ def _promotion_runs() -> list[Coroutine[None, None, None]]:
 
 
 def _chat_bridge() -> ChatBridge | None:
-    if twitch is None or DISCORD is None or DECISIONS is None or TWITCH_CHAT_CHANNEL is None:
+    if twitch is None or DISCORD is None or TWITCH_CHAT_CHANNEL is None:
         logger.info(
-            "The Twitch chat bridge is off: set DISCORD_TWITCH_CHAT_CHANNEL with the Discord bot, "
-            "DISCORD_OWNER_ID and TWITCH_CLIENT_ID"
+            "The Twitch chat bridge is off: set DISCORD_TWITCH_CHAT_CHANNEL with the Discord bot and TWITCH_CLIENT_ID"
         )
         return None
-    return ChatBridge(twitch, DISCORD.token, TWITCH_CHAT_CHANNEL, DECISIONS.owner_id)
+    return ChatBridge(twitch, DISCORD.token, TWITCH_CHAT_CHANNEL, DISCORD_OWNER)
 
 
 def _silence_runs() -> list[Coroutine[None, None, None]]:
-    if DISCORD is None or DECISIONS is None:
-        logger.warning("Server silence alerts are off: set the Discord bot and DISCORD_OWNER_ID")
+    if DISCORD is None:
+        logger.warning("Server silence alerts are off: set the Discord bot")
         return []
-    return [watch_silence(SilenceWatch(ALERTS.rules.host_silent, DISCORD.token, DECISIONS.owner_id, utc_now()))]
+    return [watch_silence(SilenceWatch(ALERTS.rules.host_silent, DISCORD.token, DISCORD_OWNER, utc_now()))]
 
 
 def _redemption_runs(chat: ChatBridge | None) -> list[Coroutine[None, None, None]]:
@@ -237,6 +232,17 @@ def _redemption_runs(chat: ChatBridge | None) -> list[Coroutine[None, None, None
     feed = RedemptionFeed(twitch, (ASK_REWARD, *served), feeds)
     desk = QuestionDesk(feed, Answerer(OPENROUTER, store, questions))
     return [feed.run(), desk.run(), *runs, *PerkDesk(feed, served).runs()]
+
+
+async def _logged_only(text: str) -> None:
+    logger.info(f"The owner's channel is off, so only the log says: {text}")
+
+
+def _owner_told() -> Callable[[str], Awaitable[None]]:
+    if OWNER is None:
+        logger.info("Notices in the owner's channel are off: set DISCORD_STEWARD_CHANNEL with the Discord bot")
+        return _logged_only
+    return partial(tell, OWNER, mention=False)
 
 
 # a dead loop leaves the API up but its feature silent, so the whole process exits and Dokku restarts it
@@ -263,12 +269,16 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     runs = [watch(store, observers)] if observers else []
     chat = _chat_bridge()
     runs += _redemption_runs(chat)
-    runs += [*_promotion_runs(), ship_regularly(console), follow_console(console)]
+    runs += [*_promotion_runs(), ship_regularly(_owner_told())]
     alerts = AlertWatch(ALERTS.rules, Gatherer(ALERTS, store, overlay, TWITCH, utc_now()), bugsink_alerts)
     runs += [watch_alerts(alerts, ALERTS.check_seconds), releases.watch(), watch_seasons(DISCORD)]
     runs += _silence_runs()
     runs += (
-        [watch_badges(DISCORD, BADGES), stay_online(DISCORD.token, chat, presence), measure_recaps(DISCORD.token)]
+        [
+            watch_badges(DISCORD, BADGES),
+            stay_online(DISCORD.token, chat, presence, DISCORD_OWNER, BADGES.guild),
+            measure_recaps(DISCORD.token),
+        ]
         if DISCORD
         else []
     )
@@ -370,12 +380,6 @@ if KUMA_WEBHOOK_TOKEN is None:
     logger.info("Uptime Kuma alerts are off: set KUMA_WEBHOOK_TOKEN")
 else:
     app.include_router(kuma_router(KUMA_WEBHOOK_TOKEN, bugsink_alerts))
-if DECISIONS is None:
-    logger.info(
-        "The owner's decisions on ops steps are off: set DISCORD_OWNER_ID, DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET"
-    )
-else:
-    app.include_router(decisions_router(DECISIONS))
 if DISCORD_LOGIN is None:
     logger.info("Saving highscores is off: set DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET")
 else:

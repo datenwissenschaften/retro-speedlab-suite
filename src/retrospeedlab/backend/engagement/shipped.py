@@ -1,11 +1,11 @@
 import asyncio
+from collections.abc import Awaitable, Callable
 
 import httpx
 from loguru import logger
 from sqlalchemy import String, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
-from retrospeedlab.console import Component, Console, button, card, text
 from retrospeedlab.experiments import EXPERIMENTS
 from retrospeedlab.retry import transient
 
@@ -15,9 +15,8 @@ from ..lakehouse.lake import ENGAGEMENT_EXPERIMENTS, rows
 from .promotion import LAKE_ERRORS
 
 SHIP_CHECK_SECONDS = 600
-EXPERIMENT_PREFIX = "experiment-"
-EXPERIMENT_TITLE = "A/B test"
-SEEN = "seen"
+
+Tell = Callable[[str], Awaitable[None]]
 
 
 class ExperimentWinner(Base):
@@ -46,14 +45,6 @@ def announcement(name: str, winner: str, known: dict[str, str]) -> str:
     return f"🧪 A/B test {name}: {winner} wins and is now what everyone gets."
 
 
-def card_of(experiment: str) -> str:
-    return f"{EXPERIMENT_PREFIX}{experiment.replace('_', '-')}"
-
-
-def winner_card(line: str) -> list[Component]:
-    return card([text("shipped", line, "body"), button(SEEN, "Seen", "default", SEEN)])
-
-
 def shipping_lines(session: Session, found: dict[str, str]) -> dict[str, str]:
     known = shipped(session)
     changed = {name: winner for name, winner in sorted(found.items()) if name not in known or known[name] != winner}
@@ -63,7 +54,7 @@ def shipping_lines(session: Session, found: dict[str, str]) -> dict[str, str]:
     return {name: announcement(name, winner, known) for name, winner in changed.items()}
 
 
-async def ship_winners(console: Console) -> None:
+async def ship_winners(tell: Tell) -> None:
     with Session(engine) as session:
         if paused(session):
             return
@@ -78,12 +69,12 @@ async def ship_winners(console: Console) -> None:
     for name, line in lines.items():
         logger.info(f"Experiments: {line}")
         try:
-            await asyncio.to_thread(console.put, card_of(name), EXPERIMENT_TITLE, False, winner_card(line))
+            await tell(line)
         except httpx.HTTPError as error:
-            logger.warning(f"Experiments: the console card was not shown: {error!r}")
+            logger.warning(f"Experiments: the owner's channel did not hear it: {error!r}")
 
 
-async def ship_regularly(console: Console) -> None:
+async def ship_regularly(tell: Tell) -> None:
     while True:
-        await ship_winners(console)
+        await ship_winners(tell)
         await asyncio.sleep(SHIP_CHECK_SECONDS)

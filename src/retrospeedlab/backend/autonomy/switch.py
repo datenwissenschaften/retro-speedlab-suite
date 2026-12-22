@@ -2,22 +2,18 @@ from loguru import logger
 from sqlalchemy import Boolean
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
-from retrospeedlab.console import Component, button, card, text
-
 from ..database import Base
 
 SWITCH_ID = 1
-SWITCH_CARD = "autonomy"
-SWITCH_TITLE = "Autonomous publishing"
 PAUSE = "pause"
 RESUME = "resume"
 PAUSES = {PAUSE: True, RESUME: False}
 STARTS_PAUSED = False
 RUNNING = (
     "Autonomous publishing is on. Shorts, posts, articles and experiment winners go out on their own once they "
-    "pass the checks, the critic and the caps. Pause holds them all."
+    "pass the checks, the critic and the caps. /pause holds them all."
 )
-PAUSED = "Autonomous publishing is paused. Drafts keep coming; nothing goes out until Resume."
+PAUSED = "Autonomous publishing is paused. Drafts keep coming; nothing goes out until /resume."
 
 
 class AutonomySwitch(Base):
@@ -36,11 +32,6 @@ def the_switch(session: Session) -> AutonomySwitch:
 
 def paused(session: Session) -> bool:
     return the_switch(session).paused
-
-
-def switch_card(held: bool) -> list[Component]:
-    label, action, variant = ("Resume", RESUME, "primary") if held else ("Pause", PAUSE, "default")
-    return card([text("state", PAUSED if held else RUNNING, "body"), button(action, label, variant, action)])
 
 
 def set_up_switch(session: Session) -> None:

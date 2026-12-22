@@ -8,13 +8,12 @@ from pytest_bdd import given, parsers, scenarios, then, when
 
 from retrospeedlab.articles import weekly
 from retrospeedlab.articles.api import ArticleApi
-from retrospeedlab.articles.board import PAYLOADS_FILE, ArticleBoard, card_of, kept
+from retrospeedlab.articles.board import PAYLOADS_FILE, ArticleBoard, kept
 from retrospeedlab.articles.card import Shown
 from retrospeedlab.articles.settings import ArticleSettings
 from retrospeedlab.articles.writer import Draft
-from tests.console_server import ConsoleServer
 
-scenarios("features/console.feature")
+scenarios("features/owner_channel.feature")
 
 SLUG = "small-files-slow-uplink"
 SHOWN = Shown("Small files, slow uplink", "How compaction cut the hourly chain.", "L" * 2800, 1500)
@@ -28,7 +27,6 @@ STATE: dict[str, Any] = {
 }
 COVER = b"jpeg"
 DRAFT = Draft(SLUG, SHOWN.title, SHOWN.description, ["spark"], "a", "p", "## Chain\n\nText", "LinkedIn text", {})
-CARD = card_of(SLUG)
 RENEW_DAYS = 7
 
 
@@ -63,11 +61,14 @@ def cover(description: str, brand: None) -> bytes:
     return COVER
 
 
-@given("the owner's console", target_fixture="world")
-def owner_console(tmp_path: Path) -> dict[str, Any]:
-    server, api = ConsoleServer(), FakeApi()
-    board = ArticleBoard(server.console(), cast(ArticleApi, api), tmp_path, RENEW_DAYS)
-    return {"server": server, "api": api, "board": board, "folder": tmp_path}
+@given("the owner's channel", target_fixture="world")
+def owner_channel(tmp_path: Path) -> dict[str, Any]:
+    told: list[tuple[str, bool]] = []
+    api = FakeApi()
+    board = ArticleBoard(
+        lambda text, mention: told.append((text, mention)), cast(ArticleApi, api), tmp_path, RENEW_DAYS
+    )
+    return {"told": told, "api": api, "board": board, "folder": tmp_path}
 
 
 @when("the weekly article is drafted")
@@ -80,13 +81,10 @@ def drafted(world: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
     assert weekly.upload_draft(drafting, "Draft it", {}, "") == SLUG
 
 
-@then("the console shows a card for the draft that needs no click")
-def card_without_click(world: dict[str, Any]) -> None:
-    server = world["server"]
-    shown = server.cards[CARD]
-    assert server.puts(CARD) == 1
-    assert shown["title"] == f"Article · {SHOWN.title}" and not shown["notify"]
-    assert '"event"' not in json.dumps(shown["components"]) and "critic" in json.dumps(shown["components"])
+@then("the channel hears once that the critic reviews the draft, without a mention")
+def told_once(world: dict[str, Any]) -> None:
+    [(text, mention)] = world["told"]
+    assert SHOWN.title in text and "critic" in text and not mention
 
 
 @then("the draft's preview, Markdown, LinkedIn text and facts are in its workspace folder")
@@ -97,7 +95,7 @@ def files_kept(world: dict[str, Any]) -> None:
     }
 
 
-@given("a draft with its card")
+@given("a draft the board follows")
 def a_draft(world: dict[str, Any]) -> None:
     kept(world["folder"] / SLUG, SHOWN)
 
@@ -118,11 +116,14 @@ def published(world: dict[str, Any]) -> None:
     world["api"].status = {**STATE, "status": "published", "blog_url": "https://b"}
 
 
-@then("the console got the card twice and then took it away")
-def card_followed(world: dict[str, Any]) -> None:
-    server = world["server"]
-    assert server.puts(CARD) == 2
-    assert server.requests[-1][:2] == ("DELETE", CARD) and CARD not in server.cards
+@then("the channel heard the draft, the dry run and the published article with its link, once each")
+def followed(world: dict[str, Any]) -> None:
+    texts = [text for text, mention in world["told"] if not mention]
+    assert len(texts) == 3
+    assert "critic" in texts[0] and "Dry run" in texts[1]
+    assert "Published" in texts[2] and "[Blog](<https://b>)" in texts[2]
+    world["board"].poll()
+    assert len(world["told"]) == 3
 
 
 @then("the dry run's payloads are in the draft's workspace folder")
@@ -142,12 +143,10 @@ def expires_twice(world: dict[str, Any], days: int) -> None:
     world["board"].poll()
 
 
-@then("the console pushed one renew card that opens the LinkedIn sign-in")
-def renew_card(world: dict[str, Any]) -> None:
-    server = world["server"]
-    [(card, shown)] = [(card, body) for method, card, body in server.requests if method == "PUT"]
-    assert shown is not None and shown["notify"] and "/articles/linkedin/connect" in json.dumps(shown["components"])
-    world["renew"] = card
+@then("the owner is mentioned once with the LinkedIn sign-in to renew")
+def renew_told(world: dict[str, Any]) -> None:
+    [(text, mention)] = world["told"]
+    assert mention and "/articles/linkedin/connect" in text
 
 
 @when(parsers.parse("the owner renews LinkedIn for {days:d} days and the board looks"))
@@ -155,6 +154,6 @@ def renewed(world: dict[str, Any], days: int) -> None:
     expires_once(world, days)
 
 
-@then("the renew card is gone")
-def renew_gone(world: dict[str, Any]) -> None:
-    assert world["renew"] not in world["server"].cards
+@then("nothing more is told")
+def nothing_more(world: dict[str, Any]) -> None:
+    assert len(world["told"]) == 1

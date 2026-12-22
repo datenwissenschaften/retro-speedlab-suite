@@ -1,3 +1,4 @@
+import asyncio
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -21,17 +22,20 @@ from retrospeedlab.articles.launches import Launch, draft_launch, launch_next, p
 from retrospeedlab.articles.mirror import synced
 from retrospeedlab.articles.settings import (
     ARTICLES,
+    DISCORD_TOKEN,
     FOLDER,
     GITHUB_TOKEN,
     LOG_LEVEL,
     LOGS,
     MIRROR,
+    OWNER_CHANNEL,
+    OWNER_ID,
     POLL_SECONDS,
     SESSION_DIR,
     UPLOAD_KEY,
 )
 from retrospeedlab.articles.weekly import Drafting, draft_article
-from retrospeedlab.console import CONSOLE_KEY, CONSOLE_URL, Console
+from retrospeedlab.backend.discord.owner import OwnerChannel, tell
 
 ARTICLE_LOG = "article.log"
 BOARD_LOG = "article-board.log"
@@ -87,14 +91,18 @@ def art(slug: Annotated[str, typer.Argument()], out: Annotated[Path, typer.Optio
     reported(f"The art of {slug}", lambda: redo_art(ARTICLES, brand_of(mirror()), SESSION_DIR, slug, out))
 
 
+def told(owner: OwnerChannel, text: str, mention: bool) -> None:
+    asyncio.run(tell(owner, text, mention))
+
+
 @app.command()
 def board() -> None:
     logging_to(BOARD_LOG)
-    console = Console(CONSOLE_URL, secret(CONSOLE_KEY), httpx.HTTPTransport())
-    cards = ArticleBoard(console, ArticleApi(API_URL, secret(UPLOAD_KEY)), FOLDER, ARTICLES.renew_days)
+    owner = OwnerChannel(secret(DISCORD_TOKEN), secret(OWNER_CHANNEL), secret(OWNER_ID))
+    cards = ArticleBoard(partial(told, owner), ArticleApi(API_URL, secret(UPLOAD_KEY)), FOLDER, ARTICLES.renew_days)
     while True:
         try:
             cards.poll()
         except BOARD_FAILURES as error:
-            logger.warning(f"The article cards were not followed: {error!r}")
+            logger.warning(f"The articles were not followed: {error!r}")
         time.sleep(POLL_SECONDS)

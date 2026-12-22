@@ -30,7 +30,7 @@ A rented OBS host broadcasts the stream view to Twitch.
 | `stream/`     | The stream view, served by nginx with an uncached `index.html`                                                                          | Mado   |
 | `docs/`       | These docs, built with Zensical and served by nginx; rebuilt hourly for fresh numbers                                                   | Mado   |
 | `site/`       | The games site, built by `retrospeedlab.arcade.site` and served by nginx                                                                | Mado   |
-| `maintainer/` | repo-steward with its sandbox users; `inbox` with the owner's console and the article board run always, `run`, `article` and `launch` from cron; `console-setup.sh` carries `steward.retrospeedlab.com` from Mado through an ssh tunnel                  | Kura   |
+| `maintainer/` | repo-steward with its sandbox users; `inbox`, which reads the owner's Discord channel, and the article board run always, `run`, `article` and `launch` from cron | Kura   |
 | `ask/`        | Ask me anything: `uvicorn retrospeedlab.ask.main:app` serves the jar's script and the analyst on `/api`, and sends its own address to the website                                         | Mado   |
 | `lake/`       | The lakehouse processes (`stream`, `relay`, `chat`, `airflow`), Kafka, Grafana, Tempo, the object store and the host metrics collectors | Kura; a collector on Mado |
 
@@ -78,8 +78,7 @@ Every secret lives in the self-hosted Vaultwarden, in the organisation **RetroSp
 | `ANTHROPIC_API_KEY`, `BLUESKY_APP_PASSWORD`, `BUGSINK_ALERTS_DSN`, `CHAT_COMMAND_KEY`, `DEVTO_API_KEY`, `DISCORD_CLIENT_SECRET`, `GITHUB_WEBHOOK_SECRET`, `KOFI_VERIFICATION_TOKEN`, `KUMA_WEBHOOK_TOKEN`, `LINKEDIN_CLIENT_SECRET`, `OPENROUTER_API_KEY`, `OPS_SIGNING_KEY`, `PLAYER_SESSION_KEY`, `RESTREAM_CLIENT_SECRET`, `SSO_SECRET`, `STREAM_API_KEY`, `WEBSITE_GITHUB_TOKEN`, `YOUTUBE_UPLOAD_REFRESH_TOKEN` | Backend                                                 |
 | `STREAM_ELEMENTS_JWT`, `TWITCH_CLIENT_SECRET`, `UPTIME_URL`, `YOUTUBE_CLIENT_SECRET`, `LAKE_ACCESS_KEY_ID`, `LAKE_SECRET_ACCESS_KEY`                                                                                                                                                                                                                                                                                 | Backend, lakehouse                                      |
 | `BUGSINK_API_BASE`, `BUGSINK_API_TOKEN`, `DISCORD_BOT_TOKEN`                                                                                                                                                                                                                                                                                                                                                         | Backend, lakehouse, maintainer                          |
-| `CONSOLE_API_KEY` | Backend, maintainer |
-| `DISCORD_CLIENT_SECRET`, `CONSOLE_SESSION_SECRET`, `VAPID_PRIVATE_KEY` (the console) | Maintainer |
+| `DISCORD_STEWARD_CHANNEL` (the owner's private channel) | Backend, maintainer |
 | `GITHUB_TOKEN`                                                                                                                                                                                                                                                                                                                                                                                                       | Backend, lakehouse, maintainer, runner                  |
 | `UPLOAD_API_KEY`                                                                                                                                                                                                                                                                                                                                                                                                     | Backend, lakehouse, maintainer, runner, host collectors |
 | `BUGSINK_DSN`                                                                                                                                                                                                                                                                                                                                                                                                        | Backend, maintainer, runner                             |
@@ -121,7 +120,6 @@ The servers are SSH aliases: `MAIN_SERVER` and `dokku` for Mado, `DATA_SERVER` a
 | `lake/dokku/grafana-setup.sh`                 | `DATA_SERVER`, `DATA_DOKKU`, `MAIN_SERVER`, `FASTDATA_DIR`                                                                                      |
 | `lake/dokku/lake-setup.sh`, `lake-keys.sh`    | `DATA_SERVER`, `DATA_DOKKU`, `MAIN_SERVER`                                                                                                      |
 | `lake/dokku/gate-setup.sh`                    | `DATA_SERVER`, `DATA_DOKKU`, `MAIN_SERVER`, `DISCORD_OWNER_ID`                                                                                  |
-| `maintainer/console-setup.sh`                 | `DATA_SERVER`, `DATA_DOKKU`, `MAIN_SERVER`, after `lake/dokku/gate-setup.sh`                                                                    |
 | `lake/dokku/tools-setup.sh`                   | `DATA_SERVER`, `DATA_DOKKU`, `MAIN_SERVER`, `UMAMI_URL`, `BUGSINK_URL`, `UPTIME_URL`, `VAULT_HOST`, `DISCORD_GUILD_ID` |
 | `lake/dokku/beszel-setup.sh`                  | `DATA_SERVER`, `DATA_DOKKU`, `MAIN_SERVER`, then `lake/dokku/gate-setup.sh beszel`                                |
 | `certs/setup.sh`                              | `MAIN_SERVER`, `OWNER_EMAIL`                                                                                      |
@@ -148,7 +146,7 @@ The owner sees every server at `https://www.datenwissenschaften.com/en/admin`, b
 
 ## Ops gate
 
-`deploy/ops/` installs the [ops gate](code/maintainer.md#the-ops-gate) on Mado and Kura: `ops-gate` from PyPI in a root-owned venv at `/opt/ops-gate`, a user whose SSH key may only run `ops-gate serve`, sudo rules generated by `ops-gate sudoers` from `verbs.toml`, the backend's public signing key as `/etc/ops-gate/approver.pub`, the backend's approvals URL and a timer that runs `ops-gate update` every two minutes to install newly enabled verb tables.
+`deploy/ops/` installs the [ops gate](code/maintainer.md#the-ops-gate) on Mado and Kura: `ops-gate` from PyPI in a root-owned venv at `/opt/ops-gate`, a user whose SSH key may only run `ops-gate serve`, sudo rules generated by `ops-gate sudoers` from `verbs.toml`, the backend's public signing key as `/etc/ops-gate/approver.pub`, the backend's approvals URL and a timer that runs `ops-gate update` every two minutes to install the verb tables the backend signed.
 
 ## Vaultwarden
 
