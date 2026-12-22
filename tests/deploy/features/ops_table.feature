@@ -12,15 +12,26 @@ Feature: The ops gate trims young build cache when a deploy wave fills Main's di
     Given the ops verb table of the suite
     Then "cap-builder 0" is refused as not a valid cache_size
 
-  Scenario: prune-volumes deletes unused anonymous volumes once the owner approves
+  Scenario: The maintainer vacuums the journal on its own, without the owner's signature
     Given the ops verb table of the suite
-    When the owner approves "prune-volumes" on main
-    Then the gate runs docker volume prune without --all under sudo
-    And the sudoers drop-in allows exactly that command
+    When the maintainer runs "vacuum-journal 500M" on main
+    Then the gate runs journalctl --vacuum-size=500M under sudo
+    And it counts as one guarded repair
 
-  Scenario: prune-volumes never runs without the owner's approval
+  Scenario: Guarded repairs stop at their own hourly limit
     Given the ops verb table of the suite
-    Then "prune-volumes" is refused as needing approval
+    When the maintainer runs "retire" on main 3 times
+    Then "retire" is refused as over the guarded-repairs limit
+
+  Scenario: Restarting Bugsink still refuses the maintainer itself
+    Given the ops verb table of the suite
+    Then "restart-guarded retro-speedlab-maintainer" is refused as not a valid guarded
+    And "restart retro-speedlab-maintainer" is refused as not a valid restartable
+
+  Scenario: No verb waits for the owner and none deletes volumes
+    Given the ops verb table of the suite
+    Then no verb is of the approval class
+    And no verb runs docker volume prune
 
   Scenario: disk names the app storage folders that fill the root disk
     Given the ops verb table of the suite

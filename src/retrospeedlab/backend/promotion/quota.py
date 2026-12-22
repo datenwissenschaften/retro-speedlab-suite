@@ -7,8 +7,8 @@ from sqlalchemy.orm import Mapped, Session, mapped_column
 from ..database import Base
 from .drafts import DAY
 
-# 5 uploads × 1,600 units stay under YouTube's default quota of 10,000 units a day
-DAILY_UPLOADS = 5
+# the owner caps public posts at three a day per channel; 3 × 1,600 units stay under YouTube's 10,000-unit quota
+DAILY_UPLOADS = 3
 QUOTA_TIME = ZoneInfo("America/Los_Angeles")
 
 

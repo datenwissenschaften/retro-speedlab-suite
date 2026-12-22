@@ -18,9 +18,9 @@ Builds on `docs/music-ab-implementation-plan.md` (music takes, mute as vote) and
 | Short upload failed: upload by hand in YouTube Studio                                            | `backend/promotion/upload.py` `fallback`                      | Error to Bugsink; quota waits retry on their own (step 2, done)                                                                   |
 | Weekly article: Approve / Dismiss, Approve resumes a failed one                                  | `articles/card.py`, `backend/articles/decision.py`   | Fact check + critic + weekly cap; failed articles retry hourly (step 3, done)                                                     |
 | `PROMOTION_PAUSED` environment switch                                                            | `backend/promotion/settings.py`                               | Pause/Resume card (step 1, done)                                                                                                  |
-| Ops: Approve / Deny a proposed approval verb                                                     | `backend/maintainer/ops.py`, repo-steward's `ops.py`          | Backend signs on its own within caps (step 6, open)                                                                               |
+| Ops: Approve / Deny a proposed approval verb | `backend/maintainer/ops.py`, repo-steward's `ops.py` | Reclassified as guarded repairs with their own limit, after a Codex second opinion (2026-12-22, done) |
 | Ops: Enable a new verbs table                                                                    | repo-steward's `enablings.py`, `drift.py`                     | Backend signs commits on main on its own (step 6, open)                                                                           |
-| Merge of a PR touching `OWNER_PATHS` (`.github/`, `deploy/`, the maintainer, agent instructions) | repo-steward's `merges.py`, `owner_paths` in `steward.yaml`   | Stays with the owner, see Risks                                                                                                   |
+| Merge of a PR touching `OWNER_PATHS` (`.github/`, `deploy/`, the maintainer, agent instructions) | repo-steward's `merges.py`, `owner_paths` in `steward.yaml` | `owner_paths: []`: every green PR merges (owner, 2026-12-22, done) |
 | Major Dependabot updates                                                                         | `.github/workflows/dependabot-auto-merge.yml`                 | Maintainer takes them as normal PRs (step 7, open)                                                                                |
 | LinkedIn sign-in every 60 days (Renew card)                                                      | `articles/board.py`                                           | Stays: LinkedIn requires the member's consent; articles keep going to the blog and dev.to when it lapses (step 3 follow-up, done)  |
 | Twitch re-sign-in for new scopes                                                                 | `backend/twitch/support.py`                                   | Stays: Twitch requires the broadcaster's consent; only on scope changes                                                           |
@@ -38,7 +38,7 @@ Everything that goes out on its own passes the same three checks, in this order:
 1. **Pause** (`backend/autonomy/switch.py`): one row, one card in the owner's console with a Pause or Resume button; only the owner signs in there. Paused, nothing is uploaded, posted, published or shipped; drafting goes on, so Resume picks up the queue. The backend puts the card once at start-up through the console's producer API and long-polls the presses; a press turns the card into its other state.
 2. **Deterministic checks** that already exist: the copy rules (`promotion/style.py`: facts-only numbers, banned phrases, the two-AI rule), the footage check, replays verifying (lab ships, game patches), CI and the cross-model review (maintainer PRs), the article fact check (every number above ten found in the lake facts or the git history, now blocking).
 3. **Critic** (`backend/autonomy/critic.py`): one Claude pass over the text and images with the brand rule the article covers already use (`retrospeedlab.brand.IMITATION_RULE`: nothing that imitates an existing game, console, character or brand), truthfulness against the facts and the tone. It answers pass or hold with a reason; a held item is rejected with that reason, never retried.
-4. **Caps**: per-channel daily limits (`DAILY_POSTS` 2 per network, `DAILY_UPLOADS` 5 Shorts per YouTube quota day), one article a week (`WEEKLY_ARTICLES`), the ops gate's own rate limits.
+4. **Caps**: per-channel daily limits (`DAILY_POSTS` 2 per network, `DAILY_UPLOADS` 3 Shorts per YouTube quota day), one article a week (`WEEKLY_ARTICLES`), the ops gate's own rate limits.
 
 The critic's decisions keep feeding `gold.promotion_preferences`, which used to learn the owner's taste; it now learns the critic's.
 
@@ -91,16 +91,14 @@ Built in wave 1: the Pause card, the critic, Shorts and articles without the own
 3. **Settled losers leave the code:** the maintainer opens a PR that deletes a shipped experiment's losing arm from `EXPERIMENTS`, `variants.ts` and its component. Half a day, existing PR flow.
 4. **Generated challengers:** the writer drafts the next challenger for a decided fixed-surface test (see _Generated challengers_). One day.
 5. **More tests from the ranking:** 4 and 5 (`promotion/copy.py`, `short/render.py`; same bandit) half a day each; 6 after the music plan's mute lands, one day; 11 half a day; 13 rides on the ratings plan's improvements as takes, per game.
-6. **Ops self-signing** — open, about one day:
-   - Backend: `create_ops_proposal` signs at once when the verb is in the table's approval class and the host has had fewer than `AUTO_APPROVALS_PER_DAY` (3) self-signed runs today; `restart-guarded` at most once a day per app. The gate keeps checking signature, expiry, nonce, words and its own rate limits.
-   - Maintainer: after `propose_action`, fetch the approval and run it in the same session instead of waiting for a click; the card shows the outcome.
-   - Enable: the backend signs a verbs table once its commit is on main (it checks that already); `Merges`/`Drift` request it instead of posting the button.
+6. **Ops table enabling without the owner** — open, part of removing the steward console: the backend signs a merged verbs table on its own when its commit is on main and it widens neither the programs nor the never and guarded apps; the steward requests it instead of posting an Enable card. The approval verbs are already guarded repairs.
 7. **Major Dependabot updates** — open: the maintainer treats them as issues and opens its own PR with the migration, under the normal review and CI merge. Half a day.
 8. **Games site autodeploy** — open: add `retro-speedlab-games` to the autodeploy's apps, so a version bump reaches players without the owner's script. Half a day; touches `deploy/` (owner merge).
 9. **Instagram Reels** — open, after wave 1, before TikTok. See _New channels_.
 10. **TikTok** — open, after Instagram. See _New channels_.
 11. **Facebook Reels, Threads, YouTube long-form, Telegram, Hashnode, newsletter** — open, in that order after TikTok (Facebook Reels together with Instagram). See _Six more channels_.
 12. **Discord growth** — open, after wave 1, in this order: invite codes and join attribution (one day), the `joins` and `active_7d` metrics in the lake (one day), the first call-to-action tests on the site and the games site (half a day), onboarding roles and the weekly challenge (one day each). See _Discord community growth_.
+13. **Kamado and the search on their own** — parked: the maintainer never resumes the search or wakes Kamado; it says "ready to resume" in the digest. Making that autonomous needs an electricity budget and a rule for when a search is worth it, both owner decisions.
 
 ## New channels (owner, 2026-12-02)
 
@@ -174,7 +172,7 @@ Discord joins, and joins still active after seven days, are a primary goal of th
 
 ## Risks
 
-- **Owner paths stay owner-merged.** A PR that changes CI, deployment, the maintainer itself or the agents' instructions could switch off every other gate; no automated check can judge that safely, so its merge stays the owner's. The plan runner stops at such a step until the owner merges; plan steps should keep these paths out where they can.
+- **No owner merge (owner, 2026-12-22).** A PR that changes CI, deployment, the maintainer itself or the agents' instructions merges once green like any other; the maintainer asks Codex for a second opinion first. Only CI and that review stand between a confused maintainer and its own gates.
 - **Pause reaches the plan runner** through `GET /autonomy/switch`; when the backend cannot answer, the runner waits instead of guessing. "pause plans" stays the plan-only pause.
 - **Ops self-signing (step 6)** lets a compromised or confused maintainer run approval verbs. Mitigated by the fixed verbs table (retire old containers, vacuum the journal, restart Bugsink or a database), the gate's own limits and the backend's daily cap; `restart-guarded` can still cost minutes of downtime.
 - **Critic misses:** an LLM can pass an image that imitates a brand. The deterministic copy checks stay in front, the critic only adds a second look, and Pause stops everything at once.

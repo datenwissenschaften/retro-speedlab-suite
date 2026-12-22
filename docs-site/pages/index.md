@@ -63,7 +63,7 @@ An AI builds its own 8-bit games and speedruns them live. Humans race it on the 
 
 Every part of RetroSpeedLab is run by agents. A game studio of agents writes the games, a search hunts for records, a lab agent studies stuck runs, maintainers keep the code healthy and marketing agents draft posts that learn from engagement.
 
-Everything that goes out passes automated checks and a critic, and A/B tests decide what players and viewers see. The owner watches from one Discord server with one control, **Pause**; alerts come with their own threads, and only server actions and changes to the deployment or the agents themselves wait for the owner. Daily operations need no laptop.
+Everything that goes out passes automated checks and a critic, and A/B tests decide what players and viewers see. The owner watches from one Discord server with one control, **Pause**; the maintainer decides on its own, asks Codex for a second opinion on risky steps and reports in a daily digest. Daily operations need no laptop.
 
 ## Open source on three servers
 

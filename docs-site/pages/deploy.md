@@ -12,7 +12,7 @@ RetroSpeedLab runs on three own servers with [Dokku](https://dokku.com/), plus e
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Mado** (窓), web server  | The backend with its database and the owner's sign-in, the website, the stream view, the games site, the docs, the coverage site, the vault and its DNS                                         |
 | **Kura** (蔵), data server | The lakehouse (Kafka, Spark, Airflow), the object store, Grafana, Tempo, the experiments database, Bugsink and Umami (each with its own Dokku Postgres) and Uptime Kuma behind a gate that asks the sign-in on Mado, the owner's tools, the maintainer, the autodeploy, the secrets sync and the backups |
-| **Kamado** (竈), GPU server | Only the runner (search, PPO, lab); often switched off to save power                                                                                                                          |
+| **Kamado** (竈), GPU server | Only the runner (search, PPO, lab); switched off and the search paused to save power. The maintainer never wakes it                                                                         |
 
 Mado and Kura each run a host metrics collector, a disk watch and an ops gate. Kamado is no monitored host: while it is off, the autodeploy and the secrets sync skip it quietly and catch up once it answers.
 
