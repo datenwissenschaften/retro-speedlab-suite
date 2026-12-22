@@ -61,7 +61,7 @@ RetroSpeedLab is one repository and one product. A deterministic 8-bit console r
 
 ## A record, step by step
 
-1. The **runner** gives each game a turn on Kamado, the GPU server, and starts its **search**.
+1. The **runner** gives each game a turn on Kamado, the GPU server, and starts its **search**. Kamado is switched off and the search paused for now.
 2. The search plays the **game** on headless **engine** consoles, level by level, and keeps the fastest segments.
 3. After every segment the whole movie replays from power-on. Only a run that replays is a record.
 4. The search relays the live run to the **backend** and publishes its events to **Kafka**.

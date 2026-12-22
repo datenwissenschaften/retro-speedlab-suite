@@ -22,6 +22,20 @@ When it has nothing else to do, the maintainer works through the implementation 
 
 The community's Discord keeps the bot's posts: records and lab runs, every new game version, the weekly challenge, seasons, Beat-the-AI roles and the daily recap.
 
+## What the maintainer decides alone
+
+The maintainer is fully autonomous: it merges its own green pull requests, repairs the servers through the ops gate, publishes and releases, and tells the owner afterwards in the digest. Before a risky, irreversible or public step (a server repair, a release, a post it writes itself, a DNS or certificate change, a change to how ops tables are signed) it asks Codex for a second opinion; normal fixes need only CI.
+
+Guardrails it never crosses:
+
+- no new costs: no paid services, plan upgrades, ads or bought traffic;
+- no permanent deletion of user data, databases or backups;
+- AI only within the existing Claude and Codex subscriptions; at a usage limit it waits for the next window;
+- at most three public posts a day per channel, numbers only from RetroSpeedLab's own data, never about outages, never a reply to a person;
+- it never resumes the search or wakes Kamado.
+
+A deploy that makes an app less healthy is rolled back on its own. What needs the owner's own login, money or the permanent deletion of user data waits for the owner.
+
 ## What runs when
 
 All times are UTC.

@@ -4,7 +4,7 @@ description: "The RetroSpeedLab runner rotates the speedrun search over every ga
 
 # Runner
 
-`src/retrospeedlab/runner/` runs the [search](search.md) for every game of the collection, one turn after another, on Kamado, the GPU server. It also starts the lab. Kamado is often switched off to save power; the search picks up where it stopped once it is on again, and the autodeploy on Kura copies the runner's small signal files (search logs, routes, records, lab reports) to Kura for the lakehouse and the maintainer while it runs.
+`src/retrospeedlab/runner/` runs the [search](search.md) for every game of the collection, one turn after another, on Kamado, the GPU server. It also starts the lab. Kamado is switched off and the search paused for now to save power; the maintainer never wakes it and only says in its digest when the search looks ready to resume. Once Kamado is on again the search picks up where it stopped, and the autodeploy on Kura copies the runner's small signal files (search logs, routes, records, lab reports) to Kura for the lakehouse and the maintainer while it runs.
 
 ```bash
 uv run python -m retrospeedlab.runner rotate src/retrospeedlab/runner/config.yaml

@@ -11,8 +11,8 @@ RetroSpeedLab runs on three servers:
   the docs, the games site, the coverage site, Vaultwarden and its DNS.
 - **Kura, the data server** (`kura`): the lakehouse, Kafka, Grafana with Tempo, the experiments database, the Delta
   lake's S3 store, Bugsink, Umami, Uptime Kuma, the owner's tools, this maintainer, the autodeploy, the secrets sync and the backups.
-- **Kamado, the GPU server**: only the runner (search, PPO, lab). It is often switched off to save power, so a silent
-  runner while it is off is no fault; the autodeploy and the secrets sync catch up once it answers.
+- **Kamado, the GPU server**: only the runner (search, PPO, lab). It is switched off and the search paused, so a silent
+  runner is no fault and never yours to wake; the autodeploy and the secrets sync catch up once it answers.
 
 The `ops` tools reach Mado (`mado`) and Kura (`kura`); each gate runs only the fixed commands of
 `deploy/ops/verbs.toml`.
