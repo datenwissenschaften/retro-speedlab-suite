@@ -3027,7 +3027,7 @@ wheels = [
 
 [[package]]
 name = "repo-steward"
-version = "0.6.0"
+version = "0.6.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "a2ui-core" },
@@ -3052,9 +3052,9 @@ dependencies = [
     { name = "typer" },
     { name = "uvicorn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/75/23/9e4bfde8f221fb388963cb4ed4167d52643d35f50135537c7081a7428523/repo_steward-0.6.0.tar.gz", hash = "sha256:272f9c0e9b970561ede47445c56e780543b34a59ce462637340d201ab0648282", size = 326326, upload-time = "2026-12-21T19:12:17.142Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a4/cd/38d699d16f403485b14a0889b905ee0d96c6d28ad8381723427abff211af/repo_steward-0.6.1.tar.gz", hash = "sha256:0d0980503bba818b04db282bef84020eb58c69d29619575d04aa50494e312025", size = 326331, upload-time = "2026-12-22T19:23:21.278Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f6/f6/ab0b531a4b012a551a30c4e4145646216b58427ce61b494edafcaf87d17f/repo_steward-0.6.0-py3-none-any.whl", hash = "sha256:1a4fc818981b7f6fb22a3e46fcecded30855ab55c1e43f84c1dd7dea7b380c70", size = 361343, upload-time = "2026-12-21T19:12:15.43Z" },
+    { url = "https://files.pythonhosted.org/packages/01/4f/65e6c42bccdc0cc433d06ee8af626fa72b25288abd35ad43935119ba7992/repo_steward-0.6.1-py3-none-any.whl", hash = "sha256:d8f226d768ba72dc35431aef41164f2f6b532a76ab153e06def6ca74c0aaf174", size = 361343, upload-time = "2026-12-22T19:23:19.8Z" },
 ]
 
 [[package]]
@@ -3300,7 +3300,7 @@ requires-dist = [
     { name = "python-dotenv", marker = "extra == 'backend'", specifier = "==1.2.3" },
     { name = "pyxel", specifier = "==3.0.1" },
     { name = "pyyaml", specifier = "==6.0.3" },
-    { name = "repo-steward", marker = "extra == 'maintainer'", specifier = "==0.6.0" },
+    { name = "repo-steward", marker = "extra == 'maintainer'", specifier = "==0.6.1" },
     { name = "resvg-py", marker = "extra == 'maintainer'", specifier = "==0.5.0" },
     { name = "resvg-py", marker = "extra == 'media'", specifier = "==0.5.0" },
     { name = "retrospeedlab", extras = ["search", "vision"], marker = "extra == 'runner'" },

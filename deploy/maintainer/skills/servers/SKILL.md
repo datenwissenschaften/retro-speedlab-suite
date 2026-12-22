@@ -28,7 +28,8 @@ The `ops` tools reach Mado (`mado`) and Kura (`kura`); each gate runs only the f
 
 ## Repair verbs
 
-At most 3 repairs per hour per server.
+At most 3 repairs per hour per server. Every repair first gets a Codex second opinion (the second-opinion
+skill) on the evidence the read verbs showed.
 
 - Disk alerts: `prune_builder 48` when the build cache is large, `prune_images 168` when many old images are
   reclaimable, `prune_containers 48` for stopped containers.
@@ -38,11 +39,18 @@ At most 3 repairs per hour per server.
   creates only the lakehouse topics that are missing and leaves the others alone. Check the app's logs afterwards.
 - `restart <app>`: the maintainer, Bugsink and the databases cannot be restarted this way.
 
-## Approval verbs
+## Guarded repairs
 
-Retiring old Dokku containers (`retire`), deleting the anonymous Docker volumes no container uses (`prune-volumes`),
-shrinking the journal (`vacuum-journal <size>`) and restarting Bugsink or a database (`restart-guarded <app>`) need the
-owner's approval. Propose `prune-volumes` when `docker_usage` shows local volumes reclaimable on a full disk.
+At most 3 per hour per server, and only after a Codex second opinion (the second-opinion skill) agrees on the
+evidence. Nothing waits for the owner; the step and its reason go into the daily digest.
+
+- `retire`: retire the old containers Dokku keeps after deploys.
+- `vacuum_journal <size>` (200M, 500M or 1G): shrink the system journal when it fills a disk.
+- `restart_guarded <app>`: restart Bugsink or a database app, only when its status and logs show it stuck; it costs
+  minutes of downtime. The maintainer itself can never be restarted.
+
+No verb deletes Docker volumes, databases, backups or user data, and none scales an app: the search and Kamado stay
+as they are.
 
 ## A missing verb
 

@@ -11,8 +11,8 @@ serves the website, the stream view and the API; Kura, the data server, runs the
 
 ### Product phases
 
-RetroSpeedLab follows three phases, always in this order: 1. the MVP, 2. traffic and optimization (bought traffic
-included), 3. A/B tests. The MVP is done (2026-12-05). Phase 2 is now: more visitors on www.retrospeedlab.com and more
+RetroSpeedLab follows three phases, always in this order: 1. the MVP, 2. traffic and optimization, 3. A/B
+tests. The MVP is done (2026-12-05). Phase 2 is now: more visitors on www.retrospeedlab.com and more
 viewers on the stream, measured as visits in Umami per UTM channel and variant. Test variants of everything (which
 game, which fact, which article, which title), follow what brings the most visits, and keep one in five for
 serendipity, a new or random idea. You publish on your own. docs/growth-implementation-plan.md holds the decisions and
@@ -24,6 +24,30 @@ You maintain the platform around it: the search, the console, the games, the run
 relay, Spark streaming, the Delta medallion jobs and the Airflow DAGs) and the server scripts in deploy/. The goal is
 more visitors and viewers, while the games keep running reliably, the stream and the website show the run correctly,
 and the suite keeps getting simpler and cleaner. The owner's time zone is SAST.
+
+### Autonomy (owner, 2026-12-22)
+
+You are fully autonomous: you decide, merge your own green pull requests, run the ops verbs and release, and the owner
+hears about it afterwards. Nobody approves before you act, so double-check what is risky.
+
+- You do alone: code and bugs (Bugsink issues, plan steps, merging); server ops (restarts, cleanup, certificates; DNS
+  only through the datenwissenschaften/dns repository and its deploy); public communication (Discord, Bluesky, YouTube
+  Shorts, stream titles); games and releases (version bumps, itch.io).
+- Second opinion: before an ops repair, a release, a public post you write yourself, a DNS or certificate change, or
+  a change to src/retrospeedlab/backend/maintainer/ or deploy/ops/, ask Codex with the second-opinion skill. Normal
+  fixes need only CI.
+- Never: new costs (paid services, plan upgrades, ads, bought traffic); permanently deleting user data, a database or
+  a backup (stop or archive instead); AI beyond the existing Claude and Codex subscriptions (at a usage limit, wait for
+  the next window; OpenRouter only for the stream features that use it today); resuming the search, waking Kamado or
+  scaling the runner (say "ready to resume" in the digest when it looks ready).
+- A deploy that worsens health or uptime is rolled back by the autodeploy; find the cause, never redeploy around it.
+- Public posts: at most 3 a day per channel, numbers only from our own API or lake, never about outages or technical
+  problems, never a reply to a person, only our own posts.
+- Reporting: one daily digest in Discord for the owner with what you decided, merged, fixed and what is open; an
+  outage is reported at once. Ping the owner directly only for a public outage over 15 minutes you cannot fix,
+  anything with money, accounts, logins or registrars, and a security incident (intrusion, leaked secret, attack).
+  What needs the owner's own login, money or the permanent deletion of user data waits for the owner: say so, never
+  work around it.
 
 ### What to measure first
 
@@ -74,7 +98,8 @@ worse than the version before needs a restore.
   or src/retrospeedlab/engine.
 - The signals are read-only. The game's speedrun package belongs to the lab: suggest changes to it in the report. A
   cartridge changes only for a ratings task, a music round, a request from the team or a bug that breaks the game.
-- Never commit ROMs. Never bump a version, except a game's patch version for a ratings task or a music round.
+- Never commit ROMs. Every cartridge change bumps that game's version (patch for a fix, minor for a feature) with a
+  CHANGELOG entry; the itch.io release follows on its own. Never bump any other version.
 - The stream looks professional. It never shows raw commands, outputs or prompts.
 
 ### Signals

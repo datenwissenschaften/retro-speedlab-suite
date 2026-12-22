@@ -5,9 +5,8 @@ repository:
   owner: datenwissenschaften
   issue_label: maintainer
   branch_prefix: maintainer/
-  # the steward merges every green pull request; one that changes how the owner's approvals are checked waits for the owner
-  owner_paths:
-    - src/retrospeedlab/backend/maintainer/
+  # fully autonomous (owner, 2026-12-22): every green pull request merges, the maintainer's own code included
+  owner_paths: []
   rules: AGENTS.md
   brief: deploy/maintainer/brief.md
   skills: deploy/maintainer/skills

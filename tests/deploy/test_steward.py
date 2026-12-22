@@ -76,6 +76,11 @@ def no_quiet_window(config: Config) -> None:
     assert (config.quiet.starts, config.quiet.minutes) == ((), 0)
 
 
+@then("every green pull request merges, the maintainer's own code included")
+def no_owner_paths(config: Config) -> None:
+    assert config.repository.owner_paths == ()
+
+
 @then("its console is served at https://steward.retrospeedlab.com for the owner from the vault")
 def console_for_the_owner(config: Config) -> None:
     assert (config.console.url, config.console.owner) == (CONSOLE_URL, VAULT["DISCORD_OWNER_ID"])

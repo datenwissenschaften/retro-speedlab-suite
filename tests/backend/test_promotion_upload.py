@@ -199,6 +199,22 @@ def test_the_daily_cap_holds_an_approved_short_back() -> None:
     assert stored(draft).status == APPROVED
 
 
+# the owner's guardrail (2026-12-22): at most three public posts a day per channel
+@respx.mock
+def test_a_fourth_short_in_a_quota_day_waits() -> None:
+    earlier = [youtube_draft(PUBLISHED) for _ in range(3)]
+    with Session(engine) as session:
+        session.add_all(YoutubeUpload(draft_id=draft) for draft in earlier)
+        session.commit()
+    draft = youtube_draft(APPROVED)
+    approved(draft)
+
+    uploaded(utc_now())
+
+    assert not respx.calls
+    assert stored(draft).status == APPROVED
+
+
 @respx.mock
 def test_a_spent_quota_keeps_the_draft_and_retries_the_next_day() -> None:
     draft = youtube_draft(APPROVED)

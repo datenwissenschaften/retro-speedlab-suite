@@ -56,8 +56,8 @@ All times are UTC.
 1. **Signal.** A rule in `alerts.yaml` fires, Uptime Kuma sees a monitor down, a job fails or an app raises.
 2. **Issue.** It becomes a Bugsink issue, and Bugsink resolves it again once the signal clears.
 3. **Card.** The maintainer shows the issue as a card in its console with a summary and a thread.
-4. **Fix.** The maintainer investigates with the read-only ops verbs and the code. A code fix becomes a pull request that merges once CI passes and deploys itself. A server repair runs through the ops gate; a destructive one waits for the owner's Approve.
-5. **Owner.** Only server actions and changes to the deployment, CI or the maintainer itself reach the owner in the console: an approval, a denial, a merge, or a reply in the thread.
+4. **Fix.** The maintainer investigates with the read-only ops verbs and the code. A code fix becomes a pull request that merges once CI passes and deploys itself. A server repair runs through the ops gate after a Codex second opinion; nothing waits for the owner.
+5. **Owner.** The owner reads what was decided, merged and fixed in a daily Discord digest. Outages are reported at once; the owner is pinged only for a public outage over 15 minutes the maintainer cannot fix, anything with money, accounts or logins, and security incidents.
 
 When the maintainer itself is unhealthy after a deploy, the autodeploy rolls it back to the last good commit and reports that to Bugsink.
 

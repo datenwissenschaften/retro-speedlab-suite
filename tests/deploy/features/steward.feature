@@ -8,6 +8,7 @@ Feature: RetroSpeedLab's maintainer runs on repo-steward
     And its brief, rules, skills and ops verb table are in the suite
     And every product skill has a name that matches its folder
     And no quiet window holds merges or plan sessions, since no nightly lab job runs
+    And every green pull request merges, the maintainer's own code included
 
   Scenario: The owner's console runs on steward.retrospeedlab.com in RetroSpeedLab's colours
     Given the vault fills the maintainer's environment

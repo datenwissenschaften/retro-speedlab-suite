@@ -3,7 +3,7 @@ Datenwissenschaften, a data science and AI consultancy. The readers are data, ML
 the showcase: an AI game designer made 24 original 8-bit games, a speedrun AI (a TAS search with a bandit over its
 worker kinds, plus PPO policies) plays them live, a Spark and Delta lakehouse with Kafka and Airflow runs on two
 servers, lab runs are traced with OpenTelemetry into Grafana and Tempo, and a self-improving maintainer agent works
-Bugsink issues behind an ops gate the owner approves in Discord.
+Bugsink issues on its own behind an ops gate of fixed server commands.
 
 Rules:
 - Facts only. Every number comes from the lake facts or the git history below; never estimate, round differently

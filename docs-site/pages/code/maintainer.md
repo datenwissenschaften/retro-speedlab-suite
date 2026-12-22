@@ -4,19 +4,19 @@ description: "RetroSpeedLab's automated developers: Claude on repo-steward fixes
 
 # Maintainer
 
-The automated development team is [repo-steward](https://github.com/datenwissenschaften/repo-steward): Claude works the Bugsink issues, the owner's requests from its console and the implementation plans and builds every change; a commit that passes the suite's checks becomes a pull request, merged once CI passes. Its README describes how a session, the checks, the plans, the sandbox and the ops tools work. The suite pins it in `pyproject.toml` (`repo-steward==0.5.1`) and only holds RetroSpeedLab's setup, in `deploy/maintainer/`:
+The automated development team is [repo-steward](https://github.com/datenwissenschaften/repo-steward): Claude works the Bugsink issues, the owner's requests and the implementation plans and builds every change; a commit that passes the suite's checks becomes a pull request, merged once CI passes. It is fully autonomous: it decides on its own, asks Codex for a second opinion before a risky, irreversible or public step, and tells the owner afterwards. Its README describes how a session, the checks, the plans, the sandbox and the ops tools work. The suite pins it in `pyproject.toml` (`repo-steward==0.6.1`) and only holds RetroSpeedLab's setup, in `deploy/maintainer/`:
 
 | File                   | What it holds                                                                                                                      |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `steward.yaml`         | The repository, the owner paths, the models, no quiet window (the lab runs only by hand), the backend, the console with its theme and time zone and no shortcuts, the interview wait, Bugsink and the ops verb table |
+| `steward.yaml`         | The repository, no owner paths, the models, no quiet window (the lab runs only by hand), the backend, the console with its theme and time zone and no shortcuts, the interview wait, Bugsink and the ops verb table |
 | `brief.md`             | What RetroSpeedLab is, what to measure first, what comes next, the ratings and the product rules                                   |
-| `skills/`              | The product skills beside repo-steward's own: `platform`, `lakehouse`, `speedrun`, `music-round`, `failure-patterns` and `servers` |
+| `skills/`              | The product skills beside repo-steward's own: `platform`, `lakehouse`, `speedrun`, `music-round`, `failure-patterns`, `servers` and `second-opinion` |
 | `Dockerfile`           | repo-steward with its agent sandbox and the suite's toolchain (Java for Spark, ffmpeg, Node, Codex for the article covers)         |
 | `Procfile`, `app.json` | `repo-steward inbox` as the worker with the console, `repo-steward run` every three hours, and the [articles](articles.md)        |
 | `console-setup.sh`, `console/` | `steward.retrospeedlab.com`: the name and certificate on Mado, the tunnel from Kura and the unbuffered proxy |
 | `fonts/`               | The cabinet's Silkscreen pixel font for the console's headings, with its licence |
 
-Only the owner merges a pull request that touches `deploy/`, `src/retrospeedlab/backend/maintainer/`, `.github/`, `.agents/`, `.claude/`, `AGENTS.md` or `CLAUDE.md`. The backend's `maintainer` routes take repo-steward's ops proposals and run records and hand out the signed approvals, its decision page signs the owner in before it signs, and `/autonomy/switch` holds the plans.
+Every green pull request merges, CI, deployment and the maintainer itself included (`owner_paths: []`). The backend's `maintainer` routes take repo-steward's run records and sign the ops tables, and `/autonomy/switch` holds the plans.
 
 ## The ops gate
 
@@ -26,9 +26,11 @@ The maintainer never gets a shell on a server. Each server runs [ops-gate](https
 | -------------- | --------------------------------------------------------------------------------------------- | ---------- |
 | Read           | `disk`, `docker-usage`, `containers`, `gate-table`, `app-status`, `app-logs`, `journal`       | 60 an hour |
 | Repair         | `prune-builder`, `cap-builder`, `prune-images`, `prune-containers`, `restart`, `kafka-topics` | 3 an hour  |
-| Needs approval | `retire`, `prune-volumes`, `vacuum-journal`, `restart-guarded`                                | 6 an hour  |
+| Guarded repair | `retire`, `vacuum-journal`, `restart-guarded`                                                 | 3 an hour  |
 
-The maintainer can only **propose** an approval verb. The owner sees it as a message in the console with Approve and Deny. Both open the backend's decision page, `GET /maintainer/decisions/{component}`, which shows the step from the backend's own record and signs the owner in with Discord itself (a code with PKCE, the `identify` scope, consent asked every time); only when Discord's user id is the owner's does it decide and send the owner back to the console with `?decided=<component>`. On Approve the backend signs a single-use approval for exactly those words on that server, valid for 14 minutes, and the gate checks the signature and the nonce before it runs. Deny means it never runs.
+The maintainer runs every verb itself; nothing waits for the owner's signature. Before any repair it asks Codex for a second opinion on the evidence, and each step goes into the daily digest. The gate keeps its limits: it checks every argument, never restarts the maintainer, and restarts Bugsink or a database only through `restart-guarded`. No verb deletes volumes, databases, backups or user data, and none scales an app.
+
+Guardrails the maintainer never crosses: no new costs, no permanent deletion of user data, databases or backups, no AI beyond the existing Claude and Codex subscriptions, at most three public posts a day per channel with numbers only from RetroSpeedLab's own data, and it never resumes the search or wakes the GPU server. It pings the owner directly only for a public outage over 15 minutes it cannot fix, anything with money, accounts, logins or registrars, and security incidents.
 
 A new verb is one entry in `verbs.toml`, a line in `deploy/maintainer/skills/servers/SKILL.md` and tests; when it runs a program the gate does not run yet, that program also joins `programs` in `verbs.toml`. It reaches the servers only after the owner approves an "enable" card for that commit on the same decision page; a timer on each server installs the signed table.
 
