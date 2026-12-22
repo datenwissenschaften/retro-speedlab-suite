@@ -57,7 +57,8 @@ Mado's apps and the maintainer build the pushed commit with the Dockerfile in th
 - The runner deploys only while Kamado answers, in the last 30 minutes of a search turn, never during a lab session, and at most every three hours. A runner that is not running is deployed again at once, still at most every three hours.
 - While Kamado answers, each run also copies the runner's small signal files (search logs, routes, records, lab reports) to Kura, where the lakehouse mines the records and the maintainer reads the rest; the archives and videos stay on Kamado.
 - The lakehouse pauses its DAGs and waits until no task runs.
-- The maintainer deploys only between sessions, checks its health afterwards and rolls back to the last good commit when unhealthy; a refused commit stays refused until the maintainer's folders change again.
+- The maintainer deploys only between sessions.
+- After every deploy except the runner's, the autodeploy watches the app for up to five minutes. When a container stops or restarts, its public health URL stops answering, or the maintainer stops answering its polls, it rolls back to the last good commit and reports that to Bugsink; a refused commit stays refused until the app's folders change again.
 - The docs read the API's numbers when they build, so the autodeploy rebuilds them every hour with a new build argument that skips Docker's cache for that step.
 - The coverage site follows the latest green CI run on `main`.
 

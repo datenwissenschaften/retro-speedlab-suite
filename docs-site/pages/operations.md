@@ -59,7 +59,7 @@ All times are UTC.
 4. **Fix.** The maintainer investigates with the read-only ops verbs and the code. A code fix becomes a pull request that merges once CI passes and deploys itself. A server repair runs through the ops gate; a destructive one waits for the owner's Approve.
 5. **Owner.** Only server actions and changes to the deployment, CI or the maintainer itself reach the owner in the console: an approval, a denial, a merge, or a reply in the thread.
 
-When the maintainer itself is unhealthy after a deploy, the autodeploy rolls it back to the last good commit and reports that to Bugsink.
+When any app, the maintainer included, is unhealthy after a deploy, the autodeploy rolls it back to the last good commit and reports that to Bugsink.
 
 ## Break glass
 
