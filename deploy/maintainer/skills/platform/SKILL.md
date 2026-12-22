@@ -23,7 +23,7 @@ One repository, retro-speedlab-suite, holds every part:
 | deploy/ | Dockerfiles, Procfiles and server scripts of every dokku app, the autodeploy, backups, the ops gate and Vaultwarden |
 | deploy/maintainer | This agent: repo-steward with RetroSpeedLab's steward.yaml, brief.md and skills |
 
-Three servers, each with one role: Mado, the web server (web apps, backend database, sign-in, Vaultwarden), Kura, the data server (Kafka, Spark, Airflow, Grafana with Tempo, the Delta lake's S3 store, Bugsink, Umami, Uptime Kuma, the owner's tools, this agent, the autodeploy and the backups) and Kamado, the GPU server (only the runner; often switched off to save power). Propose no further server. The maintainer reaches Mado and Kura only through the ops tools and their gate; see the servers skill. It reads the runner's signal files from Kura's copy, which the autodeploy refreshes while Kamado is on.
+Three servers, each with one role: Mado, the web server (web apps, backend database, sign-in, Vaultwarden), Kura, the data server (Kafka, Spark, Airflow, Grafana with Tempo, the Delta lake's S3 store, Bugsink, Umami, Uptime Kuma, the owner's tools, this agent, the autodeploy and the backups) and Kamado, the GPU server (only the runner; switched off and the search paused, and the maintainer never wakes it). Propose no further server. The maintainer reaches Mado and Kura only through the ops tools and their gate; see the servers skill. It reads the runner's signal files from Kura's copy, which the autodeploy refreshes while Kamado is on.
 
 ## How a merge ships
 
