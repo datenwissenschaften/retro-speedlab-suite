@@ -15,6 +15,8 @@ SECRET_NAME = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|DSN|JWT|DATABASE_URL", re.I
 SHORTEST_SECRET = 8
 FILTERED = "[Filtered]"
 NUMBERS = re.compile(r"\d+")
+# discord.py retries the gateway on its own and logs each retry; the hosts check shows a lasting outage.
+GATEWAY_RETRY = ("discord.client", "Attempting a reconnect in %.2fs")
 
 
 def secret_values(environment: Mapping[str, str]) -> list[str]:
@@ -35,6 +37,12 @@ def grouped(event: Event) -> Event:
     return event
 
 
+def reported(event: Event, secrets: list[str]) -> Event | None:
+    if (event.get("logger"), event.get("logentry", {}).get("message")) == GATEWAY_RETRY:
+        return None
+    return grouped(scrubbed(event, secrets))
+
+
 def init_error_reporting() -> None:
     if BUGSINK_DSN is None:
         return
@@ -50,5 +58,5 @@ def init_error_reporting() -> None:
         auto_session_tracking=False,
         include_local_variables=False,
         event_scrubber=EventScrubber(recursive=True),
-        before_send=lambda event, hint: grouped(scrubbed(event, secrets)),
+        before_send=lambda event, hint: reported(event, secrets),
     )
