@@ -55,9 +55,6 @@ readonly AIRFLOW_WORKER=" airflow worker -- LocalExecutor: "
 readonly AIRFLOW_IDLE=" <idle>$"
 readonly DAGS_PAUSED_SECONDS=30
 readonly MAINTAINER_APP="retro-speedlab-maintainer"
-readonly MAINTAINER_STAMP="${HOME_DIR}/.${MAINTAINER_APP}.deployed"
-readonly MAINTAINER_REFUSED="${HOME_DIR}/.${MAINTAINER_APP}.refused"
-readonly MAINTAINER_DEPLOY_LOG="${HOME_DIR}/${MAINTAINER_APP}.deploy.log"
 readonly MAINTAINER_SESSION_LOCK="${SPEEDLAB_DIR}/maintainer/.lock"
 readonly MAINTAINER_LOCK_WAIT_SECONDS=1500
 readonly MAINTAINER_CONTAINER="${MAINTAINER_APP}.worker.1"
@@ -65,8 +62,20 @@ readonly MAINTAINER_POLLED="Every poll step was answered"
 readonly MAINTAINER_UNANSWERED="A poll was not answered"
 readonly HEALTH_CHECKS=10
 readonly HEALTH_EVERY_SECONDS=30
-readonly ROLLBACK_ALERT="maintainer_rollback"
-readonly ROLLBACK_TITLE="Maintainer deploy rolled back"
+readonly HEALTH_URL_SECONDS=10
+declare -rA HEALTH_URLS=(
+    [retro-speedlab-backend]=https://api.retrospeedlab.com/games
+    [retro-speedlab-frontend]=https://www.retrospeedlab.com
+    [retro-speedlab-stream]=https://stream.retrospeedlab.com
+    [retro-speedlab-docs]=https://docs.retrospeedlab.com
+    [retro-speedlab-games]=https://games.retrospeedlab.com
+    [retro-speedlab-ask]=https://ask.retrospeedlab.com/health
+    # the owner gate answers Kura with a 403, so only the lakehouse's containers tell its health
+    [retro-speedlab-lakehouse]=""
+    [retro-speedlab-maintainer]=https://steward.retrospeedlab.com
+)
+readonly ROLLBACK_ALERT="deploy_rollback"
+readonly ROLLBACK_TITLE="Deploy rolled back"
 readonly FETCH_ATTEMPTS=3
 readonly FETCH_RETRY_SECONDS=20
 readonly SUITE_API="https://api.github.com/repos/datenwissenschaften/retro-speedlab-suite"
@@ -207,11 +216,121 @@ ship() {
     fi
 }
 
+# a refused commit stays refused until the app's folders change again
+due() {
+    local app="$1" deployed="$2" wanted="$3" refused
+    refused="$(read_stamp "${HOME_DIR}/.${app}.refused")"
+    changed "${app}" "${deployed}" "${wanted}" || return 1
+    [[ -z "${refused}" ]] || changed "${app}" "${refused}" "${wanted}" || return 1
+    ready "${app}" "${wanted}"
+}
+
+dokku_of() {
+    case "$1" in
+    "${LAKEHOUSE_APP}" | "${MAINTAINER_APP}") echo "${DATA_DOKKU}" ;;
+    *) echo "${DOKKU}" ;;
+    esac
+}
+
+deploy_commit() {
+    local app="$1" commit="$2"
+    case "${app}" in
+    "${LAKEHOUSE_APP}") from_suite "${commit}" deploy/lake/dokku/deploy.sh "${app}" ;;
+    *) push "$(dokku_of "${app}")" "${app}" "${commit}" ;;
+    esac >>"${HOME_DIR}/${app}.deploy.log" 2>&1
+}
+
+containers() {
+    ssh -o BatchMode=yes "$(dokku_of "$1")" ps:inspect "$1"
+}
+
+containers_running() {
+    containers "$1" | python3 -c '
+import json, sys
+found = json.load(sys.stdin)
+sys.exit(0 if found and all(each["State"]["Running"] and each["RestartCount"] == 0 for each in found) else 1)'
+}
+
+containers_said() {
+    containers "$1" | python3 -c '
+import json, sys
+print("; ".join("%s running %s, restarts %s" % (each["Name"], json.dumps(each["State"]["Running"]), each["RestartCount"])
+    for each in json.load(sys.stdin)))'
+}
+
+answers() {
+    [[ -n "$1" ]] && curl --fail --silent --output /dev/null --max-time "${HEALTH_URL_SECONDS}" "$1"
+}
+
+polled() {
+    sudo -n docker logs --since "$1" "${MAINTAINER_CONTAINER}" 2>&1 | grep --fixed-strings "${MAINTAINER_POLLED}" >/dev/null
+}
+
+healthy() {
+    local app="$1" since="$2" answered="$3"
+    containers_running "${app}" \
+        && { ! "${answered}" || answers "${HEALTH_URLS[${app}]}"; } \
+        && { [[ "${app}" != "${MAINTAINER_APP}" ]] || polled "${since}"; }
+}
+
+# read before the rollback replaces the containers, so the alert says why the deploy was refused
+unhealthy_because() {
+    local app="$1" since="$2" answered="$3" url="${HEALTH_URLS[$1]}" unanswered
+    echo -n "Containers: $(containers_said "${app}" 2>&1)."
+    ! "${answered}" || answers "${url}" || echo -n " ${url} no longer answers."
+    [[ "${app}" == "${MAINTAINER_APP}" ]] || return 0
+    unanswered="$(sudo -n docker logs --since "${since}" "${MAINTAINER_CONTAINER}" 2>&1 \
+        | awk -v said="${MAINTAINER_UNANSWERED}" 'index($0, said) { last = substr($0, index($0, said)) } END { print last }')"
+    echo -n " Last unanswered poll: ${unanswered:-none}."
+}
+
+came_up() {
+    local check
+    for ((check = 0; check < HEALTH_CHECKS; check++)); do
+        sleep "${HEALTH_EVERY_SECONDS}"
+        healthy "$@" && sleep "${HEALTH_EVERY_SECONDS}" && healthy "$@" && return 0
+    done
+    return 1
+}
+
+roll_back() {
+    local app="$1" bad="$2" good="$3" because="$4"
+    if [[ -z "${good}" ]]; then
+        log "${app}: ${bad:0:7} is unhealthy and no earlier deploy is known to roll back to"
+    elif deploy_commit "${app}" "${good}"; then
+        log "${app}: rolled back ${bad:0:7} to ${good:0:7}"
+    else
+        log "${app}: rollback of ${bad:0:7} to ${good:0:7} failed, see ${app}.deploy.log"
+    fi
+    report_ops "${ROLLBACK_ALERT}" "${app}" "${ROLLBACK_TITLE}" \
+        "The ${app} deploy of ${bad} was not healthy within $((HEALTH_CHECKS * HEALTH_EVERY_SECONDS / 60)) minutes, so the autodeploy rolled it back to ${good:-nothing} and deploys ${app} again once its folders change. ${because}" \
+        || log "${app}: the rollback was not reported to Bugsink"
+}
+
+# the app's health URL counts only when it answered before the deploy
+ship_checked() {
+    local app="$1" deployed="$2" wanted="$3" since answered=false
+    since="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    ! answers "${HEALTH_URLS[${app}]}" || answered=true
+    log "${app}: deploying ${wanted:0:7} (deployed ${deployed:0:7})"
+    if ! deploy_commit "${app}" "${wanted}"; then
+        log "${app}: deploy of ${wanted:0:7} failed, see ${app}.deploy.log"
+        return
+    fi
+    if came_up "${app}" "${since}" "${answered}"; then
+        echo "${wanted}" >"${HOME_DIR}/.${app}.deployed"
+        log "${app}: ${wanted:0:7} deployed and healthy"
+        return
+    fi
+    echo "${wanted}" >"${HOME_DIR}/.${app}.refused"
+    roll_back "${app}" "${wanted}" "${deployed}" "$(unhealthy_because "${app}" "${since}" "${answered}")"
+}
+
 deploy_app() {
     local app="$1" wanted="$2" deployed
     deployed="$(read_stamp "${HOME_DIR}/.${app}.deployed")"
-    changed "${app}" "${deployed}" "${wanted}" && ready "${app}" "${wanted}" || return 0
-    ship "${app}" "${deployed}" "${wanted}" push "${DOKKU}" "${app}" "${wanted}"
+    due "${app}" "${deployed}" "${wanted}" || return 0
+    ship_checked "${app}" "${deployed}" "${wanted}"
 }
 
 turn_ends_soon() {
@@ -267,7 +386,7 @@ set_dags() {
 deploy_lakehouse() {
     local wanted="$1" deployed processes
     deployed="$(read_stamp "${HOME_DIR}/.${LAKEHOUSE_APP}.deployed")"
-    changed "${LAKEHOUSE_APP}" "${deployed}" "${wanted}" && ready "${LAKEHOUSE_APP}" "${wanted}" || return 0
+    due "${LAKEHOUSE_APP}" "${deployed}" "${wanted}" || return 0
     if ! set_dags pause; then
         resume_dags
         return 0
@@ -282,86 +401,18 @@ deploy_lakehouse() {
         log "${LAKEHOUSE_APP}: DAGs paused, deploying ${wanted:0:7} once the running task ends"
         return 0
     fi
-    ship "${LAKEHOUSE_APP}" "${deployed}" "${wanted}" \
-        from_suite "${wanted}" deploy/lake/dokku/deploy.sh "${LAKEHOUSE_APP}"
+    ship_checked "${LAKEHOUSE_APP}" "${deployed}" "${wanted}"
     resume_dags
 }
 
-maintainer_state() {
-    sudo -n docker inspect --format '{{.State.Running}} {{.RestartCount}}' "${MAINTAINER_CONTAINER}"
-}
-
-maintainer_healthy() {
-    local since="$1"
-    [[ "$(maintainer_state)" == "true 0" ]] \
-        && sudo -n docker logs --since "${since}" "${MAINTAINER_CONTAINER}" 2>&1 \
-        | grep --fixed-strings "${MAINTAINER_POLLED}" >/dev/null
-}
-
-# read before the rollback replaces the container, so the alert says why the deploy was refused
-unhealthy_because() {
-    local since="$1" state unanswered
-    state="$(maintainer_state 2>&1)"
-    unanswered="$(sudo -n docker logs --since "${since}" "${MAINTAINER_CONTAINER}" 2>&1 \
-        | awk -v said="${MAINTAINER_UNANSWERED}" 'index($0, said) { last = substr($0, index($0, said)) } END { print last }')"
-    echo "Running and restarts: ${state}. Last unanswered poll: ${unanswered:-none}."
-}
-
-came_up() {
-    local since="$1" check
-    for ((check = 0; check < HEALTH_CHECKS; check++)); do
-        sleep "${HEALTH_EVERY_SECONDS}"
-        maintainer_healthy "${since}" && sleep "${HEALTH_EVERY_SECONDS}" && maintainer_healthy "${since}" && return 0
-    done
-    return 1
-}
-
-push_maintainer() {
-    push "${DATA_DOKKU}" "${MAINTAINER_APP}" "$1" >>"${MAINTAINER_DEPLOY_LOG}" 2>&1
-}
-
-roll_back() {
-    local bad="$1" good="$2" because="$3"
-    if [[ -z "${good}" ]]; then
-        log "${MAINTAINER_APP}: ${bad:0:7} is unhealthy and no earlier deploy is known to roll back to"
-    elif push_maintainer "${good}"; then
-        log "${MAINTAINER_APP}: rolled back ${bad:0:7} to ${good:0:7}"
-    else
-        log "${MAINTAINER_APP}: rollback of ${bad:0:7} to ${good:0:7} failed, see ${MAINTAINER_APP}.deploy.log"
-    fi
-    report_ops "${ROLLBACK_ALERT}" "${MAINTAINER_APP}" "${ROLLBACK_TITLE}" \
-        "The maintainer deploy of ${bad} was not healthy within $((HEALTH_CHECKS * HEALTH_EVERY_SECONDS / 60)) minutes, so the autodeploy rolled it back to ${good:-nothing} and deploys the maintainer again once its folders change. ${because}" \
-        || log "${MAINTAINER_APP}: the rollback was not reported to Bugsink"
-}
-
-ship_maintainer() {
-    local wanted="$1" deployed="$2" since
-    since="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    log "${MAINTAINER_APP}: deploying ${wanted:0:7} (deployed ${deployed:0:7})"
-    if ! push_maintainer "${wanted}"; then
-        log "${MAINTAINER_APP}: deploy of ${wanted:0:7} failed, see ${MAINTAINER_APP}.deploy.log"
-        return
-    fi
-    if came_up "${since}"; then
-        echo "${wanted}" >"${MAINTAINER_STAMP}"
-        log "${MAINTAINER_APP}: ${wanted:0:7} deployed and healthy"
-        return
-    fi
-    echo "${wanted}" >"${MAINTAINER_REFUSED}"
-    roll_back "${wanted}" "${deployed}" "$(unhealthy_because "${since}")"
-}
-
 deploy_maintainer() {
-    local wanted="$1" deployed refused session
-    deployed="$(read_stamp "${MAINTAINER_STAMP}")"
-    refused="$(read_stamp "${MAINTAINER_REFUSED}")"
-    changed "${MAINTAINER_APP}" "${deployed}" "${wanted}" || return 0
-    [[ -n "${refused}" ]] && ! changed "${MAINTAINER_APP}" "${refused}" "${wanted}" && return 0
-    ready "${MAINTAINER_APP}" "${wanted}" || return 0
+    local wanted="$1" deployed session
+    deployed="$(read_stamp "${HOME_DIR}/.${MAINTAINER_APP}.deployed")"
+    due "${MAINTAINER_APP}" "${deployed}" "${wanted}" || return 0
     exec {session}<"${MAINTAINER_SESSION_LOCK}"
     # waiting keeps a busy queue from starving the deploy: once the lock is ours, no new session starts
     if flock --timeout "${MAINTAINER_LOCK_WAIT_SECONDS}" "${session}"; then
-        ship_maintainer "${wanted}" "${deployed}"
+        ship_checked "${MAINTAINER_APP}" "${deployed}" "${wanted}"
     else
         log "${MAINTAINER_APP}: a session is running, deploying ${wanted:0:7} once it ends"
     fi

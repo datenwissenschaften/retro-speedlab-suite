@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+from pytest_bdd import given, parsers, scenarios, then, when
 from repo_steward.loop import POLLED
 from repo_steward.maintain import LOCK_FILE
 
@@ -19,7 +20,6 @@ MIRROR = "retro-speedlab-suite.git"
 GOOD = "a" * 40
 BAD = "b" * 40
 NEWER = "c" * 40
-HEALTHY = "true 0"
 SESSION_SECONDS = 1.0
 RUNNER = "retro-speedlab-runner"
 KAMADO = "kamado"
@@ -33,6 +33,7 @@ MAINTAINER = "retro-speedlab-maintainer"
 ASK = "retro-speedlab-ask"
 MAIN_APPS = [BACKEND, WWW, STREAM, DOCS, SITE, ASK]
 PYTHON_APPS = {RUNNER, BACKEND, DOCS, SITE, LAKEHOUSE, MAINTAINER, ASK}
+scenarios("features/autodeploy_rollback.feature")
 PASSING_CI = """
 read_token() { echo read-token; }
 ci_passed() { [[ "$1" == read-token ]]; }
@@ -181,6 +182,8 @@ mirror_signals() { [[ "${KAMADO}" == on ]]; }
 deploy_runner() { echo "runner $1" >>"${CALLS}"; }
 deploy_lakehouse() { echo "lakehouse $1" >>"${CALLS}"; }
 deploy_maintainer() { echo "maintainer $1" >>"${CALLS}"; }
+ssh() { echo '[{"Name": "/web.1", "State": {"Running": true}, "RestartCount": 0}]'; }
+curl() { :; }
 """
 PUSHES = [f"push {{{{DOKKU}}}}:{app}" for app in MAIN_APPS]
 DENIED = "git@github.com: Permission denied (publickey)."
@@ -333,73 +336,108 @@ def test_a_stopped_runner_is_deployed_again_mid_turn_without_new_commits(host: H
     assert host.calls() == [RUNNER_DEPLOYED]
 
 
-MAINTAINER_FAKES = """
+HEALTH_FAKES = """
 git() {
     case " $* " in
     *" diff "*) [[ "$5" == "$6" || "$5..$6" == "${UNCHANGED}" ]] ;;
-    *" push "*) echo "push ${*: -1}" >>"${CALLS}" ;;
+    *" push "*) local ref="${*: -1}"; echo "deploy ${ref%%:*}" >>"${CALLS}" ;;
+    *" checkout "*) echo "deploy ${*: -1}" >>"${CALLS}" ;;
     esac
 }
-sudo() { case "$3" in inspect) echo "${CONTAINER}" ;; logs) echo "${LOGS}" ;; esac; }
-report_ops() { echo "report" >>"${CALLS}"; echo "$4" >"${CALLS}.cause"; }
+bash() { :; }
+sudo() { case "$3" in top) echo "PID COMMAND" ;; logs) echo "${LOGS}" ;; esac; }
+ssh() { [[ "$*" != *" ps:inspect "* ]] || echo "${CONTAINERS}"; }
+shipped() { tail -n 1 "${CALLS}" 2>/dev/null; }
+curl() { [[ "${SILENT}" == never || ("${SILENT}" == after && "$(shipped)" != "deploy ${BAD}") ]]; }
+report_ops() { echo "report $1 $2" >>"${CALLS}"; echo "$4" >"${CALLS}.cause"; }
 """
 UNANSWERED = "A poll was not answered: HTTPStatusError(\"Client error '404 Not Found' for url '.../pulls/18'\")"
+DEPLOYS = {
+    **{app: f"deploy_app {app}" for app in MAIN_APPS},
+    LAKEHOUSE: "deploy_lakehouse",
+    MAINTAINER: "deploy_maintainer",
+}
 
 
-@pytest.fixture
-def maintainer(host: Host) -> Host:
-    host.stamp(MAINTAINER, "deployed").write_text(GOOD, encoding="utf-8")
-    return host
+def containers(running: str, restarts: int) -> str:
+    return f'[{{"Name": "/web.1", "State": {{"Running": {running}}}, "RestartCount": {restarts}}}]'
 
 
-def deploy_maintainer(host: Host, wanted: str, health: tuple[str, str], unchanged: str) -> str:
-    container, logs = health
-    environment = {"CONTAINER": container, "LOGS": logs, "UNCHANGED": unchanged}
-    return host.run(f"{PASSING_CI}{MAINTAINER_FAKES}\ndeploy_maintainer {wanted}", environment)
+HEALTHY = {"CONTAINERS": containers("true", 0), "LOGS": POLLED, "SILENT": "never"}
+HEALTH = {
+    "healthy": HEALTHY,
+    "stopped": HEALTHY | {"CONTAINERS": containers("false", 0)},
+    "restarting": HEALTHY | {"CONTAINERS": containers("true", 2)},
+    "silent": HEALTHY | {"SILENT": "after"},
+    "unpolled": HEALTHY | {"LOGS": f"WARNING | {UNANSWERED}"},
+}
 
 
-GOOD_HEALTH = (HEALTHY, POLLED)
+def ship(host: Host, app: str, wanted: str, health: Mapping[str, str], unchanged: str) -> str:
+    environment = {**health, "BAD": BAD, "UNCHANGED": unchanged}
+    return host.run(f"{PASSING_CI}{HEALTH_FAKES}\n{DEPLOYS[app]} {wanted}", environment)
 
 
-def test_the_maintainer_deploy_waits_for_the_running_session_and_then_ships(maintainer: Host) -> None:
-    lock = (maintainer.workspace / LOCK_FILE).open("w")
+@given(parsers.parse("{app} runs the last good commit"), target_fixture="app")
+def runs_the_last_good_commit(host: Host, app: str) -> str:
+    host.stamp(app, "deployed").write_text(GOOD, encoding="utf-8")
+    return app
+
+
+@when(parsers.parse("the autodeploy ships a commit that leaves it {worse}"))
+def ships_a_commit(host: Host, app: str, worse: str) -> None:
+    ship(host, app, BAD, HEALTH[worse], "")
+
+
+@when("the autodeploy ships a commit while the app's health URL is already silent")
+def ships_while_silent(host: Host, app: str) -> None:
+    ship(host, app, BAD, HEALTHY | {"SILENT": "always"}, "")
+
+
+@then("the app runs the last good commit again")
+def runs_the_good_commit_again(host: Host, app: str) -> None:
+    assert host.calls()[:2] == [f"deploy {BAD}", f"deploy {GOOD}"]
+    assert host.stamp(app, "deployed").read_text(encoding="utf-8") == GOOD
+
+
+@then(parsers.parse("a rollback alert names {app}, both commits and that {why}"))
+def a_rollback_alert(host: Host, app: str, why: str) -> None:
+    assert host.calls()[2:] == [f"report deploy_rollback {app}"]
+    cause = (host.home / "calls.cause").read_text(encoding="utf-8")
+    assert all(said in cause for said in (BAD, GOOD, why))
+
+
+@then("the refused commit is not deployed again until the app's folders change")
+def refused_until_changed(host: Host, app: str) -> None:
+    ship(host, app, BAD, HEALTHY, "")
+    ship(host, app, NEWER, HEALTHY, f"{BAD}..{NEWER}")
+    assert len(host.calls()) == 3
+    ship(host, app, NEWER, HEALTHY, "")
+    assert host.calls()[3:] == [f"deploy {NEWER}"]
+
+
+@then("the new commit is stamped as deployed and nothing is reported")
+def stamped(host: Host, app: str) -> None:
+    assert host.calls() == [f"deploy {BAD}"]
+    assert host.stamp(app, "deployed").read_text(encoding="utf-8").strip() == BAD
+
+
+def test_the_maintainer_deploy_waits_for_the_running_session_and_then_ships(host: Host) -> None:
+    lock = (host.workspace / LOCK_FILE).open("w")
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     session_ends = threading.Timer(SESSION_SECONDS, lock.close)
     session_ends.start()
     started = time.monotonic()
-    deploy_maintainer(maintainer, BAD, GOOD_HEALTH, "")
+    ship(host, MAINTAINER, BAD, HEALTHY, "")
     session_ends.join()
     assert time.monotonic() - started >= SESSION_SECONDS
-    assert maintainer.calls() == [f"push {BAD}:refs/heads/main"]
+    assert host.calls() == [f"deploy {BAD}"]
 
 
-def test_a_healthy_maintainer_deploy_is_kept(maintainer: Host) -> None:
-    said = deploy_maintainer(maintainer, BAD, GOOD_HEALTH, "")
-    assert maintainer.calls() == [f"push {BAD}:refs/heads/main"]
-    assert maintainer.stamp(MAINTAINER, "deployed").read_text(encoding="utf-8").strip() == BAD
-    assert "deployed and healthy" in said
-
-
-@pytest.mark.parametrize("health", [("true 1", POLLED), ("false 0", POLLED), (HEALTHY, "")])
-def test_an_unhealthy_maintainer_deploy_rolls_back_and_is_refused_until_its_folders_change(
-    maintainer: Host, health: tuple[str, str]
-) -> None:
-    said = deploy_maintainer(maintainer, BAD, health, "")
-    assert f"rolled back {BAD[:7]} to {GOOD[:7]}" in said
-    assert maintainer.calls() == [f"push {BAD}:refs/heads/main", f"push {GOOD}:refs/heads/main", "report"]
-    assert maintainer.stamp(MAINTAINER, "deployed").read_text(encoding="utf-8") == GOOD
-    deploy_maintainer(maintainer, BAD, GOOD_HEALTH, "")
-    deploy_maintainer(maintainer, NEWER, GOOD_HEALTH, f"{BAD}..{NEWER}")
-    assert len(maintainer.calls()) == 3
-    deploy_maintainer(maintainer, NEWER, GOOD_HEALTH, "")
-    assert maintainer.calls()[3:] == [f"push {NEWER}:refs/heads/main"]
-
-
-def test_the_rollback_alert_names_the_last_unanswered_poll_of_the_refused_deploy(maintainer: Host) -> None:
-    logs = f"INFO | Application startup complete.\nWARNING | {UNANSWERED}"
-    deploy_maintainer(maintainer, BAD, (HEALTHY, logs), "")
-    cause = (maintainer.home / "calls.cause").read_text(encoding="utf-8")
-    assert f"Running and restarts: {HEALTHY}. Last unanswered poll: {UNANSWERED}." in cause
+def test_the_rollback_alert_names_the_last_unanswered_poll_of_the_refused_deploy(host: Host) -> None:
+    ship(host, MAINTAINER, BAD, HEALTH["unpolled"], "")
+    cause = (host.home / "calls.cause").read_text(encoding="utf-8")
+    assert f"Last unanswered poll: {UNANSWERED}." in cause
 
 
 def test_the_ops_store_url_comes_from_the_dsn(host: Host) -> None:
@@ -417,6 +455,7 @@ sudo() {
     esac
 }
 bash() { echo "deploy ${1#"${TMPDIR}"/*/} ${*:2}" >>"${CALLS}"; }
+ssh() { echo '[{"Name": "/airflow.1", "State": {"Running": true}, "RestartCount": 0}]'; }
 """
 PAUSES = [f"pause {dag}" for dag in ("lakehouse_hourly", "lakehouse_nightly", "lakehouse_mining")]
 UNPAUSES = [f"un{pause}" for pause in PAUSES]
