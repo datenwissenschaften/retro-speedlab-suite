@@ -113,8 +113,11 @@ def test_a_draft_the_critic_passes_renders_the_exact_payloads_in_a_dry_run(
 
     assert item.images == [Image(JPEG, b"\xff\xd8 cover")] and DRAFT["title"] in item.text
     assert rendered["status"] == "rendered"
-    assert devto["canonical_url"] == f"https://www.datenwissenschaften.com/blog/{SLUG}"
-    assert f"](https://www.datenwissenschaften.com/blog/{SLUG}/chain.svg)" in devto["body_markdown"]
+    assert devto["canonical_url"] == f"https://www.retrospeedlab.com/blog/{SLUG}"
+    chart = (
+        f"https://www.retrospeedlab.com/blog/{SLUG}/chain.svg?utm_source=devto&utm_campaign=article&utm_content={SLUG}"
+    )
+    assert f"]({chart})" in devto["body_markdown"]
     assert website[f"src/content/blog/{SLUG}.md"].startswith("---\ntitle: 'Small files, slow uplink")
     assert set(website["files"]) == {
         f"src/content/blog/{SLUG}.md",
@@ -212,14 +215,17 @@ def website_answers() -> tuple[respx.Route, respx.Route, respx.Route]:
     respx.post(f"{repository}/git/trees").respond(json={"sha": "new-tree"})
     respx.post(f"{repository}/git/commits").respond(json={"sha": "new"})
     moved = respx.patch(f"{repository}/git/refs/heads/main").respond(json={})
-    page = respx.get(f"https://www.datenwissenschaften.com/blog/{SLUG}")
+    page = respx.get(f"https://www.datenwissenschaften.com/blog/{SLUG}", name="page")
     page.side_effect = [httpx.Response(404), httpx.Response(200)]
+    cover = respx.get(f"https://www.retrospeedlab.com/blog/{SLUG}/cover.jpg", name="suite cover")
+    cover.respond(headers={"content-type": "image/jpeg"})
     upload = {"value": {"uploadUrl": "https://upload.linkedin.test/1", "image": "urn:li:image:1"}}
     respx.post("https://api.linkedin.com/rest/images").respond(json=upload)
     respx.put("https://upload.linkedin.test/1").respond(201)
     posts = respx.post("https://api.linkedin.com/rest/posts")
     posts.respond(201, headers={"x-restli-id": "urn:li:share:9"})
-    respx.post("https://dev.to/api/articles").respond(201, json={"id": 5, "url": "https://dev.to/me/post"})
+    devto = respx.post("https://dev.to/api/articles", name="devto")
+    devto.respond(201, json={"id": 5, "url": "https://dev.to/me/post"})
     return blobs, moved, posts
 
 
@@ -372,3 +378,28 @@ def sitemap_entry() -> None:
     sitemap = b64decode(json.loads(blobs[-1].content)["content"]).decode()
     assert sitemap.count(POST_ENTRY) == 1
     assert f"{BLOG_INDEX}\n    </url>\n{POST_ENTRY}" in sitemap
+
+
+@given("an approved article whose RetroSpeedLab post is deployed in the third round")
+def suite_post_deploys_late(suite_commit: dict[str, respx.Route]) -> None:
+    uploaded()
+    suite_answers(SITEMAP.read_text())
+    website_answers()
+    app_page = httpx.Response(200, headers={"content-type": "text/html; charset=utf-8"})
+    cover = httpx.Response(200, headers={"content-type": "image/jpeg"})
+    respx.routes["page"].side_effect = [httpx.Response(404), httpx.Response(200), httpx.Response(200)]
+    respx.routes["suite cover"].side_effect = [app_page, app_page, cover]
+
+
+@then("dev.to has not got the article")
+def devto_waits() -> None:
+    assert (respx.routes["devto"].call_count, state()["status"]) == (0, "approved")
+
+
+@then("dev.to's canonical link, cover and first-published line point to the RetroSpeedLab post")
+def devto_canonical() -> None:
+    sent = json.loads(respx.routes["devto"].calls.last.request.content)["article"]
+    post = f"https://www.retrospeedlab.com/blog/{SLUG}"
+    assert (sent["canonical_url"], sent["main_image"]) == (post, f"{post}/cover.jpg")
+    assert sent["body_markdown"].endswith(f"*First published on [www.retrospeedlab.com]({post}).*\n")
+    assert state()["status"] == "published"
