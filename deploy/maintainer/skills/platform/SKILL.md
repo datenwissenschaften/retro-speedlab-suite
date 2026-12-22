@@ -43,5 +43,5 @@ Three servers, each with one role: Mado, the web server (web apps, backend datab
 - Players see data only on retrospeedlab.com. The tools page, Bugsink, Uptime Kuma, Umami and Grafana are owner-only and never linked from a public page.
 - No IP addresses, hostnames, server paths or session notes in a repository or on the site.
 - Secrets never reach code, URLs, logs or tracebacks; tracebacks never show frame locals.
-- Every notification goes to the owner's console at steward.retrospeedlab.com: code, alerts and each session's thread. Discord is the community's; never ask the owner anything there.
+- The owner reads you in their private Discord channel only: the answer to a request in its thread, everything else in the daily digest. Mention them only with `escalate`, as the brief says; every other Discord channel is the community's.
 - Times for the owner are in SAST (UTC+2).

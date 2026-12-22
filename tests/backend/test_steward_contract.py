@@ -1,3 +1,4 @@
+import secrets
 import time
 from collections.abc import Iterator
 from types import SimpleNamespace
@@ -7,13 +8,12 @@ import httpx
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from ops_gate.approval import verify_run
+from ops_gate.approval import verify_table
 from pytest_bdd import given, parsers, scenarios, then, when
+from repo_steward import backend as steward_backend
 from repo_steward import plans, runs
-from repo_steward.backend import Backend, decision_url
-from repo_steward.console.items import proposal_button
+from repo_steward.backend import Backend
 from repo_steward.plans import held_back
-from repo_steward.proposals import Proposal
 from repo_steward.state import new_id
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
@@ -21,15 +21,13 @@ from sqlalchemy.orm import Session
 from retrospeedlab.addresses import API_URL
 from retrospeedlab.backend.autonomy.router import router as autonomy_router
 from retrospeedlab.backend.autonomy.switch import SWITCH_ID, AutonomySwitch
-from retrospeedlab.backend.config import DECISIONS
 from retrospeedlab.backend.database import Base, engine
-from retrospeedlab.backend.maintainer.decisions import decisions_router
+from retrospeedlab.backend.maintainer import ops
 from retrospeedlab.backend.maintainer.model import MaintainerRun
 from retrospeedlab.backend.maintainer.ops import PURPOSE
 from retrospeedlab.backend.maintainer.router import router as maintainer_router
-from retrospeedlab.console import CONSOLE_URL
 from tests.backend.test_maintainer import GATE_KEY, GATE_SECONDS
-from tests.backend.test_owner_decisions import OWNER, confirmed
+from tests.backend.test_ops_tables import TABLE
 
 scenarios("features/steward_contract.feature")
 
@@ -53,8 +51,6 @@ def steward_routes() -> FastAPI:
     routes = FastAPI()
     routes.include_router(maintainer_router)
     routes.include_router(autonomy_router)
-    assert DECISIONS is not None
-    routes.include_router(decisions_router(DECISIONS))
     return routes
 
 
@@ -62,40 +58,31 @@ def steward_routes() -> FastAPI:
 def steward(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     Base.metadata.create_all(engine)
     routes = steward_routes()
-    monkeypatch.setattr(Backend, "client", lambda self: TestClient(routes, base_url=self.api, headers=self.headers))
+
+    def client(base_url: str, headers: dict[str, str], timeout: float) -> TestClient:
+        return TestClient(routes, base_url=base_url, headers=headers)
+
+    monkeypatch.setattr(steward_backend, "httpx", SimpleNamespace(Client=client))
     backend = TestClient(routes, base_url=BACKEND)
     # only repo-steward's own calls reach the test routes; every other httpx user keeps the real one
     monkeypatch.setattr(runs, "httpx", SimpleNamespace(put=backend.put, HTTPError=httpx.HTTPError))
     monkeypatch.setattr(plans, "httpx", SimpleNamespace(get=backend.get))
-    owner = TestClient(routes, base_url=BACKEND, follow_redirects=False)
-    return {"backend": Backend(BACKEND, KEY), "owner": owner}
+    monkeypatch.setattr(ops, "merged_table", lambda commit: (commit, TABLE))
+    return {"backend": Backend(BACKEND, KEY), "gates": backend}
 
 
-@when(parsers.parse('the steward proposes "{step}" on {host}'))
-def proposes(steward: dict[str, Any], step: str, host: str) -> None:
-    proposal = Proposal(new_id(), "thread", host, tuple(step.split(" ")), "the journal fills the disk")
-    steward["backend"].propose(proposal)
-    steward["proposal"] = proposal
+@when("the steward asks the backend to sign main's ops table after a merge")
+def asks_to_sign(steward: dict[str, Any]) -> None:
+    steward["commit"] = secrets.token_hex(20)
+    steward["backend"].sign_table(steward["commit"])
 
 
-@when("the owner approves it on the decision page the console's Approve button opens")
-def owner_approves(steward: dict[str, Any]) -> None:
-    steward["component"] = proposal_button(steward["proposal"])
-    steward["page"] = steward["owner"].get(decision_url(BACKEND, steward["component"]))
-    confirmed(steward, steward["owner"], OWNER)
-
-
-@then("the owner returns to the console with the decision the steward waits for")
-def returns_to_console(steward: dict[str, Any]) -> None:
-    assert steward["answer"].headers["location"] == f"{CONSOLE_URL}/?decided={steward['component']}"
-
-
-@then("the steward gets a run approval for exactly that step")
-def signed_step(steward: dict[str, Any]) -> None:
-    proposal: Proposal = steward["proposal"]
-    token = steward["backend"].approval(proposal.id)
-    verified = verify_run(GATE_KEY, PURPOSE, proposal.host, proposal.words, token, int(time.time()), GATE_SECONDS)
-    assert verified[0] == token.split(".")[1]
+@then("mado and kura each get that table signed for their gate")
+def signed_for_gates(steward: dict[str, Any]) -> None:
+    for host in ("mado", "kura"):
+        found = steward["gates"].get(f"/maintainer/ops-approvals/{host}").json()
+        [approval] = [kept for kept in found if kept["commit"] == steward["commit"]]
+        assert verify_table(GATE_KEY, PURPOSE, host, approval, int(time.time()), GATE_SECONDS) == TABLE
 
 
 @when(

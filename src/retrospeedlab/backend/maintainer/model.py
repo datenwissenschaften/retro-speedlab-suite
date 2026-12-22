@@ -1,7 +1,6 @@
 from datetime import datetime
-from typing import Annotated
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel
 from sqlalchemy import DateTime, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -35,47 +34,6 @@ class OpsApproval(Base):
     nonce: Mapped[str] = mapped_column(String(32), unique=True)
     signature: Mapped[str] = mapped_column(String(128))
     table: Mapped[str] = mapped_column(Text)
-
-
-class OpsProposal(Base):
-    __tablename__ = "ops_proposals"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    proposal: Mapped[str] = mapped_column(String(8), unique=True)
-    host: Mapped[str] = mapped_column(String(40))
-    words: Mapped[str] = mapped_column(String(512))
-
-
-class OpsRunApproval(Base):
-    __tablename__ = "ops_run_approvals"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    proposal: Mapped[str] = mapped_column(String(8), unique=True)
-    expiry: Mapped[int]
-    nonce: Mapped[str] = mapped_column(String(32))
-    signature: Mapped[str] = mapped_column(String(128))
-
-
-class OpsDenial(Base):
-    __tablename__ = "ops_denials"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    proposal: Mapped[str] = mapped_column(String(8), unique=True)
-
-
-Word = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9._:=@-]{1,40}$")]
-
-
-class OpsProposalUpload(BaseModel):
-    id: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{8}$")]
-    host: Annotated[str, StringConstraints(pattern=r"^[a-z-]{1,40}$")]
-    words: Annotated[list[Word], Field(min_length=1, max_length=12)]
-
-
-class OpsRunApprovalResult(BaseModel):
-    expiry: int
-    nonce: str
-    signature: str
 
 
 class OpsApprovalResult(BaseModel):

@@ -11,6 +11,10 @@ LOG_LEVEL = "INFO"
 POLL_SECONDS = 30
 GITHUB_TOKEN = "GITHUB_TOKEN"
 UPLOAD_KEY = "UPLOAD_API_KEY"
+# the owner's Discord channel, which repo-steward reads too
+DISCORD_TOKEN = "DISCORD_BOT_TOKEN"
+OWNER_CHANNEL = "DISCORD_STEWARD_CHANNEL"
+OWNER_ID = "DISCORD_OWNER_ID"
 
 
 @dataclass(slots=True, frozen=True)

@@ -33,17 +33,8 @@ def test_only_the_maintainer_may_report_a_run() -> None:
     assert client.put("/maintainer/runs/2026-10-30T2015", json=RUN, headers={"X-API-Key": "wrong"}).status_code == 401
 
 
-def test_only_a_commit_prefix_reaches_github() -> None:
+def test_only_a_whole_commit_reaches_github() -> None:
     with pytest.raises(ValueError, match="not a commit"):
         ops.merged_table("main...evil")
-
-
-PROPOSAL = {"id": "0a1b2c3d", "host": "main", "words": ["vacuum-journal", "500M"]}
-
-
-def test_only_the_steward_proposes_and_an_odd_step_is_refused() -> None:
-    Base.metadata.create_all(engine)
-    assert client.post("/maintainer/ops-proposals", json=PROPOSAL, headers={"X-API-Key": "wrong"}).status_code == 401
-    for words in (["vacuum-journal", "500M; id"], ["$(id)"], []):
-        odd = {**PROPOSAL, "id": "1b2c3d4e", "words": words}
-        assert client.post("/maintainer/ops-proposals", json=odd, headers=UPLOAD).status_code == 422
+    with pytest.raises(ValueError, match="not a commit"):
+        ops.merged_table("0123456789abcdef")

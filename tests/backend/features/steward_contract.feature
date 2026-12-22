@@ -1,12 +1,10 @@
 Feature: repo-steward's HTTP contract with the backend
-  The maintainer is repo-steward; its own clients call the backend's maintainer routes with the upload key, and its console sends the owner to the backend's decision page.
+  The maintainer is repo-steward; its own clients call the backend's maintainer routes with the upload key.
 
-  Scenario: An ops step the owner approves reaches the steward signed
+  Scenario: The ops table of a merge the steward asks for reaches the gates signed
     Given repo-steward's clients reach the backend
-    When the steward proposes "vacuum-journal 500M" on main
-    And the owner approves it on the decision page the console's Approve button opens
-    Then the owner returns to the console with the decision the steward waits for
-    And the steward gets a run approval for exactly that step
+    When the steward asks the backend to sign main's ops table after a merge
+    Then mado and kura each get that table signed for their gate
 
   Scenario: The steward records its run and reads the hold
     Given repo-steward's clients reach the backend

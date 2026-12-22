@@ -2,19 +2,22 @@ import discord
 from loguru import logger
 from tenacity import AsyncRetrying, retry_if_exception, wait_fixed
 
+from ..autonomy.commands import switch_commands
 from ..twitch.chat_bridge import ChatBridge
 
 WATCHING = "the AI speedrun live"
 GATEWAY_RETRY_SECONDS = 5
 
 
-def presence_client(bridge: ChatBridge | None) -> discord.Client:
+def presence_client(bridge: ChatBridge | None, owner: str, guild: str) -> discord.Client:
     activity = discord.Activity(type=discord.ActivityType.watching, name=WATCHING)
     if bridge is None:
-        return discord.Client(intents=discord.Intents.none(), activity=activity)
-    # message content is a privileged intent, so only the chat bridge asks for it
-    client = discord.Client(intents=discord.Intents(guild_messages=True, message_content=True), activity=activity)
-    client.event(bridge.on_message)
+        client = discord.Client(intents=discord.Intents.none(), activity=activity)
+    else:
+        # message content is a privileged intent, so only the chat bridge asks for it
+        client = discord.Client(intents=discord.Intents(guild_messages=True, message_content=True), activity=activity)
+        client.event(bridge.on_message)
+    switch_commands(client, owner, guild)
     return client
 
 
@@ -27,7 +30,7 @@ class BotPresence:
         return self.client is not None and self.client.is_ready() and not self.client.is_closed()
 
 
-async def stay_online(token: str, bridge: ChatBridge | None, presence: BotPresence) -> None:
+async def stay_online(token: str, bridge: ChatBridge | None, presence: BotPresence, owner: str, guild: str) -> None:
     def initial_gateway_timeout(error: BaseException) -> bool:
         return (
             client.ws is None
@@ -45,7 +48,7 @@ async def stay_online(token: str, bridge: ChatBridge | None, presence: BotPresen
         ),
         reraise=True,
     ):
-        client = presence_client(bridge)
+        client = presence_client(bridge, owner, guild)
         presence.client = client
         with attempt:
             try:

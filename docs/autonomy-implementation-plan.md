@@ -7,8 +7,8 @@ Builds on `docs/music-ab-implementation-plan.md` (music takes, mute as vote) and
 ## Decisions (owner, 2026-12-02)
 
 1. Fully autonomous, self-approving game development, testing and promotion on every channel.
-2. No dashboards, pages or report cards for these experiments; at most one short card in the owner's console when a winner ships.
-3. One owner control remains: Pause/Resume in the owner's console. Bugsink alerts stay.
+2. No dashboards, pages or report cards for these experiments; at most one short line in the owner's Discord channel when a winner ships.
+3. One owner control remains: `/pause` and `/resume` on the bot, for the owner's Discord account only. Bugsink alerts stay.
 
 ## Owner clicks today and what replaces them
 
@@ -35,7 +35,7 @@ Builds on `docs/music-ab-implementation-plan.md` (music takes, mute as vote) and
 
 Everything that goes out on its own passes the same three checks, in this order:
 
-1. **Pause** (`backend/autonomy/switch.py`): one row, one card in the owner's console with a Pause or Resume button; only the owner signs in there. Paused, nothing is uploaded, posted, published or shipped; drafting goes on, so Resume picks up the queue. The backend puts the card once at start-up through the console's producer API and long-polls the presses; a press turns the card into its other state.
+1. **Pause** (`backend/autonomy/switch.py`, `commands.py`): one row, and the bot's `/pause` and `/resume`, which only the owner's Discord account may use. Paused, nothing is uploaded, posted, published or shipped; drafting goes on, so `/resume` picks up the queue.
 2. **Deterministic checks** that already exist: the copy rules (`promotion/style.py`: facts-only numbers, banned phrases, the two-AI rule), the footage check, replays verifying (lab ships, game patches), CI and the cross-model review (maintainer PRs), the article fact check (every number above ten found in the lake facts or the git history, now blocking).
 3. **Critic** (`backend/autonomy/critic.py`): one Claude pass over the text and images with the brand rule the article covers already use (`retrospeedlab.brand.IMITATION_RULE`: nothing that imitates an existing game, console, character or brand), truthfulness against the facts and the tone. It answers pass or hold with a reason; a held item is rejected with that reason, never retried.
 4. **Caps**: per-channel daily limits (`DAILY_POSTS` 2 per network, `DAILY_UPLOADS` 3 Shorts per YouTube quota day), one article a week (`WEEKLY_ARTICLES`), the ops gate's own rate limits.
@@ -85,13 +85,12 @@ Not as A/B tests: overlay layout changes that move the game picture (they break 
 
 Parked until phase 3, the A/B tests (see the growth plan): move these steps back under `## Steps` then.
 
-Built in wave 1: the Pause card, the critic, Shorts and articles without the owner (and without LinkedIn when its sign-in lapses), guardrails, permanent winners with rollback and their console card, and tests 1 to 3 of the ranking. Open:
+Built in wave 1: the Pause card, the critic, Shorts and articles without the owner (and without LinkedIn when its sign-in lapses), guardrails, permanent winners with rollback and their line in the owner's channel, and tests 1 to 3 of the ranking. Open:
 
 2. **Holdout after a winner ships:** keep `HOLDOUT_SHARE` of units on the losing arm, so the lake keeps judging a shipped winner and the rollback works after the 28-day window; needs the lake to know shipped winners (outbox topic `experiment-winners`) and the holdout share as the SRM ratio in `Arms`. About one day.
 3. **Settled losers leave the code:** the maintainer opens a PR that deletes a shipped experiment's losing arm from `EXPERIMENTS`, `variants.ts` and its component. Half a day, existing PR flow.
 4. **Generated challengers:** the writer drafts the next challenger for a decided fixed-surface test (see _Generated challengers_). One day.
 5. **More tests from the ranking:** 4 and 5 (`promotion/copy.py`, `short/render.py`; same bandit) half a day each; 6 after the music plan's mute lands, one day; 11 half a day; 13 rides on the ratings plan's improvements as takes, per game.
-6. **Ops table enabling without the owner** — open, part of removing the steward console: the backend signs a merged verbs table on its own when its commit is on main and it widens neither the programs nor the never and guarded apps; the steward requests it instead of posting an Enable card. The approval verbs are already guarded repairs.
 7. **Major Dependabot updates** — open: the maintainer treats them as issues and opens its own PR with the migration, under the normal review and CI merge. Half a day.
 8. **Games site autodeploy** — open: add `retro-speedlab-games` to the autodeploy's apps, so a version bump reaches players without the owner's script. Half a day; touches `deploy/` (owner merge).
 9. **Instagram Reels** — open, after wave 1, before TikTok. See _New channels_.
@@ -157,16 +156,16 @@ Discord joins, and joins still active after seven days, are a primary goal of th
 - **Calls to action as A/B tests,** on the existing mechanisms: copy and placement per surface (for example "Race the AI — get pinged when it breaks a record" against "Join N players"), the incentive (record pings, voting on the next music take, early access to new games, a weekly race-the-AI challenge with a role) and the timing (after a win or a record, against on leave). Site and games-site ones are visit experiments with goal `discord_join` (a click on the invite, credited through its code); channel ones are promotion dimensions (`cta` gains a Discord value). Winners ship through the gate like every other experiment.
 - **Retention inside Discord:** Discord onboarding questions give roles per favourite game; record and stream pings go by role; a weekly community challenge on one game posts its leaderboard; music-take votes by reaction feed the music A/B plan; the daily recap is improved by its own agent (`recap-ab`) and is not repeated here. The lake measures `active_7d` per join source and per onboarding variant, and the bandit shifts traffic to the sources and calls to action that keep people.
 - **Owner-only:** (owner) give the bot Manage Server (to read invites) and turn on the server members and message content intents it needs in the developer portal; (owner) enable Discord Community and Onboarding on the server.
-- No dashboards: the learner shifts traffic; the console card only says when a winner ships.
+- No dashboards: the learner shifts traffic; one line in the owner's channel says when a winner ships.
 
 ## Acceptance
 
-- Given autonomy is running, when the owner presses Pause, then no Short uploads, no post publishes, no article publishes and no winner ships until Resume, and the card offers Resume.
+- Given autonomy is running, when the owner uses `/pause`, then no Short uploads, no post publishes, no article publishes and no winner ships until `/resume`; anyone else's `/pause` changes nothing.
 - Given anyone but the owner presses Pause, then nothing changes.
 - Given a Short whose copy and still pass the critic, when it is drafted, then it is approved and scheduled without a card; given the critic holds it, then it is rejected with the critic's reason.
 - Given an article draft with a number found in neither the facts nor the history, then the maintainer does not upload it.
 - Given an uploaded article that passes the critic and no article went out in the last seven days, then it publishes; a held one is dismissed with the reason.
-- Given the lake names a winner whose guardrail is not worse, when the backend sees it, then it is recorded, served to everyone, and one console card says so; when the lake later names the other arm, the backend switches and says so.
+- Given the lake names a winner whose guardrail is not worse, when the backend sees it, then it is recorded, served to everyone, and one line in the owner's channel says so; when the lake later names the other arm, the backend switches and says so.
 - Given an experiment the lake has not planned yet, then the variants endpoints answer without it.
 - Given measured Shorts, then their hook styles are weighted by views like the Bluesky dimensions.
 

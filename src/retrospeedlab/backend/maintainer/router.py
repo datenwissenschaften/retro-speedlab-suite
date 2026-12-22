@@ -8,16 +8,8 @@ from sqlalchemy.orm import Session
 
 from ..database import get_session
 from ..upload_key import require_upload_key
-from .model import (
-    MaintainerRun,
-    MaintainerRunUpload,
-    OpsApproval,
-    OpsApprovalResult,
-    OpsProposal,
-    OpsProposalUpload,
-    OpsRunApproval,
-    OpsRunApprovalResult,
-)
+from .model import MaintainerRun, MaintainerRunUpload, OpsApproval, OpsApprovalResult
+from .ops import signed_table
 
 router = APIRouter(prefix="/maintainer", tags=["maintainer"])
 SessionDependency = Annotated[Session, Depends(get_session)]
@@ -55,18 +47,15 @@ def read_ops_approvals(host: str, session: SessionDependency) -> list[OpsApprova
     ]
 
 
-@router.post("/ops-proposals", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_upload_key)])
-def create_ops_proposal(upload: OpsProposalUpload, session: SessionDependency) -> None:
-    if session.scalars(select(OpsProposal).where(OpsProposal.proposal == upload.id)).one_or_none() is not None:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=f"Proposal {upload.id} exists")
-    session.add(OpsProposal(proposal=upload.id, host=upload.host, words=" ".join(upload.words)))
+# the steward asks after a merge; the backend decides itself whether the table keeps the maintainer's reach
+@router.post("/ops-tables/{commit}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_upload_key)])
+def sign_ops_table(commit: str, session: SessionDependency) -> None:
+    try:
+        signed = signed_table(session, commit, int(time.time()))
+    except ValueError as error:
+        logger.warning(f"Maintainer: the ops table of {commit} is not signed: {error}")
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(error)) from error
     session.commit()
-    logger.info(f"Maintainer: proposed `{' '.join(upload.words)}` on {upload.host} as {upload.id}")
-
-
-@router.get("/ops-proposals/{proposal}/approval", dependencies=[Depends(require_upload_key)])
-def read_ops_run_approval(proposal: str, session: SessionDependency) -> OpsRunApprovalResult:
-    approval = session.scalars(select(OpsRunApproval).where(OpsRunApproval.proposal == proposal)).one_or_none()
-    if approval is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Proposal {proposal} is not approved")
-    return OpsRunApprovalResult(expiry=approval.expiry, nonce=approval.nonce, signature=approval.signature)
+    logger.info(
+        f"Maintainer: signed the ops table of {commit} for {', '.join(kept.host for kept in signed) or 'nobody new'}"
+    )

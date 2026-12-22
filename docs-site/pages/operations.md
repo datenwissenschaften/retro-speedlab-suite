@@ -1,32 +1,24 @@
 ---
-description: "How RetroSpeedLab runs day to day: agents publish, test and fix on their own, and the owner steers from one console with a single control, Pause."
+description: "How RetroSpeedLab runs day to day: agents publish, test and fix on their own, and the owner reads them in one Discord channel, with a single control, Pause."
 ---
 
 # Running it
 
-Day to day, RetroSpeedLab runs itself, including what it publishes: Shorts, posts and articles go out once they pass the automated checks, a critic and the daily caps, and A/B tests ship their winners on their own. The owner's interface is the steward's console at `steward.retrospeedlab.com`, an installable web app on the phone, with one control over all of it: **Pause**. Discord is the community's place; it asks the owner nothing.
+Day to day, RetroSpeedLab runs itself, including what it publishes: Shorts, posts and articles go out once they pass the automated checks, a critic and the daily caps, and A/B tests ship their winners on their own. The owner's interface is one private Discord channel, with one control over all of it: **Pause**. The rest of the Discord server is the community's.
 
-## A day in the console
+## A day on Discord
 
-| What arrives             | What the owner does                                                                                       |
-| ------------------------ | --------------------------------------------------------------------------------------------------------- |
-| **Alert card**           | Nothing, usually: the maintainer picks it up in the card's thread and reports back                        |
-| **Needs the owner**      | Do the one step on its first line, then press Done — check again                                          |
-| **Pull request**         | Nothing: built by Claude, merged once CI is green                                                         |
-| **Ops approval**         | Approve or Deny a proposed server action on the backend's decision page; an approval runs once within 14 minutes |
-| **Enable verbs**         | Approve a new ops-gate verb table on the backend's decision page before the servers install it            |
-| **Autonomous publishing**| Pause holds every upload, post, article and A/B winner until Resume                                       |
-| **Article card**         | Nothing: it follows the draft until it is published, one a week                                           |
-| **LinkedIn sign-in**     | Renew, a week before the LinkedIn sign-in expires                                                         |
-| **A/B test**             | Nothing: it says which variant now runs for everyone; Seen clears it                                      |
+| What arrives            | What the owner does                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| **The digest**          | Read it: one message every morning with what was merged, fixed and decided, and what is still open    |
+| **An outage**           | Nothing, usually: the maintainer works on it in the outage's thread                                   |
+| **A mention**           | The one step only the owner can take: an outage it cannot fix, money or an account, or security       |
+| **A/B test, article**   | Nothing: a line says which variant now runs for everyone, or how a weekly article fares               |
+| **LinkedIn sign-in**    | Renew, a week before it expires; this article message mentions the owner                             |
 
-The console signs the owner in with Discord and lets no other account in. A push reaches the phone when a request is answered, an approval waits or something fails. Approve, Deny and Enable open the backend's own decision page, which signs the owner in with Discord again before it signs anything, so the steward never holds the approver's key.
+A message of the owner in the steward's channel is a request: the maintainer answers in a thread of it and, when code changes, opens a pull request that merges once CI is green. A reply in that thread continues the work. `/pause` holds every upload, post, article and A/B winner until `/resume`; only the owner's account may use them.
 
-A request in the console's form, or a reply in a thread, is a request: the maintainer turns it into a session and, when code changes, a reviewed pull request. Three shortcuts under the New request box answer the frequent questions in one tap: *Yesterday's numbers* and *Running A/B tests* show the backend's numbers as cards, and *New A/B test* asks for what to test, the two variants and the goal, and sends that as a request.
-
-Every maintainer text is short: the first line is the state or the one thing the owner must do, followed by at most three bullets, at most 300 characters. On a card that needs the owner, **✅ Done — check again** sends the maintainer to re-run what failed: the card shows Checking… and then the result, ✅ when it holds or the one step still missing. A ✅ on a code issue resolves it in Bugsink and closes the card; ops alerts still close when their signal clears.
-
-When it has nothing else to do, the maintainer works through the implementation plans in `docs/` one step per session. Three requests steer it: `work on <plan>` (for example `work on music-ab`) moves that plan first, `pause plans` stops the plan work and `resume plans` starts it again. A finished plan gets one line in the console; a step that fails twice pauses its plan and opens a thread.
+When it has nothing else to do, the maintainer works through the implementation plans in `docs/` one step per session. Three requests steer it: `work on <plan>` (for example `work on music-ab`) moves that plan first, `pause plans` stops the plan work and `resume plans` starts it again. A finished plan gets one line in the digest; a step that fails twice pauses its plan, which the digest lists as open.
 
 The community's Discord keeps the bot's posts: records and lab runs, every new game version, the weekly challenge, seasons, Beat-the-AI roles and the daily recap.
 
@@ -55,7 +47,7 @@ All times are UTC.
 
 1. **Signal.** A rule in `alerts.yaml` fires, Uptime Kuma sees a monitor down, a job fails or an app raises.
 2. **Issue.** It becomes a Bugsink issue, and Bugsink resolves it again once the signal clears.
-3. **Card.** The maintainer shows the issue as a card in its console with a summary and a thread.
+3. **Thread.** The maintainer opens a thread for the issue with a summary; an outage is posted in the owner's channel at once.
 4. **Fix.** The maintainer investigates with the read-only ops verbs and the code. A code fix becomes a pull request that merges once CI passes and deploys itself. A server repair runs through the ops gate after a Codex second opinion; nothing waits for the owner.
 5. **Owner.** The owner reads what was decided, merged and fixed in a daily Discord digest. Outages are reported at once; the owner is pinged only for a public outage over 15 minutes the maintainer cannot fix, anything with money, accounts or logins, and security incidents.
 

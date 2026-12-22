@@ -25,7 +25,7 @@ declare -rA FOLDERS=(
     [retro-speedlab-docs]="${DOCS} docs-site deploy/docs"
     [retro-speedlab-games]="${GAMES} src/retrospeedlab/arcade deploy/site"
     [retro-speedlab-lakehouse]="${SEARCH} src/retrospeedlab/lake deploy/lake docs-site/pages"
-    [retro-speedlab-maintainer]="${PYTHON} src/retrospeedlab/articles deploy/maintainer"
+    [retro-speedlab-maintainer]="${PYTHON} src/retrospeedlab/articles src/retrospeedlab/backend/discord/owner.py src/retrospeedlab/backend/discord/post.py deploy/maintainer"
     [retro-speedlab-ask]="${PYTHON} ${VITE} src/retrospeedlab/ask src/retrospeedlab/lake/ask/transport.py web/ask deploy/ask"
 )
 readonly MAIN_APPS=(retro-speedlab-backend retro-speedlab-frontend retro-speedlab-stream retro-speedlab-docs
@@ -72,7 +72,8 @@ declare -rA HEALTH_URLS=(
     [retro-speedlab-ask]=https://ask.retrospeedlab.com/health
     # the owner gate answers Kura with a 403, so only the lakehouse's containers tell its health
     [retro-speedlab-lakehouse]=""
-    [retro-speedlab-maintainer]=https://steward.retrospeedlab.com
+    # the maintainer serves nothing, so its containers and its log tell its health
+    [retro-speedlab-maintainer]=""
 )
 readonly ROLLBACK_ALERT="deploy_rollback"
 readonly ROLLBACK_TITLE="Deploy rolled back"
