@@ -46,6 +46,12 @@ Feature: The backend signs the steward's ops table only while it widens nothing
     When the steward asks the backend to sign that commit
     Then the owner reads the new verb with what it does, the looser limit and the short commit
 
+  Scenario: A long ask keeps its commit link and says what it leaves out
+    Given the gates run the signed ops table
+    And main holds the ops table with twenty new verbs of long descriptions
+    When the steward asks the backend to sign that commit
+    Then the ask fits one Discord message, ends with the commit link and says how many lines it leaves out
+
   Scenario: The owner signs a wider table with the Sign button, and the ask goes
     Given the gates run the signed ops table
     And main holds the ops table with a new verb over the programs

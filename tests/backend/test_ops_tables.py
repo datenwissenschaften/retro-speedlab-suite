@@ -54,6 +54,11 @@ CHANGES = {
     "a third host": TABLE.replace('hosts = ["mado", "kura"]', 'hosts = ["mado", "kura", "kamado"]'),
     "root as its user": TABLE.replace('user = "maintainer-ops"', 'user = "root"'),
 }
+LONG_VERBS = "".join(
+    UPTIME.replace("[verbs.uptime]", f"[verbs.uptime-{number}]").replace('"Uptime."', f'"{"Uptime. " * 60}"')
+    for number in range(20)
+)
+CHANGES["twenty new verbs of long descriptions"] = TABLE + LONG_VERBS
 HOSTS = ("mado", "kura")
 OWNER = "1001"
 STRANGER = "4242"
@@ -276,6 +281,14 @@ def short_ask(world: dict[str, Any]) -> None:
         "Until you sign, the servers keep the last signed table. "
         f"[{commit[:7]}](<https://github.com/{SUITE_REPOSITORY}/commit/{commit}>)",
     ]
+
+
+@then("the ask fits one Discord message, ends with the commit link and says how many lines it leaves out")
+def long_ask(world: dict[str, Any]) -> None:
+    [(_, body)] = world["posted"]
+    lines = body["content"].splitlines()
+    assert len(body["content"]) <= 2000 and lines[-1].endswith(f"/commit/{world['commit']}>)")
+    assert lines[-2] == "…and 11 more lines, see the commit" and all(len(line) <= 150 for line in lines[1:-1])
 
 
 @then("the ask is deleted")

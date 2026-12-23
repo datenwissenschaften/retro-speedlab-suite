@@ -38,6 +38,10 @@ NOTHING_SIGNED = "no ops table was signed before"
 ASK_OWNER = "🔐 New server permissions need your signature\n{lines}\n{until}"
 UNTIL = "Until you sign, the servers keep the last signed table. [{short}](<{url}>)"
 COMMIT_URL = "https://github.com/{repository}/commit/{commit}"
+# the table's own words fill the ask, so its lines are bounded: the commit link always fits Discord's 2000 characters
+LONGEST_LINE = 150
+MOST_LINES = 10
+MORE = "…and {count} more lines, see the commit"
 SIGN_LABEL = "Sign"
 SUCCESS_STYLE = 3
 # the Sign button the backend's Discord client answers; its custom id is the command's name
@@ -148,10 +152,17 @@ def asked_lines(wider: list[Widened]) -> list[str]:
     return new + [f"{kind}: {', '.join(names)}" for kind, names in by_kind(wider).items() if kind != NEW]
 
 
+def clipped(line: str) -> str:
+    return line if len(line) <= LONGEST_LINE else f"{line[: LONGEST_LINE - 1]}…"
+
+
 def asked_text(widening: Widening) -> str:
     url = COMMIT_URL.format(repository=SUITE_REPOSITORY, commit=widening.commit)
     until = UNTIL.format(short=widening.commit[:SHORT_COMMIT], url=url)
-    return ASK_OWNER.format(lines="\n".join(asked_lines(widening.wider)), until=until)
+    lines = [clipped(line) for line in asked_lines(widening.wider)]
+    if len(lines) > MOST_LINES:
+        lines = [*lines[: MOST_LINES - 1], MORE.format(count=len(lines) - MOST_LINES + 1)]
+    return ASK_OWNER.format(lines="\n".join(lines), until=until)
 
 
 # an open ask is obsolete once a table is signed or a newer ask posts; its row goes in the caller's commit, so its
