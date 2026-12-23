@@ -1,4 +1,6 @@
 import { API, STATS_URL, accountLink, identify, signedInPlayer } from './account.js'
+import { CHALLENGE_LINE, SHARE_TEXT, abTest, challengeLine, sharedRun, shareText } from './challenge.js'
+import { clock, gap, slower } from './clock.js'
 import { dropUnsaved, keepUnsaved, unsavedRun } from './unsaved_run.js'
 import { winDialog } from './win_dialog.js'
 
@@ -9,19 +11,6 @@ import { winDialog } from './win_dialog.js'
   const TOP_PLACES = 10
   const REJECTED = 422
   const KEPT_ON_DEVICE = 'Your run is kept on this device; save it now or on your next visit'
-
-  const hundredths = (seconds) => Math.floor(seconds * 100 + 1e-6)
-
-  const clock = (seconds) => {
-    const total = hundredths(seconds)
-    const minutes = Math.floor(total / 6000)
-    const rest = String(Math.floor((total % 6000) / 100)).padStart(2, '0')
-    return `${minutes}:${rest}.${String(total % 100).padStart(2, '0')}`
-  }
-
-  const gap = (first, second) => (Math.abs(hundredths(first) - hundredths(second)) / 100).toFixed(2)
-
-  const slower = (first, second) => hundredths(first) > hundredths(second)
 
   const fetchJson = async (path) => {
     const response = await fetch(`${API}${path}`)
@@ -169,6 +158,8 @@ import { winDialog } from './win_dialog.js'
     let offered = false
     let unlocked = false
     let endlessPlayed = false
+    let challenger = null
+    let started = false
 
     const showEndless = () => {
       parts.endless.textContent = endlessStatus(unlocked, storedEndless(game))
@@ -189,8 +180,18 @@ import { winDialog } from './win_dialog.js'
     const showBoard = () => {
       parts.summary.textContent = summary(board)
       parts.plays.textContent = playsText(board.plays)
-      parts.target.textContent = target(board, storedBest(game, board.version))
+      parts.target.textContent =
+        challenger === null
+          ? target(board, storedBest(game, board.version))
+          : challengeLine(challenger.test.variant, challenger.name, challenger.frames / board.frame_rate)
       listEntries(parts.entries, board)
+    }
+
+    const loadChallenger = async (run) => {
+      const [shared, test] = await Promise.all([fetchJson(`/ghosts/${game}/runs/${run}`), abTest(CHALLENGE_LINE)])
+      challenger = { ...shared, test }
+      test.view(parts.target)
+      if (board !== null) showBoard()
     }
 
     const showSplit = (progress) => {
@@ -248,6 +249,13 @@ import { winDialog } from './win_dialog.js'
         const behind = slower(seconds, ai.seconds)
         const versus = behind ? `+${gap(seconds, ai.seconds)} s behind the AI` : `${gap(seconds, ai.seconds)} s faster than the AI`
         facts.push(fact(versus, behind ? 'lab24-behind' : 'lab24-ahead'))
+      }
+      if (challenger !== null) {
+        const theirs = challenger.frames / board.frame_rate
+        const behind = slower(seconds, theirs)
+        const versus = behind ? `+${gap(seconds, theirs)} s behind ${challenger.name}` : `${gap(seconds, theirs)} s faster than ${challenger.name}`
+        facts.push(fact(versus, behind ? 'lab24-behind' : 'lab24-ahead'))
+        challenger.test.goal('won')
       }
       if (best === null || progress.frames < best) {
         const improvement = best === null ? 'Your first win here' : `New personal best by ${gap(best / board.frame_rate, seconds)} s`
@@ -315,29 +323,40 @@ import { winDialog } from './win_dialog.js'
       parts.win.hidden = true
     }
 
-    const shareRun = async (button, run) => {
-      const url = `${API}/share/${game}/highscores/${run}`
+    const shareRun = async (button, url, text) => {
       if (typeof navigator.share !== 'function') {
-        await navigator.clipboard.writeText(url)
-        button.textContent = 'Link copied'
+        await navigator.clipboard.writeText(`${text} ${url}`)
+        button.textContent = 'Copied'
         return
       }
       try {
-        await navigator.share({ title: document.title, url })
+        await navigator.share({ title: document.title, text, url })
       } catch (error) {
         if (error.name !== 'AbortError') throw error
       }
     }
 
-    const shareButton = (run) => {
+    // the text is ready before the click, since a share after a slow request loses the click's permission
+    const shareButton = async (run, outcome) => {
+      const [shared, daily, played, test] = await Promise.all([
+        fetchJson(`/ghosts/${game}/runs/${run}`),
+        fetchJson('/daily'),
+        fetchJson(`/highscores/${game}`),
+        abTest(SHARE_TEXT),
+      ])
+      const number = outcome === 'saved' && daily.board.game === game ? daily.number : null
+      const ai = aiEntry(played)
+      const text = shareText(test.variant, number, played.title, shared.frames / played.frame_rate, ai ? ai.seconds : null)
       const button = element('button', 'lab24-share', 'Share')
       button.type = 'button'
       button.dataset.umamiEvent = 'Share highscore'
       button.dataset.umamiEventGame = game
       button.addEventListener('click', async () => {
-        await shareRun(button, run)
+        test.goal('share')
+        await shareRun(button, `${API}/share/${game}/highscores/${run}`, text)
         setTimeout(() => (parts.toast.hidden = true), 8000)
       })
+      test.view(button)
       return button
     }
 
@@ -366,7 +385,8 @@ import { winDialog } from './win_dialog.js'
       if ((outcome === 'saved' || outcome === 'kept') && result.has('run')) {
         const stats = element('a', 'lab24-retry', 'My runs')
         stats.href = STATS_URL
-        parts.toast.append(' · ', shareButton(result.get('run')), ' · ', stats)
+        parts.toast.append(' · ', stats)
+        shareButton(result.get('run'), outcome).then((button) => stats.before(button, ' · '))
         return
       }
       const signIn = remembered(signInKey(game))
@@ -393,6 +413,10 @@ import { winDialog } from './win_dialog.js'
         version = progress.version
         offerUnsaved()
         return
+      }
+      if (challenger !== null && !started) {
+        started = true
+        challenger.test.goal('play')
       }
       if (progress.endless) {
         endlessPlayed = true
@@ -421,6 +445,9 @@ import { winDialog } from './win_dialog.js'
     showEndless()
     if (window.matchMedia('(min-aspect-ratio: 8/5) and (min-width: 1000px)').matches) parts.details.open = true
     loadBoard()
+    const vs = sharedRun(window.location.search)
+    // a shared run that left the board is no challenge; the page races the board as usual
+    if (vs !== null) loadChallenger(vs).catch(() => (challenger = null))
   }
 
   const showAccount = (profile) => {

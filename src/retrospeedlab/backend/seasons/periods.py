@@ -3,6 +3,7 @@ from datetime import UTC, date, datetime, timedelta
 
 FIRST_SEASON = date(2026, 11, 1)
 FIRST_WEEK = date(2026, 11, 23)
+FIRST_DAILY = date(2026, 12, 23)
 WEEK = timedelta(weeks=1)
 DAY = timedelta(days=1)
 NEXT_MONTH = timedelta(days=32)
@@ -43,3 +44,11 @@ def week_of(day: date) -> Period:
 
 def challenge_number(week: Period) -> int:
     return (week.starts.date() - FIRST_WEEK).days // WEEK.days
+
+
+def day_of(day: date) -> Period:
+    return Period(day.isoformat(), midnight(day), midnight(day + DAY))
+
+
+def daily_number(day: date) -> int:
+    return (day - FIRST_DAILY).days + 1

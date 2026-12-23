@@ -93,7 +93,7 @@ def test_a_saved_highscore_is_shared_by_its_run_and_compared_with_the_ai() -> No
     assert meta(page.text, "og:description").startswith("Beat the AI by 10.00 s. AI record 1:00.00.")
     assert meta(page.text, "og:image") == f"{SHARE}/highscores/{run}/card.png"
     assert meta(page.text, "refresh") == (
-        f"0; url={GAME_URL}/?utm_source=share&utm_campaign=highscore&utm_content=comet_courier%3A{run}"
+        f"0; url={GAME_URL}/?vs={run}&utm_source=share&utm_campaign=highscore&utm_content=comet_courier%3A{run}"
     )
     assert card_size(f"/share/comet_courier/highscores/{run}/card.png") == (1200, 630)
 

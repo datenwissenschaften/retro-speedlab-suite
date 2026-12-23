@@ -26,6 +26,7 @@ ACCOUNT = ARCADE / "account.js"
 GHOST = ARCADE / "ghost.js"
 RATING = ARCADE / "rating.js"
 RACE_HOUR = ARCADE / "race_hour.js"
+CHALLENGE = ARCADE / "challenge.js"
 RECORD_MOVIE = RUNS / "comet_courier" / "full.route"
 STORAGE = """globalThis.localStorage = {
   items: new Map(),
@@ -79,6 +80,7 @@ def node(script: str) -> object:
         f"import {{ isNew }} from '{RELEASE.as_uri()}';"
         f"import {{ accountLink, signedInPlayer }} from '{ACCOUNT.as_uri()}';"
         f"import {{ hasBest, routeInputs }} from '{GHOST.as_uri()}';"
+        f"import {{ challengeLine, dailyLine, sharedRun, shareText }} from '{CHALLENGE.as_uri()}';"
         f"import {{ NO_RUN, complete, firstAsk, followed, keepsKeys, leaving, sent }} from '{RATING.as_uri()}';"
         f"import {{ showRace }} from '{RACE_HOUR.as_uri()}';"
         f"console.info = () => {{}}; {STORAGE}"
@@ -224,6 +226,36 @@ def test_the_ghost_unlocks_with_a_verified_run_of_the_signed_in_player() -> None
         False,
         False,
         True,
+    ]
+
+
+def test_a_saved_run_shares_as_one_line_with_the_daily_number_the_game_the_time_and_the_ai() -> None:
+    assert node("shareText('result', 12, 'Storm Spire', 102.37, 100.07)") == (
+        "RetroSpeedLab Daily #12 · Storm Spire · 1:42.37 · 2.30 s behind the AI 🤖"
+    )
+    assert node("shareText('result', null, 'Storm Spire', 99.5, 100)") == (
+        "RetroSpeedLab · Storm Spire · 1:39.50 · 0.50 s faster than the AI 🤖"
+    )
+    assert node("shareText('dare', 12, 'Storm Spire', 102.37, null)") == (
+        "I ran Storm Spire in 1:42.37 on RetroSpeedLab Daily #12. Can you beat me? 🤖"
+    )
+
+
+def test_a_challenge_link_names_only_a_run_key_and_dares_with_its_time() -> None:
+    run = "12-0123456789abcdef"
+    searches = [f"?vs={run}&utm_source=share", f"?vs=../{run}", f"?vs=1234567890{run[2:]}", ""]
+    assert node(f"{json.dumps(searches)}.map(sharedRun)") == [run, None, None, None]
+    assert node("[challengeLine('beat_it', 'Ada', 102.37), challengeLine('race_ghost', 'Ada', 102.37)]") == [
+        "Ada ran 1:42.37 — beat it",
+        "Race Ada's ghost: 1:42.37 to beat",
+    ]
+
+
+def test_the_daily_card_races_the_ai_and_todays_fastest_human() -> None:
+    entries = "[{ ai: false, seconds: 99.5 }, { ai: true, seconds: 100 }]"
+    assert node(f"[dailyLine({{ entries: {entries} }}), dailyLine({{ entries: [] }})]") == [
+        "Race the AI's 1:40.00 · fastest human today 1:39.50",
+        "The AI has not won it yet · no human has run it today",
     ]
 
 

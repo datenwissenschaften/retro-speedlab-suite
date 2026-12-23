@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from pydantic import BaseModel
@@ -52,6 +52,13 @@ class Winner(BaseModel):
     name: str
     seconds: float
     ai_seconds: float | None
+
+
+class Daily(BaseModel):
+    number: int
+    day: date
+    ends: datetime
+    board: Board
 
 
 class Challenge(BaseModel):
