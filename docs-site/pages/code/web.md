@@ -4,17 +4,28 @@ description: "The RetroSpeedLab web package: the Vue 3 website at www.retrospeed
 
 # Web
 
-`web/` is one npm package with two outputs: the website at [www.retrospeedlab.com](https://www.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=code/web), and the stream view at [stream.retrospeedlab.com](https://stream.retrospeedlab.com) that OBS sends to Twitch. Vue 3, Vite, Tailwind CSS and TypeScript in strict mode; both apps read the API at `https://api.retrospeedlab.com`.
+The front of the workshop: the website you visit, the stream you watch on Twitch, and the Oracle that answers your questions.
+
+## How it works
+
+- The website shows the live run, every game, the boards and the blog.
+- The stream view picks what you see on Twitch: the run, the search, the lab and what comes next.
+- It keeps the stream on air by itself and starts a fresh broadcast once a day.
+
+## For engineers
+
+`web/` is one npm package with three apps: the website at [www.retrospeedlab.com](https://www.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=code/web), the stream view at [stream.retrospeedlab.com](https://stream.retrospeedlab.com) that OBS sends to Twitch, and the Ask me anything Oracle, a `<rsl-oracle>` custom element the site and these docs embed. Vue 3, Vite, Tailwind CSS, strict TypeScript; the site and stream read `https://api.retrospeedlab.com`.
 
 ```text
 web/
   site/      the website
   stream/    the stream view
+  ask/       the Oracle custom element
   shared/    speedrun types and logic both show: API base, highscores, ranking, release badges, stopwatch
   branding/  channel artwork and logo masters with the prompts that made them
 ```
 
-## Commands
+### Commands
 
 ```bash
 cd web
@@ -25,28 +36,31 @@ npm run mock:stream         # the stream view against a mock API
 npm run lint && npm run format:check && npm test && npm run build && npm run knip
 ```
 
-`npm run build` writes `dist/site` and `dist/stream`.
+`npm run build` writes `dist/site`, `dist/stream` and `dist/ask`.
 
-## The website
+### The website
 
-| Page            | Shows                                                                                       |
-| --------------- | ------------------------------------------------------------------------------------------- |
-| `/`             | The live run, the games and what the AI is doing now                                        |
-| `/how-it-works` | How the AI speedruns                                                                        |
-| `/progress`     | Every game's run, splits, lab sessions and what it learned, then the tracker and the devlog |
-| `/boards`       | Humans vs the AI                                                                            |
-| `/me`           | Your runs                                                                                   |
-| `/press`        | The press kit                                                                               |
-| `/links`        | Every channel as one link for social bios                                                   |
+| Page                             | Shows                                                                          |
+| -------------------------------- | ------------------------------------------------------------------------------ |
+| `/`                              | The live run, the games and what the AI is doing now                           |
+| `/how-it-works`                  | How the AI speedruns                                                           |
+| `/progress`                      | Each game's run, splits, lab sessions and lessons, then the tracker and devlog |
+| `/games/:id`                     | `/progress` opened on one game                                                 |
+| `/boards`                        | Humans vs the AI                                                               |
+| `/blog`, `/blog/:slug`           | The agents' [articles](articles.md)                                            |
+| `/me`                            | Your runs                                                                      |
+| `/press`                         | The press kit                                                                  |
+| `/links`                         | Every channel behind one link for social bios                                  |
+| `/imprint`, `/privacy`, `/terms` | The legal pages                                                                |
 
-## The stream view
+### The stream view
 
-The stream view is a director that switches scenes (run, search, compare, lab, intermission) and panels (splits, objectives, the RAM, the search cam and mosaic, the highscore, the weekly challenge, the race hour, viewer rewards, the lab team, what is next). It sends a heartbeat, reloads itself when a new version is deployed and reports which engagement variant it showed.
+A director switches scenes (run, search, compare, lab, intermission) and panels (splits, objectives, RAM, search cam and mosaic, highscore, weekly challenge, race hour, viewer rewards, lab team, what is next). It sends a heartbeat, reloads on a new deploy and reports the engagement variant it showed.
 
-In OBS the stream view also keeps the stream on air. Its browser source needs the page permission **Full access to OBS**: the view then starts the stream again whenever OBS stops it and restarts it every day at 00:00 UTC, off air for two minutes so Twitch opens a new broadcast instead of bridging the gap. It tells the backend each step, so the backend log shows the `OBS:` lines, or one warning when the permission is missing.
+It also keeps the stream on air. With the OBS page permission **Full access to OBS**, it restarts the stream whenever OBS stops it, and daily at 00:00 UTC goes off air for two minutes so Twitch opens a new broadcast. Each step lands in the backend log as an `OBS:` line; a missing permission logs one warning.
 
-`npm run mock:stream` serves it against a mock API. Pick a scenario with `?scenario=mid`, `search`, `lab`, `stuck`, `won`, `null`, `down`, `restart`, `bestruns` or `perks`, and pass `#api_key=x`.
+`npm run mock:stream` takes `?scenario=mid`, `search`, `lab`, `stuck`, `won`, `null`, `down`, `restart`, `bestruns`, `paused` or `perks`, plus `#api_key=x`.
 
-## Deploy
+### Deploy
 
-`deploy/www/` and `deploy/stream/` build the apps in a Node image and serve them from nginx with security headers; the stream serves its `index.html` uncached so a new deploy reaches OBS. `deploy/docs/` does the same for these docs.
+`deploy/www/` and `deploy/stream/` build the apps in a Node image and serve them from nginx with security headers. The stream's `index.html` is uncached, so a deploy reaches OBS. `deploy/docs/` builds these docs in a Python image and serves them the same way. `deploy/ask/` builds the Oracle with the ask service.
