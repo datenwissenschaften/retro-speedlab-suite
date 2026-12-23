@@ -7,6 +7,7 @@ repository:
   branch_prefix: maintainer/
   rules: AGENTS.md
   brief: deploy/maintainer/brief.md
+  north_star: human game plays per week on games.retrospeedlab.com
   skills: deploy/maintainer/skills
 git:
   name: Speedlab maintainer
