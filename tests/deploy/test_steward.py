@@ -27,6 +27,15 @@ TESTS = "tests"
 PYTEST = "pytest"
 IGNORE = "--ignore="
 TEST_FILE = "test_*.py"
+GUARDED = (
+    "src/retrospeedlab/backend/maintainer/ops.py",
+    "src/retrospeedlab/backend/maintainer/widening.py",
+    "deploy/ops/setup.sh",
+    "deploy/ops/verbs.toml",
+    "deploy/maintainer/steward.yaml",
+    ".github/workflows/ci.yml",
+)
+FREE = "src/retrospeedlab/games/keytooth/hud.py"
 
 
 @given("the vault fills the maintainer's environment")
@@ -74,9 +83,11 @@ def no_quiet_window(config: Config) -> None:
     assert (config.quiet.starts, config.quiet.minutes) == ((), 0)
 
 
-@then("every green pull request merges, the maintainer's own code included")
-def no_owner_paths(config: Config) -> None:
-    assert config.repository.owner_paths == ()
+@then("what guards the steward's server permissions merges only after Codex approves")
+def reviewed_paths(config: Config) -> None:
+    assert config.review is not None and "codex" in config.review.command
+    assert all(path.startswith(config.review.paths) for path in GUARDED)
+    assert not FREE.startswith(config.review.paths)
 
 
 @then("it reads and answers the owner's channel from the vault")

@@ -8,7 +8,7 @@ Feature: RetroSpeedLab's maintainer runs on repo-steward
     And its brief, rules, skills and ops verb table are in the suite
     And every product skill has a name that matches its folder
     And no quiet window holds merges or plan sessions, since no nightly lab job runs
-    And every green pull request merges, the maintainer's own code included
+    And what guards the steward's server permissions merges only after Codex approves
 
   Scenario: The steward works only on RetroSpeedLab's Bugsink projects
     Given the vault fills the maintainer's environment
