@@ -72,6 +72,15 @@ Feature: The backend signs the steward's ops table only while it widens nothing
     And the steward asks the backend to sign that commit
     Then the first ask is deleted and the owner is asked a second time
 
+  Scenario: The ask stays open while Discord does not take its replacement
+    Given the gates run the signed ops table
+    And main holds the ops table with ten repairs an hour
+    And the owner was asked to sign it
+    And Discord takes no new message
+    When a later commit of main holds the ops table with at most 5000 app log lines
+    And the steward asks the backend to sign that commit
+    Then the ask stays
+
   Scenario: A later table the steward signs on its own makes the ask obsolete
     Given the gates run the signed ops table
     And main holds the ops table with ten repairs an hour

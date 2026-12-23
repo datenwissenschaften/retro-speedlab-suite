@@ -74,6 +74,8 @@ def world(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
 
     async def post_message(token: str, channel: str, body: dict[str, Any], attachment: None) -> str:
         assert (token, channel) == ("bot-token", "owner-channel")
+        if world["discord_refuses"]:
+            raise httpx.ConnectError("Discord is down")
         posted.append((str(ASK_MESSAGES + len(posted)), body))
         return posted[-1][0]
 
@@ -88,6 +90,7 @@ def world(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     monkeypatch.setattr(ops, "delete_message", delete_message)
     world: dict[str, Any] = {"commit": secrets.token_hex(20), "posted": posted, "deleted": deleted}
     world["discord_down"] = False
+    world["discord_refuses"] = False
     return world
 
 
@@ -107,6 +110,11 @@ def gates_run(world: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
     with Session(engine) as session:
         signed_table(session, world["running"], int(time.time()), by_owner=True)
         session.commit()
+
+
+@given("Discord takes no new message")
+def discord_refuses(world: dict[str, Any]) -> None:
+    world["discord_refuses"] = True
 
 
 @given("Discord deletes no message")

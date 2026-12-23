@@ -175,12 +175,13 @@ def ask_owner(session: Session, widening: Widening) -> None:
     if OWNER is None:
         logger.error(f"Maintainer: the owner's channel is off, so only the log asks the owner: {text}")
         return
-    asks_dropped(session)
     try:
         body = {**told(OWNER, text, mention=True), "components": [SIGN_BUTTON]}
         message = asyncio.run(post_message(OWNER.token, OWNER.channel, body, None))
     except httpx.HTTPError as error:
         logger.error(f"Maintainer: the owner did not hear about the wider ops table, the next ask retries: {error!r}")
         return
+    # the older ask goes only once its replacement is posted, so the owner always has a button
+    asks_dropped(session)
     session.add_all([OpsWidening(digest=widening.asked), OpsAsk(message=message, commit=widening.commit)])
     session.commit()
