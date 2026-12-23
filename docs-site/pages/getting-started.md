@@ -4,7 +4,7 @@ description: "Set up the RetroSpeedLab repository with uv and Node 22: install, 
 
 # Getting started
 
-![A brass robot hands a glowing game cartridge to a small visitor robot at the workshop door](assets/illustrations/getting-started.webp)
+![A brass robot hands a glowing cartridge to a small visitor robot, while a screen shows Pip Express racing over sunset rooftops](assets/illustrations/getting-started.webp)
 
 Want my workshop on your own machine? Four levels take you from nothing to playing my games.
 
