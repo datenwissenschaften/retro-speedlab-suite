@@ -26,6 +26,8 @@ The community's Discord keeps the bot's posts: records and lab runs, every new g
 
 The maintainer is fully autonomous: it merges its own green pull requests, repairs the servers through the ops gate, publishes and releases, and tells the owner afterwards in the digest. Before a risky, irreversible or public step (a server repair, a release, a post it writes itself, a DNS or certificate change, a change to how ops tables are signed) it asks Codex for a second opinion; normal fixes need only CI. It works only on RetroSpeedLab: its repositories, its apps, its Bugsink projects and the servers' shared base; the ops gate, its Bugsink tools and the Uptime Kuma alerts leave out the owner's other projects on the same servers.
 
+A pull request that changes what signs or guards its server permissions (`src/retrospeedlab/backend/maintainer/`, `deploy/ops/`), its own `deploy/maintainer/steward.yaml` or `.github/` merges only after Codex reviews its diff and approves; an objection goes back to the maintainer to fix once, and only an objection that stays, or a Codex that cannot run, mentions the owner.
+
 Guardrails it never crosses:
 
 - no new costs: no paid services, plan upgrades, ads or bought traffic;

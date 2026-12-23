@@ -4,7 +4,7 @@ description: "RetroSpeedLab's automated developers: Claude on repo-steward fixes
 
 # Maintainer
 
-The automated development team is [repo-steward](https://github.com/datenwissenschaften/repo-steward): Claude works the Bugsink issues, the owner's requests and the implementation plans and builds every change; a commit that passes the suite's checks becomes a pull request, merged once CI passes. It is fully autonomous: it decides on its own, asks Codex for a second opinion before a risky, irreversible or public step, and tells the owner afterwards. Its README describes how a session, the checks, the plans, the sandbox and the ops tools work. The suite pins it in `pyproject.toml` (`repo-steward==0.7.2`) and only holds RetroSpeedLab's setup, in `deploy/maintainer/`:
+The automated development team is [repo-steward](https://github.com/datenwissenschaften/repo-steward): Claude works the Bugsink issues, the owner's requests and the implementation plans and builds every change; a commit that passes the suite's checks becomes a pull request, merged once CI passes. It is fully autonomous: it decides on its own, asks Codex for a second opinion before a risky, irreversible or public step, and tells the owner afterwards. Its README describes how a session, the checks, the plans, the sandbox and the ops tools work. The suite pins it in `pyproject.toml` (`repo-steward==0.9.0`) and only holds RetroSpeedLab's setup, in `deploy/maintainer/`:
 
 | File                   | What it holds                                                                                                                      |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
