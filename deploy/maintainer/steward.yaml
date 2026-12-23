@@ -41,6 +41,5 @@ bugsink:
   team: ${BUGSINK_TEAM_ID}
   server_projects:
     - RETRO-SPEEDLAB-OPS-
-    - DATENWISSENSCHAFTEN-INFRASTRUCTURE-
 ops:
   table: deploy/ops/verbs.toml

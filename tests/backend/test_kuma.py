@@ -1,10 +1,18 @@
+from collections.abc import Iterator
+
 import httpx
+import pytest
 import respx
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from pytest_bdd import parsers, scenarios, then, when
+from respx import MockRouter
 
 from retrospeedlab.backend.alerts.bugsink import BugsinkAlerts
 from retrospeedlab.backend.kuma.router import kuma_router
+from retrospeedlab.uptime import monitor_name
+
+scenarios("features/kuma_alerts.feature")
 
 TOKEN = "kuma-token"
 API = "https://bugs.example.com/api"
@@ -48,3 +56,27 @@ def test_a_wrong_token_and_a_message_without_a_heartbeat_do_nothing() -> None:
     assert deliver(beat(0, "Website"), "wrong").status_code == 401
     assert deliver({"msg": "Testing"}, TOKEN).status_code == 204
     assert not stored.called
+
+
+@pytest.fixture
+def bugsink() -> Iterator[MockRouter]:
+    with respx.mock(assert_all_called=False) as router:
+        router.post(f"{API}/12/store/").mock(return_value=httpx.Response(200, json={}))
+        listed = {"results": [], "next": None}
+        router.get(f"{API}/issues/", params={"project": "12"}).mock(return_value=httpx.Response(200, json=listed))
+        yield router
+
+
+@when(parsers.parse("Uptime Kuma reports {monitor} {state:w}"))
+def kuma_reports(bugsink: MockRouter, monitor: str, state: str) -> None:
+    assert deliver(beat(0 if state == "down" else 1, monitor), TOKEN).status_code == 204
+
+
+@then(parsers.parse("Bugsink gets the issue of {monitor}"))
+def bugsink_gets(bugsink: MockRouter, monitor: str) -> None:
+    assert monitor_name(monitor) in bugsink.calls.last.request.read().decode()
+
+
+@then("Bugsink hears nothing")
+def bugsink_hears_nothing(bugsink: MockRouter) -> None:
+    assert not bugsink.calls

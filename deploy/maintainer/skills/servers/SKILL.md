@@ -15,7 +15,8 @@ RetroSpeedLab runs on three servers:
   runner is no fault and never yours to wake; the autodeploy and the secrets sync catch up once it answers.
 
 The `ops` tools reach Mado (`mado`) and Kura (`kura`); each gate runs only the fixed commands of
-`deploy/ops/verbs.toml`.
+`deploy/ops/verbs.toml`. The app verbs reach only RetroSpeedLab's apps (`retro-speedlab-*`, `bugs`, `tracking` and
+`uptime`): sudo refuses the owner's other projects on these servers, which are never yours.
 
 ## Read verbs
 

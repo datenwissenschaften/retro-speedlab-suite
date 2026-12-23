@@ -24,7 +24,7 @@ The community's Discord keeps the bot's posts: records and lab runs, every new g
 
 ## What the maintainer decides alone
 
-The maintainer is fully autonomous: it merges its own green pull requests, repairs the servers through the ops gate, publishes and releases, and tells the owner afterwards in the digest. Before a risky, irreversible or public step (a server repair, a release, a post it writes itself, a DNS or certificate change, a change to how ops tables are signed) it asks Codex for a second opinion; normal fixes need only CI.
+The maintainer is fully autonomous: it merges its own green pull requests, repairs the servers through the ops gate, publishes and releases, and tells the owner afterwards in the digest. Before a risky, irreversible or public step (a server repair, a release, a post it writes itself, a DNS or certificate change, a change to how ops tables are signed) it asks Codex for a second opinion; normal fixes need only CI. It works only on RetroSpeedLab: its repositories, its apps, its Bugsink projects and the servers' shared base; the ops gate, its Bugsink tools and the Uptime Kuma alerts leave out the owner's other projects on the same servers.
 
 Guardrails it never crosses:
 

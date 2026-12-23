@@ -13,6 +13,19 @@ from ..alerts.rules import ALERTS
 from ..database import utc_now
 
 UP = 1
+# The steward works only on RetroSpeedLab, so another project's monitor on the shared Uptime Kuma is never its alert.
+STATUS_PAGE_PREFIX = "retrospeedlab - "
+DOMAIN = "retrospeedlab.com"
+OPS_HOSTS = frozenset(
+    f"{name}.datenwissenschaften.com" for name in ("speedlab", "coverage", "bugs", "tracking", "uptime")
+)
+
+
+# a push monitor, named without a dot, watches the base RetroSpeedLab stands on: a disk, a heartbeat, the backups
+def ours(name: str) -> bool:
+    if name.startswith(STATUS_PAGE_PREFIX) or "." not in name or name in OPS_HOSTS:
+        return True
+    return name == DOMAIN or name.endswith(f".{DOMAIN}")
 
 
 class Heartbeat(BaseModel):
@@ -38,6 +51,9 @@ def kuma_router(token: str, bugsink: BugsinkAlerts) -> APIRouter:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
         if message.heartbeat is None or message.monitor is None or message.heartbeat.status not in {DOWN, UP}:
             logger.info("Uptime Kuma sent a message without a down or up heartbeat")
+            return
+        if not ours(message.monitor.name):
+            logger.debug(f"Uptime Kuma: {message.monitor.name} is another project's monitor")
             return
         subject = monitor_name(message.monitor.name)
         cause = f"Uptime Kuma reports {subject} down: {message.heartbeat.msg}"
