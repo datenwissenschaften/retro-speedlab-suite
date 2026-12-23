@@ -17,7 +17,7 @@ from retrospeedlab.backend.discord.owner import OwnerChannel
 from retrospeedlab.backend.main import app
 from retrospeedlab.backend.maintainer import ops
 from retrospeedlab.backend.maintainer.commands import NOT_OPEN, NOT_OWNER, owner_signed, pressed
-from retrospeedlab.backend.maintainer.model import OpsApproval, OpsAsk, OpsWidening
+from retrospeedlab.backend.maintainer.model import OpsApproval, OpsAsk
 from retrospeedlab.backend.maintainer.ops import PURPOSE, SIGN_BUTTON, SIGN_COMMAND, signed_table
 from tests.backend.test_maintainer import GATE_KEY, GATE_SECONDS, UPLOAD
 
@@ -66,7 +66,6 @@ client = TestClient(app)
 def world(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     with Session(engine) as session:
         session.execute(delete(OpsApproval))
-        session.execute(delete(OpsWidening))
         session.execute(delete(OpsAsk))
         session.commit()
     posted: list[tuple[str, dict[str, Any]]] = []
@@ -294,6 +293,13 @@ def ask_replaced(world: dict[str, Any]) -> None:
     assert world["answer"].status_code == 409
     [(first, _), (second, _)] = world["posted"]
     assert world["deleted"] == [first] and open_asks() == [second]
+
+
+@then("the owner is asked a third time, and only the newest ask is open")
+def asked_third(world: dict[str, Any]) -> None:
+    assert world["answer"].status_code == 409
+    [first, second, third] = [message for message, _ in world["posted"]]
+    assert world["deleted"] == [first, second] and open_asks() == [third]
 
 
 @then("the owner is told the ask is no longer open")

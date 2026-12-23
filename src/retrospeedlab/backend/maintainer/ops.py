@@ -18,7 +18,7 @@ from retrospeedlab.addresses import SUITE_REPOSITORY
 from ..config import GITHUB_TOKEN, OPS_SIGNING_KEY, OWNER
 from ..discord.owner import told
 from ..discord.post import delete_message, post_message
-from .model import OpsApproval, OpsAsk, OpsWidening
+from .model import OpsApproval, OpsAsk
 from .widening import NEW, Widened, by_kind, new_verb, widenings
 
 API_URL = "https://api.github.com"
@@ -154,22 +154,27 @@ def asked_text(widening: Widening) -> str:
     return ASK_OWNER.format(lines="\n".join(asked_lines(widening.wider)), until=until)
 
 
-# an open ask is obsolete once a table is signed or a newer ask posts; its row goes first, so its button signs
-# nothing even when Discord keeps the message
-def asks_dropped(session: Session) -> None:
-    for ask in session.scalars(select(OpsAsk)).all():
+# an open ask is obsolete once a table is signed or a newer ask posts; its row goes in the caller's commit, so its
+# button dies with that signature or that ask, even when Discord keeps the message
+def closed_asks(session: Session) -> list[str]:
+    asks = session.scalars(select(OpsAsk)).all()
+    for ask in asks:
         session.delete(ask)
-        session.commit()
-        if OWNER is None:
-            continue
+    return [ask.message for ask in asks]
+
+
+def discarded(messages: list[str]) -> None:
+    if OWNER is None:
+        return
+    for message in messages:
         try:
-            asyncio.run(delete_message(OWNER.token, OWNER.channel, ask.message))
+            asyncio.run(delete_message(OWNER.token, OWNER.channel, message))
         except httpx.HTTPError as error:
-            logger.error(f"Maintainer: the closed ask {ask.message} stays in the owner's channel: {error!r}")
+            logger.error(f"Maintainer: the closed ask {message} stays in the owner's channel: {error!r}")
 
 
 def ask_owner(session: Session, widening: Widening) -> None:
-    if session.get(OpsWidening, widening.asked) is not None:
+    if session.scalars(select(OpsAsk).where(OpsAsk.asked == widening.asked)).first() is not None:
         return
     text = asked_text(widening)
     if OWNER is None:
@@ -182,6 +187,7 @@ def ask_owner(session: Session, widening: Widening) -> None:
         logger.error(f"Maintainer: the owner did not hear about the wider ops table, the next ask retries: {error!r}")
         return
     # the older ask goes only once its replacement is posted, so the owner always has a button
-    asks_dropped(session)
-    session.add_all([OpsWidening(digest=widening.asked), OpsAsk(message=message, commit=widening.commit)])
+    closed = closed_asks(session)
+    session.add(OpsAsk(message=message, commit=widening.commit, asked=widening.asked))
     session.commit()
+    discarded(closed)

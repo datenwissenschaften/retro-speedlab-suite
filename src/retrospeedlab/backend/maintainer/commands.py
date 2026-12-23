@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from ..database import engine
 from .model import OpsAsk
-from .ops import SIGN_COMMAND, SIGN_LABEL, SIGNING, asks_dropped, signed_table
+from .ops import SIGN_COMMAND, SIGN_LABEL, SIGNING, closed_asks, discarded, signed_table
 
 NOT_OWNER = "Only the owner signs an ops table that widens the maintainer's powers."
 SIGN_ABOUT = "Sign the ops table of a commit of main that widens the maintainer's powers"
@@ -50,9 +50,9 @@ def signed_as(owner: str, user: str, commit_of: Callable[[Session], str | None])
             logger.warning(f"Maintainer: the owner's ops table of {commit} is not signed: {error}")
             return NOT_SIGNED.format(commit=commit, error=error)
         hosts = ", ".join(kept.host for kept in signed) or "nobody new"
+        closed = closed_asks(session) if signed else []
         session.commit()
-        if signed:
-            asks_dropped(session)
+        discarded(closed)
     logger.info(f"Maintainer: the owner signed the ops table of {commit} for {hosts}")
     return SIGNED.format(commit=commit, hosts=hosts)
 
