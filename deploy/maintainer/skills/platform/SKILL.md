@@ -39,7 +39,7 @@ Three servers, each with one role: Mado, the web server (web apps, backend datab
 - Major versions are clean breaks: remove old code, no compatibility layers, update every caller in the same change.
 - Every cartridge change bumps that game's version (patch, minor or major) and its CHANGELOG. A major version restarts that game's records, videos, times and learned state everywhere, so never bump major unless the owner asks.
 - Every game takes about five minutes to beat: a full route of 4:30 to 5:30.
-- No touch controls. "Mobile" means retro handhelds with physical buttons.
+- Phones play with touch controls that press the same D-pad, A, B, START and SELECT buttons, so touch never changes game logic or replays; keyboard and gamepad stay.
 - Players see data only on retrospeedlab.com. The tools page, Bugsink, Uptime Kuma, Umami and Grafana are owner-only and never linked from a public page.
 - No IP addresses, hostnames, server paths or session notes in a repository or on the site.
 - Secrets never reach code, URLs, logs or tracebacks; tracebacks never show frame locals.
