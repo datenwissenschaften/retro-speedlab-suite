@@ -123,16 +123,19 @@ export const useIntermission = (
   now: () => Date,
   ranking: () => Ranking,
   bestRuns: () => boolean,
+  racing: () => string | null,
 ) => {
   const heardAt = ref(Date.now())
   const game = ref(window.sessionStorage.getItem(GAME_STORAGE))
   const replay = ref<Replay | null>(null)
   const reel = ref<string[]>([])
-  const active = computed(() => bestRuns() || silent(heardAt.value, now().getTime()))
+  const active = computed(() => racing() !== null || bestRuns() || silent(heardAt.value, now().getTime()))
   let turn = 0
   let timer: number | undefined
 
   const showReel = async () => {
+    const race = racing()
+    if (race !== null) return [race]
     if (bestRuns()) return bestRunsReel(ranking(), await fetchGames())
     const games = game.value === null || ranking().mode !== 'fixed' ? await fetchGames() : []
     const shown = game.value === null ? lastSearchedGame(games) : game.value
@@ -170,7 +173,7 @@ export const useIntermission = (
   watch(active, (shown) => {
     if (!shown) turn = 0
   })
-  watch([active, game, bestRuns], refresh)
+  watch([active, game, bestRuns, racing], refresh)
   onMounted(() => {
     timer = window.setInterval(refresh, REPLAY_REFRESH_MS)
   })

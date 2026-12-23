@@ -105,6 +105,8 @@ from .promotion.shorts import prune_renders_regularly
 from .promotion.upload import upload_regularly
 from .questions.answerer import Answerer
 from .questions.desk import QuestionDesk
+from .race_hour.herald import watch_race
+from .race_hour.router import router as race_hour_router
 from .ratings.router import router as ratings_router
 from .recap.poster import recap_daily
 from .recap.reactions import measure_recaps
@@ -277,6 +279,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     runs += (
         [
             watch_badges(DISCORD, BADGES),
+            watch_race(DISCORD),
             stay_online(DISCORD.token, chat, presence, DISCORD_OWNER, BADGES.guild),
             measure_recaps(DISCORD.token),
             sweep_regularly(DISCORD.token, tidies(DISCORD, TWITCH_CHAT_CHANNEL)),
@@ -362,6 +365,7 @@ app.include_router(highscores_router)
 app.include_router(ghosts_router)
 app.include_router(ratings_router)
 app.include_router(seasons_router)
+app.include_router(race_hour_router)
 app.include_router(lakehouse_router)
 app.include_router(alerts_router)
 app.include_router(hosts_router)

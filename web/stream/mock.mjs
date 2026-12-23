@@ -646,6 +646,22 @@ const challenge = (name) => ({
       : { week: '2026-W48', game: 'comet_courier', title: 'Pip Express', name: 'Speedy', seconds: 55, ai_seconds: 60 },
 })
 
+const raceHour = (name) => ({
+  day: '2026-12-25',
+  starts: '2026-12-25T19:00:00Z',
+  ends: '2026-12-25T20:00:00Z',
+  live: false,
+  board: board(name),
+  previous: {
+    week: '2026-12-24',
+    game: 'comet_courier',
+    title: 'Pip Express',
+    name: 'Ada',
+    seconds: 52,
+    ai_seconds: 60,
+  },
+})
+
 const STORED_AT = iso(600)
 const GAMES = [
   {
@@ -779,6 +795,7 @@ const handle = (request, response, media) => {
     '/live/perks': () => json(response, perks(name)),
     '/kofi/thanks': () => json(response, thanks(name)),
     '/challenge': () => json(response, challenge(name)),
+    '/race-hour': () => json(response, raceHour(name)),
     '/live/stream-events': () => json(response, live.channel),
     '/live/movie.mp4': () =>
       showing?.movie ? sendVersioned(response, 'video/mp4', movie.field.version, movie.body) : json(response, null),

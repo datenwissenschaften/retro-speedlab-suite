@@ -15,6 +15,7 @@ import SearchCam from './SearchCam.vue'
 import SearchPanel from './SearchPanel.vue'
 import HighscorePanel from './HighscorePanel.vue'
 import ChallengePanel from './ChallengePanel.vue'
+import RacePanel from './RacePanel.vue'
 import SplitsPanel from './SplitsPanel.vue'
 import StreamEventsPanel from './StreamEventsPanel.vue'
 import StreamMoment from './StreamMoment.vue'
@@ -38,6 +39,7 @@ import { stopwatch } from '@shared/runtime'
 import { waitingCard } from '@shared/gameStory'
 import { useIntermission } from './intermission'
 import { useRanking } from './ranking'
+import { racingGame, useRaceHour } from './raceHour'
 import { upNext } from './replayQueue'
 import { newGames } from './release'
 import { beatenLine, useGames } from './collection'
@@ -122,6 +124,8 @@ const freshGames = computed(() => newGames(games.value, now.value))
 const beaten = computed(() => (speedrun.value?.game ? beatenLine(speedrun.value.game.collection, games.value) : null))
 const onNow = computed(() => currentShow(shows.value, now.value))
 const bestRuns = computed(() => onNow.value !== null && onNow.value.best_runs)
+const raceHour = useRaceHour()
+const racing = computed(() => racingGame(raceHour.value))
 const {
   active: searchSilent,
   replay,
@@ -134,6 +138,7 @@ const {
   () => now.value,
   () => clipRanking.value,
   () => bestRuns.value,
+  () => racing.value,
 )
 const inIntermission = computed(() => scene.value === 'intermission')
 const shownRun = computed(() => (inIntermission.value ? (replay.value?.run ?? null) : speedrun.value))
@@ -342,7 +347,8 @@ const mood = computed(() =>
           :beaten="beaten"
         />
         <HighscorePanel :game="shownGame" />
-        <ChallengePanel />
+        <RacePanel v-if="raceHour" :race="raceHour" />
+        <ChallengePanel v-if="racing === null" />
         <Transition name="fade" mode="out-in">
           <p v-if="status && !inIntermission" :key="status.tone" :class="`status-line status-${status.tone}`">
             {{ status.text }}

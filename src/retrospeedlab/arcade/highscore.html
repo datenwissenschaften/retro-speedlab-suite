@@ -21,6 +21,8 @@
 .lab24-ghost{display:block;margin-top:8px;color:#ece8f4;cursor:pointer}
 .lab24-ghost input{accent-color:#5fd4c4;cursor:pointer}
 .lab24-split:not([hidden])~.lab24-endless{display:none}
+.lab24-live{font-weight:600;color:#7ee08a}
+.lab24-live:not([hidden])~.lab24-target{display:none}
 html div#pyxel-screen{top:65px;height:calc(100% - 65px)}
 @media (min-aspect-ratio:8/5) and (min-width:1000px){
   .lab24-race{top:20px;left:auto;right:20px;width:calc(50vw - 53.4vh - 40px);max-width:300px;padding:0;background:none;border:0;font-size:13px}
@@ -28,6 +30,7 @@ html div#pyxel-screen{top:65px;height:calc(100% - 65px)}
   .lab24-race p{white-space:normal}
   .lab24-race summary{height:auto;cursor:default;pointer-events:none}
   .lab24-split:not([hidden])~.lab24-endless{display:block}
+  .lab24-live:not([hidden])~.lab24-target{display:block}
   html div#pyxel-screen{top:0;height:100%}
 }
 .lab24-win{position:fixed;z-index:3;left:50%;bottom:16px;transform:translateX(-50%);width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;padding:16px 18px;background:#1d1a25;border:1px solid #e6b85c;box-shadow:0 8px 40px rgba(0,0,0,.6);color:#ece8f4;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -50,6 +53,7 @@ html div#pyxel-screen{top:65px;height:calc(100% - 65px)}
 <details data-lab24="details">
 <summary>
 <p class="lab24-heading">Highscore</p>
+<p class="lab24-live" data-race="$slug" hidden></p>
 <p class="lab24-split" data-lab24="split" hidden></p>
 <p class="lab24-summary" data-lab24="summary">Loading the highscore…</p>
 <p class="lab24-target" data-lab24="target"></p>
@@ -78,3 +82,4 @@ html div#pyxel-screen{top:65px;height:calc(100% - 65px)}
 <script type="module" src="../highscore.js"></script>
 <script type="module" src="../ghost.js"></script>
 <script type="module" src="../music.js"></script>
+<script type="module" src="../race_hour.js"></script>

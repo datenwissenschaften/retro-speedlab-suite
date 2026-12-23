@@ -20,7 +20,7 @@ A message of the owner in the steward's channel is a request: the maintainer ans
 
 When it has nothing else to do, the maintainer works through the implementation plans in `docs/` one step per session. Three requests steer it: `work on <plan>` (for example `work on music-ab`) moves that plan first, `pause plans` stops the plan work and `resume plans` starts it again. A finished plan gets one line in the digest; a step that fails twice pauses its plan, which the digest lists as open.
 
-The community's Discord keeps the bot's posts: records and lab runs, every new game version, the weekly challenge, seasons, Beat-the-AI roles and the daily recap.
+The community's Discord keeps the bot's posts: records and lab runs, every new game version, the weekly challenge, the race hour's winner, seasons, Beat-the-AI roles and the daily recap.
 
 ## What the maintainer decides alone
 
@@ -54,6 +54,7 @@ All times are UTC.
 | Daily 00:00           | The stream restarts: the stream view takes it off air for two minutes   |
 | Daily 02:30 and 03:30 | The nightly lakehouse rebuild and the replay mining                     |
 | Daily 16:00–20:00     | The daily recap in Discord and stream chat, at the hour it learned      |
+| Daily 19:00–20:00     | The race hour; its winner is posted in Discord after the hour           |
 | Daily 20:30           | The encrypted backup                                                    |
 | Monday 00:00          | A new weekly challenge                                                  |
 | Mon and Thu 06:00     | The technical article draft                                             |

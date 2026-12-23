@@ -10,7 +10,7 @@ Play at [games.retrospeedlab.com](https://games.retrospeedlab.com), follow at [r
 
 - **Games:** RetroSpeedLab24, 24 original games of about five minutes each, written by AI agents for a deterministic 8-bit console
 - **Speedrun AI:** a tool-assisted speedrun search and a PPO policy on the GPU, verified from power-on
-- **Humans vs AI:** browser play, highscores that count only after the server replays them frame by frame, monthly seasons and a weekly challenge
+- **Humans vs AI:** browser play, highscores that count only after the server replays them frame by frame, monthly seasons, a weekly challenge and a daily race hour on stream
 - **Live stream:** the search on Twitch with splits, RAM panels, lab sessions and channel-point rewards
 - **Automated developers:** Claude fixes the error reports and works the plans on its own, and CI decides: every change merges once CI passes; risky steps get a Codex second opinion
 - **Operations:** the maintainer reaches the servers only through a gate of allowed commands with hourly limits; it never deletes data and never wakes the GPU server

@@ -35,6 +35,7 @@ EMBEDS = {
     "recap": "📅 Today at RetroSpeedLab",
     "challenge": "🎯 Weekly challenge: Saltskid",
     "winner": "🏅 Weekly challenge winner: Ada",
+    "race": "🏁 Race hour winner: Ada",
     "release": "🎮 New game: Saltskid",
 }
 CONTENTS = {

@@ -12,6 +12,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from ..database import engine, utc_now
+from ..race_hour.herald import RACE_TITLE
 from ..recap.model import RecapPost
 from ..recap.reactions import GIVEN_UP_AFTER
 from ..recap.text import TITLE as RECAP_TITLE
@@ -66,7 +67,8 @@ def obsolete_announcements(messages: list[Message], now: datetime) -> list[Messa
     uncounted = uncounted_recaps(now)
     recaps = superseded(messages, lambda message: titled(message, RECAP_TITLE))
     challenges = superseded(messages, lambda message: titled(message, CHALLENGE_TITLE))
-    return [recap for recap in recaps if recap["id"] not in uncounted] + challenges
+    races = superseded(messages, lambda message: titled(message, RACE_TITLE))
+    return [recap for recap in recaps if recap["id"] not in uncounted] + challenges + races
 
 
 def obsolete_live_notices(messages: list[Message], now: datetime) -> list[Message]:
