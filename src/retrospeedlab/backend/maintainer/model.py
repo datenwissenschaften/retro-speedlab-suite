@@ -44,3 +44,10 @@ class OpsApprovalResult(BaseModel):
     nonce: str
     signature: str
     table: str
+
+
+# a wider table the owner was already asked to sign, so they are asked once
+class OpsWidening(Base):
+    __tablename__ = "ops_widenings"
+
+    digest: Mapped[str] = mapped_column(String(64), primary_key=True)

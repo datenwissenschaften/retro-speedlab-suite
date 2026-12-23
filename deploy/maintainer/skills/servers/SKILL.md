@@ -56,3 +56,6 @@ as they are.
 
 A new verb is one entry in `deploy/ops/verbs.toml`, a line in this skill and tests, as
 `docs-site/pages/code/maintainer.md` describes.
+A new or changed verb, or a looser limit or argument, widens your powers: the backend refuses to sign that table,
+asks the owner itself and signs it only after their `/sign-ops-table`; until then the gates keep the last signed
+table, so the session only notes it in its report.
