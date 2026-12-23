@@ -93,6 +93,12 @@ class Widening(ValueError):
         self.asked = digest_of(f"{last} {digest_of(table)}")
 
 
+# a backend deployed after the merge may hold the reach the table names, so the steward asks again later
+class ReachChanged(ValueError):
+    def __init__(self, commit: str, changed: list[str]) -> None:
+        super().__init__(f"the table of {commit} changes {', '.join(changed)}, which only a change of the backend may")
+
+
 def widened(table: dict[str, Any]) -> list[str]:
     return [key for key, kept in REACH.items() if key not in table or table[key] != kept]
 
@@ -113,7 +119,7 @@ def signed_table(session: Session, commit: str, now: int, by_owner: bool) -> lis
     commit, table = merged_table(commit)
     parsed = checked_table(tomllib.loads(table))
     if changed := widened(parsed):
-        raise ValueError(f"the table of {commit} changes {', '.join(changed)}, which only a change of the backend may")
+        raise ReachChanged(commit, changed)
     if not by_owner:
         refuse_wider(session, commit, table, parsed)
     key = signing_key()

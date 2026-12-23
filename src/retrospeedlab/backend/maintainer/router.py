@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from ..database import get_session
 from ..upload_key import require_upload_key
 from .model import MaintainerRun, MaintainerRunUpload, OpsApproval, OpsApprovalResult
-from .ops import SIGNING, Widening, ask_owner, signed_table
+from .ops import SIGNING, ReachChanged, Widening, ask_owner, signed_table
 
 router = APIRouter(prefix="/maintainer", tags=["maintainer"])
 SessionDependency = Annotated[Session, Depends(get_session)]
@@ -59,7 +59,8 @@ def sign_ops_table(commit: str, session: SessionDependency) -> None:
             if isinstance(error, Widening):
                 ask_owner(session, error)
             logger.warning(f"Maintainer: the ops table of {commit} is not signed: {error!r}")
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(error)) from error
+            code = status.HTTP_503_SERVICE_UNAVAILABLE if isinstance(error, ReachChanged) else status.HTTP_409_CONFLICT
+            raise HTTPException(status_code=code, detail=str(error)) from error
     logger.info(
         f"Maintainer: signed the ops table of {commit} for {', '.join(kept.host for kept in signed) or 'nobody new'}"
     )

@@ -87,6 +87,22 @@ Feature: The backend signs the steward's ops table only while it widens nothing
       | a third host                               | hosts    |
       | root as its user                           | user     |
 
+  Scenario Outline: A table that changes the reach waits for a backend that knows it
+    The steward asks right after the merge, before the backend with the new reach is deployed: an answer of 503
+    makes it ask again later, while a 409 would leave the gates on the old table until the next merge.
+
+    Given the gates run the signed ops table
+    And main holds the ops table with <change>
+    When the steward asks the backend to sign that commit
+    Then the backend answers 503
+    And no host has the table signed
+    And the owner is told nothing
+
+    Examples:
+      | change                                     |
+      | the maintainer app no longer never touched |
+      | a third host                               |
+
   Scenario: A commit that is not on main is never signed
     Given a commit that is not on main
     When the steward asks the backend to sign that commit
