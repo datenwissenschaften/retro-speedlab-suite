@@ -9,7 +9,8 @@ from ..tech_stack.collection import CollectionFile
 from .archive import archived_boards, archived_seasons
 from .boards import period_boards
 from .challenge import weekly_challenge
-from .model import Challenge, Season
+from .daily import daily_challenge
+from .model import Challenge, Daily, Season
 from .periods import month_of, named_season
 
 SEASON_NAME = r"^\d{4}-(0[1-9]|1[0-2])$"
@@ -42,3 +43,8 @@ def read_season(
 @router.get("/challenge")
 def read_challenge(published: Published, session: SessionDependency) -> Challenge:
     return weekly_challenge(session, published.games, utc_now())
+
+
+@router.get("/daily")
+def read_daily(published: Published, session: SessionDependency) -> Daily:
+    return daily_challenge(session, published.games, utc_now())

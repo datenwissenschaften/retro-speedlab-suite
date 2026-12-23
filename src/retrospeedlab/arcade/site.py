@@ -54,6 +54,8 @@ SCRIPTS = (
     "release.js",
     "rating.js",
     "race_hour.js",
+    "challenge.js",
+    "clock.js",
 )
 TITLE_END = "</title>"
 TITLE = re.compile(r"<title>.*?</title>", re.DOTALL)

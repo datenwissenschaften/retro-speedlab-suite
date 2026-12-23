@@ -1,4 +1,5 @@
 import { API, signedInPlayer } from './account.js'
+import { sharedRun } from './challenge.js'
 
 const PROGRESS_EVENT = 'speedlab:progress'
 const GHOST_EVENT = 'speedlab:ghost'
@@ -69,6 +70,11 @@ const loaded = async (url, read) => {
 }
 
 const topRun = async (game) => {
+  const vs = sharedRun(globalThis.location.search)
+  if (vs !== null) {
+    const shared = await loaded(`${API}/ghosts/${game}/runs/${vs}`, (response) => response.json()).catch(offline)
+    if (shared !== null) return shared
+  }
   const inputs = routeInputs(await loaded(MOVIE, (response) => response.text()))
   const movie = { name: ROUTE_NAME, frames: inputs.length, inputs: base64(inputs) }
   const human = await loaded(`${API}/ghosts/${game}/run`, (response) => response.json()).catch(offline)

@@ -12,6 +12,8 @@ from ..games.collection import board_line
 from ..highscores.board import line_versions
 from ..highscores.model import Highscore
 from ..players.model import Player
+from ..share.facts import shared_highscore
+from ..tech_stack.model import CollectionGame
 from .model import Attempt, DeathSpot, GhostRun, PlayedAttempt
 
 KEPT_FOR = timedelta(days=30)
@@ -54,9 +56,19 @@ def fastest_human(session: Session, game: str, version: str) -> GhostRun | None:
         .limit(1)
     )
     best = session.scalars(query).one_or_none()
-    if best is None:
+    return None if best is None else ghost_of(best)
+
+
+def challenger(session: Session, game: CollectionGame, run: str) -> GhostRun | None:
+    shared = shared_highscore(session, game, run)
+    # a run of another board line plays other levels, so its ghost would wander off
+    if shared is None or board_line(shared.version) != board_line(game.version):
         return None
-    return GhostRun(name=best.name, frames=best.frames, inputs=base64.b64encode(best.inputs).decode())
+    return ghost_of(shared)
+
+
+def ghost_of(highscore: Highscore) -> GhostRun:
+    return GhostRun(name=highscore.name, frames=highscore.frames, inputs=base64.b64encode(highscore.inputs).decode())
 
 
 def unlinked_attempts(session: Session, player: Player) -> None:

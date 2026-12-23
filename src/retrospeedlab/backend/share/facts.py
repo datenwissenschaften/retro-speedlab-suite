@@ -21,7 +21,8 @@ from .card import Card
 
 SITE = "retrospeedlab.com"
 DIGEST_LENGTH = 16
-RUN = re.compile(rf"(\d+)-([0-9a-f]{{{DIGEST_LENGTH}}})")
+# an id beyond nine digits would overflow the database's integer column
+RUN = re.compile(rf"(\d{{1,9}})-([0-9a-f]{{{DIGEST_LENGTH}}})")
 REPLAYED = "Every time replays from power-on"
 SOURCE = "share"
 
@@ -118,5 +119,5 @@ def highscore(session: Session, game: CollectionGame, run: str) -> Shared | None
     footer = f"V{found.version} - Replayed by the server"
     card = Card(kicker, game.title, found.name, time, verdict, detail, footer, SITE)
     description = f"{verdict}. {detail}. {REPLAYED}. Race the AI yourself."
-    link = utm_link(f"{GAMES_URL}/{game.slug}/", SOURCE, "highscore", f"{game.slug}:{run}")
+    link = utm_link(f"{GAMES_URL}/{game.slug}/?vs={run}", SOURCE, "highscore", f"{game.slug}:{run}")
     return Shared(card, f"{found.name} won {game.title} in {time}", description, link)

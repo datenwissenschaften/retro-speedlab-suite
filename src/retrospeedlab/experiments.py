@@ -30,6 +30,8 @@ EXPERIMENTS = {
     "music_comet_courier_r1": Experiment(Scope.VISIT, ("current", "express_lane"), MUSIC_GOALS),
     "play_button": Experiment(Scope.VISIT, ("current", "race"), ("play",)),
     "board_cta": Experiment(Scope.VISIT, ("current", "beat"), ("play",)),
+    "share_text": Experiment(Scope.VISIT, ("result", "dare"), ("share",)),
+    "challenge_line": Experiment(Scope.VISIT, ("beat_it", "race_ghost"), ("play", "won")),
     "title_style": Experiment(Scope.TIME, ("facts", "challenge"), STREAM_GOALS),
     "commentary_style": Experiment(Scope.TIME, ("current", "explainer"), STREAM_GOALS),
     "overlay_emphasis": Experiment(Scope.TIME, ("balanced", "highscore"), STREAM_GOALS),

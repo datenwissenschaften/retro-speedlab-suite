@@ -25,6 +25,8 @@ uv run python -m retrospeedlab.arcade.site cover comet_courier renders/cover.png
 
 On a touch screen the page shows Pyxel's virtual gamepad: a D-pad, four face buttons (the lower one is A, the right and left ones are B) and SELECT and START below. It presses the same gamepad buttons as a real pad, so a touch run records and replays like any other.
 
+The index opens with today's daily game (`challenge.js`). A saved time shares as one line of text with its share-card link, numbered when it is a new best in today's daily. A share link opens the game with the sharer's run as `vs`: the page names the time to beat, the ghost plays that run, and the win dialog compares the new time with it. Both wordings are A/B tests (`share_text`, `challenge_line`).
+
 A game whose music is under test plays the take its A/B test serves this browser tab (`music.js`); without an answer, and on itch.io, the current take plays. A campaign play started with the music on votes for its take: it counts as kept when the music is still on after two minutes, and pressing M before then votes it down.
 
 ## The itch.io pack
