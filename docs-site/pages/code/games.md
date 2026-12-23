@@ -5,15 +5,27 @@ render_macros: true
 
 # Games
 
-`src/retrospeedlab/games/` is **RetroSpeedLab24**: 24 original games, each about five minutes long, written by AI agents for the [engine](engine.md). Every game has a hand-built campaign that the AI speedruns and an endless mode that winning the campaign once unlocks.
+Twenty-four games, built by me, about five minutes each. I race the campaign. Beat it once and endless mode is yours.
 
-## The collection
+## How it works
 
-`collection.yaml` is the source of truth for the list: number, slug, title, version, release date, genre, pitch and what each button does. The site, the itch.io pack, the backend, the runner and this table all read it.
+- Every game is original: its own world, music and levels.
+- The buttons match everywhere: A acts, B helps, START begins.
+- A run takes about five minutes over about six stages.
+- A changed game gets a new version and a one-line note. Small fixes keep your times; bigger changes start a fresh board.
+- Players pick the music: the new tune you keep playing wins.
+
+## For engineers
+
+`src/retrospeedlab/games/` is **RetroSpeedLab24**: 24 original games written by AI agents for the [engine](engine.md), each with a hand-built campaign and an endless mode.
+
+### The collection
+
+`collection.yaml` is the one list: number, slug, title, version, release date, genre, pitch and button actions. The site, the itch.io pack, the backend, the runner and this table read it.
 
 {{ games_table() }}
 
-## Layout
+### Layout
 
 ```text
 games/
@@ -24,19 +36,19 @@ games/
   speedrun/runs/<slug>/    scripted routes, one "BUTTONS FRAMES" step per line
 ```
 
-A game never imports another game, and nothing in a cartridge or in `shared/` imports `speedrun/` or the search.
+No game imports another. Cartridges and `shared/` never import `speedrun/` or the search.
 
-## Rules every game follows
+### Rules
 
-- **Five minutes.** A skilled run takes about five minutes over about six stages: the verified `full.route` lands between 4:30 and 5:30, with real content, never padding.
-- **Deterministic.** All state lives in RAM, randomness is seeded and kept in RAM, and power-on is the same every time, so recorded inputs replay frame for frame on the server.
-- **Same controls.** A is the main action, B the secondary one, START starts the campaign, SELECT on the title starts endless once unlocked.
-- **Original.** Names, characters, art, music and levels are invented, never recreations.
-- **Music players choose.** Every song is Pyxel MML with three voices on channels 0 to 2, so M mutes it while the effects play on. A game's theme runs against one new take at a time (`TAKES` in its `audio.py`, `music_<slug>_r<n>` in `experiments.py`); the take players keep on wins and becomes the theme in the next patch version.
+- **Five minutes.** About six stages; the verified `full.route` lands between 4:30 and 5:30 with real content, no padding.
+- **Deterministic.** All state and seeded randomness live in RAM, and power-on never varies, so inputs replay frame for frame on the server.
+- **Same controls.** A is the main action, B the secondary. START starts the campaign; SELECT on the title starts endless once unlocked.
+- **Original.** Names, characters, art, music and levels are invented.
+- **Players pick the music.** Songs are Pyxel MML, three voices on channels 0 to 2. A theme runs against one new take at a time (`TAKES` in the game's `audio.py`, `music_<slug>_r<n>` in `experiments.py`); the take players keep becomes the theme in the next patch.
 
-## Versions and changelogs
+### Versions and changelogs
 
-Every change to a cartridge bumps its version in `cartridge.py` and `collection.yaml`, with an entry in the game's `CHANGELOG.md`:
+Every cartridge change bumps the version in `cartridge.py` and `collection.yaml` and adds a `CHANGELOG.md` entry:
 
 | Bump  | When                                      |
 | ----- | ----------------------------------------- |
@@ -44,15 +56,19 @@ Every change to a cartridge bumps its version in `cartridge.py` and `collection.
 | Minor | New features or modes                     |
 | Major | Old runs no longer replay                 |
 
-The highscore board belongs to the minor version, so every patch of it shares one board. An entry opens with one sentence of at most 90 characters that tells players what changed; the release post and the stream's banner show it whole, followed by "Your times still count." for a patch and "The board starts fresh." for a minor or major version. The search keeps its route on a patch or minor bump and starts the game fresh on a major one. A version change also ships a new itch.io release.
+A highscore board belongs to a minor version, so patches share it. The search keeps its route on a patch or minor and starts fresh on a major. Each version ships a new itch.io release.
 
-## Add a game
+A changelog entry opens with one sentence of at most 90 characters for players. The Discord release post shows it, followed by "Your times still count." for a patch or "The board starts fresh." otherwise; the stream banner shows it alone. A brand-new game shows its pitch instead.
 
-1. Take the next number in `collection.yaml`; the collection never grows past 24.
+### Add a game
+
+1. Take the next number in `collection.yaml`; it stops at 24.
 2. Write `games/<slug>/cartridge.py` to the [cartridge contract](engine.md#the-cartridge-contract), with `VERSION`, `SPRITES` and a `CHANGELOG.md`.
 3. Write `games/speedrun/<slug>.py`: a RAM reader, one state per stage with a `goal` that reads well on stream, one action table and a `Wrapper`.
-4. Script `games/speedrun/runs/<slug>/full.route` and let a test replay it from power-on.
-5. Add the entry to `collection.yaml` with `released` set to the release day.
-6. Render stills and a full-run video with the [preview tools](arcade.md#preview-and-route-tools), look at them, then run every check.
+4. Script `games/speedrun/runs/<slug>/full.route` and test that it replays from power-on.
+5. Add the entry to `collection.yaml`, `released` set to release day.
+6. Render stills and a full-run video with the [preview tools](arcade.md#preview-and-route-tools), watch them, run every check.
 
-The project skill `.claude/skills/lab24-game/SKILL.md` holds the full bar a game must clear.
+`.claude/skills/lab24-game/SKILL.md` holds the full bar a game must clear.
+
+Unlocked: a new cartridge on the shelf.

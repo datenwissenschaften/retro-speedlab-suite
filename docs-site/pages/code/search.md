@@ -4,11 +4,22 @@ description: "How RetroSpeedLab's speedrun AI finds the fastest button sequence 
 
 # Search
 
-`src/retrospeedlab/search/` finds the fastest button sequence from power-on to the end of a game, proves that it replays and relays the run to the stream. Nothing in it is specific to one game: each game's `games/speedrun/<slug>.py` supplies the RAM map, the states, the rewards and the actions.
+I try thousands of button presses, keep the fastest, and prove the run plays back from power-on. No replay, no record.
 
-## Level by level
+## How it works
 
-The run is split at the transitions of the game's state machine (menu, each stage, the ending). Each level is searched on its own, by workers that each drive their own console process:
+- I split a game into levels and work on each one alone.
+- Many workers try ideas at once: explore new places, retry from earlier spots, trim what already works.
+- After every improvement the whole run replays from the start. If it does not replay, it is thrown away.
+- What the lab learns about a game, its tricks, enemies and levels, shows on the website.
+
+## For engineers
+
+`src/retrospeedlab/search/` finds the fastest button sequence from power-on to the credits, proves it replays and relays it to the stream. It knows no game: each `games/speedrun/<slug>.py` supplies the RAM map, states, rewards and actions.
+
+### Level by level
+
+The run splits at the game's state transitions: menu, each stage, the ending. Workers search each level on their own, each with its own console process:
 
 | Role          | What it does                                                                      |
 | ------------- | --------------------------------------------------------------------------------- |
@@ -18,21 +29,21 @@ The run is split at the transitions of the game's state machine (menu, each stag
 | Vision scouts | Optional: ask a vision model about the screen when the RAM alone does not help    |
 | Polishers     | Shorten segments that already reach the exit                                      |
 
-They are guided by RAM novelty, a learned move table, a route map of where the hero has been, the lab's hints and, when enabled, the PPO policy. Explored cells are kept in **archives** on disk, so a new turn picks up where the last one stopped.
+They steer by RAM novelty, a learned move table, a map of where the hero has been, the lab's hints and, when on, the PPO policy. Explored cells stay in **archives** on disk, so each turn resumes the last.
 
-## Verified from power-on
+### Verified from power-on
 
 - After every new segment the whole movie replays from power-on; only a run that replays is kept.
-- A stored record is replayed again at every start.
-- A new minor or patch version of the cartridge replays every stored piece and cuts the route at the first one that breaks. A new major version starts the game fresh.
+- Every start replays the stored record again.
+- A new minor or patch version replays every stored piece and cuts the route at the first break. A new major version starts fresh.
 
-## The PPO policy
+### The PPO policy
 
-When `speedrun.policy` is on, a Stable-Baselines3 PPO agent trains on the GPU beside the search. Its Gymnasium environment, `PolicyEnv` in `search/policy/env.py`, starts from the level the search is stuck on, observes the RAM and picks from the game's action table. It is rewarded for new RAM states and for leaving the level, and loses for dying. Exits it finds go back to the search, and its weights guide the scouts. [Run your own AI](../own-ai.md#train-a-ppo-policy) shows it in use.
+With `speedrun.policy` on, a Stable-Baselines3 PPO agent trains on the GPU beside the search. Its Gymnasium environment, `PolicyEnv` in `search/policy/env.py`, starts at the level the search is stuck on, observes the RAM and picks from the action table. New RAM states, leaving the level and the game's own step reward earn reward; dying costs it. Its exits feed the search, and its weights guide the scouts. [Run your own AI](../own-ai.md#train-a-ppo-policy) shows it in use.
 
-## Events
+### Events
 
-The search publishes to Kafka when `events.kafka` is set:
+With `events.kafka` set, the search publishes:
 
 | Topic               | Content                                         |
 | ------------------- | ----------------------------------------------- |
@@ -41,14 +52,15 @@ The search publishes to Kafka when `events.kafka` is set:
 | `runs.records`      | New verified records                            |
 | `runs.turn_minutes` | What each worker kind did each minute of a turn |
 | `policy.rounds`     | PPO training rounds and their metrics           |
-| `lab.events`        | Lab sessions starting, judging and finishing    |
 
-## The lab
+The runner's lab job publishes `lab.events`.
 
-When a game stalls, the [runner](runner.md#the-lab) starts a Claude Code session on the game's search package. The lab leaves what it learned in two files next to the configuration:
+### The lab
 
-- `hints.json`: button presses that get past a hard spot. The search refuses to start without it; write `[]` when there are none.
-- `knowledge.yaml`: mechanics, the player, enemies, power-ups, levels and RAM addresses, shown on the website. A missing file is empty knowledge; a malformed one stops the run.
+The [runner](runner.md#the-lab) can start a Claude Code session on a stalled game. The lab leaves what it learned in two files next to the configuration:
+
+- `hints.json`: button presses past a hard spot. The search refuses to start without it; write `[]` for none.
+- `knowledge.yaml`: mechanics, player, enemies, power-ups, levels and RAM addresses, shown on the website. A missing file is empty knowledge; a malformed one stops the run.
 
 Every key of `knowledge.yaml` is required, and `sprite` names one of the cartridge's `SPRITES` or is `null`:
 
@@ -84,9 +96,9 @@ ram:
 
 The lab never edits them in place: `python -m retrospeedlab.search.lab.save <draft> <file>` loads a draft with the search's own schema and refuses what the search could not load.
 
-## Configuration
+### Configuration
 
-`config.example.yaml` at the repository root lists every key, and every key is required. The search keeps its state under `paths.cache`.
+`config.example.yaml` at the repository root lists every key; all are required. The search keeps its state under `paths.cache`.
 
 | Key                                      | Meaning                                                    |
 | ---------------------------------------- | ---------------------------------------------------------- |
@@ -99,11 +111,11 @@ The lab never edits them in place: `python -m retrospeedlab.search.lab.save <dra
 | `speedrun.policy`                        | Train the PPO policy beside the search                     |
 | `speedrun.segment_seconds`               | Search time of one round on a segment, doubled each round  |
 
-## Commands
+### Commands
 
 ```bash
 uv run python -m retrospeedlab.runner search comet_courier "$PWD/config.yaml"
 uv run python -m retrospeedlab.search.speedrun.run comet_courier "$PWD/config.yaml" working/cache/tas/levels.msgpack
 ```
 
-The first searches one game until stopped; the second checks that every stored part of a route still replays.
+The first searches one game until stopped. The second checks that every stored part of a route still replays.
