@@ -42,6 +42,8 @@ COMMIT_URL = "https://github.com/{repository}/commit/{commit}"
 LONGEST_LINE = 150
 MOST_LINES = 10
 MORE = "…and {count} more lines, see the commit"
+# Discord takes a retried post with the same nonce as the first one, so a timeout never mentions the owner twice
+NONCE_CHARACTERS = 25
 SIGN_LABEL = "Sign"
 SUCCESS_STYLE = 3
 # the Sign button the backend's Discord client answers; its custom id is the command's name
@@ -192,7 +194,8 @@ def ask_owner(session: Session, widening: Widening) -> None:
         logger.error(f"Maintainer: the owner's channel is off, so only the log asks the owner: {text}")
         return
     try:
-        body = {**told(OWNER, text, mention=True), "components": [SIGN_BUTTON]}
+        nonce = {"nonce": widening.asked[:NONCE_CHARACTERS], "enforce_nonce": True}
+        body = {**told(OWNER, text, mention=True), "components": [SIGN_BUTTON], **nonce}
         message = asyncio.run(post_message(OWNER.token, OWNER.channel, body, None))
     except httpx.HTTPError as error:
         logger.error(f"Maintainer: the owner did not hear about the wider ops table, the next ask retries: {error!r}")
