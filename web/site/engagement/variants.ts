@@ -19,3 +19,15 @@ export const variantOf = <E extends Experiment>(variants: Record<string, string>
   if (!isVariant(experiment, variant)) throw new Error(`Unknown ${experiment} variant: ${variant}`)
   return variant
 }
+
+// the games site counts a game started after this link as the test's "started" goal
+export const variantLink = (url: string, experiment: Experiment, variant: string) => {
+  const link = new URL(url)
+  link.search = new URLSearchParams({
+    utm_source: 'www',
+    utm_medium: 'site',
+    utm_campaign: experiment,
+    utm_content: variant,
+  }).toString()
+  return link.toString()
+}

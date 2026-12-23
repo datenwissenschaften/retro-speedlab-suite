@@ -59,7 +59,7 @@ const CONTROLS = [
         </p>
         <a
           v-view-once="button.view"
-          :href="playUrl(game.slug)"
+          :href="button.link(playUrl(game.slug))"
           class="action-primary gap-2"
           rel="noopener noreferrer"
           target="_blank"

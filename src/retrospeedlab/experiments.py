@@ -24,12 +24,12 @@ class Experiment:
 
 
 EXPERIMENTS = {
-    "cta_copy": Experiment(Scope.VISIT, ("watch_live", "beat_the_ai"), ("click",)),
+    "cta_copy": Experiment(Scope.VISIT, ("watch_live", "beat_the_ai"), ("click", "started")),
     "hero_text": Experiment(Scope.VISIT, ("current", "challenge"), ("click",)),
     "win_dialog": Experiment(Scope.VISIT, ("current", "compact"), ("signin", "saved")),
     "music_comet_courier_r1": Experiment(Scope.VISIT, ("current", "express_lane"), MUSIC_GOALS),
-    "play_button": Experiment(Scope.VISIT, ("current", "race"), ("play",)),
-    "board_cta": Experiment(Scope.VISIT, ("current", "beat"), ("play",)),
+    "play_button": Experiment(Scope.VISIT, ("current", "race"), ("play", "started")),
+    "board_cta": Experiment(Scope.VISIT, ("current", "beat"), ("play", "started")),
     "share_text": Experiment(Scope.VISIT, ("result", "dare"), ("share",)),
     "challenge_line": Experiment(Scope.VISIT, ("beat_it", "race_ghost"), ("play", "won")),
     "title_style": Experiment(Scope.TIME, ("facts", "challenge"), STREAM_GOALS),

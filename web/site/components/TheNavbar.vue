@@ -124,7 +124,7 @@ watch(
             For Engineers
           </a>
           <a
-            :href="action.href"
+            :href="cta.link(action.href)"
             v-view-once="cta.view"
             class="action-primary ml-2 gap-2 whitespace-nowrap"
             rel="noopener noreferrer"
@@ -174,7 +174,7 @@ watch(
               For Engineers
             </a>
             <a
-              :href="action.href"
+              :href="cta.link(action.href)"
               v-view-once="cta.view"
               class="action-primary flex w-full gap-2"
               rel="noopener noreferrer"
