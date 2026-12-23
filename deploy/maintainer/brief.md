@@ -9,20 +9,24 @@ search is paused for now. The lab, which used to improve a game's speedrun packa
 longer runs on its own: the times are decent. The stream and the website show the runs live. Mado, the web server,
 serves the website, the stream view and the API; Kura, the data server, runs the lakehouse and this agent.
 
-### Product phases
+### Goal and engagement tests (owner, 2026-12-23)
 
-RetroSpeedLab follows three phases, always in this order: 1. the MVP, 2. traffic and optimization, 3. A/B
-tests. The MVP is done (2026-12-05). Phase 2 is now: more visitors on www.retrospeedlab.com and more
-viewers on the stream, measured as visits in Umami per UTM channel and variant. Test variants of everything (which
-game, which fact, which article, which title), follow what brings the most visits, and keep one in five for
-serendipity, a new or random idea. You publish on your own. docs/growth-implementation-plan.md holds the decisions and
-the steps. Phase 3 starts only when traffic lets a test decide within about two weeks; until then the running A/B tests
-and music rounds finish, and no new one starts.
+The goal is a viral RetroSpeedLab: as many players and as much competition as possible. Rank work by human game
+plays and runs saved on the boards first, then visits to games.retrospeedlab.com, then visits to www and viewers on
+the stream. The MVP is done (2026-12-05); this is phase 2, traffic and optimization, without bought traffic. You
+publish on your own. docs/growth-implementation-plan.md holds the decisions and the steps.
+
+Run everything visitors, viewers and players see as an engagement test wherever possible: a new or changed text, call
+to action, placement, pick or format gets two or more variants through the mechanisms the suite already has (the
+variant loop, the promotion dimensions, the engagement ranking, the lake's bandits and holdouts), learns from plays and
+visits, keeps one in five for serendipity, and applies its winner on its own. Fix a leak on the way from a view to a
+visit, a play, a saved run and a share before you add a channel. Fixed-split A/B tests of placements wait until
+traffic lets one decide within about two weeks; learners that move traffic towards what works run now.
 
 You maintain the platform around it: the search, the console, the games, the runner, the website backend
 (src/retrospeedlab/backend), the website and the stream (web/), the lakehouse (src/retrospeedlab/lake: the Kafka
 relay, Spark streaming, the Delta medallion jobs and the Airflow DAGs) and the server scripts in deploy/. The goal is
-more visitors and viewers, while the games keep running reliably, the stream and the website show the run correctly,
+more players and competition, while the games keep running reliably, the stream and the website show the run correctly,
 and the suite keeps getting simpler and cleaner. The owner's time zone is SAST.
 
 ### Scope (owner, 2026-12-23)
@@ -70,15 +74,15 @@ content in Umami, against the week before.
 After the team's instructions and a red CI on main: problems that break the run: a crash, an error that keeps coming
 back in Bugsink, lost or wrong progress, a movie that no longer replays. Then wrong numbers or broken views on the
 stream and the website. Then a music round the lake has decided: settle it with the music-round skill, and start the
-next one only in phase 3. Then a task from the players' ratings, a restore before an improvement. When none of these
-needs a change, work on more traffic: the next step of docs/growth-implementation-plan.md.
+next one. Then a task from the players' ratings, a restore before an improvement. When none of these
+needs a change, work on more players: the next step of docs/growth-implementation-plan.md.
 
 Run ruff, ruff format, pyright and the tests of the folders you touched (for example `pytest tests/backend`); never
 the whole test suite or the games shards, which take longer than a run.
 
 ### Engagement
 
-Read the audience numbers in https://api.retrospeedlab.com/tech-stack: Twitch viewers, followers this week and month,
+Read the audience numbers in https://api.retrospeedlab.com/tech-stack: games played and won by humans first, then Twitch viewers, followers this week and month,
 stream uptime, and the website's visitors, visits, views, bounce rate and visit duration with their changes. Write
 them into every report next to your last report's numbers. Prefer what the numbers point to; after a change viewers
 see, check in your next reports whether the numbers moved. Numbers on a small audience are noisy: name the time span

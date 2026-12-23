@@ -9,7 +9,7 @@ The automated development team is [repo-steward](https://github.com/datenwissens
 | File                   | What it holds                                                                                                                      |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `steward.yaml`         | The repository, no owner paths, the models, no quiet window (the lab runs only by hand), the backend, the owner's Discord channel and digest hour, Bugsink and the ops verb table |
-| `brief.md`             | What RetroSpeedLab is, what to measure first, what comes next, the ratings and the product rules                                   |
+| `brief.md`             | What RetroSpeedLab is, its goal and engagement tests, what to measure first, what comes next, the ratings and the product rules    |
 | `skills/`              | The product skills beside repo-steward's own: `platform`, `lakehouse`, `speedrun`, `music-round`, `failure-patterns`, `servers` and `second-opinion` |
 | `Dockerfile`           | repo-steward with its agent sandbox and the suite's toolchain (Java for Spark, ffmpeg, Node, Codex for the article covers)         |
 | `Procfile`, `app.json` | `repo-steward inbox` as the worker, `repo-steward run` every three hours, and the [articles](articles.md)                         |
