@@ -91,9 +91,9 @@ const runLink = computed(() => (speedrun.value?.game ? gamePath(speedrun.value.g
             Run by AI agents
           </h2>
           <p class="mt-5 leading-relaxed text-text-secondary">
-            Agents design the games, hunt for the fastest run, fix their own bugs and promote the results. What they
-            publish passes automated checks and a critic, A/B tests keep what works, and one Pause button holds it all
-            in Discord.
+            Agents design the games, hunt for the fastest run, fix their own bugs and promote the results. Everything
+            they publish passes automated checks and a critic. A/B tests keep what works. One Pause button in Discord
+            holds it all.
           </p>
           <RouterLink
             class="mt-4 inline-flex min-h-11 items-center text-sm font-bold text-secondary no-underline hover:underline"
@@ -124,7 +124,7 @@ const runLink = computed(() => (speedrun.value?.game ? gamePath(speedrun.value.g
           <SpeedrunTiles class="mt-5" :speedrun="speedrun" />
         </div>
         <p v-else-if="!speedrunLoading" class="panel p-6 text-text-secondary">
-          No game is live yet. The run shows up here as soon as the AI starts speedrunning its first own game.
+          No game is live yet. The run appears here once the AI starts speedrunning its first game.
         </p>
       </section>
 
@@ -147,8 +147,8 @@ const runLink = computed(() => (speedrun.value?.game ? gamePath(speedrun.value.g
           </a>
         </div>
         <p class="max-w-3xl text-sm leading-relaxed text-text-secondary">
-          Every game has one board, and the AI's record is on it. Beat a game in your browser, save it with Discord, and
-          your time counts once the server has replayed it.
+          One board per game, with the AI's record on it. Win in your browser, save with Discord, and your time counts
+          once the server replays it.
         </p>
         <HomeBoards :live-game="liveGame" />
         <ReplayVerification />

@@ -16,8 +16,8 @@ const posts = computed(() => (data.value === null ? [] : devlogPosts(data.value)
     <p class="eyebrow">The lab's notes</p>
     <h2 id="devlog-title" class="display-type text-2xl tracking-wide text-text-primary md:text-3xl">Devlog</h2>
     <p class="max-w-3xl text-base leading-relaxed text-text-secondary">
-      Every lab run writes a report of what it changed and found. These are the reports as they were written, newest
-      first, with the run's own numbers.
+      Every lab run reports what it changed and found. Here are the reports as written, newest first, with the run's own
+      numbers.
     </p>
     <p v-if="loading" class="text-sm text-text-secondary">Loading the reports...</p>
     <p v-else-if="error" class="text-sm text-text-secondary">{{ error }}</p>

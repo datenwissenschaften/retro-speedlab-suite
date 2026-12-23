@@ -11,8 +11,8 @@ import { CEO_DESK } from '@/company/company'
         One interface: the console
       </h2>
       <p class="mt-3 leading-relaxed text-text-secondary">
-        The owner oversees the studio from one web console on the phone. Everything runs and publishes by itself; one
-        Pause button holds it all, and no laptop is needed for daily operations.
+        The owner oversees the studio from one web console on the phone. Everything runs and publishes by itself. One
+        Pause button holds it all. Daily operations need no laptop.
       </p>
       <dl class="mt-5 space-y-3">
         <div v-for="item in CEO_DESK" :key="item.title" class="flex gap-3">

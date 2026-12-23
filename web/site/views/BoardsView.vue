@@ -23,7 +23,7 @@ const shared = (game: string) => track('share-click', { game })
   <div class="space-y-8">
     <PageHeader eyebrow="Humans vs the AI" :title="title" />
     <p class="-mt-4 max-w-3xl text-base leading-relaxed text-text-secondary">
-      Every game in collection order. Win one in your browser to put your time on its board next to the AI's.
+      Win a game in your browser and your time joins its board, next to the AI's. Boards follow the collection order.
     </p>
     <WeeklyChallenge v-if="challenge" :challenge="challenge" @play="played" />
     <SeasonBoards v-if="seasons" :seasons="seasons" :live-game="liveGame" @play="played" @share="shared" />
