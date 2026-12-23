@@ -48,7 +48,7 @@ A run that fails is rejected and never stored. A run saved while signed out is k
 
 ## Alerts
 
-`backend/alerts.yaml` holds the rules, checked every minute: a silent runner, stream lag, a frozen stream or a Twitch channel that is not live, a stopped relay, failed Airflow tasks or quality gates, a monitor down, a lab cost spike, a search crash loop, failed CI and security alerts. Every firing rule is a Bugsink issue that resolves itself once its signal clears; a merged pull request resolves the issues it fixes. A server that sends no metrics, apps or system report for five minutes goes straight to the owner as a Discord direct message, once when it falls silent and once when it is back, because Bugsink and Uptime Kuma run on Kura. A full disk is reported by each server's own disk watch (`deploy/disk/`).
+`backend/alerts.yaml` holds the rules, checked every minute: a silent runner, stream lag, a frozen stream or a Twitch channel that is not live, a stopped relay, failed Airflow tasks or quality gates, a monitor down, a lab cost spike, a search crash loop, failed CI and security alerts. Every firing rule is a Bugsink issue that resolves itself once its signal clears, and so is a down monitor that Uptime Kuma's webhook reports, but only one of RetroSpeedLab's monitors or a push check of its base: the other projects' monitors on the same Kuma are ignored; a merged pull request resolves the issues it fixes. A server that sends no metrics, apps or system report for five minutes goes straight to the owner as a Discord direct message, once when it falls silent and once when it is back, because Bugsink and Uptime Kuma run on Kura. A full disk is reported by each server's own disk watch (`deploy/disk/`).
 
 ## Community
 

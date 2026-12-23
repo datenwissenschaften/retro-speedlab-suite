@@ -37,3 +37,8 @@ Feature: The ops gate trims young build cache when a deploy wave fills Main's di
     Given the ops verb table of the suite
     When the maintainer runs "disk" on main
     Then the gate also measures every app storage folder over 1 GB under /var/lib/dokku/data
+
+  Scenario: The maintainer's app verbs reach only RetroSpeedLab's apps
+    Given the ops verb table of the suite
+    Then sudo lets the app verbs reach retro-speedlab-backend, retro-speedlab-lakehouse, bugs, tracking and uptime
+    And sudo keeps the app verbs from shop-api, blog-redirect, website and retro-speedlab

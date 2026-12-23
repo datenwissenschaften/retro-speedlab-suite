@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -18,6 +19,9 @@ EMPTY_STATE: dict[str, dict[str, list[int]]] = {"calls": {}, "used": {}}
 VOLUMES = ["/usr/bin/docker", "volume", "prune"]
 JOURNAL = ["/usr/bin/journalctl", "--vacuum-size=500M"]
 STORAGE = ["/usr/bin/du", "-xh", "--max-depth=2", "--threshold=1G", "/var/lib/dokku/data"]
+DOKKU = "/usr/bin/dokku"
+SUDOERS_ESCAPE = re.compile(r"\\([,:=\\])")
+APP_COMMANDS = ("ps:report {app}", "logs {app} --num 10", "ps:restart {app}")
 CAP_SUDOERS = (
     "maintainer-ops ALL=(root) NOPASSWD: /usr/bin/docker ^builder prune --all --force --keep-storage (2GB|4GB)$"
 )
@@ -104,3 +108,24 @@ def no_volume_prune(table: Table) -> None:
 @then("the gate also measures every app storage folder over 1 GB under /var/lib/dokku/data")
 def storage_measured(host: Host) -> None:
     assert [*SUDO, *STORAGE] in host.commands
+
+
+def names(listed: str) -> list[str]:
+    return re.split(r", | and ", listed)
+
+
+# sudo matches each app verb's command against its drop-in line, so the line decides which apps the gate reaches
+def sudo_allows(table: Table, app: str) -> list[bool]:
+    lines = [line.partition(f"{DOKKU} ")[2] for line in sudoers(table).splitlines() if f" {DOKKU} ^" in line]
+    patterns = [SUDOERS_ESCAPE.sub(r"\1", line) for line in lines]
+    return [any(re.fullmatch(found, command.format(app=app)) for found in patterns) for command in APP_COMMANDS]
+
+
+@then(parsers.parse("sudo lets the app verbs reach {listed}"))
+def reaches(table: Table, listed: str) -> None:
+    assert all(all(sudo_allows(table, app)) for app in names(listed))
+
+
+@then(parsers.parse("sudo keeps the app verbs from {listed}"))
+def kept_from(table: Table, listed: str) -> None:
+    assert not any(any(sudo_allows(table, app)) for app in names(listed))

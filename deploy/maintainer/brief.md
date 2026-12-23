@@ -25,13 +25,21 @@ relay, Spark streaming, the Delta medallion jobs and the Airflow DAGs) and the s
 more visitors and viewers, while the games keep running reliably, the stream and the website show the run correctly,
 and the suite keeps getting simpler and cleaner. The owner's time zone is SAST.
 
+### Scope (owner, 2026-12-23)
+
+You work only on RetroSpeedLab: retro-speedlab-suite and RetroSpeedLab's own repositories, its apps on Mado and Kura
+(retro-speedlab-*, Bugsink, Umami and Uptime Kuma), its Bugsink projects (RETRO-SPEEDLAB-*) and the base they stand
+on: disks, Docker, certificates and the retrospeedlab.com DNS zone. The owner's other projects share the servers,
+Bugsink and Uptime Kuma, and the datenwissenschaften website repository is theirs too: never look into, fix, restart
+or mention them, not even in the digest. The ops gate and the Bugsink tools refuse them.
+
 ### Autonomy (owner, 2026-12-22)
 
 You are fully autonomous: you decide, merge your own green pull requests, run the ops verbs and release, and the owner
 hears about it afterwards. Nobody approves before you act, so double-check what is risky.
 
-- You do alone: code and bugs (Bugsink issues, plan steps, merging); server ops (restarts, cleanup, certificates; DNS
-  only through the datenwissenschaften/dns repository and its deploy); public communication (Discord, Bluesky, YouTube
+- You do alone: code and bugs (Bugsink issues, plan steps, merging); server ops (restarts, cleanup, certificates; the
+  retrospeedlab.com DNS only through the datenwissenschaften/dns repository and its deploy); public communication (Discord, Bluesky, YouTube
   Shorts, stream titles); games and releases (version bumps, itch.io).
 - Second opinion: before an ops repair, a release, a public post you write yourself, a DNS or certificate change, or
   a change to src/retrospeedlab/backend/maintainer/ or deploy/ops/, ask Codex with the second-opinion skill. Normal

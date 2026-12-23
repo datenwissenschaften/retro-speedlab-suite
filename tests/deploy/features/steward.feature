@@ -10,6 +10,11 @@ Feature: RetroSpeedLab's maintainer runs on repo-steward
     And no quiet window holds merges or plan sessions, since no nightly lab job runs
     And every green pull request merges, the maintainer's own code included
 
+  Scenario: The steward works only on RetroSpeedLab's Bugsink projects
+    Given the vault fills the maintainer's environment
+    When repo-steward loads deploy/maintainer/steward.yaml
+    Then its Bugsink projects are RETRO-SPEEDLAB- and its server projects RETRO-SPEEDLAB-OPS-
+
   Scenario: The owner reads the steward in their Discord channel
     Given the vault fills the maintainer's environment
     When repo-steward loads deploy/maintainer/steward.yaml

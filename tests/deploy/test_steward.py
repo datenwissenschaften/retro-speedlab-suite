@@ -45,6 +45,13 @@ def maintains_the_suite(config: Config) -> None:
     assert config.repository.name.endswith("/retro-speedlab-suite")
 
 
+@then("its Bugsink projects are RETRO-SPEEDLAB- and its server projects RETRO-SPEEDLAB-OPS-")
+def retrospeedlab_projects(config: Config) -> None:
+    assert config.bugsink is not None
+    assert config.bugsink.projects == ("RETRO-SPEEDLAB-",)
+    assert config.bugsink.server_projects == ("RETRO-SPEEDLAB-OPS-",)
+
+
 @then("its brief, rules, skills and ops verb table are in the suite")
 def files_in_the_suite(config: Config) -> None:
     assert config.repository.skills is not None and config.ops is not None

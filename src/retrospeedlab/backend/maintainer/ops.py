@@ -54,7 +54,7 @@ REACH: dict[str, Any] = {
     "apps": {
         "list": ["/usr/bin/dokku", "apps:list"],
         "header": "=====>",
-        "pattern": "[a-z0-9-]+",
+        "pattern": "(retro-speedlab-[a-z0-9-]+|bugs|tracking|uptime)",
         "never": ["retro-speedlab-maintainer"],
         "guarded": ["bugs", "retro-speedlab-experiments-postgres"],
     },

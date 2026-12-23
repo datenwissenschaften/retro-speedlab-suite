@@ -9,8 +9,9 @@ step_seconds = 600
 
 [apps]
 list = ["/usr/bin/dokku", "apps:list"]
+# RetroSpeedLab's apps and its ops tools Bugsink, Umami and Uptime Kuma; the owner's other projects stay out of reach
 header = "=====>"
-pattern = "[a-z0-9-]+"
+pattern = "(retro-speedlab-[a-z0-9-]+|bugs|tracking|uptime)"
 never = ["retro-speedlab-maintainer"]
 guarded = ["bugs", "retro-speedlab-experiments-postgres"]
 
