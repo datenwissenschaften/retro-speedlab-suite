@@ -56,6 +56,7 @@ from .database import Base, engine, utc_now
 from .discord.owner import tell
 from .discord.presence import BotPresence, stay_online
 from .discord.records import RecordHerald
+from .discord.sweep import sweep_regularly, tidies
 from .engagement.router import router as engagement_router
 from .engagement.settings import ENGAGEMENT
 from .engagement.shipped import ship_regularly
@@ -278,6 +279,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
             watch_badges(DISCORD, BADGES),
             stay_online(DISCORD.token, chat, presence, DISCORD_OWNER, BADGES.guild),
             measure_recaps(DISCORD.token),
+            sweep_regularly(DISCORD.token, tidies(DISCORD, TWITCH_CHAT_CHANNEL)),
         ]
         if DISCORD
         else []
@@ -286,7 +288,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     runs += [prune_regularly(), forget_regularly(), prune_events_regularly()]
     runs += [measure_articles(ARTICLE_KEYS)] if ARTICLE_KEYS is not None else []
     runs += [recap_daily(store, DISCORD, OPENROUTER)]
-    runs += [watch_stalls(StallWatch(store, DISCORD, OPENROUTER, utc_now()))]
+    runs += [watch_stalls(StallWatch(store, utc_now()))]
     tasks = [started(run) for run in runs]
     yield
     for task in tasks:

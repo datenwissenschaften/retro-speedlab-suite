@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from pydantic import BaseModel, TypeAdapter
@@ -11,12 +10,6 @@ SILENT_AFTER = timedelta(minutes=15)
 PROGRESS_KINDS = ("found", "improved")
 STALLED = "stalled"
 HOUR = timedelta(hours=1)
-
-
-@dataclass(slots=True, frozen=True)
-class Alarm:
-    text: str
-    facts: str
 
 
 class SearchEvent(BaseModel):
@@ -37,17 +30,14 @@ def last_progress(progressed: datetime | None, events: list[SearchEvent]) -> dat
     return max(progress) if progress else min(event.at for event in events)
 
 
-def stalled_alarm(run: Speedrun, quiet: timedelta) -> Alarm:
-    hours = quiet // HOUR
-    if run.stuck is None:
-        where = f"searching {words(run.searching)}"
-        state = f"It is searching {words(run.searching)}."
-    else:
-        where = f"stuck in {words(run.stuck.state)} after {run.stuck.searches} searches"
-        state = f"It is stuck in {words(run.stuck.state)} and has searched that spot {run.stuck.searches} times."
-    known = f"The speedrun search of {run.game.title} has found no new or faster route for {hours} hours.\n{state}"
+def stalled_alarm(run: Speedrun) -> str:
+    where = (
+        f"searching {words(run.searching)}"
+        if run.stuck is None
+        else f"stuck in {words(run.stuck.state)} after {run.stuck.searches} searches"
+    )
     # Bugsink groups errors by their text, so the text names the threshold, not the span
-    return Alarm(f"The search has found nothing new for over {STALLED_AFTER // HOUR} hours; {where}.", known)
+    return f"The search has found nothing new for over {STALLED_AFTER // HOUR} hours; {where}."
 
 
 def alarms(
@@ -57,7 +47,7 @@ def alarms(
     events: list[SearchEvent],
     on_stream: datetime,
     now: datetime,
-) -> dict[str, Alarm]:
+) -> dict[str, str]:
     # A silent runner is paused or off (Kamado is often switched off); the runner_silent alert reports it
     if now - reported > SILENT_AFTER:
         return {}
@@ -70,4 +60,4 @@ def alarms(
     quiet = now - max(progressed, on_stream)
     if quiet <= STALLED_AFTER:
         return {}
-    return {STALLED: stalled_alarm(run, quiet)}
+    return {STALLED: stalled_alarm(run)}

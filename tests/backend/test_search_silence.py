@@ -17,7 +17,6 @@ from retrospeedlab.backend.alerts.rules import ALERTS
 from retrospeedlab.backend.alerts.watch import AlertWatch
 from retrospeedlab.backend.database import engine
 from retrospeedlab.backend.discord.post import DISCORD_API
-from retrospeedlab.backend.discord.settings import DiscordSettings
 from retrospeedlab.backend.games.runs import GameRun
 from retrospeedlab.backend.hosts.inventory import HostApps
 from retrospeedlab.backend.live.router import overlay
@@ -30,7 +29,6 @@ from .test_alerts import BUGSINK, fake_bugsink
 scenarios("features/search_silence.feature")
 
 NOW = datetime(2026, 12, 14, 23, 36, tzinfo=UTC)
-DISCORD = DiscordSettings("token", "records", "lab", "clips", "news", "ideas", "111", "222")
 RUNNER_ALERT = "runner_silent:runner"
 
 
@@ -68,7 +66,7 @@ def check(store: LiveStore, minute: int) -> None:
     now = NOW + timedelta(minutes=minute)
     started = NOW - timedelta(minutes=1)
     asyncio.run(AlertWatch(ALERTS.rules, gather.Gatherer(ALERTS, store, overlay, None, started), BUGSINK).check(now))
-    asyncio.run(StallWatch(store, DISCORD, None, started).check(now))
+    asyncio.run(StallWatch(store, started).check(now))
 
 
 @given(parsers.parse("the GPU server last listed the runner with {processes:d} processes"))

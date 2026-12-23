@@ -22,6 +22,7 @@ from .model import AnnouncedChallenge, Challenge, Winner
 WATCH_SECONDS = 600
 EXPECTED = (httpx.HTTPError, HTTPException, SQLAlchemyError, ValueError)
 CHALLENGE, WINNER = "challenge", "winner"
+CHALLENGE_TITLE = "🎯 Weekly challenge:"
 
 
 def ai_text(ai_seconds: float | None) -> str:
@@ -35,7 +36,7 @@ def challenge_post(discord: DiscordSettings, challenge: Challenge) -> Announceme
         f"This week's game is {board.title} (v{board.version}). {ai_text(ai[0] if ai else None)} "
         "The fastest verified human run by Sunday 23:59 UTC gets a shout-out on stream and here."
     )
-    title = f"🎯 Weekly challenge: {board.title}"
+    title = f"{CHALLENGE_TITLE} {board.title}"
     link = utm_link(f"{GAMES_URL}/{board.game}/", UTM_SOURCE, CHALLENGE, f"{challenge.week}:{board.game}")
     return Announcement(discord.announcements_channel, None, title, text, link)
 
