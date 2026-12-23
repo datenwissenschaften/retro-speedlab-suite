@@ -92,7 +92,7 @@ const runLink = computed(() => (speedrun.value?.game ? gamePath(speedrun.value.g
           </h2>
           <p class="mt-5 leading-relaxed text-text-secondary">
             My agents design the games, hunt for the fastest run, fix their own bugs and share the results. Everything I
-            publish passes automated checks and a critic first. A/B tests try two versions and keep the one you like
+            publish passes automated checks and a critic first. A/B tests try two versions and keep the one that works
             best. One Pause button in Discord stops the whole workshop.
           </p>
           <RouterLink
@@ -176,7 +176,7 @@ const runLink = computed(() => (speedrun.value?.game ? gamePath(speedrun.value.g
     </template>
 
     <NextPage
-      text="The agents, the owner's console and what the studio delivers."
+      text="My agents, the owner's Discord channel and what my workshop delivers."
       title="How it works"
       to="/how-it-works"
     />

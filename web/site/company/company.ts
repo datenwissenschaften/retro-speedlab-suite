@@ -41,7 +41,7 @@ export const AGENTS: Agent[] = [
   {
     role: 'Speedrun search',
     portrait: '/images/agents/agent-scout.webp',
-    text: 'A TAS search and a PPO policy on a GPU hunt for the fastest run, day and night.',
+    text: 'A TAS search (it tries inputs frame by frame) and a PPO policy (an AI that learns by playing) hunt for my fastest run on a graphics card. Paused for now to save power.',
   },
   {
     role: 'Lab',
@@ -83,8 +83,8 @@ export const OFFERS: Offer[] = [
     title: 'Promotion',
     lines: [
       'Bluesky posts publish themselves and learn',
-      'YouTube Shorts arrive as ready packages',
-      'A weekly article for the blog, LinkedIn and dev.to',
+      'YouTube Shorts upload themselves',
+      'Up to one article a week for the blog, LinkedIn and dev.to',
     ],
   },
   {
@@ -100,7 +100,7 @@ export const OFFERS: Offer[] = [
     lines: [
       'Autodeploy from every merge',
       'Nightly encrypted backups, restore-tested every month',
-      'Uptime and error alerts in the owner’s console',
+      'Uptime and error alerts in the owner’s Discord channel',
       'Secrets in a self-hosted vault',
       'Risky server actions only after a person signs them off',
     ],
