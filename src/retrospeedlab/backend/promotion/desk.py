@@ -122,12 +122,10 @@ def queued(session: Session, draft: PromotionDraft) -> None:
 
 
 class PromotionDesk:
-    def __init__(
-        self, settings: PromotionSettings, games_host: str, media: Path, engagement: EngagementSettings
-    ) -> None:
+    def __init__(self, settings: PromotionSettings, media: Path, engagement: EngagementSettings) -> None:
         self.settings = settings
         self.engagement = engagement
-        self.writer = Writer(settings.anthropic_key, games_host)
+        self.writer = Writer(settings.anthropic_key)
         self.critic = Critic(settings.anthropic_key)
         self.media = media
         self.queue: asyncio.Queue[PromotionEvent] = asyncio.Queue()

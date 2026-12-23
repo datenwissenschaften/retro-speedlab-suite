@@ -1,7 +1,7 @@
 import re
 
-from .layout import CLOCK_BASELINE, HEIGHT, LEFT, RIGHT, SITE_TOP, TEXT_TOP, TITLE_TOP, WIDTH
-from .timeline import CAPTION, DELTA, HOOK, SPOTLIGHT, TITLE, Cue
+from .layout import CLOCK_BASELINE, END_CARD_BOTTOM, HEIGHT, LEFT, RIGHT, SITE_TOP, TEXT_TOP, TITLE_TOP, WIDTH
+from .timeline import CAPTION, DELTA, END_CARD, HOOK, SPOTLIGHT, TITLE, Cue
 
 WORD_MILLISECONDS = 110
 FADE_MILLISECONDS = 90
@@ -22,6 +22,7 @@ INK = "&H00120F12"
 SHADE = "&H80120F12"
 TOP_LEFT = 7
 BOTTOM_RIGHT = 3
+BOTTOM_CENTER = 2
 STYLES = (
     f"Title,Silkscreen,40,&H00{MINT},&H00{MINT},{INK},{SHADE},-1,0,0,0,100,100,3,0,1,3,2,{TOP_LEFT},"
     f"{LEFT},{RIGHT},{TITLE_TOP}",
@@ -35,6 +36,8 @@ STYLES = (
     f"{LEFT},{RIGHT},{SITE_TOP}",
     f"Delta,Silkscreen,58,&H00{GREEN},&H00{GREEN},{INK},{SHADE},-1,0,0,0,100,100,0,0,1,5,3,{BOTTOM_RIGHT},"
     f"0,{RIGHT},{HEIGHT - CLOCK_BASELINE}",
+    f"EndCard,Silkscreen,60,&H00{BRASS},&H00{BRASS},{INK},{SHADE},-1,0,0,0,100,100,2,0,1,6,3,{BOTTOM_CENTER},"
+    f"{LEFT},{LEFT},{END_CARD_BOTTOM}",
 )
 POP = r"{\fscx86\fscy86\t(0,160,\fscx100\fscy100)}"
 SLAM = r"{\fscx180\fscy180\t(0,200,\fscx100\fscy100)}"
@@ -74,7 +77,7 @@ def animated(cue: Cue) -> str:
         return POP + snapping(text)
     if cue.style == CAPTION:
         return POP + appearing(text)
-    if cue.style in (DELTA, SPOTLIGHT):
+    if cue.style in (DELTA, SPOTLIGHT, END_CARD):
         return SLAM + text
     if cue.style == TITLE:
         return text + PLAYER_TAG

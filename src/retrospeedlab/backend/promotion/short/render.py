@@ -162,13 +162,19 @@ def leveled(mixed: Path, target: Path) -> None:
 
 
 def render_short(
-    footage: Footage, soundtrack: Soundtrack | None, hud: Hud, copy: ShortCopy, variant: ShortVariant, directory: Path
+    footage: Footage,
+    soundtrack: Soundtrack | None,
+    hud: Hud,
+    copy: ShortCopy,
+    variant: ShortVariant,
+    ending: str,
+    directory: Path,
 ) -> Rendered:
     directory.mkdir(parents=True, exist_ok=True)
     cut, captions = cut_of(footage), directory / "captions.ass"
     mixed, video, still = directory / "mixed.mp4", directory / "short.mp4", directory / "still.png"
     beat = None if soundtrack is None else beat_of(cut, soundtrack.bpm)
-    captions.write_text(subtitles([*marks(footage, cut), *cues(copy, variant, cut, beat)]), encoding="utf-8")
+    captions.write_text(subtitles([*marks(footage, cut, ending), *cues(copy, variant, cut, beat)]), encoding="utf-8")
     write_clocks(cut, directory)
     run(command(footage.video, soundtrack, cut, beat, hud, captions, mixed), directory)
     leveled(mixed, video)

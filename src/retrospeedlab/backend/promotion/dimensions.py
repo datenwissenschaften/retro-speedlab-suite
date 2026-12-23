@@ -7,6 +7,7 @@ LENGTH = "length"
 MEDIA = "media"
 TAGS = "tags"
 CTA = "cta"
+ENDING = "ending"
 NUMBER_FIRST = "number"
 QUESTION = "question"
 VIDEO = "video"
@@ -26,7 +27,8 @@ LENGTHS = {
 LIMITS = {"short": range(1, SHORT_POST + 1), "long": range(SHORT_POST + 1, LONG_POST + 1)}
 CTAS = {
     "watch": "End by inviting the reader to watch the AI live on Twitch.",
-    "play": "End by inviting the reader to beat the AI at the games site named in the facts.",
+    "race": "End by inviting the reader to race the AI, free in the browser, at the link.",
+    "beat": "End by daring the reader to beat the AI's time, free in the browser, at the link.",
     "none": "End on the result, with no call to action.",
 }
 TAG_SETS = {
@@ -34,7 +36,8 @@ TAG_SETS = {
     "wide": ("speedrun", "gamedev", "pixelart", "indiedev"),
     "none": (),
 }
-DIMENSIONS = (HOOK, LENGTH, MEDIA, TAGS, CTA)
+ENDINGS = {"beat": "Beat the AI · Play free", "race": "Race the AI · Play free"}
+DIMENSIONS = (HOOK, LENGTH, MEDIA, TAGS, CTA, ENDING)
 SEPARATOR = "-"
 FIRST_SENTENCE = re.compile(r"^.*?[.?!](?=\s|$)")
 
@@ -44,7 +47,7 @@ def choices(has_video: bool) -> dict[str, tuple[str, ...]]:
     return {HOOK: tuple(HOOKS), LENGTH: tuple(LENGTHS), MEDIA: media, TAGS: tuple(TAG_SETS), CTA: tuple(CTAS)}
 
 
-SHORT_CHOICES = {HOOK: tuple(HOOKS)}
+SHORT_CHOICES = {HOOK: tuple(HOOKS), ENDING: tuple(ENDINGS)}
 
 
 def instructions(dimensions: dict[str, str]) -> str:

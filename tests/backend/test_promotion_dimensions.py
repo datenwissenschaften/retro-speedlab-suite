@@ -28,7 +28,7 @@ HOOKS = choices(True)[HOOK]
 UNITS = [f"record:comet_courier:{number}" for number in range(400)]
 KIND = "record"
 HOURS = [NOW + timedelta(hours=hour) for hour in range(200)]
-SCORED = ("question", "long", "image", "wide", "play")
+SCORED = ("question", "long", "image", "wide", "race")
 
 
 @pytest.fixture(autouse=True)
@@ -103,9 +103,9 @@ def test_a_scored_post_variant_is_followed_and_one_hour_in_five_leaves_a_new_ide
     assert 1 - switched_on().featured_floor - 0.1 < share < 1 - switched_on().featured_floor + 0.1
 
 
-def test_a_scored_short_hook_is_followed() -> None:
-    scored("question")
-    assert followed_hours(YOUTUBE, SHORT_CHOICES, "question") > len(HOURS) / 2
+def test_a_scored_short_variant_is_followed() -> None:
+    scored("question-race")
+    assert followed_hours(YOUTUBE, SHORT_CHOICES, "question-race") > len(HOURS) / 2
 
 
 def test_a_scored_variant_outside_todays_choices_leaves_the_pick_to_the_learner() -> None:

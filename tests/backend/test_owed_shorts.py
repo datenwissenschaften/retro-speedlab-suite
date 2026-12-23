@@ -126,7 +126,7 @@ def desk(monkeypatch: pytest.MonkeyPatch, shown: set[Path]) -> desking.Promotion
     monkeypatch.setattr(desking, "short_parts", made_parts)
     monkeypatch.setattr(desking, "has_effects", lambda _: True)
     monkeypatch.setattr(desking, "make_short", short)
-    promotion = desking.PromotionDesk(SETTINGS, "games.example.com", TEST_DIRECTORY / "owed-media", ENGAGEMENT)
+    promotion = desking.PromotionDesk(SETTINGS, TEST_DIRECTORY / "owed-media", ENGAGEMENT)
     monkeypatch.setattr(promotion.writer, "post", post)
     monkeypatch.setattr(promotion.critic, "review", review)
     return promotion

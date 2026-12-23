@@ -5,6 +5,7 @@ import LiveStream from '@/components/LiveStream.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useVariant } from '@/engagement/useVariant'
 import { vViewOnce } from '@/engagement/viewOnce'
+import { heroPlay } from '@/home/heroPlay'
 
 const COPY = {
   current: {
@@ -19,6 +20,8 @@ const COPY = {
 
 const hero = useVariant('hero_text')
 const copy = computed(() => COPY[hero.variant.value])
+const play = useVariant('hero_play')
+const button = computed(() => heroPlay(play.variant.value))
 </script>
 
 <template>
@@ -27,7 +30,17 @@ const copy = computed(() => COPY[hero.variant.value])
     <PageHeader eyebrow="RetroSpeedLab" :title="copy.title">
       <p>{{ copy.text }}</p>
       <div class="mt-6 flex flex-wrap gap-3">
-        <RouterLink class="action-primary" to="/how-it-works" @click="hero.goal('click')"> How it works </RouterLink>
+        <a
+          v-view-once="play.view"
+          class="action-primary"
+          :href="button.href"
+          rel="noopener noreferrer"
+          target="_blank"
+          @click="play.goal('play')"
+        >
+          {{ button.label }}
+        </a>
+        <RouterLink class="action-secondary" to="/how-it-works" @click="hero.goal('click')"> How it works </RouterLink>
         <RouterLink class="action-secondary" to="/progress" @click="hero.goal('click')"> Follow the run </RouterLink>
       </div>
       <dl class="hero-console">

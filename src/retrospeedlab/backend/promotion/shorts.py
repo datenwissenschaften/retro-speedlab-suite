@@ -13,6 +13,7 @@ from ..database import engine, utc_now
 from ..games.videos import PRUNE_SECONDS
 from ..narration.line import Refusal
 from .copy import VARIANTS, ShortCopy
+from .dimensions import ENDING, ENDINGS
 from .drafts import APPROVED, PUBLISHING, PromotionDraft, next_variant
 from .event import Footage, PromotionEvent, Soundtrack
 from .settings import YOUTUBE
@@ -66,9 +67,9 @@ async def recorded(footage: Footage) -> bool:
 
 
 def rendered(
-    footage: Footage, soundtrack: Soundtrack | None, hud: Hud, copy: ShortCopy, variant: int, directory: Path
+    footage: Footage, parts: ShortParts, copy: ShortCopy, variant: int, ending: str, directory: Path
 ) -> Rendered:
-    return render_short(footage, soundtrack, hud, copy, copy.variants[variant], directory)
+    return render_short(footage, parts.soundtrack, parts.hud, copy, copy.variants[variant], ending, directory)
 
 
 async def make_short(
@@ -82,7 +83,8 @@ async def make_short(
     copy = await writer.short(event, dimensions)
     with Session(engine) as session:
         variant = next_variant(session, YOUTUBE, VARIANTS)
-    video = await asyncio.to_thread(rendered, footage, parts.soundtrack, parts.hud, copy, variant, directory)
+    ending = ENDINGS[dimensions[ENDING]]
+    video = await asyncio.to_thread(rendered, footage, parts, copy, variant, ending, directory)
     logger.info(f"Promotion: rendered the Short of {event.key} with hook variant {variant}, {dimensions}")
     return Short(copy, variant, video, dimensions)
 
