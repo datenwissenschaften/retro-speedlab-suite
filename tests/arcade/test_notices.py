@@ -34,7 +34,7 @@ def test_the_start_page_footer_names_the_copyright_licence_source_offer_and_noti
     assert "Licensed under" in footer
     assert "source code" in footer
     assert all(link in links(footer) for link in LICENCE_LINKS)
-    assert "· gamepads work too</p>" in page
+    assert "· gamepads and touch screens work too</p>" in page
 
 
 def test_the_notices_ship_with_the_gpl_text_and_every_linked_licence(tmp_path: Path) -> None:

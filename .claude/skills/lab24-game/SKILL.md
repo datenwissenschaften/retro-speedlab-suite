@@ -26,7 +26,7 @@ RetroSpeedLab24 is a collection of original 8-bit games that an AI writes and Re
 - Movement feels responsive and forgiving where it helps: input buffering, coyote time, aim assist where it fits.
 - On-screen hints name the real keys (`ARROWS`, `X`, `Z`, `ENTER`) and fit on the screen with a margin.
 - `src/retrospeedlab/games/collection.yaml` lists what each button does in this game under `controls` (`PAD`, `A`, `B`, `SELECT`, `START`); games.retrospeedlab.com shows it.
-- Keyboard players use the engine's key map (`retrospeedlab.engine/player.py`): arrows or WASD, A on X/Space/K, B on Z/Y/J, START on Enter, SELECT on Shift/C/L, P pauses, M turns the music off and on, R powers on again and restarts the clock. Gamepads and the phone's touch controls press the same buttons.
+- Keyboard players use the engine's key map (`retrospeedlab.engine/player.py`): arrows or WASD, A on X/Space/K, B on Z/Y/J, START on Enter, SELECT on Shift/C/L, P pauses, M turns the music off and on, R powers on again and restarts the clock. Gamepads work through the same buttons, and so do touch screens: the page shows Pyxel's virtual gamepad (`gamepad="enabled"`), whose lower face button is A, the right and left ones B, with SELECT and START below.
 - M mutes channels 0 to 2 only, so the music plays on channels 0 to 2 and every sound effect on channel 3 (`EFFECT_CHANNEL = 3`).
 - Players choose the music: a theme under an A/B round keeps every take in `TAKES` with `load_take(take)`, each with three voices of equal length (`tests/games/test_takes.py`).
 
