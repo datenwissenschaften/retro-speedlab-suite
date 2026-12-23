@@ -7,6 +7,7 @@ const STARTED = 'started'
 // the www tests whose links lead here; a game started after the link is their "started" goal
 const TESTS = new Map([
   ['cta_copy', ['watch_live', 'beat_the_ai']],
+  ['hero_play', ['play_free', 'race_the_ai']],
   ['play_button', ['current', 'race']],
   ['board_cta', ['current', 'beat']],
 ])

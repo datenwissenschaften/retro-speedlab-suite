@@ -7,6 +7,8 @@ from loguru import logger
 from sqlalchemy import String, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
+from retrospeedlab.addresses import GAMES_URL
+
 from ...retry import transient
 from ..database import Base, engine, utc_now
 from ..lakehouse.lake import GAME_PLAYS, GAME_SUMMARY, rows
@@ -45,22 +47,21 @@ def next_recap(now: datetime) -> datetime:
     return at if at > now else at + WEEK
 
 
+def game_page(slug: str) -> str:
+    return f"{GAMES_URL}/{slug}/"
+
+
 class PromotionScout:
-    def __init__(self, desk: PromotionDesk, games: Path, frontend: str, games_url: str) -> None:
+    def __init__(self, desk: PromotionDesk, games: Path) -> None:
         self.desk = desk
         self.games = games
-        self.frontend = frontend
-        self.games_url = games_url
-
-    def game_page(self, slug: str) -> str:
-        return f"{self.frontend}/progress?game={slug}"
 
     async def observe(self, previous: Moment | None, current: Moment, kind: str | None) -> None:
-        for event in moment_events(previous, current, kind, self.games, self.game_page(current.slug)):
+        for event in moment_events(previous, current, kind, self.games, game_page(current.slug)):
             self.desk.submit(event)
 
     async def lab_progressed(self, game: str, title: str, stamp: str, hours: float, moved: float) -> None:
-        self.desk.submit(lab_event(game, title, stamp, hours, moved, self.game_page(game)))
+        self.desk.submit(lab_event(game, title, stamp, hours, moved, game_page(game)))
 
     def new_games(self) -> list[PromotionEvent]:
         games = collection()
@@ -72,7 +73,7 @@ class PromotionScout:
         if not seen:
             logger.info(f"Promotion: {len(fresh)} known games are remembered without posts")
             return []
-        return [new_game_event(game, self.games_url) for game in fresh]
+        return [new_game_event(game, game_page(game.slug)) for game in fresh]
 
     async def watch_new_games(self) -> None:
         while True:
@@ -89,7 +90,7 @@ class PromotionScout:
         if owed is not None:
             return owed
         runs = {slug: run for slug, run in game_runs().items() if slug in versions}
-        return spotlight_short(runs, self.games, self.game_page, self.desk.engagement, utc_now())
+        return spotlight_short(runs, self.games, game_page, self.desk.engagement, utc_now())
 
     async def catch_up_shorts(self) -> None:
         while True:
@@ -107,6 +108,6 @@ class PromotionScout:
             await asyncio.sleep((at - utc_now()).total_seconds())
             try:
                 week = f"{at.isocalendar().year}-W{at.isocalendar().week:02d}"
-                self.desk.submit(weekly_event(week, rows(GAME_SUMMARY), rows(GAME_PLAYS), f"{self.frontend}/progress"))
+                self.desk.submit(weekly_event(week, rows(GAME_SUMMARY), rows(GAME_PLAYS), f"{GAMES_URL}/"))
             except LAKE_ERRORS as error:
                 lake_missed("the weekly recap facts", error)

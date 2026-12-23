@@ -1,6 +1,7 @@
 const VARIANTS = {
   cta_copy: ['watch_live', 'beat_the_ai'],
   hero_text: ['current', 'challenge'],
+  hero_play: ['play_free', 'race_the_ai'],
   play_button: ['current', 'race'],
   board_cta: ['current', 'beat'],
 } as const

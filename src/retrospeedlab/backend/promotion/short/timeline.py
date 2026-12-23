@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
-from retrospeedlab.addresses import WWW_URL
+from retrospeedlab.addresses import GAMES_URL
 
 from ..copy import ShortCopy, ShortVariant
 from ..event import Footage
@@ -23,7 +23,9 @@ TITLE = "Title"
 DELTA = "Delta"
 SITE = "Site"
 SPOTLIGHT = "Spotlight"
-SITE_NAME = urlsplit(WWW_URL).netloc
+END_CARD = "EndCard"
+SITE_NAME = urlsplit(GAMES_URL).netloc
+LINE_BREAK = r"\N"
 
 
 @dataclass(slots=True, frozen=True)
@@ -107,12 +109,12 @@ def cues(copy: ShortCopy, variant: ShortVariant, cut: Cut, beat: Beat | None) ->
     return [Cue(0.0, on_beat(beat, HOOK_SECONDS), variant.hook, HOOK), *captions(copy, cut, beat)]
 
 
-def marks(footage: Footage, cut: Cut) -> list[Cue]:
+def marks(footage: Footage, cut: Cut, ending: str) -> list[Cue]:
     shown = [
         Cue(0.0, cut.total, footage.title, TITLE),
         Cue(0.0, FLASH_SECONDS, SITE_NAME, SPOTLIGHT),
         Cue(FLASH_SECONDS, cut.finish_at, SITE_NAME, SITE),
-        Cue(cut.finish_at, cut.total, SITE_NAME, SPOTLIGHT),
+        Cue(cut.finish_at, cut.total, f"{ending}{LINE_BREAK}{SITE_NAME}", END_CARD),
     ]
     if footage.saved is None:
         return shown

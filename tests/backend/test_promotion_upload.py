@@ -84,7 +84,7 @@ def reviewed(monkeypatch: pytest.MonkeyPatch, verdict: Verdict) -> PromotionDraf
         items.append(item)
         return verdict
 
-    desk = PromotionDesk(SETTINGS, "games.example.com", TEST_DIRECTORY, ENGAGEMENT)
+    desk = PromotionDesk(SETTINGS, TEST_DIRECTORY, ENGAGEMENT)
     monkeypatch.setattr(desk.critic, "review", review)
     still = TEST_DIRECTORY / "still.png"
     still.write_bytes(b"png-bytes")

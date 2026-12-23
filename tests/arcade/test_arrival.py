@@ -25,7 +25,7 @@ def keep(search: str) -> str:
 
 def test_every_www_test_with_a_started_goal_is_known_to_the_games_site() -> None:
     tests = {name: experiment for name, experiment in EXPERIMENTS.items() if STARTED in experiment.goals}
-    assert set(tests) == {"cta_copy", "play_button", "board_cta"}
+    assert set(tests) == {"cta_copy", "hero_play", "play_button", "board_cta"}
     pairs = [(name, variant) for name, experiment in tests.items() for variant in experiment.variants]
     found = node(
         f"(async () => {{ const {{ arrivalFrom }} = await import('{ARRIVAL.as_uri()}');"

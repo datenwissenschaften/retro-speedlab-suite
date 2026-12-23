@@ -22,6 +22,7 @@ from .usage import Spent
 MODEL = "claude-haiku-5-5"
 MAX_TOKENS = 4000
 EFFORT = "low"
+LINK_FACT = "The link, added under the text for you, where the reader plays free in the browser"
 ABOUT = """RetroSpeedLab is a project, not an AI. Two separate AIs take part in it: an AI game designer made the 24 \
 original 8-bit RetroSpeedLab24 games, and the speedrun AI, the project's search, finds the fastest inputs for them \
 live on Twitch. Every record replays frame-exact from power-on before it counts. The speedrun AI is the player: it \
@@ -41,7 +42,7 @@ naming the game and the result;
 naming the speedrun AI as the player.
 - description: two or three sentences for the YouTube description: what the speedrun AI did, with the times as the \
 facts write them; that the game is one of the RetroSpeedLab24 games an AI game designer made; last, an invitation to \
-watch it live on Twitch or to race the AI at the games site named in the facts.
+race the AI or beat its time, free in the browser, at the link.
 - start: caption as the run starts playing, at most {writing_limit(CAPTION_LIMIT)} characters.
 - chase: caption half-way through, at most {writing_limit(CAPTION_LIMIT)} characters, the time to beat or the stakes.
 - finish: caption on the finish frame, at most {writing_limit(CAPTION_LIMIT)} characters, the result.
@@ -69,9 +70,8 @@ def refused_prompt(refusal: ValueError) -> str:
 
 
 class Writer:
-    def __init__(self, api_key: str, games_host: str) -> None:
+    def __init__(self, api_key: str) -> None:
         self.client = AsyncAnthropic(api_key=api_key)
-        self.games_host = games_host
         self.spent: list[Spent] = []
 
     def drained(self) -> list[Spent]:
@@ -79,7 +79,7 @@ class Writer:
         return spent
 
     def facts(self, event: PromotionEvent) -> str:
-        return f"{event.fact_text}\n- Games site: {self.games_host}"
+        return f"{event.fact_text}\n- {LINK_FACT}: {event.link}"
 
     async def written(self, system: str, content: str, shape: type[Copy]) -> Copy:
         response = await self.client.messages.parse(

@@ -1,9 +1,6 @@
 from dataclasses import dataclass
-from urllib.parse import urlparse
 
 from loguru import logger
-
-from retrospeedlab.addresses import GAMES_URL, WWW_URL
 
 from ..config import PROMOTION, VIDEO_DIR
 from ..engagement.settings import ENGAGEMENT
@@ -34,8 +31,8 @@ def promotion(setup: PromotionSetup) -> Promotion | None:
     settings = setup.settings
     unset_note = f"; not set: {unset}" if unset else ""
     logger.info(f"Promotion drafts for {', '.join(settings.drafted)}{unset_note}")
-    desk = PromotionDesk(settings, urlparse(GAMES_URL).netloc, VIDEO_DIR / MEDIA_DIRECTORY, ENGAGEMENT)
-    scout = PromotionScout(desk, VIDEO_DIR / GAMES_DIRECTORY, WWW_URL, GAMES_URL)
+    desk = PromotionDesk(settings, VIDEO_DIR / MEDIA_DIRECTORY, ENGAGEMENT)
+    scout = PromotionScout(desk, VIDEO_DIR / GAMES_DIRECTORY)
     return Promotion(settings, desk, scout, Publisher(settings), Uploader(settings))
 
 

@@ -160,7 +160,7 @@ def test_a_post_follows_its_hook_and_length_and_passes_the_facts() -> None:
 
 
 def test_a_refused_post_is_written_again_with_the_reason_and_its_length(monkeypatch: pytest.MonkeyPatch) -> None:
-    writer = Writer("key", "games.example.com")
+    writer = Writer("key")
     texts = iter(["22.48 s on Stage 5" + " and then some" * 8 + ".", "22.48 s on Stage 5."])
     prompts: list[str] = []
 
@@ -300,7 +300,7 @@ def promoted_drafts(
     monkeypatch.setattr(desking, "short_parts", parts)
     monkeypatch.setattr(desking, "make_short", short)
     monkeypatch.setattr(desking, "has_effects", lambda video: video == RUN_FOOTAGE.video and effects)
-    desk = desking.PromotionDesk(settings, "games.example.com", Path("media"), ENGAGEMENT)
+    desk = desking.PromotionDesk(settings, Path("media"), ENGAGEMENT)
     monkeypatch.setattr(desk.writer, "post", post)
     event = PromotionEvent(
         "won:comet_courier", WON, "comet_courier", ["Run time: 8:24.27"], "https://site", RUN_FOOTAGE

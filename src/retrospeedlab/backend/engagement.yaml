@@ -24,4 +24,5 @@ surfaces:
   bluesky_tags: {switch: promotion, scope: period}
   bluesky_cta: {switch: promotion, scope: period}
   youtube_hook: {switch: promotion, scope: period}
+  youtube_ending: {switch: promotion, scope: period}
   twitch_channel: {switch: twitch_channel, scope: turn}

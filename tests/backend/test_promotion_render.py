@@ -6,6 +6,7 @@ import pytest
 from pydantic import ValidationError
 
 from retrospeedlab.backend.promotion.copy import ShortCopy, ShortVariant
+from retrospeedlab.backend.promotion.dimensions import ENDINGS
 from retrospeedlab.backend.promotion.event import Footage, Soundtrack
 from retrospeedlab.backend.promotion.settings import GAME_MUSIC, SETTINGS_FILE, Music, Track, promotion_file
 from retrospeedlab.backend.promotion.short.clock import shown
@@ -67,7 +68,9 @@ def test_a_short_is_vertical_with_audio_and_the_planned_length(tmp_path: Path) -
     cut = cut_of(footage)
 
     hud = hud_of("cinderhook")
-    rendered = render_short(footage, Soundtrack(music, 30.0, 130.0), hud, COPY, COPY.variants[0], tmp_path / "short")
+    rendered = render_short(
+        footage, Soundtrack(music, 30.0, 130.0), hud, COPY, COPY.variants[0], ENDINGS["beat"], tmp_path / "short"
+    )
 
     probe = probed(rendered.video)
     video = next(stream for stream in probe["streams"] if stream["codec_type"] == "video")
@@ -120,7 +123,9 @@ def test_a_game_music_short_takes_the_full_mix_with_plain_caption_timing(tmp_pat
     footage = Footage(source, SOURCE_SECONDS, 0.0, False, "Hushbeat", SAVED_SECONDS)
     cut = cut_of(footage)
 
-    rendered = render_short(footage, None, hud_of("hushbeat"), COPY, COPY.variants[0], tmp_path / "short")
+    rendered = render_short(
+        footage, None, hud_of("hushbeat"), COPY, COPY.variants[0], ENDINGS["beat"], tmp_path / "short"
+    )
 
     probe = probed(rendered.video)
     assert any(stream["codec_type"] == "audio" for stream in probe["streams"])
