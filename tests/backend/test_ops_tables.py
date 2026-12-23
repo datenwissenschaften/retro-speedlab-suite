@@ -10,13 +10,14 @@ from pytest_bdd import given, parsers, scenarios, then, when
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from retrospeedlab.addresses import SUITE_REPOSITORY
 from retrospeedlab.backend.database import engine
 from retrospeedlab.backend.discord.owner import OwnerChannel
 from retrospeedlab.backend.main import app
 from retrospeedlab.backend.maintainer import ops
-from retrospeedlab.backend.maintainer.commands import NOT_OWNER, owner_signed
-from retrospeedlab.backend.maintainer.model import OpsApproval, OpsWidening
-from retrospeedlab.backend.maintainer.ops import PURPOSE, SIGN_COMMAND, signed_table
+from retrospeedlab.backend.maintainer.commands import NOT_OPEN, NOT_OWNER, owner_signed, pressed
+from retrospeedlab.backend.maintainer.model import OpsApproval, OpsAsk, OpsWidening
+from retrospeedlab.backend.maintainer.ops import PURPOSE, SIGN_BUTTON, SIGN_COMMAND, signed_table
 from tests.backend.test_maintainer import GATE_KEY, GATE_SECONDS, UPLOAD
 
 scenarios("features/ops_tables.feature")
@@ -32,6 +33,9 @@ CHANGES = {
     "at most 200 app log lines": TABLE.replace("maximum = 500", "maximum = 200"),
     "two repairs an hour": TABLE.replace("[limits.repairs]\ncalls = 3", "[limits.repairs]\ncalls = 2"),
     "a new verb over the programs": TABLE + UPTIME,
+    "a new verb over the programs and ten repairs an hour": (
+        TABLE.replace("[limits.repairs]\ncalls = 3", "[limits.repairs]\ncalls = 10") + UPTIME
+    ),
     "a restart that runs other steps": TABLE.replace('"ps:restart", "{restartable}"', '"ps:rebuild", "{restartable}"'),
     "ten repairs an hour": TABLE.replace("[limits.repairs]\ncalls = 3", "[limits.repairs]\ncalls = 10"),
     "at most 5000 app log lines": TABLE.replace("maximum = 500", "maximum = 5000"),
@@ -52,6 +56,7 @@ CHANGES = {
 HOSTS = ("mado", "kura")
 OWNER = "1001"
 STRANGER = "4242"
+ASK_MESSAGES = 1300000000000000000
 
 client = TestClient(app)
 
@@ -61,15 +66,29 @@ def world(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     with Session(engine) as session:
         session.execute(delete(OpsApproval))
         session.execute(delete(OpsWidening))
+        session.execute(delete(OpsAsk))
         session.commit()
-    told: list[tuple[str, bool]] = []
+    posted: list[tuple[str, dict[str, Any]]] = []
+    deleted: list[str] = []
 
-    async def tell(owner: OwnerChannel, text: str, mention: bool) -> None:
-        told.append((text, mention))
+    async def post_message(token: str, channel: str, body: dict[str, Any], attachment: None) -> str:
+        assert (token, channel) == ("bot-token", "owner-channel")
+        posted.append((str(ASK_MESSAGES + len(posted)), body))
+        return posted[-1][0]
+
+    async def delete_message(token: str, channel: str, message: str) -> None:
+        assert (token, channel) == ("bot-token", "owner-channel")
+        deleted.append(message)
 
     monkeypatch.setattr(ops, "OWNER", OwnerChannel("bot-token", "owner-channel", OWNER))
-    monkeypatch.setattr(ops, "tell", tell)
-    return {"commit": secrets.token_hex(20), "told": told}
+    monkeypatch.setattr(ops, "post_message", post_message)
+    monkeypatch.setattr(ops, "delete_message", delete_message)
+    return {"commit": secrets.token_hex(20), "posted": posted, "deleted": deleted}
+
+
+def open_asks() -> list[str]:
+    with Session(engine) as session:
+        return [ask.message for ask in session.scalars(select(OpsAsk))]
 
 
 def holds(monkeypatch: pytest.MonkeyPatch, table: str) -> None:
@@ -87,7 +106,7 @@ def gates_run(world: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
 @given("the owner was asked to sign it")
 def asked_once(world: dict[str, Any]) -> None:
     assert client.post(f"/maintainer/ops-tables/{world['commit']}", headers=UPLOAD).status_code == 409
-    assert len(world["told"]) == 1
+    assert len(world["posted"]) == 1
 
 
 @when(parsers.parse("the gates then run the signed ops table with {change}"))
@@ -142,6 +161,27 @@ def stranger_signs(world: dict[str, Any], command: str) -> None:
     world["said"] = owner_signed(OWNER, STRANGER, world["commit"])
 
 
+@when(parsers.parse("a later commit of main holds the ops table with {change}"))
+def later_table(world: dict[str, Any], monkeypatch: pytest.MonkeyPatch, change: str) -> None:
+    world["commit"] = secrets.token_hex(20)
+    on_main(world, monkeypatch, change)
+
+
+@when("the owner presses Sign on the ask")
+def owner_presses(world: dict[str, Any]) -> None:
+    world["said"] = pressed(OWNER, OWNER, world["posted"][-1][0])
+
+
+@when("someone else presses Sign on the ask")
+def stranger_presses(world: dict[str, Any]) -> None:
+    world["said"] = pressed(OWNER, STRANGER, world["posted"][-1][0])
+
+
+@when("the owner presses Sign on an ask that is no longer open")
+def presses_closed(world: dict[str, Any]) -> None:
+    world["said"] = pressed(OWNER, OWNER, str(ASK_MESSAGES - 1))
+
+
 @when("a later commit of main holds the same table")
 def later_commit(world: dict[str, Any]) -> None:
     world["commit"] = secrets.token_hex(20)
@@ -185,16 +225,51 @@ def nothing_signed(world: dict[str, Any]) -> None:
 
 @then("the owner is told nothing")
 def told_nothing(world: dict[str, Any]) -> None:
-    assert world["told"] == []
+    assert world["posted"] == []
 
 
-@then(parsers.parse("the owner is told once, by mention, that {field} widens and how to sign it"))
+@then(parsers.parse("the owner is asked once, by mention with a Sign button, naming {field}"))
 def told_once(world: dict[str, Any], field: str) -> None:
     assert client.post(f"/maintainer/ops-tables/{world['commit']}", headers=UPLOAD).status_code == 409
-    [(text, mention)] = world["told"]
-    assert mention
-    assert field in text
-    assert f"/{SIGN_COMMAND} commit:{world['commit']}" in text
+    [(message, body)] = world["posted"]
+    assert body["allowed_mentions"] == {"users": [OWNER]} and body["components"] == [SIGN_BUTTON]
+    assert field in body["content"] and SIGN_BUTTON["components"][0]["custom_id"] == SIGN_COMMAND
+    assert open_asks() == [message]
+
+
+@then("the owner reads the new verb with what it does, the looser limit and the short commit")
+def short_ask(world: dict[str, Any]) -> None:
+    [(_, body)] = world["posted"]
+    commit = world["commit"]
+    assert body["content"].splitlines() == [
+        f"<@{OWNER}> 🔐 New server permissions need your signature",
+        "New: uptime, Uptime.",
+        "Looser: repairs limit",
+        "Until you sign, the servers keep the last signed table. "
+        f"[{commit[:7]}](<https://github.com/{SUITE_REPOSITORY}/commit/{commit}>)",
+    ]
+
+
+@then("the ask is deleted")
+def ask_deleted(world: dict[str, Any]) -> None:
+    assert world["deleted"] == [world["posted"][0][0]] and open_asks() == []
+
+
+@then("the ask stays")
+def ask_stays(world: dict[str, Any]) -> None:
+    assert world["deleted"] == [] and open_asks() == [world["posted"][0][0]]
+
+
+@then("the first ask is deleted and the owner is asked a second time")
+def ask_replaced(world: dict[str, Any]) -> None:
+    assert world["answer"].status_code == 409
+    [(first, _), (second, _)] = world["posted"]
+    assert world["deleted"] == [first] and open_asks() == [second]
+
+
+@then("the owner is told the ask is no longer open")
+def told_not_open(world: dict[str, Any]) -> None:
+    assert world["said"] == NOT_OPEN
 
 
 @then("the owner is told the table is signed")
@@ -215,4 +290,4 @@ def told_not_signed(world: dict[str, Any], field: str) -> None:
 @then("the owner is asked a second time")
 def asked_again(world: dict[str, Any]) -> None:
     assert world["answer"].status_code == 409
-    assert len(world["told"]) == 2
+    assert len(world["posted"]) == 2

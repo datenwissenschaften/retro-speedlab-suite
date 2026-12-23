@@ -51,3 +51,11 @@ class OpsWidening(Base):
     __tablename__ = "ops_widenings"
 
     digest: Mapped[str] = mapped_column(String(64), primary_key=True)
+
+
+# the owner's open ask to sign a wider table: its Discord message, deleted once a table is signed or a newer ask posts
+class OpsAsk(Base):
+    __tablename__ = "ops_asks"
+
+    message: Mapped[str] = mapped_column(String(20), primary_key=True)
+    commit: Mapped[str] = mapped_column(String(40))

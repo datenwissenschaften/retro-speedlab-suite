@@ -4,7 +4,7 @@ from loguru import logger
 from tenacity import AsyncRetrying, retry_if_exception, wait_fixed
 
 from ..autonomy.commands import switch_commands
-from ..maintainer.commands import sign_command
+from ..maintainer.commands import SignView, sign_command
 from ..twitch.chat_bridge import ChatBridge
 
 WATCHING = "the AI speedrun live"
@@ -23,14 +23,16 @@ def presence_client(bridge: ChatBridge | None, owner: str, guild: str) -> discor
     return client
 
 
-# the owner's commands: /pause, /resume and the signature of a wider ops table
+# the owner's commands: /pause, /resume and the signature of a wider ops table, by command or by its Sign button
 def owner_commands(client: discord.Client, owner: str, guild: str) -> None:
     tree = app_commands.CommandTree(client)
     place = discord.Object(id=int(guild))
     switch_commands(tree, owner, place)
     sign_command(tree, owner, place)
 
+    # a view needs the running event loop, which on_ready has
     async def on_ready() -> None:
+        client.add_view(SignView(owner))
         try:
             await tree.sync(guild=place)
         except discord.HTTPException as error:

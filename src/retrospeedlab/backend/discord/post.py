@@ -65,6 +65,17 @@ async def post_message(token: str, channel: str, body: dict[str, object], attach
     return response.json()["id"]
 
 
+# a message someone already deleted is fine
+@transient_retry
+async def delete_message(token: str, channel: str, message: str) -> None:
+    async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS) as client:
+        response = await client.delete(
+            f"{DISCORD_API}/channels/{channel}/messages/{message}", headers={"Authorization": f"Bot {token}"}
+        )
+    if response.status_code != httpx.codes.NOT_FOUND:
+        response.raise_for_status()
+
+
 @transient_retry
 async def fetch(token: str, path: str, params: dict[str, str]) -> Any:
     async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS) as client:

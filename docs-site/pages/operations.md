@@ -35,7 +35,7 @@ Guardrails it never crosses:
 - AI only within the existing Claude and Codex subscriptions; at a usage limit it waits for the next window;
 - at most three public posts a day per channel, numbers only from RetroSpeedLab's own data, never about outages, never a reply to a person;
 - it never resumes the search or wakes Kamado.
-- it never widens its own server powers: the backend signs an ops table on its own only when it adds no verb and loosens no limit or argument of the last signed one; a wider table waits for the owner's `/sign-ops-table` in Discord.
+- it never widens its own server powers: the backend signs an ops table on its own only when it adds no verb and loosens no limit or argument of the last signed one; a wider table waits for the owner's *Sign* button on its ask in Discord.
 
 A deploy that makes an app less healthy is rolled back on its own. What needs the owner's own login, money or the permanent deletion of user data waits for the owner.
 

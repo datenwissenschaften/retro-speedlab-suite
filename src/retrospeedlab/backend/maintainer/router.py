@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from ..database import get_session
 from ..upload_key import require_upload_key
 from .model import MaintainerRun, MaintainerRunUpload, OpsApproval, OpsApprovalResult
-from .ops import SIGNING, ReachChanged, Widening, ask_owner, signed_table
+from .ops import SIGNING, ReachChanged, Widening, ask_owner, asks_dropped, signed_table
 
 router = APIRouter(prefix="/maintainer", tags=["maintainer"])
 SessionDependency = Annotated[Session, Depends(get_session)]
@@ -54,6 +54,7 @@ def sign_ops_table(commit: str, session: SessionDependency) -> None:
         try:
             signed = signed_table(session, commit, int(time.time()), by_owner=False)
             session.commit()
+            asks_dropped(session)
         # a table without a field the gate needs is a KeyError, refused like any other unsigned table
         except (ValueError, KeyError) as error:
             if isinstance(error, Widening):

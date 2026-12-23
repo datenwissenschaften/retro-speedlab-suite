@@ -8,13 +8,15 @@ from loguru import logger
 from sqlalchemy.orm import Session
 
 from ..database import engine
-from .ops import SIGN_COMMAND, SIGNING, signed_table
+from .model import OpsAsk
+from .ops import SIGN_COMMAND, SIGN_LABEL, SIGNING, asks_dropped, signed_table
 
 NOT_OWNER = "Only the owner signs an ops table that widens the maintainer's powers."
 SIGN_ABOUT = "Sign the ops table of a commit of main that widens the maintainer's powers"
 COMMIT_ABOUT = "The full commit of main the backend asked you to sign"
 SIGNED = "Signed the ops table of {commit} for {hosts}; each gate installs it within minutes."
 NOT_SIGNED = "The ops table of {commit} is not signed: {error}"
+NOT_OPEN = "This ask is no longer open: a newer table replaced it, or a table was signed since."
 
 
 # the owner's signature for a table that widens the maintainer's powers; it still has to keep the backend's reach
@@ -30,8 +32,31 @@ def owner_signed(owner: str, user: str, commit: str) -> str:
             return NOT_SIGNED.format(commit=commit, error=error)
         hosts = ", ".join(kept.host for kept in signed) or "nobody new"
         session.commit()
+        asks_dropped(session)
     logger.info(f"Maintainer: the owner signed the ops table of {commit} for {hosts}")
     return SIGNED.format(commit=commit, hosts=hosts)
+
+
+# the Sign button on the backend's ask signs the commit it asked for
+def pressed(owner: str, user: str, message: str) -> str:
+    with Session(engine) as session:
+        ask = session.get(OpsAsk, message)
+    return NOT_OPEN if ask is None else owner_signed(owner, user, ask.commit)
+
+
+# a persistent view: Discord sends the press of any ask's button here, also after a restart
+class SignView(discord.ui.View):
+    def __init__(self, owner: str) -> None:
+        super().__init__(timeout=None)
+        self.owner = owner
+
+    @discord.ui.button(label=SIGN_LABEL, style=discord.ButtonStyle.success, custom_id=SIGN_COMMAND)
+    async def sign(self, interaction: discord.Interaction, button: discord.ui.Button["SignView"]) -> None:
+        if interaction.message is None:
+            raise ValueError("Discord sent a press of the Sign button without its message")
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        said = await asyncio.to_thread(pressed, self.owner, str(interaction.user.id), str(interaction.message.id))
+        await interaction.followup.send(said, ephemeral=True)
 
 
 def sign_command(tree: app_commands.CommandTree[discord.Client], owner: str, place: discord.Object) -> None:

@@ -16,9 +16,10 @@ from sqlalchemy.orm import Session
 from retrospeedlab.addresses import SUITE_REPOSITORY
 
 from ..config import GITHUB_TOKEN, OPS_SIGNING_KEY, OWNER
-from ..discord.owner import tell
-from .model import OpsApproval, OpsWidening
-from .widening import widenings
+from ..discord.owner import told
+from ..discord.post import delete_message, post_message
+from .model import OpsApproval, OpsAsk, OpsWidening
+from .widening import NEW, Widened, by_kind, new_verb, widenings
 
 API_URL = "https://api.github.com"
 TABLE_PATH = "deploy/ops/verbs.toml"
@@ -31,11 +32,19 @@ TIMEOUT_SECONDS = 2.0
 # the purpose of deploy/ops/verbs.toml, which the gates check every signature against
 PURPOSE = "retro-speedlab-ops"
 SIGN_COMMAND = "sign-ops-table"
+SHORT_COMMIT = 7
 NOTHING_SIGNED = "no ops table was signed before"
-# the command leads, since Discord cuts a long message at its end
-ASK_OWNER = (
-    "🔐 /{command} commit:{commit} lets the gates run it; until then they keep the last signed table. {widening}"
-)
+# a headline, a line a kind of widening, then what happens until the owner presses Sign
+ASK_OWNER = "🔐 New server permissions need your signature\n{lines}\n{until}"
+UNTIL = "Until you sign, the servers keep the last signed table. [{short}](<{url}>)"
+COMMIT_URL = "https://github.com/{repository}/commit/{commit}"
+SIGN_LABEL = "Sign"
+SUCCESS_STYLE = 3
+# the Sign button the backend's Discord client answers; its custom id is the command's name
+SIGN_BUTTON = {
+    "type": 1,
+    "components": [{"type": 2, "style": SUCCESS_STYLE, "label": SIGN_LABEL, "custom_id": SIGN_COMMAND}],
+}
 # one backend process: each signature is compared with the one signed before it, never with the same as another
 SIGNING = threading.Lock()
 # the maintainer's reach: a table may add or change verbs over these, and only a change of this module widens them
@@ -84,11 +93,11 @@ def digest_of(text: str) -> str:
 
 
 class Widening(ValueError):
-    def __init__(self, commit: str, last: str, table: str, wider: list[str]) -> None:
-        super().__init__(
-            f"the table of {commit} widens the maintainer's powers, so only the owner signs it: {'; '.join(wider)}"
-        )
+    def __init__(self, commit: str, last: str, table: str, wider: list[Widened]) -> None:
+        kinds = "; ".join(f"{kind.lower()} {', '.join(names)}" for kind, names in by_kind(wider).items())
+        super().__init__(f"the table of {commit[:SHORT_COMMIT]} waits for the owner's signature, as it widens: {kinds}")
         self.commit = commit
+        self.wider = wider
         # the owner is asked again when the same table widens a different last signed one
         self.asked = digest_of(f"{last} {digest_of(table)}")
 
@@ -105,8 +114,11 @@ def widened(table: dict[str, Any]) -> list[str]:
 
 def refuse_wider(session: Session, commit: str, table: str, parsed: Table) -> None:
     last = session.scalars(select(OpsApproval).order_by(OpsApproval.id.desc())).first()
+    # the first table widens every verb
     if last is None:
-        raise Widening(commit, NOTHING_SIGNED, table, [NOTHING_SIGNED])
+        raise Widening(
+            commit, NOTHING_SIGNED, table, [new_verb(verb, entry) for verb, entry in parsed["verbs"].items()]
+        )
     if wider := widenings(tomllib.loads(last.table), parsed):
         raise Widening(commit, last.digest, table, wider)
 
@@ -130,17 +142,48 @@ def signed_table(session: Session, commit: str, now: int, by_owner: bool) -> lis
     return approvals
 
 
+# a new verb gets a line of its own with what it does; the other kinds name theirs on one line
+def asked_lines(wider: list[Widened]) -> list[str]:
+    new = [f"{NEW}: {widened.name}, {widened.about}" for widened in wider if widened.kind == NEW]
+    return new + [f"{kind}: {', '.join(names)}" for kind, names in by_kind(wider).items() if kind != NEW]
+
+
+def asked_text(widening: Widening) -> str:
+    url = COMMIT_URL.format(repository=SUITE_REPOSITORY, commit=widening.commit)
+    until = UNTIL.format(short=widening.commit[:SHORT_COMMIT], url=url)
+    return ASK_OWNER.format(lines="\n".join(asked_lines(widening.wider)), until=until)
+
+
+# an open ask is obsolete once a table is signed or a newer ask posts
+def drop_asks(session: Session) -> None:
+    if OWNER is None:
+        return
+    for ask in session.scalars(select(OpsAsk)).all():
+        asyncio.run(delete_message(OWNER.token, OWNER.channel, ask.message))
+        session.delete(ask)
+        session.commit()
+
+
+def asks_dropped(session: Session) -> None:
+    try:
+        drop_asks(session)
+    except httpx.HTTPError as error:
+        logger.error(f"Maintainer: an obsolete ask to sign an ops table stays, the next signature retries: {error!r}")
+
+
 def ask_owner(session: Session, widening: Widening) -> None:
     if session.get(OpsWidening, widening.asked) is not None:
         return
-    text = ASK_OWNER.format(command=SIGN_COMMAND, commit=widening.commit, widening=widening)
+    text = asked_text(widening)
     if OWNER is None:
         logger.error(f"Maintainer: the owner's channel is off, so only the log asks the owner: {text}")
         return
     try:
-        asyncio.run(tell(OWNER, text, mention=True))
+        drop_asks(session)
+        body = {**told(OWNER, text, mention=True), "components": [SIGN_BUTTON]}
+        message = asyncio.run(post_message(OWNER.token, OWNER.channel, body, None))
     except httpx.HTTPError as error:
         logger.error(f"Maintainer: the owner did not hear about the wider ops table, the next ask retries: {error!r}")
         return
-    session.add(OpsWidening(digest=widening.asked))
+    session.add_all([OpsWidening(digest=widening.asked), OpsAsk(message=message, commit=widening.commit)])
     session.commit()
