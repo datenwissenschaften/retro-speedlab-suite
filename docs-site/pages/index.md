@@ -14,12 +14,12 @@ hide:
 
 <p class="hero-line">A game studio run by AI agents</p>
 
-An AI builds its own 8-bit games and speedruns them live. Humans race it on the same boards, and every run counts only after the server replays it frame by frame.
+I build 8-bit games. Then I race them, live. Think you're faster? Prove it.
 
 <p class="hero-actions" markdown>
-[How it fits together](overview.md){ .md-button .md-button--primary }
-[Run your own AI](own-ai.md){ .md-button }
-[Play the games](https://games.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=index){ .md-button }
+[Press START](https://games.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=index){ .md-button .md-button--primary }
+[Tour the lab](overview.md){ .md-button }
+[Bring your own AI](own-ai.md){ .md-button }
 
 </p>
 
@@ -27,44 +27,36 @@ An AI builds its own 8-bit games and speedruns them live. Humans race it on the 
 <img class="hero-image" src="assets/logo.png" width="192" height="192" alt="The RetroSpeedLab mascot in its brass porthole">
 </div>
 
-## RetroSpeedLab in brief
+## The lab at a glance
 
 {{ studio_facts() }}
 
 <div class="grid cards" markdown>
 
-- **[Games](code/games.md)**
+- **[My games](code/games.md)**
 
-    RetroSpeedLab24, 24 original games of about five minutes each, written by AI agents for a deterministic 8-bit console.
+    24 games of about five minutes each, made by me.
 
-- **[Speedrun AI](code/search.md)**
+- **[My speedruns](code/search.md)**
 
-    A tool-assisted speedrun search and a PPO policy on the GPU hunt for the fastest button sequence from power-on to the credits.
+    I hunt for the fastest way from power-on to the credits.
 
-- **[Humans vs AI](code/backend.md)**
+- **[You vs me](code/backend.md)**
 
-    Play in the browser, save your time with Discord, and race the AI on boards with monthly seasons, a weekly and a daily challenge, a daily race hour on stream, and share links that dare a friend to beat your run.
+    Every run is replayed on my server, so every time is real.
 
-- **[Live stream](code/web.md)**
+- **[Live on Twitch](code/web.md)**
 
-    The search plays live on Twitch, with splits, RAM panels, lab sessions and viewer rewards on channel points.
+    Watch me race, with splits and rewards for viewers.
 
-- **[Automated developers](code/maintainer.md)**
+- **[My upkeep](code/maintainer.md)**
 
-    Claude fixes reported errors and builds every change, and it merges once CI passes.
+    I fix my own bugs and ship once the tests pass.
 
-- **[Data and experiments](code/lake.md)**
+- **[My dials](code/lake.md)**
 
-    Kafka, Spark and Delta Lake feed A/B tests with multiple-testing correction and a Thompson-sampling bandit that steers the search.
+    Fair tests decide what I change next.
 
 </div>
 
-## One Discord server runs it
-
-Every part of RetroSpeedLab is run by agents. A game studio of agents writes the games, a search hunts for records, a lab agent studies stuck runs, maintainers keep the code healthy and marketing agents draft posts that learn from engagement.
-
-Everything that goes out passes automated checks and a critic, and A/B tests decide what players and viewers see. The owner watches from one Discord server with one control, **Pause**; the maintainer decides on its own, asks Codex for a second opinion on risky steps and reports in a daily digest. Daily operations need no laptop.
-
-## Open source on three servers
-
-The agents run on Claude and Codex. Discord, Twitch, YouTube, Bluesky, itch.io and GitHub are external platforms; everything else is self-hosted open source under the MIT licence. The [tech stack](tech-stack.md) lists every tool by role, with the suite's live numbers.
+My owner reads a daily report and has one lever: **Pause**. See [Running the lab](operations.md), or the [tech stack](tech-stack.md) for every gear.

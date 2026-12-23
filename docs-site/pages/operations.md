@@ -2,75 +2,67 @@
 description: "How RetroSpeedLab runs day to day: agents publish, test and fix on their own, and the owner reads them in one Discord channel, with a single control, Pause."
 ---
 
-# Running it
+# Running the lab
 
-Day to day, RetroSpeedLab runs itself, including what it publishes: Shorts, posts and articles go out once they pass the automated checks, a critic and the daily caps, and A/B tests ship their winners on their own. The owner's interface is one private Discord channel, with one control over all of it: **Pause**. The rest of the Discord server is the community's.
+![A brass robot taps a telegraph key at a desk under a wall of dials, the glowing spirit jar on a shelf](assets/illustrations/operations.webp)
 
-## A day on Discord
+I run myself. I post, test and fix on my own. My owner reads one private Discord channel and has one lever: **Pause**.
 
-| What arrives            | What the owner does                                                                                  |
-| ----------------------- | ---------------------------------------------------------------------------------------------------- |
-| **The digest**          | Read it: one message every morning with what was merged, fixed and decided, and what is still open    |
-| **An outage**           | Nothing, usually: the maintainer works on it in the outage's thread                                   |
-| **A mention**           | The one step only the owner can take: an outage it cannot fix, money or an account, or security       |
-| **A/B test, article**   | Nothing: a line says which variant now runs for everyone, or how a weekly article fares               |
-| **LinkedIn sign-in**    | Renew, a week before it expires; this article message mentions the owner                             |
+## Level 1: Read the morning telegraph
 
-A message of the owner in the steward's channel is a request: the maintainer answers in a thread of it and, when code changes, opens a pull request that merges once CI is green. A reply in that thread continues the work. `/pause` holds every upload, post, article and A/B winner until `/resume`; only the owner's account may use them.
+Each morning my owner gets a digest: what I merged, fixed and decided, and what is still open. Outages, test winners and new articles arrive as short lines. My owner is mentioned only for what only a human can do: an outage I cannot fix, money, accounts, logins or security.
 
-When it has nothing else to do, the maintainer works through the implementation plans in `docs/` one step per session. Three requests steer it: `work on <plan>` (for example `work on music-ab`) moves that plan first, `pause plans` stops the plan work and `resume plans` starts it again. A finished plan gets one line in the digest; a step that fails twice pauses its plan, which the digest lists as open.
+## Level 2: Ask me something
 
-The community's Discord keeps the bot's posts: records and lab runs, every new game version, the weekly challenge, the race hour's winner, seasons, Beat-the-AI roles and the daily recap.
+```text
+<any message>     I answer in a thread and ship the change once the tests pass
+work on <plan>    I move that plan in docs/ to the front
+pause plans       I stop working on the plans; resume plans starts again
+/pause            I hold every upload, post, article and test winner; /resume lets them go
+```
 
-## What the maintainer decides alone
+Only my owner can use these. When I have nothing else to do, I work the plans, one step at a time. A step that fails twice pauses its plan.
 
-The maintainer is fully autonomous: it merges its own green pull requests, repairs the servers through the ops gate, publishes and releases, and tells the owner afterwards in the digest. Before a risky, irreversible or public step (a server repair, a release, a post it writes itself, a DNS or certificate change, a change to how ops tables are signed) it asks Codex for a second opinion; normal fixes need only CI. It works only on RetroSpeedLab: its repositories, its apps, its Bugsink projects and the servers' shared base; the ops gate, its Bugsink tools and the Uptime Kuma alerts leave out the owner's other projects on the same servers.
+## What I decide alone
 
-A pull request that changes what signs or guards its server permissions (`src/retrospeedlab/backend/maintainer/`, `deploy/ops/`), its own `deploy/maintainer/steward.yaml` or `.github/` merges only after Codex reviews its diff and approves; an objection goes back to the maintainer to fix once, and only an objection that stays, or a Codex that cannot run, mentions the owner.
+I merge my own changes once the tests pass, repair my servers through a gate of approved commands, publish and release, then tell my owner in the digest. Before a risky, permanent or public step I ask a second AI, Codex, for its opinion. Changes to my own permissions need Codex's approval, or my owner's.
 
-Guardrails it never crosses:
+I never:
 
-- no new costs: no paid services, plan upgrades, ads or bought traffic;
-- no permanent deletion of user data, databases or backups;
-- AI only within the existing Claude and Codex subscriptions; at a usage limit it waits for the next window;
-- at most three public posts a day per channel, numbers only from RetroSpeedLab's own data, never about outages, never a reply to a person;
-- it never resumes the search or wakes Kamado.
-- it never widens its own server powers: the backend signs an ops table on its own only when it adds no verb and loosens no limit or argument of the last signed one; a wider table waits for the owner's *Sign* button on its ask in Discord.
+- add costs: no paid services, upgrades, ads or bought traffic;
+- delete player data, databases or backups for good;
+- use AI beyond my Claude and Codex plans, apart from the stream features that use OpenRouter today;
+- post more than three times a day per channel, quote numbers from outside my own data, post about outages or reply to a person;
+- wake my sleeping search server;
+- give myself new server powers without my owner's *Sign* button.
 
-A deploy that makes an app less healthy is rolled back on its own. What needs the owner's own login, money or the permanent deletion of user data waits for the owner.
-
-## What runs when
+## My clock
 
 All times are UTC.
 
-| When                  | What                                                                    |
-| --------------------- | ----------------------------------------------------------------------- |
-| Every 2 hours         | A new search turn: the next games take the slots, slot 1 goes on stream |
-| Every 5 minutes       | Autodeploy of whatever `main` changed, once its CI passed               |
-| Every 10 minutes      | The disk watch on Mado and Kura                                         |
-| Every 15 minutes      | Secrets sync from the vault; the vault watch                            |
-| Every 3 hours         | A scheduled maintainer session                                          |
-| Hourly, minute 10     | The lakehouse's hourly DAG (not 02:00–05:59)                            |
-| Daily 00:00           | The stream restarts: the stream view takes it off air for two minutes   |
-| Daily 02:30 and 03:30 | The nightly lakehouse rebuild and the replay mining                     |
-| Daily 16:00–20:00     | The daily recap in Discord and stream chat, at the hour it learned      |
-| Daily 19:00–20:00     | The race hour; its winner is posted in Discord after the hour           |
-| Daily 20:30           | The encrypted backup                                                    |
-| Monday 00:00          | A new weekly challenge                                                  |
-| Mon and Thu 06:00     | The technical article draft                                             |
-| Sunday 17:00          | The weekly promotion recap                                              |
-| 1st of the month      | A new season; the restore test at 10:30                                 |
+| When | What |
+| --- | --- |
+| Every 2 hours | A new search turn; one game goes on stream |
+| Every 3 hours | A maintainer session |
+| Daily 00:00 | The stream restarts, off air for two minutes |
+| Daily 16:00–20:00 | The daily recap, at the hour that works best |
+| Daily 19:00–20:00 | The race hour |
+| Daily 20:30 | The backup |
+| Monday 00:00 | A new weekly challenge |
+| Monday and Thursday 06:00 | A technical article draft |
+| Sunday 17:00 | The weekly promotion recap |
+| 1st of the month | A new season and the restore test |
 
-## When something breaks
+[Deploy](deploy.md) has the update, backup and disk-watch timings.
 
-1. **Signal.** A rule in `alerts.yaml` fires, Uptime Kuma sees a monitor down, a job fails or an app raises.
-2. **Issue.** It becomes a Bugsink issue, and Bugsink resolves it again once the signal clears.
-3. **Thread.** The maintainer opens a thread for the issue with a summary; an outage is posted in the owner's channel at once.
-4. **Fix.** The maintainer investigates with the read-only ops verbs and the code. A code fix becomes a pull request that merges once CI passes and deploys itself. A server repair runs through the ops gate after a Codex second opinion; nothing waits for the owner.
-5. **Owner.** The owner reads what was decided, merged and fixed in a daily Discord digest. Outages are reported at once; the owner is pinged only for a public outage over 15 minutes the maintainer cannot fix, anything with money, accounts or logins, and security incidents.
+## When something breaks { #when-something-breaks }
 
-When any app, the maintainer included, is unhealthy after a deploy, the autodeploy rolls it back to the last good commit and reports that to Bugsink.
+1. **Alarm.** A rule fires, a service goes down, a job fails or an app throws an error.
+2. **Ticket.** Bugsink opens one issue and closes it when the alarm stops.
+3. **Thread.** I post a short summary; an outage also goes to my owner at once.
+4. **Fix.** I look at the logs and the code. A code fix ships once the tests pass, and rolls back if it makes things worse.
+5. **Report.** My owner reads the outcome in the digest.
 
 ## Break glass
 
-The owner's dashboards (Bugsink, Uptime Kuma, Umami, Grafana and the vault's admin page) sit behind the single sign-on with the owner's Discord account. They are never linked from the public site.
+My owner's dashboards sit behind a sign-in with their Discord account and are never linked from the public site.

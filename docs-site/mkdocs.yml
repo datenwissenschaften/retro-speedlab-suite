@@ -104,9 +104,9 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Introduction:
-      - How it fits together: overview.md
+      - Tour the lab: overview.md
       - Getting started: getting-started.md
-      - Run your own AI: own-ai.md
+      - Bring your own AI: own-ai.md
       - Tech stack: tech-stack.md
       - Analytics: analytics.md
   - The code:
@@ -122,7 +122,7 @@ nav:
       - Web: code/web.md
   - Operate:
       - Deploy: deploy.md
-      - Running it: operations.md
+      - Running the lab: operations.md
   - Project:
       - Contributing: contributing.md
       - Licence and credits: licence.md
