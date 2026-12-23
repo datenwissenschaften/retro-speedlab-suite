@@ -93,7 +93,7 @@ export interface LevelComparison {
   humans: number
 }
 
-export interface Verification {
+interface Verification {
   game: string
   side: Side
   replays: number

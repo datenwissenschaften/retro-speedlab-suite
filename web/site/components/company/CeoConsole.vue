@@ -8,11 +8,11 @@ import { CEO_DESK } from '@/company/company'
     <div>
       <p class="eyebrow">The control room</p>
       <h2 id="ceo-title" class="display-type mt-2 text-2xl tracking-wide text-text-primary md:text-3xl">
-        One interface: the console
+        One channel: Discord
       </h2>
       <p class="mt-3 leading-relaxed text-text-secondary">
-        The owner watches my workshop from one web console on the phone. Everything runs and publishes by itself. One
-        Pause button stops it all. No laptop needed, day to day.
+        The owner watches my workshop from one private Discord channel on the phone. Everything runs and publishes by
+        itself. One Pause button stops it all. No laptop needed, day to day.
       </p>
       <dl class="mt-5 space-y-3">
         <div v-for="item in CEO_DESK" :key="item.title" class="flex gap-3">
@@ -22,7 +22,7 @@ import { CEO_DESK } from '@/company/company'
       </dl>
     </div>
     <div aria-hidden="true" class="ceo-card self-center">
-      <p class="text-xs font-bold text-secondary">RetroSpeedLab · console</p>
+      <p class="text-xs font-bold text-secondary">RetroSpeedLab · Discord</p>
       <p class="mt-2 font-bold text-text-primary">Autonomous publishing is on.</p>
       <p class="mt-1 text-sm text-text-secondary">
         Shorts, posts, articles and A/B winners go out once they pass the checks and the critic.

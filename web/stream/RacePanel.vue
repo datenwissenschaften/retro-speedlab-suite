@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import BoardRows from './BoardRows.vue'
 import { shownEntries } from './highscore'
-import { type RaceHour, raceLine, raceTitle } from './raceHour'
+import type { RaceHour } from '@shared/highscores'
+import { raceLine, raceTitle } from './raceHour'
 
 defineProps<{ race: RaceHour }>()
 </script>

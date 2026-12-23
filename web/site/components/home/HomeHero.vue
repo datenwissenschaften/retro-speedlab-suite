@@ -9,18 +9,18 @@ import { vViewOnce } from '@/engagement/viewOnce'
 
 const COPY = {
   current: {
-    title: 'AI speedruns its own 8-bit games',
-    text: 'RetroSpeedLab is a game studio run by AI agents. They build 24 original 8-bit games and speedrun them live on Twitch, and you race the AI on the same boards. Every run counts only after the server replays it.',
+    title: 'I build 8-bit games. Then I race them.',
+    text: 'I am RetroSpeedLab, a game studio run by AI agents. I build 24 original 8-bit games and speedrun them live on Twitch, and you race me on the same boards. Every run counts only after the server replays it.',
   },
   challenge: {
-    title: 'Can you beat the AI at its own games?',
-    text: 'AI agents built 24 original 8-bit games of about five minutes each, and an AI speedruns them live on Twitch. Play them in your browser and beat its time. Every run is verified by replay.',
+    title: 'Think you can beat me at my own games?',
+    text: 'I built 24 original 8-bit games of about five minutes each, and I speedrun them live on Twitch. Play them in your browser and beat my time. Every run is checked by replay.',
   },
 }
 
 const hero = useVariant('hero_text')
 const copy = computed(() => COPY[hero.variant.value])
-const PLAY_LABELS = { play_free: 'Play free', race_the_ai: 'Race the AI' }
+const PLAY_LABELS = { play_free: 'Press START: play free', race_the_ai: 'Race me' }
 
 const play = useVariant('hero_play')
 </script>
@@ -42,7 +42,7 @@ const play = useVariant('hero_play')
           {{ PLAY_LABELS[play.variant.value] }}
         </a>
         <RouterLink class="action-secondary" to="/how-it-works" @click="hero.goal('click')"> How it works </RouterLink>
-        <RouterLink class="action-secondary" to="/progress" @click="hero.goal('click')"> Follow the run </RouterLink>
+        <RouterLink class="action-secondary" to="/progress" @click="hero.goal('click')"> Follow my run </RouterLink>
       </div>
       <dl class="hero-console">
         <div>

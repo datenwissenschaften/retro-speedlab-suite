@@ -33,7 +33,7 @@ export const shareText = (wording, daily, title, seconds, ai) => {
 }
 
 export const challengeLine = (wording, name, seconds) =>
-  wording === RACE_GHOST ? `Race ${name}'s ghost: ${clock(seconds)} to beat` : `${name} ran ${clock(seconds)} — beat it`
+  wording === RACE_GHOST ? `Race ${name}'s ghost: ${clock(seconds)} to beat. I'll be watching.` : `${name} ran ${clock(seconds)}. Think you can beat it?`
 
 let served = null
 

@@ -9,7 +9,7 @@ const viewerZone = (): string => {
   }
 }
 
-const VIEWER_ZONE = viewerZone()
+export const VIEWER_ZONE = viewerZone()
 
 export const stampDate = (stamp: string) =>
   new Date(`${stamp.slice(0, 10)}T${stamp.slice(11, 13)}:${stamp.slice(13, 15)}:00Z`)

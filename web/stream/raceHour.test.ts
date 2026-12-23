@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
-import type { BoardEntry, Winner } from '@shared/highscores'
-import { type RaceHour, raceLine, raceTitle, racingGame } from './raceHour'
+import type { BoardEntry, RaceHour, Winner } from '@shared/highscores'
+import { raceLine, raceTitle, racingGame } from './raceHour'
 
 const AI: BoardEntry = { place: 2, name: 'RetroSpeedLab AI', ai: true, frames: 3600, seconds: 60 }
 const SPEEDY: BoardEntry = { place: 1, name: 'Speedy', ai: false, frames: 3480, seconds: 58 }

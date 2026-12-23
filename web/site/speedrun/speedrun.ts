@@ -1,12 +1,10 @@
 import { words } from '@shared/naming'
 import { stopwatch } from '@shared/runtime'
 import { levelRows, levelsBeaten, searchedState } from '@shared/speedrun'
-import type { Game, GameSpeedrun, Speedrun, Stuck } from '@shared/types'
+import type { GameSpeedrun, Speedrun, Stuck } from '@shared/types'
 
 export const progressLine = (run: Speedrun) =>
   run.won ? `Beaten from power-on in ${stopwatch(run.seconds)}` : `${levelsBeaten(run)} levels cleared`
-
-export const gameLine = (game: Game) => [game.title, game.collection, game.category].filter(Boolean).join(' · ')
 
 export const searchLine = (run: Speedrun) => {
   if (run.won) return 'Shaving frames'

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   boardLine,
   boardTotals,
-  lastReplay,
   levelRows,
   niceTicks,
   positionGrid,
@@ -10,9 +9,8 @@ import {
   rampColor,
   shrinkRows,
   sideSeries,
-  sideTotals,
 } from './mining'
-import type { BoardPoint, LevelSegment, Verification } from './types'
+import type { BoardPoint, LevelSegment } from './types'
 
 const piece = (segment: number, level: string, frames: number): LevelSegment => ({
   segment,
@@ -24,17 +22,6 @@ const piece = (segment: number, level: string, frames: number): LevelSegment => 
   frames,
   share: frames / 100,
   identical: true,
-})
-
-const stats = (side: Verification['side'], verified: number, at: string): Verification => ({
-  game: 'comet_courier',
-  side,
-  replays: verified + 1,
-  verified,
-  rejected: 1,
-  unserved: 0,
-  no_inputs: 0,
-  last_replayed_at: at,
 })
 
 describe('mining', () => {
@@ -108,11 +95,7 @@ describe('mining', () => {
       expect(() => boardLine(version)).toThrow('is not MAJOR.MINOR.PATCH')
   })
 
-  it('totals the replays per side', () => {
-    const rows = [stats('ai', 2, '2026-11-15T03:40:00Z'), stats('human', 0, '2026-11-15T03:45:00Z')]
-    expect(sideTotals(rows, 'ai')).toEqual({ games: 1, replays: 3, verified: 2, rejected: 1 })
-    expect(lastReplay(rows)).toEqual(new Date('2026-11-15T03:45:00Z'))
-    expect(lastReplay([])).toBeNull()
+  it('totals the AI records and human runs on the boards', () => {
     const board = (humans: number, ai: boolean) => ({
       game: 'comet_courier',
       title: 'Comet Courier',
