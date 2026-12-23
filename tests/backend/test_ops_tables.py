@@ -266,7 +266,7 @@ def told_once(world: dict[str, Any], field: str) -> None:
     assert client.post(f"/maintainer/ops-tables/{world['commit']}", headers=UPLOAD).status_code == 409
     [(message, body)] = world["posted"]
     assert body["allowed_mentions"] == {"users": [OWNER]} and body["components"] == [SIGN_BUTTON]
-    assert body["enforce_nonce"] and len(body["nonce"]) == 25
+    assert body["enforce_nonce"] and len(body["nonce"]) == 24
     assert field in body["content"] and SIGN_BUTTON["components"][0]["custom_id"] == SIGN_COMMAND
     assert open_asks() == [message]
 

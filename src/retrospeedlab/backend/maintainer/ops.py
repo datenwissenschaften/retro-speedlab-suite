@@ -1,6 +1,7 @@
 import asyncio
 import hashlib
 import re
+import secrets
 import threading
 import tomllib
 from typing import Any
@@ -42,9 +43,9 @@ COMMIT_URL = "https://github.com/{repository}/commit/{commit}"
 LONGEST_LINE = 150
 MOST_LINES = 10
 MORE = "…and {count} more lines, see the commit"
-# Discord takes a retried post with the same nonce as the first one, so a timeout never mentions the owner twice;
-# the nonce names the commit too, so another commit of the same table never gets an older ask back
-NONCE_CHARACTERS = 25
+# one nonce an ask, which the retries of its post share: Discord answers a retry with the first post, so a timeout
+# never mentions the owner twice, and a later ask of the same table is a fresh mention
+NONCE_BYTES = 12
 SIGN_LABEL = "Sign"
 SUCCESS_STYLE = 3
 # the Sign button the backend's Discord client answers; its custom id is the command's name
@@ -195,7 +196,7 @@ def ask_owner(session: Session, widening: Widening) -> None:
         logger.error(f"Maintainer: the owner's channel is off, so only the log asks the owner: {text}")
         return
     try:
-        nonce = {"nonce": digest_of(f"{widening.asked} {widening.commit}")[:NONCE_CHARACTERS], "enforce_nonce": True}
+        nonce = {"nonce": secrets.token_hex(NONCE_BYTES), "enforce_nonce": True}
         body = {**told(OWNER, text, mention=True), "components": [SIGN_BUTTON], **nonce}
         message = asyncio.run(post_message(OWNER.token, OWNER.channel, body, None))
     except httpx.HTTPError as error:
