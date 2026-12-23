@@ -1,6 +1,7 @@
 import asyncio
 import hashlib
 import re
+import secrets
 import threading
 import tomllib
 from typing import Any
@@ -16,9 +17,10 @@ from sqlalchemy.orm import Session
 from retrospeedlab.addresses import SUITE_REPOSITORY
 
 from ..config import GITHUB_TOKEN, OPS_SIGNING_KEY, OWNER
-from ..discord.owner import tell
-from .model import OpsApproval, OpsWidening
-from .widening import widenings
+from ..discord.owner import told
+from ..discord.post import delete_message, post_message
+from .model import OpsApproval, OpsAsk
+from .widening import NEW, Widened, by_kind, new_verb, widenings
 
 API_URL = "https://api.github.com"
 TABLE_PATH = "deploy/ops/verbs.toml"
@@ -31,11 +33,28 @@ TIMEOUT_SECONDS = 2.0
 # the purpose of deploy/ops/verbs.toml, which the gates check every signature against
 PURPOSE = "retro-speedlab-ops"
 SIGN_COMMAND = "sign-ops-table"
+SHORT_COMMIT = 7
 NOTHING_SIGNED = "no ops table was signed before"
-# the command leads, since Discord cuts a long message at its end
-ASK_OWNER = (
-    "🔐 /{command} commit:{commit} lets the gates run it; until then they keep the last signed table. {widening}"
-)
+# a headline, a line a kind of widening, then what happens until the owner presses Sign
+ASK_OWNER = "🔐 New server permissions need your signature\n{lines}\n{until}"
+UNTIL = "Until you sign, the servers keep the last signed table. [{short}](<{url}>)"
+COMMIT_URL = "https://github.com/{repository}/commit/{commit}"
+# the table's own words fill the ask, so its lines are bounded: the commit link always fits Discord's 2000 characters
+LONGEST_LINE = 150
+MOST_LINES = 10
+MORE = "…and {count} more lines, see the commit"
+# one nonce an ask, which the retries of its post share: Discord answers a retry with the first post, so a timeout
+# never mentions the owner twice, and a later ask of the same table is a fresh mention
+# shortcut: a post Discord takes but never answers, through all its retries, gets a second mention at the next ask,
+# whose first button only says the ask is closed; store the nonce before posting if that ever happens
+NONCE_BYTES = 12
+SIGN_LABEL = "Sign"
+SUCCESS_STYLE = 3
+# the Sign button the backend's Discord client answers; its custom id is the command's name
+SIGN_BUTTON = {
+    "type": 1,
+    "components": [{"type": 2, "style": SUCCESS_STYLE, "label": SIGN_LABEL, "custom_id": SIGN_COMMAND}],
+}
 # one backend process: each signature is compared with the one signed before it, never with the same as another
 SIGNING = threading.Lock()
 # the maintainer's reach: a table may add or change verbs over these, and only a change of this module widens them
@@ -84,11 +103,11 @@ def digest_of(text: str) -> str:
 
 
 class Widening(ValueError):
-    def __init__(self, commit: str, last: str, table: str, wider: list[str]) -> None:
-        super().__init__(
-            f"the table of {commit} widens the maintainer's powers, so only the owner signs it: {'; '.join(wider)}"
-        )
+    def __init__(self, commit: str, last: str, table: str, wider: list[Widened]) -> None:
+        kinds = "; ".join(f"{kind.lower()} {', '.join(names)}" for kind, names in by_kind(wider).items())
+        super().__init__(f"the table of {commit[:SHORT_COMMIT]} waits for the owner's signature, as it widens: {kinds}")
         self.commit = commit
+        self.wider = wider
         # the owner is asked again when the same table widens a different last signed one
         self.asked = digest_of(f"{last} {digest_of(table)}")
 
@@ -105,8 +124,11 @@ def widened(table: dict[str, Any]) -> list[str]:
 
 def refuse_wider(session: Session, commit: str, table: str, parsed: Table) -> None:
     last = session.scalars(select(OpsApproval).order_by(OpsApproval.id.desc())).first()
+    # the first table widens every verb
     if last is None:
-        raise Widening(commit, NOTHING_SIGNED, table, [NOTHING_SIGNED])
+        raise Widening(
+            commit, NOTHING_SIGNED, table, [new_verb(verb, entry) for verb, entry in parsed["verbs"].items()]
+        )
     if wider := widenings(tomllib.loads(last.table), parsed):
         raise Widening(commit, last.digest, table, wider)
 
@@ -130,17 +152,60 @@ def signed_table(session: Session, commit: str, now: int, by_owner: bool) -> lis
     return approvals
 
 
-def ask_owner(session: Session, widening: Widening) -> None:
-    if session.get(OpsWidening, widening.asked) is not None:
+# a new verb gets a line of its own with what it does; the other kinds name theirs on one line
+def asked_lines(wider: list[Widened]) -> list[str]:
+    new = [f"{NEW}: {widened.name}, {widened.about}" for widened in wider if widened.kind == NEW]
+    return new + [f"{kind}: {', '.join(names)}" for kind, names in by_kind(wider).items() if kind != NEW]
+
+
+def clipped(line: str) -> str:
+    return line if len(line) <= LONGEST_LINE else f"{line[: LONGEST_LINE - 1]}…"
+
+
+def asked_text(widening: Widening) -> str:
+    url = COMMIT_URL.format(repository=SUITE_REPOSITORY, commit=widening.commit)
+    until = UNTIL.format(short=widening.commit[:SHORT_COMMIT], url=url)
+    lines = [clipped(line) for line in asked_lines(widening.wider)]
+    if len(lines) > MOST_LINES:
+        lines = [*lines[: MOST_LINES - 1], MORE.format(count=len(lines) - MOST_LINES + 1)]
+    return ASK_OWNER.format(lines="\n".join(lines), until=until)
+
+
+# an open ask is obsolete once a table is signed or a newer ask posts; its row goes in the caller's commit, so its
+# button dies with that signature or that ask, even when Discord keeps the message
+def closed_asks(session: Session) -> list[str]:
+    asks = session.scalars(select(OpsAsk)).all()
+    for ask in asks:
+        session.delete(ask)
+    return [ask.message for ask in asks]
+
+
+def discarded(messages: list[str]) -> None:
+    if OWNER is None:
         return
-    text = ASK_OWNER.format(command=SIGN_COMMAND, commit=widening.commit, widening=widening)
+    for message in messages:
+        try:
+            asyncio.run(delete_message(OWNER.token, OWNER.channel, message))
+        except httpx.HTTPError as error:
+            logger.error(f"Maintainer: the closed ask {message} stays in the owner's channel: {error!r}")
+
+
+def ask_owner(session: Session, widening: Widening) -> None:
+    if session.scalars(select(OpsAsk).where(OpsAsk.asked == widening.asked)).first() is not None:
+        return
+    text = asked_text(widening)
     if OWNER is None:
         logger.error(f"Maintainer: the owner's channel is off, so only the log asks the owner: {text}")
         return
     try:
-        asyncio.run(tell(OWNER, text, mention=True))
+        nonce = {"nonce": secrets.token_hex(NONCE_BYTES), "enforce_nonce": True}
+        body = {**told(OWNER, text, mention=True), "components": [SIGN_BUTTON], **nonce}
+        message = asyncio.run(post_message(OWNER.token, OWNER.channel, body, None))
     except httpx.HTTPError as error:
         logger.error(f"Maintainer: the owner did not hear about the wider ops table, the next ask retries: {error!r}")
         return
-    session.add(OpsWidening(digest=widening.asked))
+    # the older ask goes only once its replacement is posted, so the owner always has a button
+    closed = closed_asks(session)
+    session.add(OpsAsk(message=message, commit=widening.commit, asked=widening.asked))
     session.commit()
+    discarded(closed)

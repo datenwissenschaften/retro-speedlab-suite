@@ -2,8 +2,9 @@ Feature: The backend signs the steward's ops table only while it widens nothing
   After a merge the steward asks the backend to sign main's ops table. The backend signs a commit of main whose
   table keeps the user, the purpose, the hosts, the programs and the apps of backend/maintainer/ops.py. It signs
   on its own only a table that is no wider than the last table it signed: no new or changed verb, no looser
-  limit, argument or ceiling. A wider table waits for the owner, who is told once in their channel and signs it
-  with /sign-ops-table; until then the gates keep the last signed table.
+  limit, argument or ceiling. A wider table waits for the owner, who is asked once in their channel, in a few short
+  lines with a Sign button, and signs it with the button or /sign-ops-table; until then the gates keep the last signed
+  table. The ask is deleted once a table is signed or a newer ask replaces it.
 
   Scenario Outline: A table no wider than the last signed one is signed for every host it names
     Given the gates run the signed ops table
@@ -26,7 +27,7 @@ Feature: The backend signs the steward's ops table only while it widens nothing
     When the steward asks the backend to sign that commit
     Then the backend refuses it, naming <field>
     And no host has the table signed
-    And the owner is told once, by mention, that <field> widens and how to sign it
+    And the owner is asked once, by mention with a Sign button, naming <field>
 
     Examples:
       | change                          | field        |
@@ -38,6 +39,96 @@ Feature: The backend signs the steward's ops table only while it widens nothing
       | hour-long steps                 | step_seconds |
       | nan repairs an hour             | repairs      |
       | an output ceiling of zero       | output       |
+
+  Scenario: The ask is a headline, a line a kind of widening and the commit
+    Given the gates run the signed ops table
+    And main holds the ops table with a new verb over the programs and ten repairs an hour
+    When the steward asks the backend to sign that commit
+    Then the owner reads the new verb with what it does, the looser limit and the short commit
+
+  Scenario: A long ask keeps its commit link and says what it leaves out
+    Given the gates run the signed ops table
+    And main holds the ops table with twenty new verbs of long descriptions
+    When the steward asks the backend to sign that commit
+    Then the ask fits one Discord message, ends with the commit link and says how many lines it leaves out
+
+  Scenario: The owner signs a wider table with the Sign button, and the ask goes
+    Given the gates run the signed ops table
+    And main holds the ops table with a new verb over the programs
+    And the owner was asked to sign it
+    When the owner presses Sign on the ask
+    Then mado and kura each have the table signed
+    And the owner is told the table is signed
+    And the ask is deleted
+
+  Scenario: Anyone else's press of Sign signs nothing
+    Given the gates run the signed ops table
+    And main holds the ops table with a new verb over the programs
+    And the owner was asked to sign it
+    When someone else presses Sign on the ask
+    Then no host has the table signed
+    And they are told that only the owner may
+    And the ask stays
+
+  Scenario: A newer wider table replaces the ask
+    Given the gates run the signed ops table
+    And main holds the ops table with ten repairs an hour
+    And the owner was asked to sign it
+    When a later commit of main holds the ops table with at most 5000 app log lines
+    And the steward asks the backend to sign that commit
+    Then the first ask is deleted and the owner is asked a second time
+
+  Scenario: A table asked before is asked again once a newer ask closed its own
+    Given the gates run the signed ops table
+    And main holds the ops table with ten repairs an hour
+    And the owner was asked to sign it
+    When a later commit of main holds the ops table with at most 5000 app log lines
+    And the steward asks the backend to sign that commit
+    And a later commit of main holds the ops table with ten repairs an hour
+    And the steward asks the backend to sign that commit
+    Then the owner is asked a third time, and only the newest ask is open
+
+  Scenario: The ask stays open while Discord does not take its replacement
+    Given the gates run the signed ops table
+    And main holds the ops table with ten repairs an hour
+    And the owner was asked to sign it
+    And Discord takes no new message
+    When a later commit of main holds the ops table with at most 5000 app log lines
+    And the steward asks the backend to sign that commit
+    Then the ask stays
+
+  Scenario: A later table the steward signs on its own makes the ask obsolete
+    Given the gates run the signed ops table
+    And main holds the ops table with ten repairs an hour
+    And the owner was asked to sign it
+    When a later commit of main holds the ops table with a reworded verb
+    And the steward asks the backend to sign that commit
+    Then mado and kura each have the table signed
+    And the ask is deleted
+
+  Scenario: Asking again for a commit signed before keeps the ask open
+    Given the gates run the signed ops table
+    And main holds the ops table with ten repairs an hour
+    And the owner was asked to sign it
+    When the steward asks again for the commit the gates run
+    Then the ask stays
+
+  Scenario: An ask closes even when Discord does not delete its message
+    Given the gates run the signed ops table
+    And main holds the ops table with ten repairs an hour
+    And the owner was asked to sign it
+    And Discord deletes no message
+    When a later commit of main holds the ops table with a reworded verb
+    And the steward asks the backend to sign that commit
+    And the owner presses Sign on the first ask
+    Then the owner is told the ask is no longer open
+
+  Scenario: A press of Sign on an ask that is no longer open signs nothing
+    Given the gates run the signed ops table
+    And main holds the ops table with a new verb over the programs
+    When the owner presses Sign on an ask that is no longer open
+    Then no host has the table signed
+    And the owner is told the ask is no longer open
 
   Scenario: The owner is asked again once the same wider table meets a newer signed one
     Given the gates run the signed ops table
@@ -52,7 +143,7 @@ Feature: The backend signs the steward's ops table only while it widens nothing
     Given no ops table was signed yet
     And main holds the ops table with a reworded verb
     When the steward asks the backend to sign that commit
-    Then the backend refuses it, naming signed before
+    Then the backend refuses it, naming disk
     And no host has the table signed
 
   Scenario: The owner signs a wider table on Discord, and the same table is then signed on its own

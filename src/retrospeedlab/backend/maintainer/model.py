@@ -46,8 +46,11 @@ class OpsApprovalResult(BaseModel):
     table: str
 
 
-# a wider table the owner was already asked to sign, so they are asked once
-class OpsWidening(Base):
-    __tablename__ = "ops_widenings"
+# the owner's open ask to sign a wider table: its Discord message, closed once a table is signed or a newer ask posts;
+# while it is open the same table against the same last signed one is not asked again
+class OpsAsk(Base):
+    __tablename__ = "ops_asks"
 
-    digest: Mapped[str] = mapped_column(String(64), primary_key=True)
+    message: Mapped[str] = mapped_column(String(20), primary_key=True)
+    commit: Mapped[str] = mapped_column(String(40))
+    asked: Mapped[str] = mapped_column(String(64))
