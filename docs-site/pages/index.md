@@ -43,7 +43,7 @@ An AI builds its own 8-bit games and speedruns them live. Humans race it on the 
 
 - **[Humans vs AI](code/backend.md)**
 
-    Play in the browser, save your time with Discord, and race the AI on boards with monthly seasons and a weekly challenge.
+    Play in the browser, save your time with Discord, and race the AI on boards with monthly seasons, a weekly challenge and a daily race hour on stream.
 
 - **[Live stream](code/web.md)**
 

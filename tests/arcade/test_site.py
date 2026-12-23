@@ -25,6 +25,7 @@ RELEASE = ARCADE / "release.js"
 ACCOUNT = ARCADE / "account.js"
 GHOST = ARCADE / "ghost.js"
 RATING = ARCADE / "rating.js"
+RACE_HOUR = ARCADE / "race_hour.js"
 RECORD_MOVIE = RUNS / "comet_courier" / "full.route"
 STORAGE = """globalThis.localStorage = {
   items: new Map(),
@@ -79,6 +80,7 @@ def node(script: str) -> object:
         f"import {{ accountLink, signedInPlayer }} from '{ACCOUNT.as_uri()}';"
         f"import {{ hasBest, routeInputs }} from '{GHOST.as_uri()}';"
         f"import {{ NO_RUN, complete, firstAsk, followed, keepsKeys, leaving, sent }} from '{RATING.as_uri()}';"
+        f"import {{ showRace }} from '{RACE_HOUR.as_uri()}';"
         f"console.info = () => {{}}; {STORAGE}"
     )
     command = [executable, "--input-type=module", "-e", f"{prelude} console.log(JSON.stringify(await {script}))"]
@@ -193,6 +195,22 @@ def test_an_unreachable_or_signed_out_session_reads_as_no_player() -> None:
     assert node(f"(globalThis.fetch = {UNAVAILABLE['non-200']}, signedInPlayer())") is None
     signed_out = "async () => ({ ok: true, json: async () => null })"
     assert node(f"(globalThis.fetch = {signed_out}, signedInPlayer())") is None
+
+
+def race_line(game: str, live: bool, fetch: str) -> object:
+    answer = json.dumps({"live": live, "board": {"game": game}})
+    served = fetch.replace("ANSWER", answer)
+    line = "{ dataset: { race: 'comet_courier' }, textContent: 'stale', hidden: false }"
+    return node(f"(async (line) => {{ globalThis.fetch = {served}; await showRace(line); return line }})({line})")
+
+
+def test_the_race_games_page_says_the_race_hour_is_live_only_during_the_hour() -> None:
+    served = "async () => ({ ok: true, json: async () => (ANSWER) })"
+    live = {"dataset": {"race": "comet_courier"}, "textContent": "Race hour live now, race the AI", "hidden": False}
+    assert race_line("comet_courier", True, served) == live
+    for game, racing in (("comet_courier", False), ("blinkwisp", True)):
+        assert race_line(game, racing, served) == {**live, "textContent": "", "hidden": True}
+    assert race_line("comet_courier", True, UNAVAILABLE["network error"]) == {**live, "textContent": "stale"}
 
 
 def test_the_ghost_reads_the_record_movie_into_the_inputs_the_engine_replays() -> None:

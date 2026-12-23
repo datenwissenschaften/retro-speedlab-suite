@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { type Board } from '@shared/highscores'
+import BoardRows from './BoardRows.vue'
 import { fetchBoard, hasHumanTime, invitation, shownEntries } from './highscore'
-import { stopwatch } from '@shared/runtime'
 
 const BOARD_MS = 60_000
 
@@ -33,14 +33,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
 <template>
   <section class="panel highscore-panel" aria-label="Highscore">
     <span class="panel-title">Highscore · humans vs AI</span>
-    <ol v-if="board" class="highscore-rows">
-      <li v-for="entry in shownEntries(board)" :key="entry.place" class="highscore-row" :class="{ ai: entry.ai }">
-        <span class="highscore-place">#{{ entry.place }}</span>
-        <span class="highscore-name">{{ entry.name }}</span>
-        <b v-if="entry.ai" class="highscore-tag">AI</b>
-        <span class="highscore-time">{{ stopwatch(entry.seconds) }}</span>
-      </li>
-    </ol>
+    <BoardRows v-if="board" :entries="shownEntries(board)" />
     <p class="highscore-invite" :class="{ empty: !hasHumanTime(board) }">{{ invitation(board) }}</p>
   </section>
 </template>

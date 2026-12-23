@@ -49,6 +49,15 @@ Feature: The Discord server stays clean on its own
     When the sweep runs
     Then the bot removed challenge A
 
+  Scenario: A race hour winner goes once the next race's winner is posted
+    Given these posts in #announcements
+      | post   | by      | hours ago |
+      | race A | the bot | 47        |
+      | race B | the bot | 23        |
+      | race C | the bot | 1         |
+    When the sweep runs
+    Then the bot removed race A and race B
+
   Scenario: A live notice in the Twitch chat relay goes once a newer one is posted
     Given these posts in #twitch-chat
       | post   | by      | hours ago |
