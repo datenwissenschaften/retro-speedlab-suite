@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from ..database import get_session
 from ..upload_key import require_upload_key
 from .model import MaintainerRun, MaintainerRunUpload, OpsApproval, OpsApprovalResult
-from .ops import signed_table
+from .ops import SIGNING, Widening, ask_owner, signed_table
 
 router = APIRouter(prefix="/maintainer", tags=["maintainer"])
 SessionDependency = Annotated[Session, Depends(get_session)]
@@ -47,15 +47,19 @@ def read_ops_approvals(host: str, session: SessionDependency) -> list[OpsApprova
     ]
 
 
-# the steward asks after a merge; the backend decides itself whether the table keeps the maintainer's reach
+# the steward asks after a merge; the backend signs only a table that widens nothing and asks the owner for the rest
 @router.post("/ops-tables/{commit}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_upload_key)])
 def sign_ops_table(commit: str, session: SessionDependency) -> None:
-    try:
-        signed = signed_table(session, commit, int(time.time()))
-    except ValueError as error:
-        logger.warning(f"Maintainer: the ops table of {commit} is not signed: {error}")
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(error)) from error
-    session.commit()
+    with SIGNING:
+        try:
+            signed = signed_table(session, commit, int(time.time()), by_owner=False)
+            session.commit()
+        # a table without a field the gate needs is a KeyError, refused like any other unsigned table
+        except (ValueError, KeyError) as error:
+            if isinstance(error, Widening):
+                ask_owner(session, error)
+            logger.warning(f"Maintainer: the ops table of {commit} is not signed: {error!r}")
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(error)) from error
     logger.info(
         f"Maintainer: signed the ops table of {commit} for {', '.join(kept.host for kept in signed) or 'nobody new'}"
     )

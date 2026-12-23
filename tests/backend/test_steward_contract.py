@@ -23,8 +23,8 @@ from retrospeedlab.backend.autonomy.router import router as autonomy_router
 from retrospeedlab.backend.autonomy.switch import SWITCH_ID, AutonomySwitch
 from retrospeedlab.backend.database import Base, engine
 from retrospeedlab.backend.maintainer import ops
-from retrospeedlab.backend.maintainer.model import MaintainerRun
-from retrospeedlab.backend.maintainer.ops import PURPOSE
+from retrospeedlab.backend.maintainer.model import MaintainerRun, OpsApproval
+from retrospeedlab.backend.maintainer.ops import PURPOSE, signed_table
 from retrospeedlab.backend.maintainer.router import router as maintainer_router
 from tests.backend.test_maintainer import GATE_KEY, GATE_SECONDS
 from tests.backend.test_ops_tables import TABLE
@@ -68,6 +68,11 @@ def steward(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     monkeypatch.setattr(runs, "httpx", SimpleNamespace(put=backend.put, HTTPError=httpx.HTTPError))
     monkeypatch.setattr(plans, "httpx", SimpleNamespace(get=backend.get))
     monkeypatch.setattr(ops, "merged_table", lambda commit: (commit, TABLE))
+    # the gates already run main's table, so the steward's merge widens nothing and is signed on its own
+    with Session(engine) as session:
+        session.execute(delete(OpsApproval))
+        signed_table(session, secrets.token_hex(20), int(time.time()), by_owner=True)
+        session.commit()
     return {"backend": Backend(BACKEND, KEY), "gates": backend}
 
 

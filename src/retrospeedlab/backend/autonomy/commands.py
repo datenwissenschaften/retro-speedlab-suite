@@ -27,10 +27,7 @@ async def answer(interaction: discord.Interaction, owner: str, action: str) -> N
     await interaction.response.send_message(said, ephemeral=said == NOT_OWNER)
 
 
-def switch_commands(client: discord.Client, owner: str, guild: str) -> None:
-    tree = app_commands.CommandTree(client)
-    place = discord.Object(id=int(guild))
-
+def switch_commands(tree: app_commands.CommandTree[discord.Client], owner: str, place: discord.Object) -> None:
     @tree.command(name=PAUSE, description=PAUSE_ABOUT, guild=place)
     async def pause(interaction: discord.Interaction) -> None:
         await answer(interaction, owner, PAUSE)
@@ -38,11 +35,3 @@ def switch_commands(client: discord.Client, owner: str, guild: str) -> None:
     @tree.command(name=RESUME, description=RESUME_ABOUT, guild=place)
     async def resume(interaction: discord.Interaction) -> None:
         await answer(interaction, owner, RESUME)
-
-    async def on_ready() -> None:
-        try:
-            await tree.sync(guild=place)
-        except discord.HTTPException as error:
-            logger.error(f"Discord: /pause and /resume are not registered in the guild: {error!r}")
-
-    client.event(on_ready)

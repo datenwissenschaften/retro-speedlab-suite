@@ -1,8 +1,10 @@
 import discord
+from discord import app_commands
 from loguru import logger
 from tenacity import AsyncRetrying, retry_if_exception, wait_fixed
 
 from ..autonomy.commands import switch_commands
+from ..maintainer.commands import sign_command
 from ..twitch.chat_bridge import ChatBridge
 
 WATCHING = "the AI speedrun live"
@@ -17,8 +19,24 @@ def presence_client(bridge: ChatBridge | None, owner: str, guild: str) -> discor
         # message content is a privileged intent, so only the chat bridge asks for it
         client = discord.Client(intents=discord.Intents(guild_messages=True, message_content=True), activity=activity)
         client.event(bridge.on_message)
-    switch_commands(client, owner, guild)
+    owner_commands(client, owner, guild)
     return client
+
+
+# the owner's commands: /pause, /resume and the signature of a wider ops table
+def owner_commands(client: discord.Client, owner: str, guild: str) -> None:
+    tree = app_commands.CommandTree(client)
+    place = discord.Object(id=int(guild))
+    switch_commands(tree, owner, place)
+    sign_command(tree, owner, place)
+
+    async def on_ready() -> None:
+        try:
+            await tree.sync(guild=place)
+        except discord.HTTPException as error:
+            logger.error(f"Discord: the owner's commands are not registered in the guild: {error!r}")
+
+    client.event(on_ready)
 
 
 class BotPresence:
