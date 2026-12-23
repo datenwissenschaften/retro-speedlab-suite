@@ -5,9 +5,11 @@ render_macros: true
 
 # Tech stack
 
-RetroSpeedLab runs on self-hosted open source on three own servers: Mado (窓, window), the web server; Kura (蔵, storehouse), the data server; and Kamado (竈, hearth), a GPU desktop from 2017 that runs the search. The agents run on Claude and Codex, a rented OBS host broadcasts the stream, and Discord, Twitch, YouTube, Bluesky, itch.io and GitHub are external platforms. Everything in this repository is MIT licensed.
+![Two brass robots fit a new gear into a workshop wall of interlocking brass gears](assets/illustrations/tech-stack.webp)
 
-## The tools, by role
+These are the gears in my workshop: all open source, on three servers of my own. Mado (窓, window) serves the web, Kura (蔵, storehouse) keeps the data, and Kamado (竈, hearth), a GPU desktop from 2017, runs my search. I think with Claude and Codex, a rented machine sends my stream out, and Discord, Twitch, YouTube, Bluesky, itch.io and GitHub are outside platforms.
+
+## Every gear, by job
 
 ### Build
 
@@ -27,7 +29,7 @@ RetroSpeedLab runs on self-hosted open source on three own servers: Mado (窓, w
 
 - [PyTorch, Stable-Baselines3 and Gymnasium](https://stable-baselines3.readthedocs.io/): The PPO policy that trains on the GPU
 - [Numba](https://numba.pydata.org/): Compiles the search’s hot loops
-- [Claude and Codex](https://www.anthropic.com/claude): The agents that build, fix and promote
+- [Claude and Codex](https://www.anthropic.com/claude): The minds that build, fix and promote
 
 ### Data
 
@@ -51,10 +53,10 @@ RetroSpeedLab runs on self-hosted open source on three own servers: Mado (窓, w
 - [Umami](https://umami.is/): Cookie-free analytics for the sites and games
 - [AT Protocol](https://atproto.com/): Bluesky posts that publish themselves
 
-## The suite, live
+## Live dials
 
-One repository, `retro-speedlab-suite`, holds every part: the console, the games, the speedrun AI, the API, the website, the stream, the data platform and the maintainer. These numbers come from the API, read every hour: the backend's own counters and the lake's latest reading of each source (`gold.source_numbers`).
+These numbers refresh every hour.
 
 {{ tech_stack_numbers() }}
 
-[Analytics](analytics.md) shows how these numbers are made.
+[Analytics](analytics.md) shows how they are made.

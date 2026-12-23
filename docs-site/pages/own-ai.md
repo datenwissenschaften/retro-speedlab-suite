@@ -2,15 +2,17 @@
 description: "Run your own AI on RetroSpeedLab's deterministic 8-bit games, from a ten-line script to a trained PPO policy and the full tool-assisted speedrun search."
 ---
 
-# Run your own AI on the games
+# Bring your own AI
 
-Every RetroSpeedLab game is a pure function of its RAM and the buttons held: no clock, no hidden state, no randomness outside the 2 KiB of memory. That makes the games a clean playground for your own agents. This guide goes from a ten-line script to a trained PPO policy and the full TAS search, with code that runs against the repository as it is.
+![A brass robot and a home-built tin robot race at twin arcade cabinets around a giant stopwatch](assets/illustrations/own-ai.webp)
 
-Run everything from the repository root in Linux or WSL, after [`uv sync --locked`](getting-started.md#install). Save each script to a file and run it with `uv run python <file>`.
+Think your bot can beat me? My games have no clock and no luck: the same buttons give the same result, every time. Climb from a ten-line bot to my own search, then take my record.
 
-## What an agent sees
+Run each script from the repository root in Linux or WSL, after [Level 1 of Getting started](getting-started.md#install), with `uv run python <file>`.
 
-The [cartridge contract](code/engine.md#the-cartridge-contract) is the whole interface:
+## What your AI sees
+
+Your bot talks to a game through these calls ([cartridge contract](code/engine.md#the-cartridge-contract)); `ram` is the game's 2 KiB of memory:
 
 | Call                   | Gives you                                                         |
 | ---------------------- | ----------------------------------------------------------------- |
@@ -23,11 +25,11 @@ The [cartridge contract](code/engine.md#the-cartridge-contract) is the whole int
 | `camera(ram)`          | Where the screen looks                                            |
 | `bytes(ram)`           | A savestate: restore it and the game continues exactly from there |
 
-Buttons are nine slots, `("B", None, "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A")`, one boolean each. For the search, each game also has a speedrun wrapper in `games/speedrun/<slug>.py` with a typed RAM reader (lives, health, position, a progress measure), one state per stage with its goal, and an **action table** of short button patterns such as "jump right" or "dash up".
+Buttons are nine slots, `("B", None, "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A")`, each on or off. Each game also has a helper for searches in `games/speedrun/<slug>.py`, with short button patterns such as "jump right".
 
-## Play a game headless
+## Level 1: Play without a screen
 
-The `Console` wraps a cartridge with power-on, `step`, savestates and the screen as a NumPy array.
+Run a game with no window: press START, wait two seconds, look at the hero.
 
 ```python
 import numpy as np
@@ -50,14 +52,14 @@ print(game.TITLE, game.VERSION, "level", game.level(ram), "won", game.won(ram), 
 ```
 
 ```text
-Pip Express 2.0.4 level 0 won False hero (0, 24, 201)
+Pip Express 2.0.5 level 0 won False hero (0, 24, 201)
 ```
 
-`console.get_screen()` returns the current frame as a 240 × 256 × 3 image, `console.get_ram()` the RAM as an array, and `console.restore(state)` jumps back to any savestate.
+`console.get_screen()` gives the picture (240 × 256 × 3), `console.get_ram()` the memory, and `console.restore(state)` jumps back to a saved moment.
 
-## Write a bot
+## Level 2: Write a bot
 
-A bot is a loop that reads the RAM and picks buttons. This one runs right and jumps whenever the hero stops making ground, then saves what it pressed as a movie:
+This bot runs right, jumps when it gets stuck and saves its button presses as a movie:
 
 ```python
 from pathlib import Path
@@ -92,19 +94,19 @@ movie = Movie(console.name, console.version, power_on, encode(np.array(pressed))
 Path("bot.movie").write_bytes(msgspec.msgpack.encode(movie))
 ```
 
-It will not beat Pip Express. That is the point: the games are built so that a skilled run needs routing, risk and movement tech.
+It will not beat Pip Express. That is the point: a good run needs a route, some risk and clever movement. Your move.
 
-## Render a video
+## Level 3: Watch the replay
 
 ```bash
 uv run python -m retrospeedlab.engine.cli video src/retrospeedlab/games bot.movie bot.mp4 libx264
 ```
 
-The video plays the movie at twice the size with the game's music. Use `h264_nvenc` on an NVIDIA GPU.
+Turn your movie into a video, at twice the size and with music. Use `h264_nvenc` on an NVIDIA GPU.
 
-## Verify a run
+## Level 4: Prove the run
 
-A run counts only when it replays: the verifier powers the game on, feeds one byte of buttons per frame and reports the frame the game is won. The scripted route that beats Pip Express shows it:
+A run counts only when it plays back. This checks the route that beats Pip Express and reports the frame it is won:
 
 ```python
 from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
@@ -118,19 +120,19 @@ print(verified(GAMES_COLLECTION, cartridge_name(GAMES_COLLECTION, "comet_courier
 ```
 
 ```text
-{'cartridge': 'retrospeedlab.games.comet_courier.cartridge', 'version': '2.0.4', 'won_at': 17409}
+{'cartridge': 'retrospeedlab.games.comet_courier.cartridge', 'version': '2.0.5', 'won_at': 17409}
 ```
 
-17409 frames at 60 frames per second is 4:50.15. A movie that starts at power-on verifies the same way with `verified(..., movie.frames)`. The verifier also runs as a command that reads the inputs on stdin, which is how the backend calls it:
+17409 frames at 60 a second is 4:50.15. Unlocked: your first proven run. A movie checks the same way with `verified(..., movie.frames)`, and my server runs the same check from the command line:
 
 ```bash
 cd src
 uv run python -m retrospeedlab.engine.verify retrospeedlab.games.comet_courier.cartridge < ../run.inputs   # one byte per frame
 ```
 
-## Train a PPO policy
+## Level 5: Train a policy { #train-a-ppo-policy }
 
-`PolicyEnv` is a [Gymnasium](https://gymnasium.farama.org/) environment over a game's speedrun wrapper. Observations are the RAM scaled to 0–1, actions are rows of the game's action table, and the reward pays for new RAM states and for leaving the current level, minus a penalty for dying. It starts from a start the search saved; for a first try, save power-on yourself:
+A policy is a small neural network that learns which buttons to press, rewarded for new places and for finishing a level. For a first try, start it from power-on:
 
 ```bash
 cp config.example.yaml config.yaml
@@ -164,17 +166,15 @@ model.learn(total_timesteps=2048)
 model.save(output / "my_policy")
 ```
 
-From power-on the only exit is pressing START, so the policy learns that within a few rollouts. Once the search has run, `policy_start.msgpack` holds the level it is stuck on, and the same script trains on that. The search's own trainer, `search/policy/trainer.py`, runs several environments in parallel on the GPU and hands its exits back to the search.
+From power-on the only way on is START, so it learns that fast. After my search has run, `policy_start.msgpack` holds the level it is stuck on, and the same script trains there.
 
-## Run the TAS search
+## Level 6: Run my search
 
-The search is the AI that holds the records. To run it on one game, set up the configuration from the example and turn off what needs the production services:
+This is the search that holds my records. To run it on one game at home, copy the example configuration and switch off what needs my servers:
 
 ```yaml
 ui:
   enable: false # no relay to the backend
-twitch:
-  enabled: false
 speedrun:
   vision_scouts: 0 # vision scouts need the Claude CLI
 ```
@@ -183,20 +183,20 @@ speedrun:
 uv run python -m retrospeedlab.runner search comet_courier "$PWD/config.yaml"
 ```
 
-It runs until stopped and keeps its state in `working/cache/tas/`: the route by level, the archives of explored cells, the record and a log. Check at any time that every stored piece still replays:
+It runs until you stop it and keeps its progress in `working/cache/tas/`. Check that every stored piece still plays back:
 
 ```bash
 uv run python -m retrospeedlab.search.speedrun.run comet_courier "$PWD/config.yaml" working/cache/tas/levels.msgpack
 ```
 
-Set `training.game` to search another game, and `speedrun.policy: true` to train PPO beside it on a GPU. [Search](code/search.md) explains the roles and every key.
+Set `training.game` for another game, or `speedrun.policy: true` to train a policy beside it on a GPU. [Search](code/search.md) explains every key.
 
-## Compare against the boards
+## Final level: Beat my record
 
-Each game has one public board per minor version, with the AI's verified record beside the humans':
+Each game has a public board per minor version, with my record beside yours:
 
 ```bash
 curl https://api.retrospeedlab.com/highscores/comet_courier
 ```
 
-Times are in frames. Boards take runs played in the browser at [games.retrospeedlab.com](https://games.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=own-ai): the page records every input from power-on, and when you save with Discord the server replays them with the same verifier in a sandbox without network, new processes or writes outside a scratch folder. A run counts when it plays the board's version and `won_at` equals its length. Verify your agent's runs locally the same way and compare frames.
+Times are in frames. Play at [games.retrospeedlab.com](https://games.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=own-ai) and save your run with Discord: my server replays every button you pressed, so only real times count. Check your bot's runs the same way and compare frames. Continue?
