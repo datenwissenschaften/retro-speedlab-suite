@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import { GAMES_URL } from '@/channels'
 import LiveStream from '@/components/LiveStream.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useVariant } from '@/engagement/useVariant'
 import { vViewOnce } from '@/engagement/viewOnce'
-import { heroPlay } from '@/home/heroPlay'
 
 const COPY = {
   current: {
@@ -20,8 +20,9 @@ const COPY = {
 
 const hero = useVariant('hero_text')
 const copy = computed(() => COPY[hero.variant.value])
+const PLAY_LABELS = { play_free: 'Play free', race_the_ai: 'Race the AI' }
+
 const play = useVariant('hero_play')
-const button = computed(() => heroPlay(play.variant.value))
 </script>
 
 <template>
@@ -33,12 +34,12 @@ const button = computed(() => heroPlay(play.variant.value))
         <a
           v-view-once="play.view"
           class="action-primary"
-          :href="button.href"
+          :href="play.link(`${GAMES_URL}/`)"
           rel="noopener noreferrer"
           target="_blank"
           @click="play.goal('play')"
         >
-          {{ button.label }}
+          {{ PLAY_LABELS[play.variant.value] }}
         </a>
         <RouterLink class="action-secondary" to="/how-it-works" @click="hero.goal('click')"> How it works </RouterLink>
         <RouterLink class="action-secondary" to="/progress" @click="hero.goal('click')"> Follow the run </RouterLink>
