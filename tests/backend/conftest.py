@@ -1,5 +1,6 @@
 import os
 import tempfile
+from collections.abc import Iterator
 from datetime import date
 from pathlib import Path
 
@@ -47,6 +48,7 @@ os.environ.clear()
 os.environ.update(OUTSIDE_ENVIRONMENT)
 
 import pytest  # noqa: E402
+from loguru import logger  # noqa: E402
 from sqlalchemy import delete  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
@@ -112,3 +114,11 @@ def engagement_switched_off(monkeypatch: pytest.MonkeyPatch) -> None:
 
     for module in (engagement_router, lakehouse_router, promotion_service, rotation_router):
         monkeypatch.setattr(module, "ENGAGEMENT", SWITCHED_OFF)
+
+
+@pytest.fixture
+def errors() -> Iterator[list[str]]:
+    logged: list[str] = []
+    sink = logger.add(lambda message: logged.append(message.record["message"]), level="ERROR")
+    yield logged
+    logger.remove(sink)
