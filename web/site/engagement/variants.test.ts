@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { controlOf, variantOf } from './variants'
+import { controlOf, variantLink, variantOf } from './variants'
 
 describe('the variants', () => {
   it('take the first variant as the control', () => {
@@ -19,5 +19,11 @@ describe('the variants', () => {
 
   it('reject an unknown variant', () => {
     expect(() => variantOf({ cta_copy: 'shout' }, 'cta_copy')).toThrow('Unknown cta_copy variant: shout')
+  })
+
+  it('tag a link to the games with the test and its variant', () => {
+    expect(variantLink('https://games.retrospeedlab.com/sumspire/', 'board_cta', 'beat')).toBe(
+      'https://games.retrospeedlab.com/sumspire/?utm_source=www&utm_medium=site&utm_campaign=board_cta&utm_content=beat',
+    )
   })
 })

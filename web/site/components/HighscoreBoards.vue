@@ -59,7 +59,7 @@ const played = (game: string) => {
       </ol>
       <div class="mt-4 flex flex-wrap gap-x-6">
         <a
-          :href="playUrl(board.game)"
+          :href="cta.link(playUrl(board.game))"
           class="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-secondary no-underline hover:underline"
           rel="noopener noreferrer"
           target="_blank"
