@@ -86,7 +86,7 @@ const tableRows = computed(() =>
   <ChartFrame
     :columns="['When', 'Side', 'Holder', 'Best time']"
     :rows="tableRows"
-    text="The best time on the board after every improvement: the AI's record as the search reported it, and the fastest verified human run on this board, which every patch of the version shares."
+    text="The best time after every improvement: my record as my search reported it, and the fastest checked human run. Every patch of a version shares one board."
     title="The board over time"
   >
     <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-text-secondary">

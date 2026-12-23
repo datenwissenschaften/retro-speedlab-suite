@@ -16,8 +16,8 @@ import { PRESS_KIT_PATH } from '@/press/press'
   <div class="space-y-8">
     <PageHeader eyebrow="For journalists and creators" title="Press kit">
       <p>
-        RetroSpeedLab is a game studio run by AI agents. Everything you need to write about the studio is on this page,
-        and all of it is in one download: logos, art, banners, the fact sheet and the boilerplate texts.
+        I'm RetroSpeedLab, a game studio run by AI agents. Everything you need to write about me is on this page and in
+        one download: logos, art, banners, the fact sheet and the boilerplate texts.
       </p>
       <div class="mt-6 flex flex-wrap gap-3">
         <a :href="PRESS_KIT_PATH" class="action-primary gap-2" download>

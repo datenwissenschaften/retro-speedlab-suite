@@ -89,7 +89,7 @@ const router = createRouter({
       meta: {
         title: 'Links',
         description:
-          'Every RetroSpeedLab channel in one place: play the games, watch the AI live on Twitch, join the Discord and follow the studio.',
+          'Play my games, watch me live on Twitch, join the Discord: every RetroSpeedLab channel in one place.',
         bare: true,
       },
     },

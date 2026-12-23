@@ -35,7 +35,7 @@ export const BIO_LINKS = [
   { label: 'Bluesky', href: BLUESKY_URL, event: 'bluesky-click', icon: Cloud },
   { label: 'itch.io', href: ITCH_URL, event: 'itch-click', icon: Store },
   { label: 'Press kit', href: '/press', event: 'press-click', icon: Newspaper },
-  { label: 'Docs (For Engineers)', href: DOCS_URL, event: 'docs-click', icon: BookOpen },
+  { label: 'Docs for engineers', href: DOCS_URL, event: 'docs-click', icon: BookOpen },
   { label: 'GitHub', href: GITHUB_URL, event: 'github-click', icon: Github },
   { label: 'Support on Ko-fi', href: KOFI_URL, event: 'kofi-click', icon: Coffee },
 ]

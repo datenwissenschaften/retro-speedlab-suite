@@ -28,8 +28,8 @@ watch([game, () => route.fullPath], ([shown]) => {
   <div class="space-y-8">
     <PageHeader eyebrow="The run" title="Pick a game, follow its run" />
     <p class="-mt-4 max-w-3xl text-base leading-relaxed text-text-secondary">
-      The AI speedruns several RetroSpeedLab24 games at once from power-on, and the stream shows one of them. Pick a
-      game to follow its story; below it, the tracker and the devlog follow every game at once.
+      I speedrun several RetroSpeedLab24 games at once, from power-on; the stream shows one. Pick a game to follow its
+      story. The tracker and devlog below follow every game.
     </p>
 
     <div id="run" class="space-y-8">

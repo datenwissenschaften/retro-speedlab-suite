@@ -14,7 +14,7 @@ describe('link in bio', () => {
       'Bluesky',
       'itch.io',
       'Press kit',
-      'Docs (For Engineers)',
+      'Docs for engineers',
       'GitHub',
       'Support on Ko-fi',
     ])

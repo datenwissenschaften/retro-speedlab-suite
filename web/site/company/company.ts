@@ -27,7 +27,7 @@ export const IDEA: Explanation = {
     },
     {
       title: 'Humans vs the AI',
-      text: 'Humans race the AI on the same boards. A run counts only after the server replays it frame by frame, human or AI.',
+      text: 'Race me on the same boards. Every run, yours or mine, counts only after the server replays it frame by frame.',
     },
   ],
 }
@@ -51,7 +51,7 @@ export const AGENTS: Agent[] = [
   {
     role: 'Maintainer',
     portrait: '/images/agents/agent-maintainer.webp',
-    text: 'Claude fixes reported errors and builds every change, and it merges once CI passes.',
+    text: 'Claude fixes reported errors, builds every change and merges it once the automated checks pass.',
   },
   {
     role: 'Marketing',
@@ -77,7 +77,7 @@ export const OFFERS: Offer[] = [
   },
   {
     title: 'Releases',
-    lines: ['The game pack ships itself to itch.io', 'Played in the browser, nothing to install'],
+    lines: ['The game pack ships itself to itch.io', 'Plays in the browser, nothing to install'],
   },
   {
     title: 'Promotion',
