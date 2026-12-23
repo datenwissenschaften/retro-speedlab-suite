@@ -6,7 +6,7 @@ import httpx
 import respx
 
 from retrospeedlab.backend.discord.lab import finished, followed_up, progress_text
-from retrospeedlab.backend.discord.post import DISCORD_API, Announcement, announce
+from retrospeedlab.backend.discord.post import DISCORD_API, Announcement, announce, delete_message
 from retrospeedlab.backend.discord.records import RecordHerald
 from retrospeedlab.backend.discord.settings import DiscordSettings
 from retrospeedlab.backend.lab_runs.model import LabRun, LabRunProgress
@@ -117,3 +117,17 @@ def test_a_rate_limited_post_waits_as_long_as_discord_asks(monkeypatch) -> None:
 
     assert posted.call_count == 2
     assert waits == [7.5]
+
+
+@respx.mock
+def test_a_delete_keeps_a_pinned_message_and_takes_a_gone_one_for_done() -> None:
+    url = f"{DISCORD_API}/channels/owner/messages"
+    respx.get(f"{url}/1").mock(return_value=httpx.Response(200, json={"id": "1", "pinned": True}))
+    respx.get(f"{url}/2").mock(return_value=httpx.Response(404))
+    respx.get(f"{url}/3").mock(return_value=httpx.Response(200, json={"id": "3", "pinned": False}))
+    deleted = respx.delete(f"{url}/3").mock(return_value=httpx.Response(204))
+
+    for message in ("1", "2", "3"):
+        asyncio.run(delete_message("bot-token", "owner", message))
+
+    assert deleted.call_count == 1 and len(respx.calls) == 4
