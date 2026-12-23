@@ -8,7 +8,7 @@ from retrospeedlab.engine.cartridge import load_cartridge
 from retrospeedlab.engine.collection import DEMO_COLLECTION, cartridge_name
 from retrospeedlab.engine.ghost import NO_DEATHS, Attempt, Deaths
 from retrospeedlab.engine.music import MUSIC_CHANNELS
-from retrospeedlab.engine.player import MUTE_KEY, Player, Progress
+from retrospeedlab.engine.player import CONTROLS, MUTE_KEY, Player, Progress
 from retrospeedlab.engine.screen import HEADLESS
 
 WALK = cartridge_name(DEMO_COLLECTION, "walk")
@@ -16,6 +16,18 @@ EFFECT_CHANNEL = 3
 WALK_FRAMES = 240
 MUTE_EVERY = 50
 CHALLENGER = "march"
+# Pyxel's virtual gamepad on touch screens sends these gamepad buttons; its Y button stays unused
+TOUCH_BUTTONS = {
+    pyxel.GAMEPAD1_BUTTON_DPAD_UP: "UP",
+    pyxel.GAMEPAD1_BUTTON_DPAD_DOWN: "DOWN",
+    pyxel.GAMEPAD1_BUTTON_DPAD_LEFT: "LEFT",
+    pyxel.GAMEPAD1_BUTTON_DPAD_RIGHT: "RIGHT",
+    pyxel.GAMEPAD1_BUTTON_A: "A",
+    pyxel.GAMEPAD1_BUTTON_B: "B",
+    pyxel.GAMEPAD1_BUTTON_X: "B",
+    pyxel.GAMEPAD1_BUTTON_START: "START",
+    pyxel.GAMEPAD1_BUTTON_BACK: "SELECT",
+}
 
 
 class MusicPage:
@@ -161,3 +173,8 @@ def test_without_an_answer_the_current_take_keeps_playing(monkeypatch: pytest.Mo
     player.update()
 
     assert loaded == []
+
+
+@pytest.mark.parametrize(("pad", "button"), TOUCH_BUTTONS.items())
+def test_every_touch_button_presses_the_console_button_a_gamepad_presses(pad: int, button: str) -> None:
+    assert pad in CONTROLS[button].buttons

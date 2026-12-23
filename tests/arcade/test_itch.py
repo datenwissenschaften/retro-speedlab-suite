@@ -78,3 +78,9 @@ def test_the_itch_page_text_tags_every_own_link_and_names_every_game() -> None:
     assert 'href="https://www.retrospeedlab.com"' not in text
     assert 'href="https://games.retrospeedlab.com"' not in text
     assert all(html.escape(game.title) in text for game in GAMES)
+
+
+def test_the_itch_page_text_says_phones_play_by_touch() -> None:
+    text = itch.page(GAMES)
+    assert "touch screen" in text
+    assert "physical buttons" not in text

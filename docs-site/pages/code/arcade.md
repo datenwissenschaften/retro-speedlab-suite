@@ -23,6 +23,8 @@ uv run python -m retrospeedlab.arcade.site cover comet_courier renders/cover.png
 
 `build` writes every game as a browser build with its page: controls, the pitch, the highscore board, the ghost of the fastest verified run and other players' deaths. When a human wins, the page offers to save the time with Discord, and the [backend](backend.md#highscores-and-replay-verification) replays the inputs before the run counts. When a campaign run ends, or the mouse leaves through the top of the window, the page asks once per visit for a rating beside the game (`rating.js`). `cover` renders a game's cover image.
 
+On a touch screen the page shows Pyxel's virtual gamepad: a D-pad, four face buttons (the lower one is A, the right and left ones are B) and SELECT and START below. It presses the same gamepad buttons as a real pad, so a touch run records and replays like any other.
+
 A game whose music is under test plays the take its A/B test serves this browser tab (`music.js`); without an answer, and on itch.io, the current take plays. A campaign play started with the music on votes for its take: it counts as kept when the music is still on after two minutes, and pressing M before then votes it down.
 
 ## The itch.io pack
