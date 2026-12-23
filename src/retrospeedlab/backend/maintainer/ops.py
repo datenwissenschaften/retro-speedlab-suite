@@ -45,6 +45,8 @@ MOST_LINES = 10
 MORE = "…and {count} more lines, see the commit"
 # one nonce an ask, which the retries of its post share: Discord answers a retry with the first post, so a timeout
 # never mentions the owner twice, and a later ask of the same table is a fresh mention
+# shortcut: a post Discord takes but never answers, through all its retries, gets a second mention at the next ask,
+# whose first button only says the ask is closed; store the nonce before posting if that ever happens
 NONCE_BYTES = 12
 SIGN_LABEL = "Sign"
 SUCCESS_STYLE = 3
