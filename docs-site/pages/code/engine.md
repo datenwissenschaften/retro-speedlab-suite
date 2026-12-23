@@ -29,7 +29,7 @@ A cartridge is the `cartridge` module of its game package. `load_cartridge` chec
 
 | Name                               | Meaning                                                              |
 | ---------------------------------- | -------------------------------------------------------------------- |
-| `TITLE`, `VERSION`                 | The title and a semantic version like `2.0.4`                        |
+| `TITLE`, `VERSION`                 | The title and a semantic version like `2.0.5`                        |
 | `RAM_SIZE = 2048`                  | All state lives in RAM, so `bytes(ram)` is a savestate               |
 | `SPRITES`                          | `name: (bank, x, y, width, height)` for the site and knowledge pages |
 | `reset(ram, unlocked)`             | Powers on; `unlocked` offers endless mode after a first win          |
