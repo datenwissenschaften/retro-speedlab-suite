@@ -54,7 +54,9 @@ def sign_ops_table(commit: str, session: SessionDependency) -> None:
         try:
             signed = signed_table(session, commit, int(time.time()), by_owner=False)
             session.commit()
-            asks_dropped(session)
+            # a commit signed before signs nothing new, so the ask for another one stays open
+            if signed:
+                asks_dropped(session)
         # a table without a field the gate needs is a KeyError, refused like any other unsigned table
         except (ValueError, KeyError) as error:
             if isinstance(error, Widening):

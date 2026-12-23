@@ -3,6 +3,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from ops_gate.approval import verify_table
@@ -78,12 +79,16 @@ def world(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
 
     async def delete_message(token: str, channel: str, message: str) -> None:
         assert (token, channel) == ("bot-token", "owner-channel")
+        if world["discord_down"]:
+            raise httpx.ConnectError("Discord is down")
         deleted.append(message)
 
     monkeypatch.setattr(ops, "OWNER", OwnerChannel("bot-token", "owner-channel", OWNER))
     monkeypatch.setattr(ops, "post_message", post_message)
     monkeypatch.setattr(ops, "delete_message", delete_message)
-    return {"commit": secrets.token_hex(20), "posted": posted, "deleted": deleted}
+    world: dict[str, Any] = {"commit": secrets.token_hex(20), "posted": posted, "deleted": deleted}
+    world["discord_down"] = False
+    return world
 
 
 def open_asks() -> list[str]:
@@ -98,9 +103,25 @@ def holds(monkeypatch: pytest.MonkeyPatch, table: str) -> None:
 @given("the gates run the signed ops table")
 def gates_run(world: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
     holds(monkeypatch, TABLE)
+    world["running"] = secrets.token_hex(20)
     with Session(engine) as session:
-        signed_table(session, secrets.token_hex(20), int(time.time()), by_owner=True)
+        signed_table(session, world["running"], int(time.time()), by_owner=True)
         session.commit()
+
+
+@given("Discord deletes no message")
+def discord_down(world: dict[str, Any]) -> None:
+    world["discord_down"] = True
+
+
+@when("the steward asks again for the commit the gates run")
+def asks_for_running(world: dict[str, Any]) -> None:
+    assert client.post(f"/maintainer/ops-tables/{world['running']}", headers=UPLOAD).status_code == 204
+
+
+@when("the owner presses Sign on the first ask")
+def presses_first(world: dict[str, Any]) -> None:
+    world["said"] = pressed(OWNER, OWNER, world["posted"][0][0])
 
 
 @given("the owner was asked to sign it")

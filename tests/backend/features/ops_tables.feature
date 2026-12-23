@@ -81,6 +81,23 @@ Feature: The backend signs the steward's ops table only while it widens nothing
     Then mado and kura each have the table signed
     And the ask is deleted
 
+  Scenario: Asking again for a commit signed before keeps the ask open
+    Given the gates run the signed ops table
+    And main holds the ops table with ten repairs an hour
+    And the owner was asked to sign it
+    When the steward asks again for the commit the gates run
+    Then the ask stays
+
+  Scenario: An ask closes even when Discord does not delete its message
+    Given the gates run the signed ops table
+    And main holds the ops table with ten repairs an hour
+    And the owner was asked to sign it
+    And Discord deletes no message
+    When a later commit of main holds the ops table with a reworded verb
+    And the steward asks the backend to sign that commit
+    And the owner presses Sign on the first ask
+    Then the owner is told the ask is no longer open
+
   Scenario: A press of Sign on an ask that is no longer open signs nothing
     Given the gates run the signed ops table
     And main holds the ops table with a new verb over the programs

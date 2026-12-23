@@ -154,21 +154,18 @@ def asked_text(widening: Widening) -> str:
     return ASK_OWNER.format(lines="\n".join(asked_lines(widening.wider)), until=until)
 
 
-# an open ask is obsolete once a table is signed or a newer ask posts
-def drop_asks(session: Session) -> None:
-    if OWNER is None:
-        return
+# an open ask is obsolete once a table is signed or a newer ask posts; its row goes first, so its button signs
+# nothing even when Discord keeps the message
+def asks_dropped(session: Session) -> None:
     for ask in session.scalars(select(OpsAsk)).all():
-        asyncio.run(delete_message(OWNER.token, OWNER.channel, ask.message))
         session.delete(ask)
         session.commit()
-
-
-def asks_dropped(session: Session) -> None:
-    try:
-        drop_asks(session)
-    except httpx.HTTPError as error:
-        logger.error(f"Maintainer: an obsolete ask to sign an ops table stays, the next signature retries: {error!r}")
+        if OWNER is None:
+            continue
+        try:
+            asyncio.run(delete_message(OWNER.token, OWNER.channel, ask.message))
+        except httpx.HTTPError as error:
+            logger.error(f"Maintainer: the closed ask {ask.message} stays in the owner's channel: {error!r}")
 
 
 def ask_owner(session: Session, widening: Widening) -> None:
@@ -178,8 +175,8 @@ def ask_owner(session: Session, widening: Widening) -> None:
     if OWNER is None:
         logger.error(f"Maintainer: the owner's channel is off, so only the log asks the owner: {text}")
         return
+    asks_dropped(session)
     try:
-        drop_asks(session)
         body = {**told(OWNER, text, mention=True), "components": [SIGN_BUTTON]}
         message = asyncio.run(post_message(OWNER.token, OWNER.channel, body, None))
     except httpx.HTTPError as error:

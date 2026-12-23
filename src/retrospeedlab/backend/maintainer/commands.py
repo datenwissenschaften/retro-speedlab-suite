@@ -1,5 +1,6 @@
 import asyncio
 import time
+from collections.abc import Callable
 
 import discord
 import httpx
@@ -21,10 +22,28 @@ NOT_OPEN = "This ask is no longer open: a newer table replaced it, or a table wa
 
 # the owner's signature for a table that widens the maintainer's powers; it still has to keep the backend's reach
 def owner_signed(owner: str, user: str, commit: str) -> str:
+    return signed_as(owner, user, lambda session: commit)
+
+
+# the Sign button on the backend's ask signs the commit it asked for, while the ask is still open
+def pressed(owner: str, user: str, message: str) -> str:
+    return signed_as(owner, user, lambda session: asked_commit(session, message))
+
+
+def asked_commit(session: Session, message: str) -> str | None:
+    ask = session.get(OpsAsk, message)
+    return None if ask is None else ask.commit
+
+
+# the commit is read under the lock, so a press never signs an ask that another signature closed meanwhile
+def signed_as(owner: str, user: str, commit_of: Callable[[Session], str | None]) -> str:
     if user != owner:
         logger.warning(f"Maintainer: Discord user {user} may not sign an ops table")
         return NOT_OWNER
     with SIGNING, Session(engine) as session:
+        commit = commit_of(session)
+        if commit is None:
+            return NOT_OPEN
         try:
             signed = signed_table(session, commit, int(time.time()), by_owner=True)
         except (ValueError, KeyError, httpx.HTTPError) as error:
@@ -32,16 +51,10 @@ def owner_signed(owner: str, user: str, commit: str) -> str:
             return NOT_SIGNED.format(commit=commit, error=error)
         hosts = ", ".join(kept.host for kept in signed) or "nobody new"
         session.commit()
-        asks_dropped(session)
+        if signed:
+            asks_dropped(session)
     logger.info(f"Maintainer: the owner signed the ops table of {commit} for {hosts}")
     return SIGNED.format(commit=commit, hosts=hosts)
-
-
-# the Sign button on the backend's ask signs the commit it asked for
-def pressed(owner: str, user: str, message: str) -> str:
-    with Session(engine) as session:
-        ask = session.get(OpsAsk, message)
-    return NOT_OPEN if ask is None else owner_signed(owner, user, ask.commit)
 
 
 # a persistent view: Discord sends the press of any ask's button here, also after a restart
