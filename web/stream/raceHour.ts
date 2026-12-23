@@ -1,17 +1,8 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import type { Board, Winner } from '@shared/highscores'
+import type { RaceHour } from '@shared/highscores'
 import { counted } from '@shared/naming'
 import { stopwatch } from '@shared/runtime'
 import { getJson, REQUEST_TIMEOUT_MS } from './liveApi'
-
-export interface RaceHour {
-  day: string
-  starts: string
-  ends: string
-  live: boolean
-  board: Board
-  previous: Winner | null
-}
 
 const RACE_MS = 60_000
 const PLAY_AT = 'games.retrospeedlab.com'

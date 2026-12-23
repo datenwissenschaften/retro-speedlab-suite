@@ -1,5 +1,5 @@
 import type { Board } from '@shared/highscores'
-import type { BoardPoint, LevelPoint, LevelSegment, PositionCell, RamCell, Side, Verification } from './types'
+import type { BoardPoint, LevelPoint, LevelSegment, PositionCell, RamCell, Side } from './types'
 
 export const FRAME_RATE = 60
 export const AI_COLOR = '#3987e5'
@@ -152,30 +152,10 @@ export const sideSeries = (points: BoardPoint[], side: Side, version: string) =>
     }))
     .sort((one, other) => one.time - other.time)
 
-export interface SideTotals {
-  games: number
-  replays: number
-  verified: number
-  rejected: number
-}
-
-export const sideTotals = (stats: Verification[], side: Side): SideTotals => {
-  const kept = stats.filter((row) => row.side === side)
-  return {
-    games: new Set(kept.map((row) => row.game)).size,
-    replays: kept.reduce((sum, row) => sum + row.replays, 0),
-    verified: kept.reduce((sum, row) => sum + row.verified, 0),
-    rejected: kept.reduce((sum, row) => sum + row.rejected, 0),
-  }
-}
-
 export const boardTotals = (boards: Board[]) => ({
   aiRecords: boards.filter((board) => board.entries.some((entry) => entry.ai)).length,
   humanRuns: boards.reduce((sum, board) => sum + board.humans, 0),
 })
-
-export const lastReplay = (stats: Verification[]) =>
-  stats.length ? new Date(Math.max(...stats.map((row) => Date.parse(row.last_replayed_at)))) : null
 
 const NICE_SECONDS = [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600]
 

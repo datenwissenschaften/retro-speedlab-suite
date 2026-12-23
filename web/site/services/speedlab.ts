@@ -8,12 +8,12 @@ import type { LabInsight, LabRun } from '@/lab/types'
 import type { LabGame } from '@/games/types'
 import type { DevlogSource } from '@/lab/devlog'
 import type { TrackerRow } from '@/games/tracker'
-import type { Board, Challenge } from '@shared/highscores'
+import type { Board, Challenge, Daily, RaceHour } from '@shared/highscores'
 import type { Season } from '@/highscores/types'
 import type { GameInsightDetail, Insights, LivePulse } from '@/data/types'
 import type { LabExperiment } from '@shared/experiments'
 import type { Platform } from '@shared/lake'
-import type { HumanDropoff, HumansVsAi, Mining, Verification } from '@/mining/types'
+import type { HumanDropoff, HumansVsAi, Mining } from '@/mining/types'
 import type { SearchTurns, Training } from '@/search/types'
 
 const NOT_FOUND = 404
@@ -65,6 +65,8 @@ export const speedlabApi = {
   getSeasons: () => get<string[]>('/seasons'),
   getSeason: (season: string) => get<Season>(`/seasons/${season}`),
   getChallenge: () => get<Challenge>('/challenge'),
+  getDaily: () => getLive<Daily>('/daily'),
+  getRaceHour: () => getLive<RaceHour>('/race-hour'),
   getPlatform: () => get<Platform>('/lakehouse/platform'),
   getLakehouse: () => get<Insights>('/lakehouse/insights'),
   getGameLakehouse: (game: string) => getLive<GameInsightDetail>(`/lakehouse/insights/${game}`),
@@ -75,5 +77,4 @@ export const speedlabApi = {
   getGameDropoff: (game: string) => get<HumanDropoff>(`/lakehouse/dropoff/${game}`),
   getGameSearchTurns: (game: string) => get<SearchTurns>(`/lakehouse/turns/${game}`),
   getGameTraining: (game: string) => get<Training>(`/lakehouse/training/${game}`),
-  getVerification: () => get<Verification[]>('/lakehouse/verification'),
 }

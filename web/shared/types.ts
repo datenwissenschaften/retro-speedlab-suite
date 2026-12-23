@@ -71,7 +71,7 @@ export interface Compare {
   after_frames: number
   at: string
 }
-export interface Game {
+interface Game {
   id: string
   title: string
   collection: string

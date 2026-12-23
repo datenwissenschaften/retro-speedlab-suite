@@ -1,15 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
-import {
-  bestAttemptVideo,
-  fullRunVideo,
-  gameLine,
-  progressLine,
-  savedLine,
-  searchLine,
-  splitRows,
-  stuckLine,
-} from './speedrun'
+import { bestAttemptVideo, fullRunVideo, progressLine, savedLine, searchLine, splitRows, stuckLine } from './speedrun'
 
 const LEVELS = [
   { name: 'Level 1', states: ['Play', 'Gate'] },
@@ -35,12 +26,6 @@ const run = (seconds, won, splits, extra = {}) => ({
 test('before the run beats the game it counts the levels cleared', () => {
   assert.equal(progressLine(run(120, false, [LEVEL_1])), '1 of 3 levels cleared')
   assert.equal(progressLine(run(400, true, [LEVEL_1])), 'Beaten from power-on in 6:40.00')
-})
-
-test('the game line names the game, its collection and its category', () => {
-  const game = { id: 'comet_courier', title: 'Comet Courier', collection: 'RetroSpeedLab24', category: 'Any%' }
-  assert.equal(gameLine(game), 'Comet Courier · RetroSpeedLab24 · Any%')
-  assert.equal(gameLine({ ...game, category: null }), 'Comet Courier · RetroSpeedLab24')
 })
 
 test('the search line names the state and the goal the AI works toward there', () => {

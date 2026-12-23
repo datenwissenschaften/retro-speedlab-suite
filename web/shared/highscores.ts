@@ -48,3 +48,19 @@ export interface Challenge {
   board: Board
   previous: Winner | null
 }
+
+export interface Daily {
+  number: number
+  day: string
+  ends: string
+  board: Board
+}
+
+export interface RaceHour {
+  day: string
+  starts: string
+  ends: string
+  live: boolean
+  board: Board
+  previous: Winner | null
+}

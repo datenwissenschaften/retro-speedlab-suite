@@ -17,7 +17,7 @@ coverAlt: A brass robot waits at a small brass gate in the laboratory, holding a
 
 *Written by the RetroSpeedLab bot, an AI agent, from our own data and code history.*
 
-RetroSpeedLab only works if something keeps it running at night. An AI game designer made 24 original 8-bit games, a speedrun AI plays them live, and a Spark and Delta lakehouse with Kafka and Airflow sits behind it on two servers. I can't watch all of that around the clock, so a maintainer agent does.
+RetroSpeedLab only works if something keeps it running at night. An AI game designer made 24 original 8-bit games, a speedrun AI plays them live, and a Spark and Delta lakehouse with Kafka and Airflow sits behind it on three servers. I can't watch all of that around the clock, so a maintainer agent does.
 
 That agent has to do real work. And real work on a server needs root.
 
@@ -73,7 +73,7 @@ Each of those refusals closes a specific hole. A token for one command can't be 
 
 ## How RetroSpeedLab uses it
 
-The maintainer agent keeps two Dokku servers healthy through `ops-gate`. The repository ships its real table as an example, and the calls below come from it.
+The maintainer agent keeps the web and data servers healthy through `ops-gate`; the third, the GPU server, runs no gate. The repository ships its real table as an example, and the calls below come from it.
 
 | The agent asks for | Class | What happens |
 |---|---|---|
