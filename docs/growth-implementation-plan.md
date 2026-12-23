@@ -11,8 +11,9 @@ RetroSpeedLab follows the owner's three phases, always in this order: the MVP, t
 5. **No bought traffic** (owner, 2026-12-22): the autonomous maintainer adds no costs, so no ads and no paid campaigns.
 6. **The lab no longer improves speedruns;** the times are decent. The search keeps running for the stream.
 7. **The owner reads the numbers in Umami,** not in Discord: tools.retrospeedlab.com links Umami 3's views per website (UTM tags, this week against the last, referrers, game starts per game).
-8. **Phase 3 starts when traffic allows:** once a placement test with a typical effect decides within about two weeks.
+8. **Fixed-split placement tests wait for traffic:** they start once one with a typical effect decides within about two weeks. Learners that move traffic towards what works run now (decision 10).
 9. **The variant loop picks every publisher's next variant.** The hourly sources job scores www's visits per `utm_campaign` (the topic) and `utm_content` (the variant) in `gold.variant_scores`; `GET /engagement/variants/topics/<campaign>` answers a scored variant by its Thompson share, or `content: null` (a new idea) one hour in five and for a topic without scores. The recap and the promotion drafts (Bluesky posts by their dimensions, Shorts by their hook) follow a scored variant that today's choices allow and leave anything else to their own learner.
+10. **The goal is players and competition** (owner, 2026-12-23): as many players and as much competition as possible, measured by human game plays and saved runs first, then visits to the games, then visits to www. The steward and our own libraries run everything visitors, viewers and players see as an engagement test wherever possible, through the variant loop, the promotion dimensions, the engagement ranking and the lake's bandits, and fix leaks on the way from a view to a play before adding channels.
 
 ## Steps
 
