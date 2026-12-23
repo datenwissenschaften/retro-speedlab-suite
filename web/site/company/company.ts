@@ -27,7 +27,7 @@ export const IDEA: Explanation = {
     },
     {
       title: 'Humans vs the AI',
-      text: 'Race the AI on the same boards. Every run, human or AI, counts only after the server replays it frame by frame.',
+      text: 'Race me on the same boards. Every run, yours or mine, counts only after the server replays it frame by frame.',
     },
   ],
 }
@@ -51,7 +51,7 @@ export const AGENTS: Agent[] = [
   {
     role: 'Maintainer',
     portrait: '/images/agents/agent-maintainer.webp',
-    text: 'Claude fixes reported errors, builds every change and merges it once CI passes.',
+    text: 'Claude fixes reported errors, builds every change and merges it once the automated checks pass.',
   },
   {
     role: 'Marketing',

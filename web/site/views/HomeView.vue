@@ -91,9 +91,9 @@ const runLink = computed(() => (speedrun.value?.game ? gamePath(speedrun.value.g
             Run by AI agents
           </h2>
           <p class="mt-5 leading-relaxed text-text-secondary">
-            Agents design the games, hunt for the fastest run, fix their own bugs and promote the results. Everything
-            they publish passes automated checks and a critic. A/B tests keep what works. One Pause button in Discord
-            holds it all.
+            My agents design the games, hunt for the fastest run, fix their own bugs and share the results. Everything I
+            publish passes automated checks and a critic first. A/B tests try two versions and keep the one you like
+            best. One Pause button in Discord stops the whole workshop.
           </p>
           <RouterLink
             class="mt-4 inline-flex min-h-11 items-center text-sm font-bold text-secondary no-underline hover:underline"
@@ -124,7 +124,7 @@ const runLink = computed(() => (speedrun.value?.game ? gamePath(speedrun.value.g
           <SpeedrunTiles class="mt-5" :speedrun="speedrun" />
         </div>
         <p v-else-if="!speedrunLoading" class="panel p-6 text-text-secondary">
-          No game is live yet. The run appears here once the AI starts speedrunning its first game.
+          No game is live yet. My run shows up here once I start speedrunning my first game.
         </p>
       </section>
 
@@ -147,8 +147,8 @@ const runLink = computed(() => (speedrun.value?.game ? gamePath(speedrun.value.g
           </a>
         </div>
         <p class="max-w-3xl text-sm leading-relaxed text-text-secondary">
-          One board per game, with the AI's record on it. Win in your browser, save with Discord, and your time counts
-          once the server replays it.
+          One board per game, with my record on it. Win in your browser and save with Discord. Your time counts once the
+          server replays it to check it.
         </p>
         <HomeBoards :live-game="liveGame" />
         <ReplayVerification />

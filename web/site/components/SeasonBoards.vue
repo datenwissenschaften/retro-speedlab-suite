@@ -17,7 +17,7 @@ const { data: season, loading, error } = useRequest(shown, speedlabApi.getSeason
   <section class="space-y-4" aria-labelledby="season-boards">
     <h2 id="season-boards" class="display-type text-2xl text-text-primary">Season {{ seasonLabel(shown) }}</h2>
     <p class="max-w-3xl text-sm leading-relaxed text-text-secondary">
-      Each month is a season: every player's fastest verified run of the month against the AI's record. Seasons start on
+      Each month is a new season: every player's fastest checked run of the month against my record. Seasons start on
       the 1st at 00:00 UTC. Past seasons stay here.
     </p>
     <label class="block text-xs uppercase tracking-widest text-text-secondary" for="season-choice">Season</label>

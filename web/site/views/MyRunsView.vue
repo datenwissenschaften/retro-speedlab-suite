@@ -41,8 +41,8 @@ const remove = () => attempt(deleteData)
     <BasePageState v-else-if="error" :message="error" />
     <section v-else-if="player === null" class="panel max-w-3xl space-y-4 p-6">
       <p class="text-text-secondary leading-relaxed">
-        Sign in with Discord to save your highscores and see your best and place on every board, here and on
-        games.retrospeedlab.com. Discord shares only your user id, display name and avatar, never your email.
+        Sign in with Discord to keep your highscores and see your best time and place against me on every board, here
+        and on games.retrospeedlab.com. Discord shares only your user id, display name and avatar, never your email.
         <RouterLink class="text-primary no-underline" to="/privacy">Privacy</RouterLink>
       </p>
       <a :href="signIn" class="action-primary">Sign in with Discord</a>
