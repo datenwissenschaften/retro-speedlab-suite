@@ -12,7 +12,7 @@ import { stopwatch } from '@shared/runtime'
 
 defineProps<{ boards: Board[]; liveGame: string | null }>()
 const emit = defineEmits<{ view: [game: string]; play: [game: string]; share: [game: string] }>()
-const LABELS = { current: 'Race the AI', beat: "Beat the AI's time" }
+const LABELS = { current: 'Race me', beat: 'Beat my time' }
 const cta = useVariant('board_cta')
 
 const played = (game: string) => {

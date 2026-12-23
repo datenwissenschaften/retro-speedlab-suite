@@ -246,8 +246,8 @@ def test_a_challenge_link_names_only_a_run_key_and_dares_with_its_time() -> None
     searches = [f"?vs={run}&utm_source=share", f"?vs=../{run}", f"?vs=1234567890{run[2:]}", ""]
     assert node(f"{json.dumps(searches)}.map(sharedRun)") == [run, None, None, None]
     assert node("[challengeLine('beat_it', 'Ada', 102.37), challengeLine('race_ghost', 'Ada', 102.37)]") == [
-        "Ada ran 1:42.37 — beat it",
-        "Race Ada's ghost: 1:42.37 to beat",
+        "Ada ran 1:42.37. Think you can beat it?",
+        "Race Ada's ghost: 1:42.37 to beat. I'll be watching.",
     ]
 
 

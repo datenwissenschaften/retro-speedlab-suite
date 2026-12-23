@@ -11,7 +11,7 @@ import { track } from '@/tracking/analytics'
 const props = defineProps<{ game: LabGame; opened: boolean }>()
 const button = useVariant('play_button')
 const label = computed(() =>
-  button.variant.value === 'race' ? `Race the AI in ${props.game.title}` : `Play ${props.game.title}`,
+  button.variant.value === 'race' ? `Race me in ${props.game.title}` : `Press START: ${props.game.title}`,
 )
 
 const played = () => {
