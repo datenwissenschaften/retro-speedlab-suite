@@ -49,6 +49,6 @@ Parked while RetroSpeedLab is in phase 2, traffic (see the growth plan): move th
 - **Unused game constants** (audit #1 finding 16): removed with each game's next real change, so a game is not touched for them alone.
 
 ## Risks
-- **One lock** over CUDA torch, Airflow, PySpark, pyxel and FastAPI: Airflow 3.3.2 caps FastAPI below 0.137.
+- **One lock** over CUDA torch, Airflow, PySpark, pyxel and FastAPI: Airflow 3.4.1 needs FastAPI 0.142 or newer.
 - **Public infrastructure scripts:** hosts and paths come only from config; the ops gate's security rests on backend-signed approvals, not on hiding them.
 - **Big bang:** avoided; the old repos keep deploying until the cutover.
