@@ -39,6 +39,9 @@ discord:
 bugsink:
   url: ${BUGSINK_API_BASE}
   team: ${BUGSINK_TEAM_ID}
+  # only RetroSpeedLab's projects: the owner's other projects in the same Bugsink are out of the steward's reach
+  projects:
+    - RETRO-SPEEDLAB-
   server_projects:
     - RETRO-SPEEDLAB-OPS-
 ops:
