@@ -41,7 +41,7 @@ NOTICES = Path(__file__).with_name("licenses")
 LICENSE = Path(__file__).parents[3] / "LICENSE"
 LICENSE_TEXT = "LICENSE.txt"
 FONT = "pressstart2p.woff2"
-IMAGES = ("sprite-ai.webp", "icon-daily.webp", "icon-race.webp", "icon-record.webp")
+IMAGES = ("sprite-ai.webp", "icon-record.webp")
 SCRIPTS = (
     TRACKING_SCRIPT,
     "highscore.js",
@@ -57,6 +57,8 @@ SCRIPTS = (
     "rating.js",
     "race_hour.js",
     "challenge.js",
+    "ticker.js",
+    "table.js",
     "clock.js",
     "arrival.js",
 )
@@ -74,6 +76,39 @@ IDLE = (False,) * 9
 MOVE = "PAD"
 CONTROL_ORDER = (MOVE, "A", "B", "SELECT", "START")
 SHARED_GENRE = 2
+# one line in my voice under each cartridge; the long pitch stays for search engines and the game page
+HOOKS = {
+    "comet_courier": "No brakes. Outrun my comet tail.",
+    "blinkwisp": "Throw light. Blink. Beat my time.",
+    "zenith_rush": "Parry the bullets. Beat my chain.",
+    "drumfort": "The guns stay put. Out-turn me.",
+    "sumspire": "Eat smaller numbers. Outclimb me.",
+    "counterfall": "Flip gravity faster than I do.",
+    "cinderhook": "Swing before the fuse burns out.",
+    "deepset": "Set mortar steps. Sink past me.",
+    "hushbeat": "Steal to the beat. Keep my tempo.",
+    "sluicewell": "Stack stone. Open the sluice first.",
+    "saltskid": "Drift sideways. Out-sail me.",
+    "keytooth": "Doors cost teeth. Spend them well.",
+    "embercairn": "Light the cairns before I do.",
+    "scarabogey": "Mini golf with a hop. Beat my par.",
+    "hailward": "One beam. Guide the boats home.",
+    "quilt_night": "Sew by moonlight. Beat my seams.",
+    "caromfist": "Punch one crewman. Hit three.",
+    "floeporter": "Slide crates home. Think faster.",
+    "goose_joust": "Flap, joust, grab the egg first.",
+    "fusehop": "Ride the blast past my time.",
+    "milkhop": "Pogo the milk. Mind the swans.",
+    "tiltknight": "Pinball up the tower. Beat my climb.",
+    "windrung": "Ride the right wind. Beat my route.",
+    "duskstep": "Noon, midnight, me. Keep up.",
+}
+LOADING = Template(
+    '<span class="loading" role="status" aria-label="Loading $what"><span class="loading-sprite"></span>'
+    '<span class="loading-word">Loading<span class="loading-dots" aria-hidden="true"><span>.</span><span>.</span>'
+    '<span>.</span></span></span><span class="loading-bar" aria-hidden="true"><span></span></span>'
+    '<span class="loading-note">Warming up the boiler…</span></span>'
+)
 CHIP = Template('<button type="button" data-genre="$word" aria-pressed="false">$label</button>')
 CARD = Template("""<a class="card" href="$slug/" data-rank-item="$slug" data-number="$number" data-released="$released"
   data-genres="$genres"
@@ -83,8 +118,8 @@ CARD = Template("""<a class="card" href="$slug/" data-rank-item="$slug" data-num
   <span class="screen">
     <img src="$slug/$cover" alt="Title screen of $title" width="512" height="480" $loading decoding="async"></span>
   <h2>$title</h2>
-  <p class="pitch">$pitch</p>
-  <div class="hud" data-board="$slug">Loading the highscore…</div>
+  <p class="hook">$hook</p>
+  <div class="hud" data-board="$slug">$waiting</div>
   <span class="play">Press START</span>
 </a>""")
 
@@ -165,7 +200,9 @@ def card_fields(game: CollectionGame) -> dict[str, str]:
 
 def card(game: CollectionGame, loading: str) -> str:
     genres = html.escape(" ".join(sorted(genre_words(game))))
-    return CARD.substitute(card_fields(game), genres=genres, loading=loading)
+    waiting = LOADING.substitute(what=f"the record of {html.escape(game.title)}")
+    hook = html.escape(HOOKS[game.slug])
+    return CARD.substitute(card_fields(game), genres=genres, loading=loading, hook=hook, waiting=waiting)
 
 
 def panel(game: CollectionGame, home: str) -> str:
@@ -189,6 +226,7 @@ def highscore(game: CollectionGame) -> str:
         restart=key_caps((RESTART_LABEL,)),
         round="" if found is None else found,
         record=html.escape(seo.www_link(f"/games/{game.slug}", f"game-{game.slug}", "highscore")),
+        loading=LOADING.substitute(what="the highscore"),
     )
 
 

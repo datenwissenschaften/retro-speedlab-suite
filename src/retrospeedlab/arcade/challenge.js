@@ -49,40 +49,8 @@ export const abTest = async ({ experiment, choices }) => {
   }
 }
 
-export const periodLine = (board, period) => {
-  const ai = board.entries.find((entry) => entry.ai)
-  const human = board.entries.find((entry) => !entry.ai)
-  const aiText = ai ? `Race the AI's ${clock(ai.seconds)}` : 'The AI has not won it yet'
-  return `${aiText} · ${human ? `fastest human ${period} ${clock(human.seconds)}` : `no human has run it ${period}`}`
-}
-
-export const showBanner = (banner, label, board, line) => {
-  const parts = Object.fromEntries([...banner.querySelectorAll('[data-part]')].map((node) => [node.dataset.part, node]))
-  banner.href = `${board.game}/`
-  banner.dataset.umamiEventGame = board.game
-  parts.label.textContent = label
-  parts.title.textContent = board.title
-  parts.line.textContent = line
-  banner.hidden = false
-}
-
 export const fetched = async (path) => {
   const response = await fetch(`${API}${path}`)
   if (!response.ok) throw new Error(`${path} answered ${response.status}`)
   return response.json()
 }
-
-const showDaily = async (banner) => {
-  const { number, board } = await fetched('/daily')
-  showBanner(banner, `Daily #${number}`, board, periodLine(board, 'today'))
-}
-
-const showWeekly = async (banner) => {
-  const { board } = await fetched('/challenge')
-  showBanner(banner, 'Weekly', board, periodLine(board, 'this week'))
-}
-
-const daily = globalThis.document?.querySelector('[data-challenge="daily"]')
-if (daily) showDaily(daily)
-const weekly = globalThis.document?.querySelector('[data-challenge="weekly"]')
-if (weekly) showWeekly(weekly)
