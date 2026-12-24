@@ -2947,7 +2947,7 @@ wheels = [
 
 [[package]]
 name = "repo-steward"
-version = "0.12.0"
+version = "0.12.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cachetools" },
@@ -2962,9 +2962,9 @@ dependencies = [
     { name = "tenacity" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/11/84/20be3d9fd211571e82d31a10d322a71d0bb5d5d237eaced106df7c8e5c03/repo_steward-0.12.0.tar.gz", hash = "sha256:4b8270573075fc3c809e1c0f3d26feabdae56f035b557e76a5490bc60192b88e", size = 86139, upload-time = "2026-12-24T12:04:57.762Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d4/63/3baa9ddf920539dddd1502f399b62382ec08ab0a0f56d42fcad2b5a33546/repo_steward-0.12.1.tar.gz", hash = "sha256:02e0259f50348168cb41938ef17851393649635388c65c81eecba9668de29ee3", size = 86526, upload-time = "2026-12-24T14:45:56.85Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e0/32/bd7377c767f9531c33a67d46a47f54edb96fcdd04d8f1aac9c41e7028f04/repo_steward-0.12.0-py3-none-any.whl", hash = "sha256:0c877292c786a0ac8b454d9122297e36acfc3827bbf4e07e6ae260a59d031f88", size = 114798, upload-time = "2026-12-24T12:04:56.248Z" },
+    { url = "https://files.pythonhosted.org/packages/05/b8/376e9d297631f391b5f5f7552956b03bd975987b8203e9a09010209fb0f0/repo_steward-0.12.1-py3-none-any.whl", hash = "sha256:b96c15a819504c6ce7fecd0bf1bb74becd527096f9d9514042fca74a0a4a7241", size = 115133, upload-time = "2026-12-24T14:45:55.213Z" },
 ]
 
 [[package]]
@@ -3210,7 +3210,7 @@ requires-dist = [
     { name = "python-dotenv", marker = "extra == 'backend'", specifier = "==1.2.3" },
     { name = "pyxel", specifier = "==3.0.1" },
     { name = "pyyaml", specifier = "==6.0.5" },
-    { name = "repo-steward", marker = "extra == 'maintainer'", specifier = "==0.12.0" },
+    { name = "repo-steward", marker = "extra == 'maintainer'", specifier = "==0.12.1" },
     { name = "resvg-py", marker = "extra == 'maintainer'", specifier = "==0.5.0" },
     { name = "resvg-py", marker = "extra == 'media'", specifier = "==0.5.0" },
     { name = "retrospeedlab", extras = ["search", "vision"], marker = "extra == 'runner'" },
