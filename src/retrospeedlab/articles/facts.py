@@ -1,9 +1,10 @@
 import json
 import re
 import subprocess
+from collections.abc import Iterator
 from html import unescape
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import httpx
 
@@ -36,8 +37,31 @@ def readings(value: float) -> set[str]:
     return {normal(f"{value * scale:.{digits}f}") for scale in SCALES for digits in DECIMALS}
 
 
+def tables(value: Any) -> Iterator[list[dict[str, Any]]]:
+    if isinstance(value, dict):
+        for item in cast(dict[str, Any], value).values():
+            yield from tables(item)
+    if isinstance(value, list):
+        items = cast(list[Any], value)
+        if items and all(isinstance(row, dict) for row in items):
+            yield cast(list[dict[str, Any]], items)
+        for item in items:
+            yield from tables(item)
+
+
+# a draft may total a column over a table or over the rows that share a label, such as every AI replay
+def totals(rows: list[dict[str, Any]]) -> Iterator[float]:
+    labels = {(name, value) for row in rows for name, value in row.items() if isinstance(value, str)}
+    groups = [rows, *([row for row in rows if row.get(name) == value] for name, value in labels)]
+    columns = {name for row in rows for name, value in row.items() if type(value) in (int, float)}
+    for group in groups:
+        for column in columns:
+            yield sum(row[column] for row in group if type(row.get(column)) in (int, float))
+
+
 def known(facts: dict[str, Any], log: str) -> set[str]:
     values = [float(normal(found)) for found in NUMBER.findall(f"{facts_text(facts)} {log}")]
+    values += [total for rows in tables(facts) for total in totals(rows)]
     return {reading for value in values for reading in readings(value)}
 
 
