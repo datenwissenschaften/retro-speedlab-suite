@@ -1,3 +1,4 @@
+import re
 from urllib.parse import parse_qs, urlsplit
 
 import httpx
@@ -107,3 +108,15 @@ def test_a_day_old_session_is_renewed_for_another_month_on_use(monkeypatch: pyte
     assert renewed.status_code == 204
     assert "max-age=2592000" in renewed.headers["set-cookie"].lower()
     assert "domain=" not in renewed.headers["set-cookie"].lower()
+
+
+def test_the_sign_in_page_loads_its_fonts_from_the_sign_in_host_and_never_from_google() -> None:
+    page = sso_client().get("/").text
+    assert "fonts.googleapis.com" not in page and "fonts.gstatic.com" not in page
+    fonts = re.findall(r"url\('(/fonts/[\w-]+\.woff2)'\)", page)
+    assert len(fonts) == 4
+    for font in fonts:
+        served = sso_client().get(font)
+        assert served.status_code == 200
+        assert served.headers["content-type"] == "font/woff2"
+        assert served.content[:4] == b"wOF2"
