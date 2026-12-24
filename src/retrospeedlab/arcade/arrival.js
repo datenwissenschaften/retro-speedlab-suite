@@ -1,9 +1,10 @@
 import { track } from './engagement.js'
 
 const PROGRESS_EVENT = 'speedlab:progress'
-const ARRIVAL_KEY = 'rsl-arrival'
+const ARRIVAL_KEY = 'rsl-arrival-goals'
 const SOURCE = 'www'
 const STARTED = 'started'
+const SAVED = 'saved'
 // the www tests whose links lead here; a game started after the link is their "started" goal
 const TESTS = new Map([
   ['cta_copy', ['watch_live', 'beat_the_ai']],
@@ -22,18 +23,32 @@ export const arrivalFrom = (search) => {
 
 export const keepArrival = (storage, search) => {
   const arrival = arrivalFrom(search)
-  if (arrival !== null) storage.setItem(ARRIVAL_KEY, JSON.stringify({ ...arrival, started: false }))
+  if (arrival !== null) storage.setItem(ARRIVAL_KEY, JSON.stringify({ ...arrival, reached: [] }))
 }
 
-// one start per arrival, so a test's started rate stays at most one per view
-export const startedGoal = (storage) => {
+// each goal counts once per arrival, so a test's rates stay at most one per view
+export const arrivalGoal = (storage, goal) => {
   const kept = storage.getItem(ARRIVAL_KEY)
   if (kept === null) return null
   const arrival = JSON.parse(kept)
-  if (arrival.started) return null
-  storage.setItem(ARRIVAL_KEY, JSON.stringify({ ...arrival, started: true }))
+  if (arrival.reached.includes(goal)) return null
+  storage.setItem(ARRIVAL_KEY, JSON.stringify({ ...arrival, reached: [...arrival.reached, goal] }))
   const { experiment, variant } = arrival
-  return { experiment, variant, goal: STARTED, cell: `${experiment}|${variant}|${STARTED}` }
+  return { experiment, variant, goal, cell: `${experiment}|${variant}|${goal}` }
+}
+
+const reach = (goal) => {
+  const reached = arrivalGoal(sessionStorage, goal)
+  if (reached !== null) track('variant-goal', reached)
+}
+
+// a run saved on the board after such a link is the test's "saved" goal
+export const runSaved = () => {
+  try {
+    reach(SAVED)
+  } catch (error) {
+    console.info(`the saved run is not counted (${error.message})`)
+  }
 }
 
 const arrive = () => {
@@ -44,9 +59,7 @@ const arrive = () => {
     return
   }
   window.addEventListener(PROGRESS_EVENT, (event) => {
-    if (!event.detail.playing) return
-    const goal = startedGoal(sessionStorage)
-    if (goal !== null) track('variant-goal', goal)
+    if (event.detail.playing) reach(STARTED)
   })
 }
 
