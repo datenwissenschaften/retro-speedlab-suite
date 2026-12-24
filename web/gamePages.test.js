@@ -9,12 +9,13 @@ const GAME = {
   genre: 'Top-down action puzzle',
   pitch: "Nell's wisp & light <blinks>.",
 }
+const OTHER = { slug: 'quilt_night', title: 'Quilt & Night', genre: 'Platformer', pitch: 'Stitch.' }
 const TITLE = 'Blinkwisp: an AI speedruns this top-down action puzzle | RetroSpeedLab'
 const PITCH = 'Nell&#39;s wisp &amp; light &lt;blinks&gt;.'
 const URL_ = 'https://www.retrospeedlab.com/games/blinkwisp'
 
 describe('game pages without JavaScript', () => {
-  const page = gamePage(INDEX, GAME)
+  const page = gamePage(INDEX, GAME, [GAME, OTHER])
 
   it('gives each game its own title, description and canonical URL', () => {
     expect(page).toContain(`<title>${TITLE}</title>`)
@@ -36,6 +37,12 @@ describe('game pages without JavaScript', () => {
     expect(page).toContain(`<h1>Blinkwisp: an AI speedruns this top-down action puzzle</h1>`)
     expect(page).toContain(`<p>${PITCH}</p>`)
     expect(page).not.toContain('How it works')
+  })
+
+  it('links crawlers to the game and to every other game page', () => {
+    expect(page).toContain('<a href="https://games.retrospeedlab.com/blinkwisp/">Play Blinkwisp free</a>')
+    expect(page).toContain('<a href="/games/quilt_night">Quilt &amp; Night</a>')
+    expect(page).not.toContain('<a href="/games/blinkwisp">')
   })
 
   it('reads every RetroSpeedLab24 game from the collection', () => {

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { parse } from 'yaml'
-import { SITE_URL } from './site/channels.ts'
+import { GAMES_URL, SITE_URL } from './site/channels.ts'
 import { gamePageTitle } from './site/games/gamePage.ts'
 
 const COLLECTION = new URL('../src/retrospeedlab/games/collection.yaml', import.meta.url)
@@ -35,7 +35,19 @@ export const seoPage = (html, { heading, description, url, canonical, body }) =>
   )
 }
 
-export const gamePage = (html, game) => {
+// links to the game and to the other game pages, so a crawler without JavaScript finds the whole collection
+const gameLinks = (game, games) =>
+  [
+    `<p><a href="${GAMES_URL}/${game.slug}/">Play ${escaped(game.title)} free</a></p>`,
+    '<h2>More RetroSpeedLab24 games</h2>',
+    '<ul>',
+    ...games
+      .filter((other) => other.slug !== game.slug)
+      .map((other) => `<li><a href="/games/${other.slug}">${escaped(other.title)}</a></li>`),
+    '</ul>',
+  ].join('\n')
+
+export const gamePage = (html, game, games) => {
   const url = `${SITE_URL}/games/${game.slug}`
   const pitch = escaped(game.pitch)
   return seoPage(html, {
@@ -43,7 +55,7 @@ export const gamePage = (html, game) => {
     description: pitch,
     url,
     canonical: url,
-    body: `<p>${pitch}</p>`,
+    body: `<p>${pitch}</p>\n${gameLinks(game, games)}`,
   })
 }
 
@@ -53,8 +65,9 @@ export const gamePages = () => ({
   enforce: 'post',
   generateBundle(_options, bundle) {
     const index = bundle['index.html']
-    for (const game of collectionGames()) {
-      this.emitFile({ type: 'asset', fileName: `games/${game.slug}.html`, source: gamePage(index.source, game) })
+    const games = collectionGames()
+    for (const game of games) {
+      this.emitFile({ type: 'asset', fileName: `games/${game.slug}.html`, source: gamePage(index.source, game, games) })
     }
   },
 })
