@@ -72,19 +72,18 @@ IDLE = (False,) * 9
 MOVE = "PAD"
 CONTROL_ORDER = (MOVE, "A", "B", "SELECT", "START")
 SHARED_GENRE = 2
-CHIP = Template('<button type="button" data-genre="$word" aria-pressed="false">$label <span>$count</span></button>')
+CHIP = Template('<button type="button" data-genre="$word" aria-pressed="false">$label</button>')
 CARD = Template("""<a class="card" href="$slug/" data-rank-item="$slug" data-number="$number" data-released="$released"
   data-genres="$genres"
   data-umami-event="Play game" data-umami-event-game="$slug">
-  <img src="$slug/$cover" alt="Title screen of $title" width="512" height="480" $loading decoding="async">
-  <span class="number">RetroSpeedLab24 #$number <span class="new" hidden>NEW</span></span>
+  <span class="label"><span class="number">#$number <span class="new" hidden>NEW</span></span>
+  <span class="genre">$genre</span></span>
+  <span class="screen">
+    <img src="$slug/$cover" alt="Title screen of $title" width="512" height="480" $loading decoding="async"></span>
   <h2>$title</h2>
-  <p class="genre">$genre · v$version</p>
   <p class="pitch">$pitch</p>
-  <p class="controls">$controls</p>
-  <p class="times" data-board="$slug">Loading the highscore…</p>
-  <p class="plays" data-plays="$slug"></p>
-  <span class="play">Play in the browser</span>
+  <dl class="hud" data-board="$slug">Loading the highscore…</dl>
+  <span class="play">Press START</span>
 </a>""")
 
 MUSIC_ROUND = r"music_{slug}_r\d+"
@@ -152,18 +151,14 @@ def genre_words(game: CollectionGame) -> set[str]:
 def genre_chips(games: list[CollectionGame]) -> str:
     counts = Counter(word for game in games for word in genre_words(game))
     shared = sorted((word for word in counts if counts[word] >= SHARED_GENRE), key=lambda word: (-counts[word], word))
-    return "\n".join(
-        CHIP.substitute(word=html.escape(word), label=html.escape(word.capitalize()), count=counts[word])
-        for word in shared
-    )
+    return "\n".join(CHIP.substitute(word=html.escape(word), label=html.escape(word.capitalize())) for word in shared)
 
 
 def card_fields(game: CollectionGame) -> dict[str, str]:
     fields = {
         name: html.escape(str(value)) for name, value in msgspec.structs.asdict(game).items() if name != "controls"
     }
-    controls = " · ".join(f"{key_caps(keys[:1])} {meaning}" for keys, _, meaning in game_controls(game))
-    return {**fields, "cover": COVER, "controls": controls}
+    return {**fields, "cover": COVER}
 
 
 def card(game: CollectionGame, loading: str) -> str:
@@ -210,7 +205,7 @@ def controls() -> str:
         ((MUTE_LABEL,), "music"),
         ((RESTART_LABEL,), "restart"),
     ]
-    return " · ".join(f"{key_caps(keys)} {meaning}" for keys, meaning in rows)
+    return " · ".join(f"<span>{key_caps(keys)} {meaning}</span>" for keys, meaning in rows)
 
 
 def notice() -> str:
@@ -237,7 +232,7 @@ def retitled(page: Path, head: str) -> None:
 
 
 def www_links() -> dict[str, str]:
-    places = {"account": "/me", "nav": "/", "footer": "/", "privacy": "/privacy"}
+    places = {"account": "/me", "nav": "/", "privacy": "/privacy"}
     return {f"www_{place}": html.escape(seo.www_link(path, INDEX_CAMPAIGN, place)) for place, path in places.items()}
 
 
@@ -250,7 +245,6 @@ def index(games: list[CollectionGame]) -> str:
         head=seo.index_head(games),
         cards=cards,
         controls=controls(),
-        count=len(games),
         chips=genre_chips(games),
         notice=notice(),
         tracking=tracking,
