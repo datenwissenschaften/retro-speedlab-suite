@@ -91,9 +91,9 @@ def node(script: str) -> object:
         f"import {{ isNew }} from '{RELEASE.as_uri()}';"
         f"import {{ accountLink, signedInPlayer }} from '{ACCOUNT.as_uri()}';"
         f"import {{ hasBest, routeInputs }} from '{GHOST.as_uri()}';"
-        f"import {{ challengeLine, dailyLine, sharedRun, shareText }} from '{CHALLENGE.as_uri()}';"
+        f"import {{ challengeLine, periodLine, sharedRun, shareText }} from '{CHALLENGE.as_uri()}';"
         f"import {{ NO_RUN, complete, firstAsk, followed, keepsKeys, leaving, sent }} from '{RATING.as_uri()}';"
-        f"import {{ showRace }} from '{RACE_HOUR.as_uri()}';"
+        f"import {{ showRace, startsLine }} from '{RACE_HOUR.as_uri()}';"
         f"console.info = () => {{}}; {STORAGE}"
     )
     command = [executable, "--input-type=module", "-e", f"{prelude} console.log(JSON.stringify(await {script}))"]
@@ -262,12 +262,28 @@ def test_a_challenge_link_names_only_a_run_key_and_dares_with_its_time() -> None
     ]
 
 
-def test_the_daily_card_races_the_ai_and_todays_fastest_human() -> None:
+def test_the_daily_and_weekly_banners_race_the_ai_and_the_fastest_human_of_their_period() -> None:
     entries = "[{ ai: false, seconds: 99.5 }, { ai: true, seconds: 100 }]"
-    assert node(f"[dailyLine({{ entries: {entries} }}), dailyLine({{ entries: [] }})]") == [
+    assert node(f"[periodLine({{ entries: {entries} }}, 'today'), periodLine({{ entries: [] }}, 'this week')]") == [
         "Race the AI's 1:40.00 · fastest human today 1:39.50",
-        "The AI has not won it yet · no human has run it today",
+        "The AI has not won it yet · no human has run it this week",
     ]
+
+
+def test_the_race_hour_banner_says_live_now_or_when_the_next_race_starts() -> None:
+    utc = "new Intl.DateTimeFormat('en-GB', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'UTC' })"
+    races = "[{ live: true, starts: '2026-12-24T18:00:00Z' }, { live: false, starts: '2026-12-24T18:00:00Z' }]"
+    assert node(f"{races}.map((race) => startsLine(race, {utc}))") == [
+        "Race hour live now, race the AI",
+        "Starts Thu 18:00",
+    ]
+
+
+def test_the_sprite_and_icons_ship_with_the_site_and_the_pages_use_them() -> None:
+    pages = index(GAMES) + highscore(GAMES[0])
+    for image in site.IMAGES:
+        assert (ARCADE / image).read_bytes()[8:12] == b"WEBP"
+        assert image in pages
 
 
 def test_the_published_movie_ends_on_the_frame_its_route_wins() -> None:

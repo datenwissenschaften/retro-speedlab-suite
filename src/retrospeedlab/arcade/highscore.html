@@ -13,6 +13,7 @@
 .lab24-race ol{margin:10px 0 0;padding:0;list-style:none;border:2px solid rgba(230,184,92,.3);background:#1d1a25}
 .lab24-race li{display:flex;gap:8px;padding:4px 8px;border-top:1px solid rgba(230,184,92,.12)}
 .lab24-race li:first-child{border-top:0}
+.lab24-race ol:empty{display:none}
 .lab24-race li.lab24-ai{color:#5fd4c4}
 .lab24-place{width:2.6em;color:#a49fb4}
 .lab24-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -38,19 +39,27 @@ html div#pyxel-screen{top:67px;height:calc(100% - 67px)}
 .lab24-win{position:fixed;z-index:3;left:50%;bottom:19px;transform:translateX(-50%);width:min(440px,calc(100vw - 38px));max-height:calc(100vh - 38px);overflow:auto;box-sizing:border-box;padding:16px 18px;background:#1d1a25;border:0;box-shadow:-3px 0 0 #e6b85c,3px 0 0 #e6b85c,0 -3px 0 #e6b85c,0 3px 0 #e6b85c,8px 8px 0 #000;color:#ece8f4;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 .lab24-win h2{margin:0;text-wrap:balance;font:12px/1.5 "Press Start 2P",ui-monospace,monospace;color:#e6b85c}
 .lab24-time{margin:10px 0 6px;font:24px/1.2 "Press Start 2P",ui-monospace,monospace;color:#5fd4c4}
-.lab24-win ul{margin:0 0 10px;padding:0;list-style:none}
+.lab24-win ul{display:grid;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.lab24-win li{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 10px 4px 6px;border:2px solid rgba(230,184,92,.3);background:#14121a}
+/* a win, a personal best or an unlock reads as an achievement badge with the trophy */
+.lab24-win li.lab24-ahead{border-color:#7ee08a}
+.lab24-win li.lab24-ahead::before{content:"";flex:none;width:24px;height:24px;background:url(../icon-record.webp) center/contain no-repeat;image-rendering:pixelated}
 .lab24-consent,.lab24-status{margin:0 0 12px;color:#a49fb4;font-size:13px}
 .lab24-actions{display:grid;gap:10px}
-.lab24-actions button{min-height:44px;font:600 14px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;text-wrap:balance;padding:8px 12px;border:2px solid #e6b85c;cursor:pointer}
+.lab24-actions button{min-height:44px;font:10px/1.6 "Press Start 2P",ui-monospace,monospace;text-transform:uppercase;text-wrap:balance;padding:8px 12px;border:2px solid #e6b85c;cursor:pointer}
 .lab24-save{background:#e6b85c;color:#14121a;box-shadow:3px 3px 0 #000}
 .lab24-save:disabled{opacity:.6;cursor:wait}
 .lab24-again{background:none;color:#e6b85c}
-.lab24-toast{position:fixed;z-index:3;left:50%;top:80px;transform:translateX(-50%);padding:10px 14px;background:#1d1a25;border:2px solid #5fd4c4;box-shadow:4px 4px 0 #000;color:#ece8f4;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+.lab24-toast{position:fixed;z-index:3;left:50%;top:80px;transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;margin:0;padding:10px 14px;background:#1d1a25;border:2px solid #5fd4c4;box-shadow:4px 4px 0 #000;color:#ece8f4;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+.lab24-toast[hidden]{display:none}
 .lab24-retry{color:#e6b85c}
-.lab24-share{padding:0;border:0;background:none;color:#e6b85c;font:inherit;text-decoration:underline;cursor:pointer}
+.lab24-share{min-height:44px;padding:6px 12px;border:2px solid #e6b85c;background:#e6b85c;color:#14121a;font:10px/1.6 "Press Start 2P",ui-monospace,monospace;text-transform:uppercase;box-shadow:3px 3px 0 #000;cursor:pointer}
 .lab24-win[data-variant="compact"] .lab24-actions{margin:0 0 12px}
 .lab24-win[data-variant="compact"] ul{margin:0}
 .lab24-win :focus-visible,.lab24-race :focus-visible{outline:3px solid #e6b85c;outline-offset:3px}
+/* the win fanfare: one pixel burst behind the time, only when motion is allowed */
+@media (prefers-reduced-motion:no-preference){.lab24-win:not([hidden])::before{content:"";position:absolute;z-index:-1;top:70px;left:50%;width:6px;height:6px;background:#e6b85c;box-shadow:0 -30px #e6b85c,21px -21px #5fd4c4,30px 0 #e6b85c,21px 21px #5fd4c4,0 30px #e6b85c,-21px 21px #5fd4c4,-30px 0 #e6b85c,-21px -21px #5fd4c4;animation:lab24-burst .7s steps(7,end) forwards;pointer-events:none}}
+@keyframes lab24-burst{from{transform:translateX(-50%) scale(.3);opacity:1}to{transform:translateX(-50%) scale(2.4);opacity:0}}
 </style>
 <section class="lab24-race" data-game="$slug" data-music-round="$round" aria-live="polite">
 <details data-lab24="details">
@@ -76,7 +85,7 @@ html div#pyxel-screen{top:67px;height:calc(100% - 67px)}
 <p class="lab24-status" data-lab24="status" hidden></p>
 <div class="lab24-actions" data-lab24="actions">
 <button type="button" class="lab24-save" data-lab24="save" data-umami-event="Save highscore" data-umami-event-game="$slug" data-compact="Save with Discord">Save your time to the board with Discord</button>
-<button type="button" class="lab24-again" data-lab24="again" data-umami-event="Try again" data-umami-event-game="$slug">Try again</button>
+<button type="button" class="lab24-again" data-lab24="again" data-umami-event="Try again" data-umami-event-game="$slug">Beat me again?</button>
 <button type="button" class="lab24-again" data-lab24="discard" data-umami-event="Discard run" data-umami-event-game="$slug" hidden>Discard this run</button>
 </div>
 </div>

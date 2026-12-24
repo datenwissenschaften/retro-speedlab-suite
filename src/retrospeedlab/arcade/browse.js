@@ -5,6 +5,8 @@ import { isNew } from './release.js'
 
 const BOARDS_EVENT = 'lab24:boards'
 const NO_STAT = '--'
+const UNBEATEN = 'No one has beaten me here yet. Be first.'
+const BEATEN = 'A human beat my time here. Take the record.'
 const grid = document.querySelector('[data-rank-surface]')
 const cards = [...grid.querySelectorAll('[data-rank-item]')]
 const sort = document.querySelector('[data-sort]')
@@ -53,10 +55,11 @@ const stat = (label, value) => {
 
 const showHud = (hud, board, best) => {
   const record = board.entries[0]
-  hud.replaceChildren(
-    stat('Record', record === undefined ? NO_STAT : clock(record.seconds)),
-    stat('You', best === undefined ? NO_STAT : clock(best.seconds)),
-  )
+  const stats = document.createElement('dl')
+  stats.append(stat('Record', record === undefined ? NO_STAT : clock(record.seconds)), stat('You', best === undefined ? NO_STAT : clock(best.seconds)))
+  hud.replaceChildren(stats)
+  const dare = record === undefined || record.ai ? UNBEATEN : BEATEN
+  hud.after(Object.assign(tagged('p', dare), { className: 'dare' }))
 }
 
 const measure = async (boards) => {
