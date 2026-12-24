@@ -5,6 +5,8 @@ from tests.arcade.test_site import ARCADE, node
 
 ARRIVAL = ARCADE / "arrival.js"
 STARTED = "started"
+SAVED = "saved"
+WWW_TESTS = {"cta_copy", "hero_play", "play_button", "board_cta"}
 
 
 def link(experiment: str, variant: str) -> str:
@@ -13,9 +15,10 @@ def link(experiment: str, variant: str) -> str:
 
 def arrived(*steps: str) -> object:
     return node(
-        f"(async () => {{ const {{ arrivalFrom, keepArrival, startedGoal }} = await import('{ARRIVAL.as_uri()}');"
-        f" const goals = []; const start = () => {{ const goal = startedGoal(sessionStorage);"
-        f" if (goal !== null) goals.push(goal.cell) }}; {'; '.join(steps)}; return goals }})()"
+        f"(async () => {{ const {{ arrivalFrom, arrivalGoal, keepArrival }} = await import('{ARRIVAL.as_uri()}');"
+        f" const goals = []; const reach = (name) => {{ const goal = arrivalGoal(sessionStorage, name);"
+        f" if (goal !== null) goals.push(goal.cell) }}; const start = () => reach('{STARTED}');"
+        f" const save = () => reach('{SAVED}'); {'; '.join(steps)}; return goals }})()"
     )
 
 
@@ -25,7 +28,7 @@ def keep(search: str) -> str:
 
 def test_every_www_test_with_a_started_goal_is_known_to_the_games_site() -> None:
     tests = {name: experiment for name, experiment in EXPERIMENTS.items() if STARTED in experiment.goals}
-    assert set(tests) == {"cta_copy", "hero_play", "play_button", "board_cta"}
+    assert set(tests) == WWW_TESTS
     pairs = [(name, variant) for name, experiment in tests.items() for variant in experiment.variants]
     found = node(
         f"(async () => {{ const {{ arrivalFrom }} = await import('{ARRIVAL.as_uri()}');"
@@ -57,3 +60,16 @@ def test_links_that_are_not_a_www_test_count_nothing() -> None:
         link("constructor", "beat"),
     )
     assert arrived(*(keep(search) for search in searches), "start()") == []
+
+
+def test_every_www_test_that_leads_to_the_games_scores_saved_runs() -> None:
+    assert {name for name, experiment in EXPERIMENTS.items() if experiment.goals[1:] == (STARTED, SAVED)} == WWW_TESTS
+
+
+def test_a_run_saved_after_a_www_test_link_counts_once_as_its_saved_goal() -> None:
+    steps = (keep(link("hero_play", "race_the_ai")), "start()", "save()", "save()", "start()")
+    assert arrived(*steps) == ["hero_play|race_the_ai|started", "hero_play|race_the_ai|saved"]
+
+
+def test_a_saved_run_without_a_www_test_link_counts_nothing() -> None:
+    assert arrived(keep("?utm_source=bluesky&utm_campaign=record"), "save()") == []

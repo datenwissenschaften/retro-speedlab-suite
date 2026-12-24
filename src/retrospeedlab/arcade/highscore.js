@@ -1,5 +1,6 @@
 import { API, STATS_URL, accountLink, identify, signedInPlayer } from './account.js'
 import { CHALLENGE_LINE, SHARE_TEXT, abTest, challengeLine, sharedRun, shareText } from './challenge.js'
+import { runSaved } from './arrival.js'
 import { clock, gap, slower } from './clock.js'
 import { tableRows } from './table.js'
 import { dropUnsaved, keepUnsaved, unsavedRun } from './unsaved_run.js'
@@ -369,6 +370,7 @@ import { winDialog } from './win_dialog.js'
         expired: 'The sign-in took too long; win again to save a time',
       }
       const outcome = result.get('highscore')
+      if (outcome === 'saved') runSaved()
       if (outcome === 'saved' || outcome === 'kept') dropUnsaved(game)
       parts.toast.textContent = messages[outcome] || 'The highscore could not be saved'
       parts.toast.hidden = false
