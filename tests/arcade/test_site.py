@@ -4,7 +4,7 @@ import subprocess
 from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import msgspec
 import pytest
@@ -38,6 +38,8 @@ GHOST = ARCADE / "ghost.js"
 RATING = ARCADE / "rating.js"
 RACE_HOUR = ARCADE / "race_hour.js"
 CHALLENGE = ARCADE / "challenge.js"
+TICKER = ARCADE / "ticker.js"
+TABLE = ARCADE / "table.js"
 RECORD_MOVIE = RUNS / "comet_courier" / "full.route"
 STORAGE = """globalThis.localStorage = {
   items: new Map(),
@@ -91,9 +93,11 @@ def node(script: str) -> object:
         f"import {{ isNew }} from '{RELEASE.as_uri()}';"
         f"import {{ accountLink, signedInPlayer }} from '{ACCOUNT.as_uri()}';"
         f"import {{ hasBest, routeInputs }} from '{GHOST.as_uri()}';"
-        f"import {{ challengeLine, periodLine, sharedRun, shareText }} from '{CHALLENGE.as_uri()}';"
+        f"import {{ challengeLine, sharedRun, shareText }} from '{CHALLENGE.as_uri()}';"
         f"import {{ NO_RUN, complete, firstAsk, followed, keepsKeys, leaving, sent }} from '{RATING.as_uri()}';"
         f"import {{ showRace, startsLine }} from '{RACE_HOUR.as_uri()}';"
+        f"import {{ myTime, tickerItems }} from '{TICKER.as_uri()}';"
+        f"import {{ tableRows }} from '{TABLE.as_uri()}';"
         f"console.info = () => {{}}; {STORAGE}"
     )
     command = [executable, "--input-type=module", "-e", f"{prelude} console.log(JSON.stringify(await {script}))"]
@@ -262,21 +266,44 @@ def test_a_challenge_link_names_only_a_run_key_and_dares_with_its_time() -> None
     ]
 
 
-def test_the_daily_and_weekly_banners_race_the_ai_and_the_fastest_human_of_their_period() -> None:
-    entries = "[{ ai: false, seconds: 99.5 }, { ai: true, seconds: 100 }]"
-    assert node(f"[periodLine({{ entries: {entries} }}, 'today'), periodLine({{ entries: [] }}, 'this week')]") == [
-        "Race the AI's 1:40.00 · fastest human today 1:39.50",
-        "The AI has not won it yet · no human has run it this week",
-    ]
+def records(script: str) -> list[dict[str, str]]:
+    found = node(script)
+    assert isinstance(found, list)
+    return cast(list[dict[str, str]], found)
 
 
-def test_the_race_hour_banner_says_live_now_or_when_the_next_race_starts() -> None:
-    utc = "new Intl.DateTimeFormat('en-GB', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'UTC' })"
-    races = "[{ live: true, starts: '2026-12-24T18:00:00Z' }, { live: false, starts: '2026-12-24T18:00:00Z' }]"
-    assert node(f"{races}.map((race) => startsLine(race, {utc}))") == [
+def test_the_ticker_names_my_time_for_the_daily_and_weekly_and_the_race_hour_slot() -> None:
+    board = "{ title: 'Drumfort', entries: [{ ai: false, seconds: 99.5 }, { ai: true, seconds: 100 }] }"
+    race = "{ live: false, starts: '2026-12-24T18:00:00Z', ends: '2026-12-24T19:00:00Z', board: { entries: [] } }"
+    utc = "new Intl.DateTimeFormat('en', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' })"
+    items = records(f"tickerItems({{ number: 12, board: {board} }}, null, {race}, {utc})")
+    assert [(item["key"], item["label"]) for item in items] == [("daily", "Daily #12"), ("race", "Race hour")]
+    assert items[0]["line"] == "My time: 1:40.00"
+    assert "18:00" in items[1]["line"] and "19:00" in items[1]["line"]
+    assert node(f"[myTime({{ entries: [] }}), startsLine({{ ...{race}, live: true }}, {utc})]") == [
+        "No time from me yet",
         "Race hour live now, race the AI",
-        "Starts Thu 18:00",
     ]
+
+
+def test_the_board_puts_my_record_among_real_players_and_fills_five_rows_with_open_slots() -> None:
+    ai = "{ ai: true, place: 2, name: 'RetroSpeedLab', seconds: 100 }"
+    human = "{ ai: false, place: 1, name: 'Ada', seconds: 99 }"
+    rows = records(f"tableRows({{ entries: [{human}, {ai}] }})")
+    assert rows == [
+        {"kind": "player", "place": "#1", "name": "Ada", "time": "1:39.00"},
+        {"kind": "record", "place": "#2", "name": "Record to beat", "time": "1:40.00"},
+        *[{"kind": "open", "place": "--", "name": "Your name here", "time": "-:--.--"}] * 3,
+    ]
+    humans = ", ".join(f"{{ ai: false, place: {place}, name: 'P{place}', seconds: {place} }}" for place in range(1, 8))
+    assert [row["kind"] for row in records(f"tableRows({{ entries: [{humans}] }})")] == ["player"] * 5
+
+
+def test_every_card_says_its_hook_in_one_short_line_and_not_the_long_pitch() -> None:
+    page = index(GAMES)[index(GAMES).index("<main>") :]
+    assert set(site.HOOKS) == {game.slug for game in GAMES}
+    assert all(len(hook) <= site.HOOK_LENGTH for hook in site.HOOKS.values())
+    assert all(site.HOOKS[game.slug] in page and game.pitch not in page for game in GAMES)
 
 
 def test_the_sprite_and_icons_ship_with_the_site_and_the_pages_use_them() -> None:

@@ -1,6 +1,7 @@
 import { API, STATS_URL, accountLink, identify, signedInPlayer } from './account.js'
 import { CHALLENGE_LINE, SHARE_TEXT, abTest, challengeLine, sharedRun, shareText } from './challenge.js'
 import { clock, gap, slower } from './clock.js'
+import { tableRows } from './table.js'
 import { dropUnsaved, keepUnsaved, unsavedRun } from './unsaved_run.js'
 import { winDialog } from './win_dialog.js'
 
@@ -125,12 +126,12 @@ import { winDialog } from './win_dialog.js'
 
   const listEntries = (list, board) => {
     list.replaceChildren(
-      ...board.entries.map((entry) => {
-        const row = element('li', entry.ai ? 'lab24-ai' : '', '')
+      ...tableRows(board).map((shown) => {
+        const row = element('li', `lab24-row lab24-${shown.kind}`, '')
         row.append(
-          element('span', 'lab24-place', `#${entry.place}`),
-          element('span', 'lab24-name', entry.name),
-          element('span', 'lab24-clock', clock(entry.seconds)),
+          element('span', 'lab24-place', shown.place),
+          element('span', 'lab24-name', shown.name),
+          element('span', 'lab24-clock', shown.time),
         )
         return row
       }),

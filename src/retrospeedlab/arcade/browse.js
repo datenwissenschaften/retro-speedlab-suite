@@ -5,8 +5,8 @@ import { isNew } from './release.js'
 
 const BOARDS_EVENT = 'lab24:boards'
 const NO_STAT = '--'
-const UNBEATEN = 'No one has beaten me here yet. Be first.'
-const BEATEN = 'A human beat my time here. Take the record.'
+const UNBEATEN = 'No one has beaten me yet. Be first.'
+const BEATEN = 'A human beat me. Take the record.'
 const grid = document.querySelector('[data-rank-surface]')
 const cards = [...grid.querySelectorAll('[data-rank-item]')]
 const sort = document.querySelector('[data-sort]')
