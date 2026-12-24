@@ -9,9 +9,20 @@ from typing import Any
 import msgspec
 import pytest
 
-from retrospeedlab.arcade import site
+from retrospeedlab.arcade import itch, site
 from retrospeedlab.arcade.console import cartridge
-from retrospeedlab.arcade.site import cut, genre_chips, index, panel, rating, record_movie, site_games, versioned
+from retrospeedlab.arcade.site import (
+    FONT,
+    cut,
+    genre_chips,
+    highscore,
+    index,
+    panel,
+    rating,
+    record_movie,
+    site_games,
+    versioned,
+)
 from retrospeedlab.engine.collection import CollectionGame
 from retrospeedlab.engine.pad import packed
 from retrospeedlab.engine.route import parse_route
@@ -344,3 +355,11 @@ def test_every_script_url_names_the_scripts_version_so_browsers_never_mix_old_an
     assert versioned('<script src="tracking.js"></script>', "abc") == '<script src="tracking.js?v=abc"></script>'
     assert versioned("from './engagement.js'", "abc") == "from './engagement.js?v=abc'"
     assert versioned("'./engagement.json'", "abc") == "'./engagement.json'"
+
+
+def test_every_page_of_the_games_site_uses_the_self_hosted_font_and_never_google_fonts() -> None:
+    game = GAMES[0]
+    pages = [index(GAMES), highscore(game), panel(game, "../"), rating(game), itch.index(GAMES)]
+    assert not [page for page in pages if "fonts.googleapis.com" in page or "fonts.gstatic.com" in page]
+    assert f"url({FONT})" in index(GAMES) and f"url(../{FONT})" in highscore(game)
+    assert (ARCADE / FONT).read_bytes()[:4] == b"wOF2"
