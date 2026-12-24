@@ -563,6 +563,61 @@ def test_short_hook_styles_earn_each_shorts_views_two_days_after_it_went_public(
     )
 
 
+def test_a_posts_call_to_action_and_a_shorts_ending_earn_the_games_started_from_their_links(
+    spark: SparkSession,
+) -> None:
+    def goals(cells: dict[str, int]) -> tuple[str]:
+        hour = "2026-11-16T10:00:00+00:00"
+        return (json.dumps({"site": "games", "event": "variant-goal", "hour": hour, "cells": cells}),)
+
+    posted = events(
+        spark,
+        [
+            (
+                "promotion.drafts",
+                "1",
+                NOW,
+                bluesky_draft("1", "https://bsky.app/profile/lab/post/3ma", {"cta": "race"}),
+            ),
+            (
+                "promotion.drafts",
+                "2",
+                NOW,
+                bluesky_draft("2", "https://bsky.app/profile/lab/post/3mb", {"cta": "race"}),
+            ),
+            (
+                "promotion.drafts",
+                "3",
+                NOW,
+                bluesky_draft("3", "https://bsky.app/profile/lab/post/3mc", {"cta": "none"}),
+            ),
+            ("promotion.drafts", "4", NOW, short_draft({"hook": "question", "ending": "beat"})),
+        ],
+    )
+    records = spark.createDataFrame(
+        [
+            goals({"bluesky_cta|race|started": 3, "bluesky_cta|race|saved": 1, "youtube_ending|beat|started": 2}),
+            goals({"youtube_ending|race|started": 1, "cta_copy|beat_the_ai|started": 4}),
+        ],
+        RECORD,
+    )
+    searched = posted.drop("event_id")
+    found = {
+        (row["surface"], row["item"]): (row["exposures"], row["outcomes"])
+        for row in engagement_events(
+            records, posted, chat_minutes(searched), channel(posted, searched), no_posts(spark), NOW, 28
+        ).collect()
+        if row["surface"].endswith("_plays")
+    }
+    assert found == pytest.approx(
+        {
+            ("bluesky_cta_plays", "race"): (2.0, 3.0),
+            ("bluesky_cta_plays", "none"): (1.0, 0.0),
+            ("youtube_ending_plays", "beat"): (1.0, 2.0),
+        }
+    )
+
+
 SIMULATED_HOURS = 400
 LAGGING_MINUTES = 10.0
 MINUTES_PER_HOUR = 60.0

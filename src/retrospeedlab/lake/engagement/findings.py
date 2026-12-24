@@ -3,14 +3,13 @@ from pyspark.sql import functions as F
 
 from retrospeedlab.experiments import BLOCK_MINUTES, EXPERIMENTS, HOLDOUT_SHARE
 from retrospeedlab.lake.engagement.analysis import AB, HOLDOUT, Arms, Finding, mean_finding, rate_finding
-from retrospeedlab.lake.engagement.events import umami_cells
+from retrospeedlab.lake.engagement.events import VARIANT_GOAL, umami_cells
 from retrospeedlab.lake.engagement.stream import SECONDS_PER_MINUTE, STREAM_SCENES, exposure_minutes
 from retrospeedlab.lake.settings import EngagementSettings
 
 BETA = "beta"
 ADAPTIVE = "adaptive"
 VARIANT_VIEW = "variant-view"
-VARIANT_GOAL = "variant-goal"
 EVEN = 0.5
 
 
