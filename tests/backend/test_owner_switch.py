@@ -82,9 +82,9 @@ def ships_twice(world: dict[str, Any]) -> None:
     asyncio.run(ship_winners(tell))
 
 
-@then("the owner's channel hears once that beat_the_ai wins cta_copy for everyone")
+@then("the owner's channel hears once, in plain words, that the main button now says 'Beat me'")
 def heard_once(world: dict[str, Any]) -> None:
-    assert world["told"] == ["🧪 A/B test cta_copy: beat_the_ai wins and is now what everyone gets."]
+    assert world["told"] == ["🧪 The main button now says 'Beat me': more people clicked it."]
 
 
 @then("nobody is mentioned")

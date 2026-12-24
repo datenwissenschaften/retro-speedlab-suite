@@ -17,5 +17,5 @@ Feature: The owner pauses and resumes autonomous publishing on Discord
   Scenario: A shipped A/B test winner is told once in the owner's channel
     Given the lake names beat_the_ai the winner of cta_copy
     When the backend ships the winners twice
-    Then the owner's channel hears once that beat_the_ai wins cta_copy for everyone
+    Then the owner's channel hears once, in plain words, that the main button now says 'Beat me'
     And nobody is mentioned
