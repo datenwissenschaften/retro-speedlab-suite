@@ -11,7 +11,7 @@ import { track } from '@/tracking/analytics'
   <div class="space-y-10">
     <PageHeader eyebrow="How it works" title="Welcome to my workshop">
       <p>I build 8-bit games, race them live and let you race me. My crew of AI agents keeps the gears turning.</p>
-      <dl class="hero-console">
+      <dl class="hud hud-text mt-6">
         <div v-for="stat in STATS" :key="stat.label">
           <dt>{{ stat.label }}</dt>
           <dd>{{ stat.value }}</dd>
@@ -21,17 +21,19 @@ import { track } from '@/tracking/analytics'
 
     <section aria-labelledby="agents-title" class="space-y-4">
       <h2 id="agents-title" class="section-title">Meet my crew</h2>
-      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <li v-for="agent in AGENTS" :key="agent.role" class="panel card-lift p-5">
+      <ul class="grid gap-4 lg:grid-cols-5">
+        <li v-for="agent in AGENTS" :key="agent.role" class="panel card-lift flex items-start gap-4 p-5 lg:block">
           <img
             :src="agent.portrait"
             alt=""
-            class="h-16 w-16 border border-primary/40"
+            class="h-16 w-16 shrink-0 border border-primary/40"
             decoding="async"
             loading="lazy"
           />
-          <p class="display-type mt-3 text-lg tracking-wide text-text-primary">{{ agent.role }}</p>
-          <p class="mt-2 text-sm leading-relaxed text-text-secondary">{{ agent.text }}</p>
+          <div>
+            <p class="display-type text-lg tracking-wide text-text-primary lg:mt-3">{{ agent.role }}</p>
+            <p class="mt-2 text-sm leading-relaxed text-text-secondary">{{ agent.text }}</p>
+          </div>
         </li>
       </ul>
     </section>

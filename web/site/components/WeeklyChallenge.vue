@@ -23,7 +23,7 @@ const emit = defineEmits<{ play: [game: string] }>()
     </p>
     <a
       :href="playUrl(challenge.board.game)"
-      class="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-secondary no-underline hover:underline"
+      class="action-primary mt-4 gap-2"
       rel="noopener noreferrer"
       target="_blank"
       @click="emit('play', challenge.board.game)"

@@ -21,7 +21,9 @@ defineProps<{ eyebrow: string; title: string }>()
       :class="$slots.aside ? 'grid items-stretch gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)]' : ''"
       class="mt-6"
     >
-      <div class="panel h-full w-full p-6 text-base leading-relaxed text-text-secondary md:p-7">
+      <div
+        class="panel flex h-full w-full flex-col justify-center p-4 text-base leading-relaxed text-text-secondary sm:p-6 md:p-7"
+      >
         <slot />
       </div>
       <slot name="aside" />

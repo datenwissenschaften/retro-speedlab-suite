@@ -14,10 +14,10 @@ const tiles = computed(() => [
 </script>
 
 <template>
-  <div class="grid grid-cols-3 gap-3">
-    <div v-for="tile in tiles" :key="tile.label" class="border border-primary/30 bg-bg-default/50 p-3">
-      <p class="pixel-type text-[9px] uppercase tracking-wider text-secondary">{{ tile.label }}</p>
-      <span class="display-type mt-1 block text-2xl text-text-primary">{{ tile.value }}</span>
+  <dl class="hud">
+    <div v-for="tile in tiles" :key="tile.label">
+      <dt>{{ tile.label }}</dt>
+      <dd>{{ tile.value }}</dd>
     </div>
-  </div>
+  </dl>
 </template>

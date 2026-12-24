@@ -32,7 +32,7 @@ defineProps<{ speedrun: Speedrun; searching: boolean }>()
               v-if="row.current"
               class="pixel-type mt-1 flex items-center gap-1.5 text-[8px] uppercase tracking-wider text-secondary"
             >
-              <span aria-hidden="true" class="h-1.5 w-1.5 animate-pulse rounded-full bg-secondary" />
+              <span aria-hidden="true" class="h-1.5 w-1.5 animate-pulse bg-secondary" />
               Searching now
             </span>
           </td>

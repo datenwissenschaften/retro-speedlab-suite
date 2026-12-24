@@ -93,7 +93,7 @@ const played = (item: TodayItem) => {
       </section>
     </template>
 
-    <RouterLink class="block text-center font-bold text-secondary no-underline hover:underline" to="/how-it-works">
+    <RouterLink class="flex min-h-11 items-center justify-center font-bold text-secondary" to="/how-it-works">
       Peek inside my workshop: how it works →
     </RouterLink>
   </div>

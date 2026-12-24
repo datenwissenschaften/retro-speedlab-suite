@@ -26,11 +26,14 @@ const play = useVariant('hero_play')
 </script>
 
 <template>
-  <section v-view-once="hero.view" class="hero-stage relative overflow-hidden px-5 py-12 md:px-8 lg:px-12 lg:py-20">
+  <section
+    v-view-once="hero.view"
+    class="hero-stage relative overflow-hidden px-3 py-10 sm:px-5 sm:py-12 md:px-8 lg:px-12 lg:py-20"
+  >
     <div aria-hidden="true" class="hero-backdrop-motion" />
     <PageHeader eyebrow="RetroSpeedLab" :title="copy.title">
       <p>{{ copy.text }}</p>
-      <div class="mt-6 flex flex-wrap gap-3">
+      <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
         <a
           v-view-once="play.view"
           class="action-primary"
@@ -41,10 +44,14 @@ const play = useVariant('hero_play')
         >
           {{ PLAY_LABELS[play.variant.value] }}
         </a>
-        <RouterLink class="action-secondary" to="/how-it-works" @click="hero.goal('click')"> How it works </RouterLink>
-        <RouterLink class="action-secondary" to="/progress" @click="hero.goal('click')"> Follow my run </RouterLink>
+        <RouterLink
+          class="inline-flex min-h-11 items-center text-sm font-bold text-secondary no-underline hover:underline"
+          to="/progress"
+          @click="hero.goal('click')"
+          >Follow my run →</RouterLink
+        >
       </div>
-      <dl class="hero-console">
+      <dl class="hud hud-text mt-6">
         <div>
           <dt>Games</dt>
           <dd>24 originals, about 5 minutes each</dd>

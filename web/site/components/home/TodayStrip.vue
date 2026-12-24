@@ -8,7 +8,7 @@ const emit = defineEmits<{ play: [item: TodayItem] }>()
 
 <template>
   <ul class="grid gap-4 sm:grid-cols-2">
-    <li v-for="item in items" :key="item.key" class="panel flex flex-wrap items-center justify-between gap-4 p-5">
+    <li v-for="item in items" :key="item.key" class="cartridge flex flex-wrap items-center justify-between gap-4 p-5">
       <div>
         <p class="eyebrow text-primary">{{ item.label }}</p>
         <p class="display-type mt-1 text-xl tracking-wide text-text-primary">{{ item.title }}</p>

@@ -37,10 +37,7 @@ const acted = (source: string) => {
 
 const isActive = (path: string) => (path === '/' ? route.path === '/' : route.path.startsWith(path))
 
-const linkClass = (path: string) =>
-  isActive(path)
-    ? 'text-bg-default bg-primary border-primary'
-    : 'text-text-secondary border-transparent hover:border-primary hover:text-primary'
+const linkClass = (path: string) => (isActive(path) ? 'text-primary' : 'text-text-secondary hover:text-text-primary')
 
 watch(
   () => route.fullPath,
@@ -94,9 +91,10 @@ watch(
           <RouterLink
             v-for="link in links"
             :key="link.to"
+            :aria-current="isActive(link.to) ? 'page' : undefined"
             :class="linkClass(link.to)"
             :to="link.to"
-            class="pixel-type whitespace-nowrap border px-3 py-2 text-xs uppercase tracking-wide no-underline transition-all"
+            class="menu-item pixel-type inline-flex min-h-11 items-center whitespace-nowrap px-2 text-xs uppercase tracking-wide no-underline"
           >
             {{ link.label }}
           </RouterLink>
@@ -135,9 +133,10 @@ watch(
             <RouterLink
               v-for="link in links"
               :key="link.to"
+              :aria-current="isActive(link.to) ? 'page' : undefined"
               :class="linkClass(link.to)"
               :to="link.to"
-              class="pixel-type flex min-h-11 items-center border px-4 py-3 text-xs uppercase tracking-wider no-underline transition-all"
+              class="menu-item pixel-type flex min-h-11 items-center px-4 py-3 text-xs uppercase tracking-wider no-underline"
             >
               {{ link.label }}
             </RouterLink>

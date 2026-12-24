@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import NewBadge from '@/components/games/NewBadge.vue'
 import { coverUrl, gameNumber, gamePath, runStatus, steppedIndex } from '@/games/games'
@@ -9,6 +9,8 @@ import { track } from '@/tracking/analytics'
 const props = defineProps<{ games: LabGame[]; selected: string | null }>()
 
 const list = ref<HTMLElement | null>(null)
+const index = computed(() => props.games.findIndex((game) => game.slug === props.selected))
+const neighbour = (offset: number) => props.games[(index.value + offset + props.games.length) % props.games.length].slug
 
 const step = (event: KeyboardEvent) => {
   const links = list.value ? [...list.value.querySelectorAll<HTMLAnchorElement>('a')] : []
@@ -31,20 +33,25 @@ watch(() => props.selected, revealSelected)
 
 <template>
   <nav aria-label="RetroSpeedLab24 games">
-    <p class="pixel-type mb-2 text-[10px] uppercase tracking-wider text-secondary">Select game · {{ games.length }}</p>
-    <ol ref="list" class="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3" @keydown="step">
+    <div class="mb-2 flex items-center justify-between gap-3">
+      <p class="pixel-type text-[10px] uppercase tracking-wider text-secondary">Select game · {{ games.length }}</p>
+      <div v-if="index >= 0" class="flex gap-2">
+        <RouterLink :to="gamePath(neighbour(-1))" aria-label="Previous game" class="picker-step">◀</RouterLink>
+        <RouterLink :to="gamePath(neighbour(1))" aria-label="Next game" class="picker-step">▶</RouterLink>
+      </div>
+    </div>
+    <ol ref="list" class="flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-3 pt-1" @keydown="step">
       <li v-for="game in games" :key="game.slug" class="w-32 shrink-0 snap-start">
         <RouterLink
           :aria-current="game.slug === selected ? 'true' : undefined"
-          :class="game.slug === selected ? 'border-primary bg-primary/15' : 'border-primary/30 hover:border-primary/70'"
           :to="gamePath(game.slug)"
-          class="relative flex h-full flex-col gap-1.5 border p-1.5 no-underline transition-colors"
+          class="cartridge flex h-full flex-col gap-1.5 p-1.5 pt-2.5 no-underline"
           @click="track('game-switch', { game: game.slug })"
         >
           <span
             v-if="game.slug === selected"
             aria-hidden="true"
-            class="pixel-type absolute left-2 top-2 bg-primary px-1 text-[8px] text-bg-default"
+            class="pixel-type absolute left-2.5 top-3.5 z-10 bg-primary px-1 text-[8px] text-bg-default"
           >
             ▶ P1
           </span>

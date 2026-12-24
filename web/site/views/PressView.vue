@@ -11,12 +11,12 @@ import { PRESS_KIT_PATH } from '@/press/press'
 
 <template>
   <div class="space-y-8">
-    <PageHeader eyebrow="For journalists and creators" title="Press kit">
+    <PageHeader eyebrow="For journalists" title="Press kit">
       <p>Writing about me? Everything you need is here, and all of it in one download.</p>
-      <div class="mt-6 flex flex-wrap gap-3">
+      <div class="mt-6 grid gap-3 sm:flex sm:flex-wrap">
         <a :href="PRESS_KIT_PATH" class="action-primary gap-2" download>
           <Download aria-hidden="true" class="h-4 w-4" />
-          Download the press kit (ZIP)
+          Download the kit
         </a>
         <a :href="`mailto:${CONTACT_EMAIL}`" class="action-secondary gap-2">
           <Mail aria-hidden="true" class="h-4 w-4" />

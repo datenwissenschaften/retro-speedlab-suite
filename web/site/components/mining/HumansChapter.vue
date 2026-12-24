@@ -13,7 +13,6 @@ import type { LabGame } from '@/games/types'
 import { frameSeconds, sideSeries } from '@/mining/mining'
 import { speedlabApi } from '@/services/speedlab'
 import { stopwatch } from '@shared/runtime'
-import { localTime } from '@shared/time'
 
 const props = defineProps<{ game: LabGame; opened: boolean }>()
 
@@ -49,27 +48,21 @@ const summary = computed(() => {
     <BasePageState v-if="loading" :message="`Loading the board of ${game.title}...`" />
     <BasePageState v-else-if="error" :message="error" />
     <div v-else-if="duel" class="space-y-8">
-      <dl class="grid gap-3 sm:grid-cols-2">
-        <div class="border border-primary/30 p-4">
-          <dt class="text-xs uppercase tracking-widest text-text-secondary">The AI's record, replayed</dt>
-          <dd v-if="aiCheck" class="display-type mt-1 text-lg text-text-primary">
+      <dl class="hud hud-text">
+        <div>
+          <dt>The AI's record, replayed</dt>
+          <dd v-if="aiCheck">
             {{ countLabel(aiCheck.verified) }} of {{ countLabel(aiCheck.replays) }}
             {{ aiCheck.replays === 1 ? 'record' : 'records' }} verified
           </dd>
-          <dd v-else class="display-type mt-1 text-lg text-text-primary">Not replayed yet</dd>
-          <dd v-if="aiCheck" class="mt-1 text-xs text-text-secondary">
-            by the server · {{ localTime(new Date(aiCheck.last_replayed_at)) }}
-          </dd>
+          <dd v-else>Not replayed yet</dd>
         </div>
-        <div class="border border-primary/30 p-4">
-          <dt class="text-xs uppercase tracking-widest text-text-secondary">Human runs, replayed</dt>
-          <dd v-if="humanCheck" class="display-type mt-1 text-lg text-text-primary">
+        <div>
+          <dt>Human runs, replayed</dt>
+          <dd v-if="humanCheck">
             {{ countLabel(humanCheck.verified) }} verified · {{ countLabel(humanCheck.rejected) }} rejected
           </dd>
-          <dd v-else class="display-type mt-1 text-lg text-text-primary">No human run yet</dd>
-          <dd v-if="humanCheck" class="mt-1 text-xs text-text-secondary">
-            of {{ countLabel(humanCheck.replays) }} replays · {{ localTime(new Date(humanCheck.last_replayed_at)) }}
-          </dd>
+          <dd v-else>No human run yet</dd>
         </div>
       </dl>
       <BoardHistoryChart v-if="duel.board_history.length" :points="duel.board_history" :version="game.version" />
