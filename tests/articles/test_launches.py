@@ -15,6 +15,7 @@ from retrospeedlab.articles.launches import (
     launch_prompt,
     public_readme,
 )
+from retrospeedlab.articles.topics import FREE_TOPIC
 from retrospeedlab.articles.writer import prompt
 
 scenarios("features/launches.feature")
@@ -123,4 +124,4 @@ def test_the_launch_prompt_names_the_repository_and_holds_its_readme_the_facts_a
     assert "Read verbs run at once." in request and '{"runs":1}' in request and "- An older article" in request
     assert "{" + "writing}" not in request and "{" + "figure_style}" not in request
     shared = "Write like the owner"
-    assert shared in request and shared in prompt([], "{}", "", 30)
+    assert shared in request and shared in prompt([], "{}", "", 30, FREE_TOPIC)

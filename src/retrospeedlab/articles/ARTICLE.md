@@ -10,8 +10,8 @@ Rules:
   than the source allows, or invent a number. Numbers that cannot be traced are flagged to the owner.
 - One topic, told through one concrete problem as a short story: what went wrong or surprised me, what I tried, what
   changed, and what a reader can take to their own systems. No game marketing, no hype, no superlatives, no emoji.
-- Pick a topic none of the articles below has covered: published ones, drafts waiting for the owner and drafts the
-  owner turned down.
+- {topic} The articles below are published ones, drafts waiting for the owner and drafts the owner turned
+  down; never repeat one of them.
 - Quote code or configuration only where the history below shows it verbatim; never write illustrative code.
 {writing}
 
