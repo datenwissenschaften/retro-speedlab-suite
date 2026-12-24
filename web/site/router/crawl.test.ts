@@ -4,6 +4,7 @@ import { folderPosts } from '../../blogPages.js'
 import { PAGE_HEADS } from './pages'
 
 const SITE = 'https://www.retrospeedlab.com'
+const INDEX = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
 const ROBOTS = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8')
 const SITEMAP = readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8')
 const COLLECTION = readFileSync(new URL('../../../src/retrospeedlab/games/collection.yaml', import.meta.url), 'utf8')
@@ -28,6 +29,12 @@ describe('crawl files', () => {
 
   it('finds every RetroSpeedLab24 game in the collection', () => {
     expect(GAME_PAGES).toHaveLength(24)
+  })
+
+  it('gives every main page its own description, not the home page one', () => {
+    const descriptions = Object.values(PAGE_HEADS).map((head) => head.description)
+    expect(new Set(descriptions).size).toBe(descriptions.length)
+    for (const description of descriptions) expect(INDEX).not.toContain(description)
   })
 
   it('lists every public page in the sitemap', () => {
