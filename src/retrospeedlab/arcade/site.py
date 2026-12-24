@@ -77,7 +77,6 @@ MOVE = "PAD"
 CONTROL_ORDER = (MOVE, "A", "B", "SELECT", "START")
 SHARED_GENRE = 2
 # one line in my voice under each cartridge; the long pitch stays for search engines and the game page
-HOOK_LENGTH = 36
 HOOKS = {
     "comet_courier": "No brakes. Outrun my comet tail.",
     "blinkwisp": "Throw light. Blink. Beat my time.",

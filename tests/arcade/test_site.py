@@ -29,6 +29,9 @@ from retrospeedlab.engine.route import parse_route
 from retrospeedlab.engine.verify import won_at
 from retrospeedlab.games.speedrun.routes import RUNS, load_route, route_frames
 
+# a hook fits one line on a phone-width cartridge
+HOOK_LENGTH = 36
+
 ARCADE = Path(site.__file__).parent
 ENGAGEMENT = ARCADE / "engagement.js"
 UNSAVED_RUN = ARCADE / "unsaved_run.js"
@@ -302,7 +305,7 @@ def test_the_board_puts_my_record_among_real_players_and_fills_five_rows_with_op
 def test_every_card_says_its_hook_in_one_short_line_and_not_the_long_pitch() -> None:
     page = index(GAMES)[index(GAMES).index("<main>") :]
     assert set(site.HOOKS) == {game.slug for game in GAMES}
-    assert all(len(hook) <= site.HOOK_LENGTH for hook in site.HOOKS.values())
+    assert all(len(hook) <= HOOK_LENGTH for hook in site.HOOKS.values())
     assert all(site.HOOKS[game.slug] in page and game.pitch not in page for game in GAMES)
 
 
