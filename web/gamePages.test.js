@@ -33,6 +33,17 @@ describe('game pages without JavaScript', () => {
     expect(page).toMatch(new RegExp(`content="${URL_}"\\s+property="og:url"`))
   })
 
+  it("shows the game's record card as the link preview image", () => {
+    const card = 'https://api.retrospeedlab.com/share/blinkwisp/record/card.png'
+    for (const property of ['og:image', 'twitter:image']) {
+      expect(page).toMatch(new RegExp(`content="${card}"\\s+property="${property}"`))
+    }
+    expect(page).toMatch(/content="image\/png"\s+property="og:image:type"/)
+    for (const property of ['og:image:alt', 'twitter:image:alt']) {
+      expect(page).toMatch(new RegExp(`content="The AI&#39;s record on Blinkwisp"\\s+property="${property}"`))
+    }
+  })
+
   it('shows crawlers the game in the page text', () => {
     expect(page).toContain(`<h1>Blinkwisp: an AI speedruns this top-down action puzzle</h1>`)
     expect(page).toContain(`<p>${PITCH}</p>`)

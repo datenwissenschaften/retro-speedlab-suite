@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { parse } from 'yaml'
+import { API_BASE_URL } from './shared/api.ts'
 import { GAMES_URL, SITE_URL } from './site/channels.ts'
 import { gamePageTitle } from './site/games/gamePage.ts'
 
@@ -47,10 +48,21 @@ const gameLinks = (game, games) =>
     '</ul>',
   ].join('\n')
 
+// a link preview shows the game's live record card instead of the site's image
+const withRecordCard = (html, game) => {
+  const alt = escaped(`The AI's record on ${game.title}`)
+  let page = withMeta(html, 'property', 'og:image:type', 'image/png')
+  for (const key of ['og:image', 'twitter:image']) {
+    page = withMeta(page, 'property', key, `${API_BASE_URL}/share/${game.slug}/record/card.png`)
+  }
+  for (const key of ['og:image:alt', 'twitter:image:alt']) page = withMeta(page, 'property', key, alt)
+  return page
+}
+
 export const gamePage = (html, game, games) => {
   const url = `${SITE_URL}/games/${game.slug}`
   const pitch = escaped(game.pitch)
-  return seoPage(html, {
+  return seoPage(withRecordCard(html, game), {
     heading: escaped(gamePageTitle(game)),
     description: pitch,
     url,
