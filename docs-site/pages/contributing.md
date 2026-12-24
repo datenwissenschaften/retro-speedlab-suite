@@ -22,9 +22,9 @@ Every change follows the Kanso workflow (the globally installed kanso skill): wr
 
 ## Pressure tests
 
-Every commit passes every check and leaves the repository working; [Level 3 of Getting started](getting-started.md#run-the-checks) lists the commands.
+Every commit passes `make check` and leaves the repository working; [Level 3 of Getting started](getting-started.md#run-the-checks) has the details.
 
-`uv run pre-commit install` (in WSL) adds quick checks that run on every commit.
+`uv run --locked pre-commit install` (in WSL) adds quick checks on every commit and `make scan-secrets` before every push.
 
 ## Commit messages
 

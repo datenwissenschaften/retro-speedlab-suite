@@ -8,7 +8,7 @@ description: "Set up the RetroSpeedLab repository with uv and Node 22: install, 
 
 Want my workshop on your own machine? Four levels take you from nothing to playing my games.
 
-You need Linux or WSL, Python 3.12 with [uv](https://docs.astral.sh/uv/), and Node 22. FFmpeg makes videos; Java 21 is only for the data lab's tests; an NVIDIA GPU is optional.
+You need Linux or WSL, Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22, GNU Make and [gitleaks](https://github.com/gitleaks/gitleaks) 8.30.1. FFmpeg makes videos; Java 21 is only for the data lab's tests; an NVIDIA GPU is optional.
 
 ## Level 1: Install { #install }
 
@@ -19,7 +19,10 @@ git clone <repository-url> retro-speedlab-suite
 cd retro-speedlab-suite
 uv sync --locked
 npm --prefix web ci
+uv run --locked pre-commit install
 ```
+
+The last line adds quick checks before every commit and a secret scan before every push.
 
 ## Level 2: Play a game { #play-a-game }
 
@@ -35,25 +38,13 @@ Unlocked: your first game on your own machine.
 
 ## Level 3: Run the checks { #run-the-checks }
 
-Make sure everything still works. Every change must pass all of these; run the Python ones in WSL or Linux.
+Make sure everything still works. Every change must pass this, in WSL or Linux. It runs every check in turn and stops at the first failure.
 
 ```bash
-uv run --locked ruff check
-uv run --locked ruff format --check
-uv run --locked pyright
-uv run --locked pytest -q --ignore=tests/games --ignore=tests/lake
-uv run --locked pytest -q tests/games
-uv run --locked pytest -q tests/lake
-uv run --locked vulture
-uv run --locked zensical build --config-file docs-site/mkdocs.yml --clean --strict
-npm --prefix web ci
-npm --prefix web run lint
-npm --prefix web run format:check
-npm --prefix web test
-npm --prefix web run build
-npm --prefix web run knip
-gitleaks dir . --redact
+make check
 ```
+
+`make lint`, `make test` and `make docs` run one part. Before every push, the hook from Level 1 runs `make scan-secrets`: gitleaks 8.30.1 reads the commits you are about to push, and a secret or a missing gitleaks stops the push.
 
 ## Level 4: Build the sites
 
