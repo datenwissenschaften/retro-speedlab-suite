@@ -75,8 +75,9 @@ def titles_list(published: list[str]) -> str:
     return "\n".join(f"- {title}" for title in published) or "- none yet"
 
 
-def prompt(published: list[str], facts: str, log: str, days: int) -> str:
-    return filled(PROMPT, {"days": str(days), "published": titles_list(published), "facts": facts, "history": log})
+def prompt(published: list[str], facts: str, log: str, days: int, topic: str) -> str:
+    values = {"days": str(days), "published": titles_list(published), "facts": facts, "history": log, "topic": topic}
+    return filled(PROMPT, values)
 
 
 def drafted(answer: str) -> Draft:

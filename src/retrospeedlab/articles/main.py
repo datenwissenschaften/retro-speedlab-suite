@@ -1,4 +1,5 @@
 import asyncio
+import random
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -34,6 +35,7 @@ from retrospeedlab.articles.settings import (
     SESSION_DIR,
     UPLOAD_KEY,
 )
+from retrospeedlab.articles.topics import suggestions
 from retrospeedlab.articles.weekly import Drafting, draft_article
 from retrospeedlab.backend.discord.owner import OwnerChannel, tell
 
@@ -75,7 +77,7 @@ def write_launch(launch: Launch, readme: str) -> str:
 @app.command()
 def article() -> None:
     logging_to(ARTICLE_LOG)
-    reported("The weekly article", lambda: draft_article(drafting()))
+    reported("The weekly article", lambda: draft_article(drafting(), random.random(), suggestions))
 
 
 @app.command()
