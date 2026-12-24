@@ -21,6 +21,8 @@ from retrospeedlab.lake.experiments.analysis import ALPHA, benjamini_hochberg
 
 AB = "ab"
 HOLDOUT = "holdout"
+# a player mutes music they dislike, so a higher mute rate is harm
+FEWER_IS_BETTER = frozenset({"muted_rate"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -105,7 +107,8 @@ def mean_finding(
 
 
 def evidence(finding: Finding) -> MetricEvidence:
-    return MetricEvidence(name=finding.metric, better=Direction.HIGHER, primary=finding.primary, result=finding.result)
+    better = Direction.LOWER if finding.metric in FEWER_IS_BETTER else Direction.HIGHER
+    return MetricEvidence(name=finding.metric, better=better, primary=finding.primary, result=finding.result)
 
 
 def judged_experiment(findings: list[Finding]) -> list[Judged]:

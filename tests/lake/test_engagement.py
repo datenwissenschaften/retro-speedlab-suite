@@ -47,6 +47,7 @@ EVENT = StructType(
 )
 scenarios("features/music_round_plan.feature")
 scenarios("features/powered_test_finishes.feature")
+scenarios("features/music_round_mutes.feature")
 RECORD = StructType([StructField("body", StringType(), False)])
 POSTS = "post string, engagement_24h long, followers_24h long"
 
@@ -308,13 +309,30 @@ def given_short_stream_test(monkeypatch: pytest.MonkeyPatch, name: str) -> dict[
     return {name: mean_finding(arms, "average_viewers", True, [1.0, 3.0] * 10, [2.0] * 20, 12)}
 
 
+MUTES = {"more": ((100, 1000), (200, 1000)), "less": ((200, 1000), (100, 1000))}
+
+
+@given(
+    parsers.parse("the music round {name} whose new take is kept more and muted {change}"),
+    target_fixture="experiments",
+)
+def given_muted_round(monkeypatch: pytest.MonkeyPatch, name: str, change: str) -> dict[str, Finding]:
+    music = Experiment(Scope.VISIT, ("current", "express_lane"), MUSIC_GOALS)
+    monkeypatch.setattr(plan, "EXPERIMENTS", {name: music})
+    arms = Arms(name, AB, *music.variants, 0.5)
+    control, treatment = MUTES[change]
+    kept = rate_finding(arms, "kept_rate", True, (300, 1000), (450, 1000), 200)
+    return {name: kept, f"{name}_muted": rate_finding(arms, "muted_rate", False, control, treatment, 200)}
+
+
 @when("the lake judges and plans the experiments", target_fixture="judged_plan")
 def when_judged_and_planned(experiments: dict[str, Finding], settings: Settings) -> JudgedPlan:
     findings = list(experiments.values())
     chosen = choices(findings, {}, settings.engagement, NOW)
     judged = settled(judged_all(with_primaries(findings, chosen)), chosen, settings.engagement, NOW)
     rows = {row[0]: row for row in plan_rows(judged, chosen, settings.engagement, NOW)}
-    return JudgedPlan({item.finding.arms.experiment: item.winner for item in judged}, rows)
+    winners = {item.finding.arms.experiment: item.winner for item in judged if item.finding.primary}
+    return JudgedPlan(winners, rows)
 
 
 @then(parsers.parse("{name} is {status} on the {surface} surface after judging"))
@@ -330,6 +348,16 @@ def then_keeps_control(judged_plan: JudgedPlan, name: str, control: str) -> None
 @then(parsers.parse("{name} has no winner"))
 def then_no_winner(judged_plan: JudgedPlan, name: str) -> None:
     assert judged_plan.winners[name] is None
+
+
+@then(parsers.parse("{name} does not ship {variant}"))
+def then_not_shipped(judged_plan: JudgedPlan, name: str, variant: str) -> None:
+    assert judged_plan.winners[name] != variant
+
+
+@then(parsers.parse("{name} ships {variant}"))
+def then_shipped(judged_plan: JudgedPlan, name: str, variant: str) -> None:
+    assert judged_plan.winners[name] == variant
 
 
 @then(parsers.parse("{name} is {status} on the {surface} surface"))

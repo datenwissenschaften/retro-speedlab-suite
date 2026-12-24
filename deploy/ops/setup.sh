@@ -11,7 +11,7 @@ readonly KEYS="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, the folder on Kura of the autod
 readonly MOUNT=/ops
 readonly MAIN_DOKKU=dokku
 readonly BACKEND=retro-speedlab-backend
-readonly OPS_GATE=ops-gate==0.1.1
+readonly OPS_GATE=ops-gate==0.1.3
 readonly APPROVALS_URL='https://api.retrospeedlab.com/maintainer/ops-approvals/{host}'
 
 address() {
