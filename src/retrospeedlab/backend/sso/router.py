@@ -4,12 +4,12 @@ from urllib.parse import urlencode, urlsplit
 
 import httpx
 from fastapi import FastAPI, Header, HTTPException, Request, Response, status
-from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse
 from loguru import logger
 
 from ..highscores.discord_login import authorize_url, signed_in_player
 from .gate import Gate
-from .page import NOINDEX, sign_in_page
+from .page import FONTS, FONTS_PATH, NOINDEX, sign_in_page
 from .settings import SsoSettings
 
 STATE_COOKIE = "retro_speedlab_owner_state"
@@ -23,6 +23,8 @@ PREFLIGHT = "OPTIONS"
 DENIED = "This account has no access"
 SIGNED_IN = "You are signed in"
 ROBOTS = "User-agent: *\nDisallow: /\n"
+WOFF2 = "font/woff2"
+FONT_FILES = frozenset(path.name for path in FONTS.glob("*.woff2"))
 
 GateHost = Annotated[str, Header(alias="X-Gate-Host")]
 GateMethod = Annotated[str, Header(alias="X-Gate-Method")]
@@ -136,5 +138,11 @@ def sso_app(settings: SsoSettings, site: str) -> FastAPI:
     @sso.get("/robots.txt")
     def robots() -> PlainTextResponse:
         return PlainTextResponse(ROBOTS, headers=NOINDEX)
+
+    @sso.get(f"{FONTS_PATH}/{{name}}")
+    def font(name: str) -> FileResponse:
+        if name not in FONT_FILES:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No such font")
+        return FileResponse(FONTS / name, media_type=WOFF2)
 
     return sso
