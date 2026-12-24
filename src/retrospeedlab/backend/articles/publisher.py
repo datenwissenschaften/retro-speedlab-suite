@@ -78,6 +78,13 @@ async def advance(session: Session, article: Article, keys: ArticleKeys, now: da
     logger.success(f"Articles: {article.title} is on {channels}")
 
 
+def failure(error: Exception) -> str:
+    # the status line alone hides why GitHub or dev.to refused, such as a branch rule
+    if isinstance(error, httpx.HTTPStatusError):
+        return f"{error.response.status_code} from {error.request.url}: {error.response.text}"
+    return repr(error)
+
+
 async def publish_approved(keys: ArticleKeys | None) -> None:
     with Session(engine) as session:
         for article in session.scalars(select(Article).where(Article.status == APPROVED)):
@@ -89,9 +96,9 @@ async def publish_approved(keys: ArticleKeys | None) -> None:
             try:
                 await advance(session, article, keys, utc_now())
             except FAILURES as error:
-                article.status, article.error = FAILED, str(error)
+                article.status, article.error = FAILED, failure(error)
                 session.commit()
-                logger.error(f"Articles: publishing {article.slug} stopped: {error!r}")
+                logger.error(f"Articles: publishing {article.slug} stopped: {article.error}")
 
 
 async def publish_round(keys: ArticleKeys | None, critic: Critic, now: datetime, retry: bool) -> None:

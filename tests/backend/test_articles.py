@@ -403,3 +403,17 @@ def devto_canonical() -> None:
     assert (sent["canonical_url"], sent["main_image"]) == (post, f"{post}/cover.jpg")
     assert sent["body_markdown"].endswith(f"*First published on [www.retrospeedlab.com]({post}).*\n")
     assert state()["status"] == "published"
+
+
+@given("an approved article whose suite commit GitHub refuses by a branch rule")
+def suite_rule_refuses(suite_commit: dict[str, respx.Route]) -> None:
+    uploaded()
+    _, moved = suite_answers(SITEMAP.read_text())
+    refusal = {"message": "Repository rule violations found\n\nChanges must be made through a pull request.\n\n"}
+    moved.respond(422, json=refusal)
+
+
+@then(parsers.parse('the article failed with "{reason}"'))
+def failed_with(reason: str) -> None:
+    assert state()["status"] == "failed"
+    assert reason in state()["error"]

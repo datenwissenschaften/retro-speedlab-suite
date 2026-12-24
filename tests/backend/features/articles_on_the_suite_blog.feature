@@ -21,3 +21,8 @@ Feature: Every article also lands on the RetroSpeedLab blog
     Then dev.to has not got the article
     When the publisher runs a round
     Then dev.to's canonical link, cover and first-published line point to the RetroSpeedLab post
+
+  Scenario: A commit GitHub refuses stops the article with GitHub's reason
+    Given an approved article whose suite commit GitHub refuses by a branch rule
+    When the publisher runs a round
+    Then the article failed with "Changes must be made through a pull request."
