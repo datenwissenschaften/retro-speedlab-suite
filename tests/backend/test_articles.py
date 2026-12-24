@@ -47,9 +47,28 @@ client = TestClient(app)
 GRANT_DAYS = {"holds for nine days": 9, "expired a day ago": -1, "was never made": None}
 
 SUITE = "https://api.github.com/repos/datenwissenschaften/retro-speedlab-suite"
+SUITE_URL = "https://github.com/datenwissenschaften/retro-speedlab-suite"
 SITEMAP = Path(__file__).parents[2] / "web/site/public/sitemap.xml"
 BLOG_INDEX = "<loc>https://www.retrospeedlab.com/blog</loc>"
 POST_ENTRY = f"    <url>\n        <loc>https://www.retrospeedlab.com/blog/{SLUG}</loc>\n    </url>\n"
+BRANCH = f"blog/{SLUG}"
+PULL = {"html_url": f"{SUITE_URL}/pull/7", "state": "open", "merged_at": None}
+APPROVED_EARLIER = timedelta(hours=2)
+PULLS = {
+    "is still open": PULL,
+    "merged an hour ago": {**PULL, "state": "closed", "merged_at": (utc_now() - timedelta(hours=1)).isoformat()},
+    "was closed without merging": {**PULL, "state": "closed"},
+}
+ERRORS = {
+    "none": None,
+    "the missed deploy": f"{SLUG} is not on both blogs; check both websites' deploys",
+    "the closed pull request": f"{SUITE_URL}/pull/7 was closed without merging",
+    "the access the token needs": (
+        f"GitHub refused POST {SUITE}/git/blobs: "
+        'WEBSITE_GITHUB_TOKEN needs "Contents: read and write" and "Pull requests: read and write" '
+        "on datenwissenschaften/retro-speedlab-suite"
+    ),
+}
 
 scenarios("features/articles_without_linkedin.feature", "features/articles_on_the_suite_blog.feature")
 
@@ -190,20 +209,29 @@ def test_little_text_escapes_reserved_characters_but_keeps_hashtags() -> None:
     assert little_text("a (b) [c] *d* _e_ #tag # f@g") == "a \\(b\\) \\[c\\] \\*d\\* \\_e\\_ #tag \\# f\\@g"
 
 
-def suite_answers(sitemap: str) -> tuple[respx.Route, respx.Route]:
+def suite_answers(sitemap: str, pulls: list[dict], branch: bool) -> dict[str, respx.Route]:
     content = {"content": b64encode(sitemap.encode()).decode()}
     respx.get(f"{SUITE}/contents/web/site/public/sitemap.xml", params={"ref": "main"}).respond(json=content)
+    head = {"head": f"datenwissenschaften:{BRANCH}", "state": "all"}
+    respx.get(f"{SUITE}/pulls", params=head).mock(side_effect=lambda _: httpx.Response(200, json=pulls))
+    respx.get(f"{SUITE}/git/ref/heads/{BRANCH}").respond(200 if branch else 404, json={"object": {"sha": "branch"}})
     respx.get(f"{SUITE}/git/ref/heads/main").respond(json={"object": {"sha": "suite-head"}})
     respx.get(f"{SUITE}/git/commits/suite-head").respond(json={"tree": {"sha": "suite-tree"}})
-    respx.post(f"{SUITE}/git/blobs").respond(json={"sha": "suite-blob"})
+    respx.post(f"{SUITE}/git/blobs", name="suite blobs").respond(json={"sha": "suite-blob"})
     tree = respx.post(f"{SUITE}/git/trees").respond(json={"sha": "suite-new-tree"})
-    respx.post(f"{SUITE}/git/commits").respond(json={"sha": "suite-new"})
-    moved = respx.patch(f"{SUITE}/git/refs/heads/main").respond(json={})
-    return tree, moved
+    commits = respx.post(f"{SUITE}/git/commits").respond(json={"sha": "suite-new"})
+    branches = respx.post(f"{SUITE}/git/refs").respond(201, json={})
+
+    def opened(_: httpx.Request) -> httpx.Response:
+        pulls.append(PULL)
+        return httpx.Response(201, json=PULL)
+
+    opening = respx.post(f"{SUITE}/pulls").mock(side_effect=opened)
+    return {"tree": tree, "commits": commits, "branches": branches, "pulls": opening}
 
 
 def channels_answer() -> tuple[respx.Route, respx.Route, respx.Route]:
-    suite_answers(SITEMAP.read_text())
+    suite_answers(SITEMAP.read_text(), [], False)
     return website_answers()
 
 
@@ -343,8 +371,33 @@ def suite_sitemap(suite_commit: dict[str, respx.Route], listing: str) -> None:
         index = f"    <url>\n        {BLOG_INDEX}\n    </url>\n"
         sitemap = sitemap.replace(index, index + POST_ENTRY)
     uploaded()
-    suite_commit["tree"], suite_commit["suite"] = suite_answers(sitemap)
+    suite_commit.update(suite_answers(sitemap, [], False))
+    suite_commit["website blobs"] = website_answers()[0]
+
+
+@given(parsers.parse("an approved article whose suite already has {left}"))
+def suite_left(suite_commit: dict[str, respx.Route], left: str) -> None:
+    uploaded()
+    pulls = {"its branch without a pull request": [], "its open pull request": [PULL]}[left]
+    suite_commit.update(suite_answers(SITEMAP.read_text(), pulls, True))
     website_answers()
+
+
+@given(parsers.parse("an article approved two hours ago whose suite pull request {pull}"))
+def suite_pull(suite_commit: dict[str, respx.Route], pull: str) -> None:
+    uploaded()
+    with Session(engine) as session:
+        article = session.get_one(Article, SLUG)
+        article.status, article.approved = "approved", utc_now() - APPROVED_EARLIER
+        session.commit()
+    suite_commit.update(suite_answers(SITEMAP.read_text(), [PULLS[pull]], True))
+    website_answers()
+
+
+@given("an approved article and a suite that refuses the token")
+def suite_refuses(suite_commit: dict[str, respx.Route]) -> None:
+    suite_sitemap(suite_commit, "lists the blog index")
+    respx.routes["suite blobs"].respond(403, json={"message": "Resource not accessible by personal access token"})
 
 
 @when("the publisher runs a round")
@@ -352,23 +405,49 @@ def one_round(monkeypatch: pytest.MonkeyPatch) -> None:
     self_approved(monkeypatch, KEYS)
 
 
-@then(parsers.parse("the suite gets the post, its {images:d} images and the sitemap in one commit"))
+@then(parsers.parse("the suite gets the post, its {images:d} images and the sitemap in one commit on main's head"))
 def suite_files(suite_commit: dict[str, respx.Route], images: int) -> None:
     sent = json.loads(suite_commit["tree"].calls.last.request.content)["tree"]
     pictures = [f"web/site/public/blog/{SLUG}/{name}" for name in DRAFT["files"]]
     assert len(pictures) == images
     expected = [f"web/site/blog/posts/{SLUG}.md", *pictures, "web/site/public/sitemap.xml"]
     assert [entry["path"] for entry in sent] == expected
-    assert suite_commit["suite"].call_count == 1
+    assert suite_commit["commits"].call_count == 1
+    assert json.loads(suite_commit["commits"].calls.last.request.content)["parents"] == ["suite-head"]
 
 
-@then("the suite commit comes before the datenwissenschaften commit")
+@then(parsers.parse("that commit starts the branch {branch} and one pull request asks to merge it into main"))
+def suite_pull_request(suite_commit: dict[str, respx.Route], branch: str) -> None:
+    started = json.loads(suite_commit["branches"].calls.last.request.content)
+    asked = json.loads(suite_commit["pulls"].calls.last.request.content)
+    assert (suite_commit["branches"].call_count, suite_commit["pulls"].call_count) == (1, 1)
+    assert started == {"ref": f"refs/heads/{branch}", "sha": "suite-new"}
+    assert (asked["head"], asked["base"], asked["title"]) == (branch, "main", f"feat(blog): {DRAFT['title']}")
+
+
+@then("the suite pull request comes before the datenwissenschaften commit")
 def suite_first() -> None:
-    moves = [call.request.url.path for call in respx.calls if call.request.method == "PATCH"]
-    assert moves == [
-        "/repos/datenwissenschaften/retro-speedlab-suite/git/refs/heads/main",
-        "/repos/datenwissenschaften/datenwissenschaften.github.io/git/refs/heads/main",
-    ]
+    steps = [(call.request.method, call.request.url.path) for call in respx.calls]
+    asked = steps.index(("POST", "/repos/datenwissenschaften/retro-speedlab-suite/pulls"))
+    moved = steps.index(("PATCH", "/repos/datenwissenschaften/datenwissenschaften.github.io/git/refs/heads/main"))
+    assert asked < moved
+    assert not any(method == "PATCH" and "retro-speedlab-suite" in path for method, path in steps)
+
+
+@then(parsers.parse("the suite gets {commits:d} commits, {branches:d} branches and {pulls:d} new pull requests"))
+def suite_nothing_new(suite_commit: dict[str, respx.Route], commits: int, branches: int, pulls: int) -> None:
+    made = (suite_commit[name].call_count for name in ("commits", "branches", "pulls"))
+    assert tuple(made) == (commits, branches, pulls)
+
+
+@then(parsers.parse("the article is {status} and its error is {error}"))
+def article_error(status: str, error: str) -> None:
+    assert (state()["status"], state()["error"]) == (status, ERRORS[error])
+
+
+@then("datenwissenschaften.com has not got the post")
+def website_waits(suite_commit: dict[str, respx.Route]) -> None:
+    assert suite_commit["website blobs"].call_count == 0
 
 
 @then("the sitemap lists the post once, right after the blog index")
@@ -383,7 +462,7 @@ def sitemap_entry() -> None:
 @given("an approved article whose RetroSpeedLab post is deployed in the third round")
 def suite_post_deploys_late(suite_commit: dict[str, respx.Route]) -> None:
     uploaded()
-    suite_answers(SITEMAP.read_text())
+    suite_answers(SITEMAP.read_text(), [], False)
     website_answers()
     app_page = httpx.Response(200, headers={"content-type": "text/html; charset=utf-8"})
     cover = httpx.Response(200, headers={"content-type": "image/jpeg"})

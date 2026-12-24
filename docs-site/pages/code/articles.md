@@ -10,7 +10,7 @@ Twice a week I wire home a report from the lab, with real numbers only. A critic
 
 - I gather the latest numbers and the code changes, then write the article and draw its pictures.
 - A number I can't back up stops the draft.
-- A critic reviews it. Then it goes out on the blog, LinkedIn and dev.to.
+- A critic reviews it. It lands on my blog once it passes the same checks as my code, then on LinkedIn and dev.to.
 - Each open-source tool we use gets one launch article too.
 
 ## For engineers
@@ -44,6 +44,14 @@ Each open-source repository the suite uses gets one launch article, two a week f
 `launch` takes the first one whose date has come and whose README is public on GitHub. Claude writes from that README and the lake's numbers (`LAUNCH.md`, plus the rules in `WRITING.md`); the number check and critic are the same. `articles/launches.json` in the workspace lists what is drafted.
 
 The critic passes at most four articles in any seven days, enough for two technical articles and two launches.
+
+### Publishing
+
+The backend never pushes to the suite's main: main takes pull requests with green checks only. For each passed article it commits the post, its images and its `sitemap.xml` entry onto main's head as the branch `blog/<slug>` and opens one pull request into main; the steward merges it when CI is green and the autodeploy ships it. The datenwissenschaften copy is committed straight to `datenwissenschaften.github.io`.
+
+The hourly retry reuses what is already there: an open or merged pull request for the branch means nothing new, and an existing branch gets only its missing pull request. An open pull request is waiting, not a failure; the 30 minutes for the post to show on www.retrospeedlab.com start when it merges. A pull request closed without merging stops the article. LinkedIn and dev.to wait until both blogs serve the post.
+
+`WEBSITE_GITHUB_TOKEN` needs "Contents: read and write" and "Pull requests: read and write" on `retro-speedlab-suite`, and "Contents: read and write" on `datenwissenschaften.github.io`. A refused call stops the article with that access in its error.
 
 ### Configuration
 

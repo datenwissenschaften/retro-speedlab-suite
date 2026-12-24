@@ -17,11 +17,14 @@ from ..database import as_utc, engine, utc_now
 from . import blog, devto, linkedin
 from .approval import approve_drafts, retry_failed
 from .model import APPROVED, FAILED, PUBLISHED, RENDERED, Article, LinkedInGrant
-from .settings import WEBSITE_BRANCH, WEBSITE_REPOSITORY, ArticleKeys, post_url
+from .settings import SUITE_ACCESS, WEBSITE_BRANCH, WEBSITE_REPOSITORY, ArticleKeys, post_url
 
 PUBLISH_EVERY_SECONDS = 60
 RETRY_ROUNDS = 60
-KEY_NAMES = "WEBSITE_GITHUB_TOKEN, LINKEDIN_CLIENT_ID, LINKEDIN_CLIENT_SECRET and DEVTO_API_KEY"
+KEY_NAMES = (
+    f"WEBSITE_GITHUB_TOKEN ({SUITE_ACCESS} on {SUITE_REPOSITORY}), "
+    "LINKEDIN_CLIENT_ID, LINKEDIN_CLIENT_SECRET and DEVTO_API_KEY"
+)
 LIVE_WITHIN = timedelta(minutes=30)
 UNKNOWN_PERSON = "urn:li:person:{the owner's id from the LinkedIn sign-in}"
 UNKNOWN_IMAGE = "urn:li:image:{returned by initializeUpload}"
@@ -52,16 +55,19 @@ def current_grant(session: Session, now: datetime) -> LinkedInGrant | None:
 
 
 async def advance(session: Session, article: Article, keys: ArticleKeys, now: datetime) -> None:
+    branch = blog.suite_branch(article.slug)
     if article.blog_url is None:
         day, message = as_utc(article.approved).date(), blog.commit_message(article)
         sitemap = await blog.suite_sitemap(keys.website_token)
-        await blog.commit(keys.website_token, SUITE_REPOSITORY, blog.suite_files(article, day, sitemap), message)
+        await blog.propose(keys.website_token, branch, blog.suite_files(article, day, sitemap), message)
         await blog.commit(keys.website_token, WEBSITE_REPOSITORY, blog.website_files(article, day), message)
         article.blog_url = post_url(article.slug)
         session.commit()
     if not article.live:
         if not await blog.is_live(article.slug):
-            if now - as_utc(article.approved) > LIVE_WITHIN:
+            merged = await blog.merged(keys.website_token, branch)
+            # an open pull request waits for CI and the steward; only the deploy after its merge has a deadline
+            if merged is not None and now - merged > LIVE_WITHIN:
                 raise TimeoutError(f"{article.slug} is not on both blogs; check both websites' deploys")
             return
         article.live = True
