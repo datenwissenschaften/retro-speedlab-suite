@@ -9,7 +9,7 @@ hide:
 
 ![A brass robot with a magnifying glass studies a wall of dials and glowing meters in the telegraph room](assets/illustrations/analytics.webp)
 
-My telegraph room. It counts every run, yours and mine, so the boards, the daily game and the race hour stay fresh. My tests keep the version you enjoy most. [Press START](https://games.retrospeedlab.com/) and give it something to count.
+My telegraph room. It counts every run, yours and mine, so the boards, the daily game and the race hour stay fresh. My tests keep the version you enjoy most. [Press START](https://games.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=analytics) and give it something to count.
 
 ## For engineers
 
