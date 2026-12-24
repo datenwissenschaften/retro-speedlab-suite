@@ -81,14 +81,12 @@ readonly FETCH_ATTEMPTS=3
 readonly FETCH_RETRY_SECONDS=20
 readonly SUITE_API="https://api.github.com/repos/datenwissenschaften/retro-speedlab-suite"
 readonly SUITE_RUNS="${SUITE_API}/actions/runs"
-readonly CI_WORKFLOW="CI"
 readonly COVERAGE_APP="retro-speedlab-coverage"
 readonly READ_TOKEN="GITHUB_TOKEN_READ"
-readonly COVERAGE_RUNS="${SUITE_API}/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1"
+readonly GREEN_RUNS="${SUITE_API}/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1"
 readonly COVERAGE_ARTIFACT="coverage-site"
 readonly COVERAGE_BUILD="${HOME_DIR}/coverage"
 readonly COVERAGE_STAMP="${HOME_DIR}/.${COVERAGE_APP}.deployed"
-CI_STATE=""
 
 source "${HOME_DIR}/report.sh"
 
@@ -123,22 +121,13 @@ read_stamp() {
     [[ ! -f "$1" ]] || cat "$1"
 }
 
-ci_passed() {
-    github "$1" "${SUITE_RUNS}?head_sha=$2&event=push" | python3 -c '
+# main gets commits faster than CI passes them, so main's newest green commit ships, not its head
+newest_green() {
+    local token
+    token="$(read_token)" || return 1
+    github "${token}" "${GREEN_RUNS}" | python3 -c '
 import json, sys
-runs = [run for run in json.load(sys.stdin)["workflow_runs"] if run["name"] == sys.argv[1]]
-sys.exit(0 if runs and runs[0]["conclusion"] == "success" else 1)' "${CI_WORKFLOW}"
-}
-
-ready() {
-    local app="$1" wanted="$2" token
-    if [[ -z "${CI_STATE}" ]]; then
-        CI_STATE=waiting
-        token="$(read_token)" && ci_passed "${token}" "${wanted}" && CI_STATE=passed
-    fi
-    [[ "${CI_STATE}" == passed ]] && return 0
-    log "${app}: ${wanted:0:7} waits for a passed ${CI_WORKFLOW} run"
-    return 1
+print(*(run["head_sha"] for run in json.load(sys.stdin)["workflow_runs"]))'
 }
 
 changed() {
@@ -149,7 +138,7 @@ changed() {
 
 latest_coverage() {
     local token="$1" run
-    run="$(github "${token}" "${COVERAGE_RUNS}" | python3 -c '
+    run="$(github "${token}" "${GREEN_RUNS}" | python3 -c '
 import json, sys
 print(*(run["id"] for run in json.load(sys.stdin)["workflow_runs"]))')" || return
     [[ -n "${run}" ]] || return 0
@@ -222,8 +211,7 @@ due() {
     local app="$1" deployed="$2" wanted="$3" refused
     refused="$(read_stamp "${HOME_DIR}/.${app}.refused")"
     changed "${app}" "${deployed}" "${wanted}" || return 1
-    [[ -z "${refused}" ]] || changed "${app}" "${refused}" "${wanted}" || return 1
-    ready "${app}" "${wanted}"
+    [[ -z "${refused}" ]] || changed "${app}" "${refused}" "${wanted}"
 }
 
 dokku_of() {
@@ -351,10 +339,9 @@ deploy_runner() {
     deployed="$(read_stamp "${HOME_DIR}/.${RUNNER_APP}.deployed")"
     # a runner without a process searches nothing, so there is no turn to wait for
     if runner_stopped; then
-        ready "${RUNNER_APP}" "${wanted}" || return 0
         log "${RUNNER_APP}: not running, deploying ${wanted:0:7} now"
     else
-        changed "${RUNNER_APP}" "${deployed}" "${wanted}" && ready "${RUNNER_APP}" "${wanted}" || return 0
+        changed "${RUNNER_APP}" "${deployed}" "${wanted}" || return 0
         if ! turn_ends_soon; then
             log "${RUNNER_APP}: holding the deploy for the last ${RUNNER_DEPLOY_MINUTES} minutes of the search turn"
             return 0
@@ -432,7 +419,11 @@ deploy_suite() {
         runner_on=true
     fi
     fetch "${SUITE}" "${MIRROR}" +main:main || return 0
-    wanted="$(git -C "${MIRROR}" rev-parse main)"
+    wanted="$(newest_green)" || true
+    if [[ -z "${wanted}" ]]; then
+        log "${SUITE}: no passed CI run on main could be read, skipped until the next run"
+        return 0
+    fi
     if "${runner_on}"; then
         deploy_runner "${wanted}"
     fi

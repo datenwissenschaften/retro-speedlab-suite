@@ -34,9 +34,8 @@ ASK = "retro-speedlab-ask"
 MAIN_APPS = [BACKEND, WWW, STREAM, DOCS, SITE, ASK]
 PYTHON_APPS = {RUNNER, BACKEND, DOCS, SITE, LAKEHOUSE, MAINTAINER, ASK}
 scenarios("features/autodeploy_rollback.feature")
-PASSING_CI = """
+HOST_FAKES = """
 read_token() { echo read-token; }
-ci_passed() { [[ "$1" == read-token ]]; }
 sleep() { :; }
 """
 
@@ -153,32 +152,25 @@ def test_an_app_without_a_known_deployed_commit_deploys(host: Host, mirror: Path
     assert changed_apps(host, deployed, commit(mirror, "README.md")) == {RUNNER, *MAIN_APPS, LAKEHOUSE, MAINTAINER}
 
 
-@pytest.mark.parametrize(
-    ("runs", "passed"),
-    [
-        ('[{"name": "CI", "conclusion": "success"}]', True),
-        ('[{"name": "CI", "conclusion": "failure"}]', False),
-        ('[{"name": "CI", "conclusion": null}]', False),
-        ('[{"name": "Release", "conclusion": "success"}]', False),
-        ("[]", False),
-    ],
-)
-def test_a_suite_commit_passed_ci_only_when_its_ci_run_succeeded(host: Host, runs: str, passed: bool) -> None:
-    fake = f"github() {{ [[ $1 == read-token ]] && echo '{{\"workflow_runs\": {runs}}}'; }}"
-    said = host.run(f"{fake}\nci_passed read-token {GOOD} && echo passed || echo waiting", {})
-    assert said.strip() == ("passed" if passed else "waiting")
+GREEN_COMMIT = f'[{{"head_sha": "{GOOD}"}}]'
+
+
+@pytest.mark.parametrize(("runs", "green"), [(GREEN_COMMIT, GOOD), ("[]", "")])
+def test_main_s_newest_green_commit_is_the_head_of_its_newest_passed_ci_run(host: Host, runs: str, green: str) -> None:
+    fake = f"github() {{ [[ $1 == read-token && $2 == *status=success* ]] && echo '{{\"workflow_runs\": {runs}}}'; }}"
+    assert host.run(f"{HOST_FAKES}{fake}\nnewest_green", {}).strip() == green
 
 
 SUITE_FAKES = """
 git() {
     case " $* " in
     *" fetch "*) [[ "${FETCH}" == ok ]] || { echo "${FETCH}" >&2; return 128; } ;;
-    *" rev-parse "*) echo "${WANTED}" ;;
+    *" rev-parse "*) echo "${NEWER}" ;;
     *" diff "*) [[ "$5" == "$6" ]] ;;
     *" push "*) echo "push ${*: -2:1}" >>"${CALLS}"; [[ "${*: -2:1}" != *":${FAILING}" ]] ;;
     esac
 }
-ci_passed() { echo "ci $2" >>"${CALLS}"; [[ "${CI}" == success ]]; }
+github() { echo "{\\"workflow_runs\\": ${RUNS}}"; }
 mirror_signals() { [[ "${KAMADO}" == on ]]; }
 deploy_runner() { echo "runner $1" >>"${CALLS}"; }
 deploy_lakehouse() { echo "lakehouse $1" >>"${CALLS}"; }
@@ -191,20 +183,21 @@ DENIED = "git@github.com: Permission denied (publickey)."
 
 
 def deploy_suite(host: Host, fetch: str, ci: str, failing: str, kamado: str) -> str:
-    environment = {"WANTED": GOOD, "FETCH": fetch, "CI": ci, "FAILING": failing, "KAMADO": kamado}
-    return host.run(f"{PASSING_CI}{SUITE_FAKES}\ndeploy_suite", environment)
+    runs = GREEN_COMMIT if ci == "success" else "[]"
+    environment = {"NEWER": NEWER, "FETCH": fetch, "RUNS": runs, "FAILING": failing, "KAMADO": kamado}
+    return host.run(f"{HOST_FAKES}{SUITE_FAKES}\ndeploy_suite", environment)
 
 
-def test_every_app_deploys_main_one_at_a_time_after_its_ci_run_passed(host: Host) -> None:
+def test_every_app_deploys_main_s_newest_green_commit_one_at_a_time_while_main_s_head_is_in_ci(host: Host) -> None:
     said = deploy_suite(host, "ok", "success", "none", "on")
-    assert host.calls() == [f"runner {GOOD}", f"ci {GOOD}", *PUSHES, f"lakehouse {GOOD}", f"maintainer {GOOD}"]
+    assert host.calls() == [f"runner {GOOD}", *PUSHES, f"lakehouse {GOOD}", f"maintainer {GOOD}"]
     assert all(f"{app}: {GOOD[:7]} deployed" in said for app in MAIN_APPS)
     assert all(host.stamp(app, "deployed").read_text(encoding="utf-8").strip() == GOOD for app in MAIN_APPS)
 
 
 def test_a_switched_off_kamado_skips_the_runner_quietly_and_the_other_apps_deploy(host: Host) -> None:
     said = deploy_suite(host, "ok", "success", "none", "off")
-    assert host.calls() == [f"ci {GOOD}", *PUSHES, f"lakehouse {GOOD}", f"maintainer {GOOD}"]
+    assert host.calls() == [*PUSHES, f"lakehouse {GOOD}", f"maintainer {GOOD}"]
     assert RUNNER not in said
 
 
@@ -247,10 +240,10 @@ def test_kura_mirrors_only_the_runner_s_signal_files_and_drops_what_the_runner_r
     assert mirrored(host) == SIGNAL_FILES - {"comet_courier/.lab-run"}
 
 
-def test_a_commit_without_a_passed_ci_run_deploys_nothing(host: Host) -> None:
+def test_main_without_a_passed_ci_run_deploys_nothing(host: Host) -> None:
     said = deploy_suite(host, "ok", "failure", "none", "on")
-    assert host.calls() == [f"runner {GOOD}", f"ci {GOOD}", f"lakehouse {GOOD}", f"maintainer {GOOD}"]
-    assert said.count(f"{GOOD[:7]} waits for a passed CI run") == len(MAIN_APPS)
+    assert host.calls() == []
+    assert "retro-speedlab-suite: no passed CI run on main could be read, skipped until the next run" in said
 
 
 def test_a_failed_push_is_retried_at_the_next_poll_and_the_others_are_not_pushed_again(host: Host) -> None:
@@ -288,7 +281,7 @@ RUNNER_DEPLOYED = "deploy deploy/runner/deploy.sh wheelhouse {{WHEELHOUSE_DIR}}"
 
 def deploy_runner(host: Host, now: str, deploy: str, running: str) -> str:
     environment = {"NOW": now, "DEPLOY": deploy, "RUNNING": running}
-    return host.run(f"{PASSING_CI}{RUNNER_FAKES}\ndeploy_runner {GOOD}", environment)
+    return host.run(f"{HOST_FAKES}{RUNNER_FAKES}\ndeploy_runner {GOOD}", environment)
 
 
 @pytest.mark.parametrize(
@@ -376,7 +369,7 @@ HEALTH = {
 
 def ship(host: Host, app: str, wanted: str, health: Mapping[str, str], unchanged: str) -> str:
     environment = {**health, "BAD": BAD, "UNCHANGED": unchanged}
-    return host.run(f"{PASSING_CI}{HEALTH_FAKES}\n{DEPLOYS[app]} {wanted}", environment)
+    return host.run(f"{HOST_FAKES}{HEALTH_FAKES}\n{DEPLOYS[app]} {wanted}", environment)
 
 
 @given(parsers.parse("{app} runs the last good commit"), target_fixture="app")
@@ -466,7 +459,7 @@ UNREADABLE = "unreadable"
 
 def deploy_lakehouse(host: Host, worker: str, failing: str) -> str:
     environment = {"WORKER": worker, "UNREADABLE": UNREADABLE, "FAILING": failing}
-    return host.run(f"{PASSING_CI}{LAKEHOUSE_FAKES}\ndeploy_lakehouse {GOOD}", environment)
+    return host.run(f"{HOST_FAKES}{LAKEHOUSE_FAKES}\ndeploy_lakehouse {GOOD}", environment)
 
 
 def test_a_running_airflow_task_holds_the_lakehouse_deploy_with_the_dags_paused(host: Host) -> None:
