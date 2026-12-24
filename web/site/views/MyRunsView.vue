@@ -30,8 +30,6 @@ const toggle = (choice: keyof PlayerChoices, event: Event) => {
   const choices = { show_name: player.value.show_name, analytics: player.value.analytics }
   attempt(() => choose({ ...choices, [choice]: (event.target as HTMLInputElement).checked }))
 }
-
-const remove = () => attempt(deleteData)
 </script>
 
 <template>
@@ -41,8 +39,8 @@ const remove = () => attempt(deleteData)
     <BasePageState v-else-if="error" :message="error" />
     <section v-else-if="player === null" class="panel max-w-3xl space-y-4 p-6">
       <p class="text-text-secondary leading-relaxed">
-        Sign in with Discord to keep your highscores and see your best time and place against me on every board, here
-        and on games.retrospeedlab.com. Discord shares only your user id, display name and avatar, never your email.
+        Sign in and I'll keep score: your best time and place against mine on every board. Discord shares only your user
+        id, display name and avatar, never your email.
         <RouterLink class="text-primary no-underline" to="/privacy">Privacy</RouterLink>
       </p>
       <a :href="signIn" class="action-primary">Sign in with Discord</a>
@@ -69,11 +67,12 @@ const remove = () => attempt(deleteData)
       </section>
       <section class="panel space-y-3 p-6" aria-labelledby="bests">
         <h2 id="bests" class="display-type text-xl text-text-primary">Personal bests</h2>
-        <p v-if="player.bests.length === 0" class="text-text-secondary">
-          No saved run yet. Win a game on <a :href="GAMES_URL" class="text-primary no-underline">the games site</a> and
-          save it.
-        </p>
-        <ul v-else class="space-y-2">
+        <template v-if="player.bests.length === 0">
+          <p class="text-text-secondary">No saved run yet. Win a game and save it to unlock your first one.</p>
+          <a :href="`${GAMES_URL}/`" class="action-primary pixel-type text-xs uppercase tracking-wider">Press START</a>
+        </template>
+        <p v-else class="achievement">Unlocked: personal bests × {{ player.bests.length }}</p>
+        <ul v-if="player.bests.length" class="space-y-2">
           <li v-for="best in player.bests" :key="best.game" class="flex flex-wrap gap-x-4">
             <a :href="`${GAMES_URL}/${best.game}/`" class="text-primary no-underline">{{ best.title }}</a>
             <span>{{ stopwatch(best.seconds) }}</span>
@@ -81,9 +80,7 @@ const remove = () => attempt(deleteData)
             <a :href="shareUrl(best.game, best.run)" class="text-secondary no-underline">Share</a>
           </li>
         </ul>
-        <RouterLink class="text-primary no-underline" to="/boards"
-          >This month's season and the weekly challenge</RouterLink
-        >
+        <RouterLink class="text-primary no-underline" to="/boards">Race this season →</RouterLink>
       </section>
       <section class="panel space-y-3 p-6" aria-labelledby="delete">
         <h2 id="delete" class="display-type text-xl text-text-primary">Delete my data</h2>
@@ -91,7 +88,9 @@ const remove = () => attempt(deleteData)
         <button v-if="!confirming" class="action-secondary" type="button" @click="confirming = true">
           Delete my data
         </button>
-        <button v-else class="action-primary" type="button" @click="remove">Yes, delete my data now</button>
+        <button v-else class="action-primary" type="button" @click="attempt(deleteData)">
+          Yes, delete my data now
+        </button>
       </section>
     </template>
     <p v-if="status" class="text-text-secondary" role="status">{{ status }}</p>

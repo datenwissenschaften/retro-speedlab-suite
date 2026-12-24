@@ -2,10 +2,10 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { isAxiosError } from 'axios'
 import { RouterLink, useRoute } from 'vue-router'
-import { BookOpen, Gamepad2, Menu, X } from 'lucide-vue-next'
+import { Gamepad2, Menu, X } from 'lucide-vue-next'
 import { useVariant } from '@/engagement/useVariant'
 import { vViewOnce } from '@/engagement/viewOnce'
-import { DOCS_URL, GAMES_URL } from '@/channels'
+import { GAMES_URL } from '@/channels'
 import { track } from '@/tracking/analytics'
 import { loadPlayer, player } from '@/players/player'
 import { callToAction } from './callToAction'
@@ -18,7 +18,6 @@ const SITE_LINKS = [
   { to: '/how-it-works', label: 'How it works' },
   { to: '/progress', label: 'The run' },
   { to: '/blog', label: 'Blog' },
-  { to: '/press', label: 'Press' },
 ]
 const links = computed(() => [...SITE_LINKS, { to: '/me', label: player.value === null ? 'Sign in' : 'My runs' }])
 
@@ -38,10 +37,7 @@ const acted = (source: string) => {
 
 const isActive = (path: string) => (path === '/' ? route.path === '/' : route.path.startsWith(path))
 
-const linkClass = (path: string) =>
-  isActive(path)
-    ? 'text-bg-default bg-primary border-primary'
-    : 'text-text-secondary border-transparent hover:border-primary hover:text-primary'
+const linkClass = (path: string) => (isActive(path) ? 'text-primary' : 'text-text-secondary hover:text-text-primary')
 
 watch(
   () => route.fullPath,
@@ -95,9 +91,10 @@ watch(
           <RouterLink
             v-for="link in links"
             :key="link.to"
+            :aria-current="isActive(link.to) ? 'page' : undefined"
             :class="linkClass(link.to)"
             :to="link.to"
-            class="pixel-type whitespace-nowrap border px-3 py-2 text-xs uppercase tracking-wide no-underline transition-all"
+            class="menu-item pixel-type inline-flex min-h-11 items-center whitespace-nowrap px-2 text-xs uppercase tracking-wide no-underline"
           >
             {{ link.label }}
           </RouterLink>
@@ -111,17 +108,6 @@ watch(
           >
             <Gamepad2 aria-hidden="true" class="h-4 w-4" />
             Games
-          </a>
-          <a
-            :href="DOCS_URL"
-            class="pixel-type inline-flex items-center gap-1.5 whitespace-nowrap border border-transparent px-3 py-2 text-xs uppercase tracking-wide text-secondary no-underline transition-all hover:border-primary hover:text-primary"
-            rel="noopener"
-            target="_blank"
-            title="The docs: how RetroSpeedLab is built, with its tech stack"
-            @click="track('docs-click', { source: 'desktop-nav' })"
-          >
-            <BookOpen aria-hidden="true" class="h-4 w-4" />
-            For Engineers
           </a>
           <a
             :href="cta.link(action.href)"
@@ -147,9 +133,10 @@ watch(
             <RouterLink
               v-for="link in links"
               :key="link.to"
+              :aria-current="isActive(link.to) ? 'page' : undefined"
               :class="linkClass(link.to)"
               :to="link.to"
-              class="pixel-type flex min-h-11 items-center border px-4 py-3 text-xs uppercase tracking-wider no-underline transition-all"
+              class="menu-item pixel-type flex min-h-11 items-center px-4 py-3 text-xs uppercase tracking-wider no-underline"
             >
               {{ link.label }}
             </RouterLink>
@@ -162,16 +149,6 @@ watch(
             >
               <Gamepad2 aria-hidden="true" class="h-4 w-4" />
               Play the games
-            </a>
-            <a
-              :href="DOCS_URL"
-              class="action-secondary flex w-full gap-2"
-              rel="noopener"
-              target="_blank"
-              @click="track('docs-click', { source: 'mobile-nav' })"
-            >
-              <BookOpen aria-hidden="true" class="h-4 w-4" />
-              For Engineers
             </a>
             <a
               :href="cta.link(action.href)"

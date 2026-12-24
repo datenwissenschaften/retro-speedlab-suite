@@ -7,8 +7,8 @@ const game = (won: boolean | null) => ({ run: won === null ? null : { won } }) a
 describe('link in bio', () => {
   it('lists the channels in bio order', () => {
     expect(BIO_LINKS.map((link) => link.label)).toEqual([
-      'Play the games',
-      'Watch live on Twitch',
+      'Press START: play my games',
+      'Watch me live on Twitch',
       'Join the Discord',
       'YouTube',
       'Bluesky',
@@ -29,11 +29,11 @@ describe('link in bio', () => {
   })
 
   it('counts the games the AI has beaten', () => {
-    expect(liveLine([game(true), game(false), game(null)])).toBe('1 of 3 games beaten by the AI')
+    expect(liveLine([game(true), game(false), game(null)])).toBe('1 of 3 games beaten by me')
   })
 
   it('stays calm while the API sends no games', () => {
-    expect(liveLine(null)).toBe('Original 8-bit games, speedrun live by an AI')
-    expect(liveLine([])).toBe('Original 8-bit games, speedrun live by an AI')
+    expect(liveLine(null)).toBe('My own 8-bit games, speedrun live')
+    expect(liveLine([])).toBe('My own 8-bit games, speedrun live')
   })
 })

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
-import { countLabel, counted, percentLabel, plural, words } from './naming'
+import { countLabel, counted, plural, words } from './naming'
 
 test('savestate and phase names read as words', () => {
   assert.equal(words('Level1'), 'Level 1')
@@ -18,5 +18,4 @@ test('a count of one names one thing and every other count names many', () => {
 
 test('counts read with thousands separators and shares as whole percents', () => {
   assert.equal(countLabel(12345), '12,345')
-  assert.equal(percentLabel(0.256), '26%')
 })

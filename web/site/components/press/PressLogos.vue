@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import PressSection from './PressSection.vue'
-import { LOGO_DONTS, LOGO_DOS } from '@/press/press'
 
 const LOGO_FOLDER = '/images/branding/retrospeedlab24'
 
@@ -9,17 +8,12 @@ const logos = [
   { label: 'Ink', file: 'retrospeedlab24-icon-ink.svg', background: 'bg-text-primary' },
   { label: 'Ivory', file: 'retrospeedlab24-icon-ivory.svg', background: 'bg-[#321923]' },
 ]
-
-const guides = [
-  { title: 'Do', rules: LOGO_DOS },
-  { title: "Don't", rules: LOGO_DONTS },
-]
 </script>
 
 <template>
   <PressSection
     id="logos"
-    intro="The logo in three colourways and the press header. The ZIP adds PNG files, the wordmark and the channel banners."
+    intro="Three colourways and the press header. The ZIP adds PNGs, the wordmark, banners and the logo rules."
     title="Logo and header"
   >
     <img
@@ -44,13 +38,5 @@ const guides = [
         </a>
       </li>
     </ul>
-    <div class="grid gap-6 md:grid-cols-2">
-      <div v-for="guide in guides" :key="guide.title">
-        <h3 class="pixel-type text-xs uppercase tracking-wider text-secondary">{{ guide.title }}</h3>
-        <ul class="mt-2 list-disc space-y-1.5 pl-5 text-text-secondary">
-          <li v-for="rule in guide.rules" :key="rule">{{ rule }}</li>
-        </ul>
-      </div>
-    </div>
   </PressSection>
 </template>

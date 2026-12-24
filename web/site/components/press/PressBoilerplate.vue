@@ -12,11 +12,7 @@ const copy = async (label: string, text: string) => {
 </script>
 
 <template>
-  <PressSection
-    id="boilerplate"
-    intro="Ready-to-use descriptions of RetroSpeedLab in three lengths. Use them as they are or shorten them."
-    title="Boilerplate"
-  >
+  <PressSection id="boilerplate" intro="Three lengths, ready to copy." title="Boilerplate">
     <article v-for="boilerplate in BOILERPLATES" :key="boilerplate.label" class="border border-primary/30 p-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h3 class="pixel-type text-xs uppercase tracking-wider text-primary">{{ boilerplate.label }}</h3>

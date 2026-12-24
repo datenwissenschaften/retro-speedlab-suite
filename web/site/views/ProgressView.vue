@@ -4,8 +4,6 @@ import { useRoute } from 'vue-router'
 import BasePageState from '@/components/BasePageState.vue'
 import GameStory from '@/components/games/GameStory.vue'
 import GameSwitcher from '@/components/games/GameSwitcher.vue'
-import TrackerSection from '@/components/games/TrackerSection.vue'
-import DevlogSection from '@/components/lab/DevlogSection.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useRequest } from '@/composables/useRequest'
 import { gamePageTitle } from '@/games/gamePage'
@@ -26,11 +24,9 @@ watch([game, () => route.fullPath], ([shown]) => {
 
 <template>
   <div class="space-y-8">
-    <PageHeader eyebrow="The run" title="Pick a game, follow its run" />
-    <p class="-mt-4 max-w-3xl text-base leading-relaxed text-text-secondary">
-      Every RetroSpeedLab24 game has its own run from power-on; the stream shows one at a time. Pick a game to follow
-      its story. The tracker and devlog below follow every game.
-    </p>
+    <PageHeader eyebrow="The run" title="Pick a game, see my time">
+      <p>Every game has its own record from power-on. Here are my splits. Can you beat them?</p>
+    </PageHeader>
 
     <div id="run" class="space-y-8">
       <BasePageState v-if="loading" message="Loading the games..." />
@@ -53,8 +49,5 @@ watch([game, () => route.fullPath], ([shown]) => {
         </section>
       </template>
     </div>
-
-    <TrackerSection />
-    <DevlogSection />
   </div>
 </template>

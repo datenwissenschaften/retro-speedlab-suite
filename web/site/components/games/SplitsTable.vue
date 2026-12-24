@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { stopwatch } from '@shared/runtime'
-import { savedLine, splitRows } from '@/speedrun/speedrun'
+import { splitRows } from '@/speedrun/speedrun'
 import type { Speedrun } from '@shared/types'
 
 defineProps<{ speedrun: Speedrun; searching: boolean }>()
@@ -12,7 +12,6 @@ defineProps<{ speedrun: Speedrun; searching: boolean }>()
       <thead class="border-b border-primary/40 text-[10px] uppercase tracking-widest text-text-secondary">
         <tr>
           <th class="px-4 py-3">Level</th>
-          <th class="px-4 py-3">Progress</th>
           <th class="px-4 py-3">Level time</th>
           <th class="px-4 py-3">Split</th>
         </tr>
@@ -32,12 +31,9 @@ defineProps<{ speedrun: Speedrun; searching: boolean }>()
               v-if="row.current"
               class="pixel-type mt-1 flex items-center gap-1.5 text-[8px] uppercase tracking-wider text-secondary"
             >
-              <span aria-hidden="true" class="h-1.5 w-1.5 animate-pulse rounded-full bg-secondary" />
+              <span aria-hidden="true" class="h-1.5 w-1.5 animate-pulse bg-secondary" />
               Searching now
             </span>
-          </td>
-          <td :class="row.beaten ? 'font-bold text-[#6fe38a]' : 'text-text-secondary'" class="px-4 py-3">
-            {{ row.beaten ? '✓ beaten' : (row.progress ?? '—') }}
           </td>
           <td
             :class="{ italic: row.time === null && row.practice !== null }"
@@ -45,9 +41,6 @@ defineProps<{ speedrun: Speedrun; searching: boolean }>()
             class="px-4 py-3 text-text-secondary"
           >
             {{ stopwatch(row.time ?? row.practice) }}
-            <span v-if="row.saved !== null" class="block text-[11px] font-bold text-[#6fe38a]">
-              {{ savedLine(row.saved) }}
-            </span>
           </td>
           <td class="px-4 py-3 font-extrabold text-primary">{{ stopwatch(row.split) }}</td>
         </tr>

@@ -45,10 +45,10 @@ const CONTROLS = [
       />
       <div class="min-w-0 space-y-4">
         <p class="pixel-type text-[10px] uppercase tracking-wider text-text-secondary">
-          {{ labNumber(game) }} · {{ game.genre }} · v{{ game.version }}
+          {{ labNumber(game) }} · {{ game.genre }}
         </p>
         <p class="text-sm leading-relaxed text-text-secondary">
-          An AI designed {{ game.title }} as an original 8-bit game. It runs in your browser, so you can race the AI.
+          I built {{ game.title }} myself. It runs in your browser, so you can race me.
         </p>
         <p class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-text-secondary">
           <span v-for="[key, meaning] in CONTROLS" :key="key">

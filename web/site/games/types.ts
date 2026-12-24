@@ -19,6 +19,4 @@ export interface LabGame {
   run: RunSummary | null
 }
 
-export type Chapter = 'game' | 'run' | 'search' | 'mined' | 'humans' | 'dropoff' | 'behind'
-
-export type SwitcherLayout = 'cards' | 'list'
+export type Chapter = 'game' | 'run'

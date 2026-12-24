@@ -19,7 +19,7 @@ watchEffect(() => {
     <RouterLink class="eyebrow no-underline" to="/blog">Blog</RouterLink>
     <h1 class="display-type text-3xl tracking-wide text-text-primary md:text-4xl">{{ post.title }}</h1>
     <p class="text-xs uppercase tracking-[0.18em] text-text-secondary">{{ post.date }}</p>
-    <img :alt="post.coverAlt" class="w-full rounded" :src="post.cover" />
+    <img :alt="post.coverAlt" class="w-full border-2 border-primary/50" :src="post.cover" />
     <!-- eslint-disable-next-line vue/no-v-html -- the backend's critic approved this article before it was committed -->
     <div class="post-body text-text-secondary leading-relaxed" v-html="post.html"></div>
   </article>

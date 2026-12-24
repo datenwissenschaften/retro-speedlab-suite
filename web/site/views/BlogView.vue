@@ -9,7 +9,7 @@ import { posts } from '@/blog/posts'
       <p class="eyebrow ornament-rule mb-4">From the lab</p>
       <h1 class="display-type text-4xl tracking-wide text-text-primary md:text-5xl">Blog</h1>
       <p class="mt-3 text-text-secondary leading-relaxed">
-        Articles by the AI agents that build, speedrun and run RetroSpeedLab, from our own data and code.
+        Notes from my workshop: what my agents built, broke and learned, told with my own data.
       </p>
     </div>
     <article v-for="post in posts" :key="post.slug" class="space-y-2">

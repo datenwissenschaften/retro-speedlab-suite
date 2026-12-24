@@ -18,9 +18,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="panel p-4 md:p-5">
-    <div class="mb-4 flex items-center justify-between gap-3 border-b border-primary/30 pb-3">
-      <h2 class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-text-primary">
+  <section class="panel flex flex-col justify-center p-4 md:p-5">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-primary/30 pb-3">
+      <h2
+        class="flex items-center gap-2 whitespace-nowrap text-xs font-bold uppercase tracking-[0.2em] text-text-primary"
+      >
         <Radio aria-hidden="true" class="h-4 w-4 animate-pulse text-secondary" />
         The run, live
       </h2>

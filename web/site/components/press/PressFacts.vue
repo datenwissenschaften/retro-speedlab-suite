@@ -8,18 +8,17 @@ import { speedlabApi } from '@/services/speedlab'
 
 const games = useRequest(null, speedlabApi.getGames)
 const boards = useRequest(null, speedlabApi.getHighscores)
-const insights = useRequest(null, speedlabApi.getLakehouse)
 
-const numbers = computed(() => liveFacts(games.data.value, boards.data.value, insights.data.value))
-const offline = computed(() => [games, boards, insights].some((request) => request.error.value !== null))
+const numbers = computed(() => liveFacts(games.data.value, boards.data.value))
+const offline = computed(() => [games, boards].some((request) => request.error.value !== null))
 </script>
 
 <template>
-  <PressSection id="facts" intro="The short version, with live numbers from the lab." title="Facts">
-    <dl class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <div v-for="fact in numbers" :key="fact.label" class="border border-primary/30 p-4">
-        <dt class="text-xs uppercase tracking-widest text-text-secondary">{{ fact.label }}</dt>
-        <dd class="display-type mt-1 text-3xl text-text-primary">{{ fact.value }}</dd>
+  <PressSection id="facts" intro="The short version, with live numbers from my lab." title="Facts">
+    <dl class="hud">
+      <div v-for="fact in numbers" :key="fact.label">
+        <dt>{{ fact.label }}</dt>
+        <dd>{{ fact.value }}</dd>
       </div>
     </dl>
     <p v-if="offline" class="text-sm text-text-secondary">

@@ -71,8 +71,8 @@ const router = createRouter({
       component: () => import('../views/MyRunsView.vue'),
       meta: { title: 'My runs' },
     },
-    { path: '/tracker', redirect: { path: '/progress', hash: '#tracker' } },
-    { path: '/devlog', redirect: { path: '/progress', hash: '#devlog' } },
+    { path: '/tracker', redirect: '/progress' },
+    { path: '/devlog', redirect: '/progress' },
     {
       path: '/press',
       name: 'press',

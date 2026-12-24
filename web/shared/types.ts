@@ -27,7 +27,7 @@ interface Level {
   states: string[]
 }
 
-export interface Stuck {
+interface Stuck {
   state: string
   since: string
   searches: number
@@ -159,21 +159,21 @@ interface Powerup {
   effect: string
 }
 
-export interface LevelGoal {
+interface LevelGoal {
   name: string
   goal: string
   route: string
   hazards: string[]
 }
 
-export interface RamValue {
+interface RamValue {
   address: string | number
   name: string
   meaning: string
   verified: boolean
 }
 
-export interface Knowledge {
+interface Knowledge {
   mechanics: Mechanic[]
   player: Player | null
   enemies: Enemy[]
@@ -181,7 +181,7 @@ export interface Knowledge {
   levels: LevelGoal[]
   ram: RamValue[]
 }
-export interface Sprite {
+interface Sprite {
   signature: string
   name: string
   png: string
@@ -192,7 +192,7 @@ export interface GameSpeedrun extends Speedrun {
   movie_video: string | null
 }
 
-export type Outcome = 'deployed' | 'notes' | 'rejected'
+type Outcome = 'deployed' | 'notes' | 'rejected'
 
 export interface LabRunSummary {
   game: string
@@ -207,7 +207,7 @@ export interface LabRunSummary {
   progress: Progress | null
 }
 
-export interface Progress {
+interface Progress {
   progressed: boolean
   hours: number | null
   seconds: number

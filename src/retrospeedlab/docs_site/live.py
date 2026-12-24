@@ -1,19 +1,7 @@
 import httpx
 import msgspec
 
-from retrospeedlab.docs_site.payloads import (
-    Engagement,
-    EstimatedMetric,
-    Game,
-    LabExperiment,
-    LabRunSummary,
-    LabTraceRun,
-    LabTraces,
-    Platform,
-    PromotionDimension,
-    PromotionVariant,
-    Supporters,
-)
+from retrospeedlab.docs_site.payloads import Game
 
 UNREADABLE = (httpx.HTTPError, msgspec.ValidationError)
 
@@ -38,49 +26,5 @@ class Api:
             return failure
 
 
-def platform(api: Api) -> Platform:
-    return msgspec.json.decode(api.answer("/lakehouse/platform"), type=Platform)
-
-
-def engagement(api: Api) -> Engagement:
-    return msgspec.json.decode(api.answer("/lakehouse/engagement"), type=Engagement)
-
-
-def lab_experiments(api: Api) -> list[LabExperiment]:
-    return msgspec.json.decode(api.answer("/lakehouse/experiments"), type=list[LabExperiment])
-
-
-def supporters(api: Api) -> Supporters:
-    return msgspec.json.decode(api.answer("/lakehouse/supporters"), type=Supporters)
-
-
-def bandit(api: Api) -> EstimatedMetric | None:
-    return msgspec.json.decode(api.answer("/lakehouse/bandit"), type=EstimatedMetric | None)
-
-
-def promotion_dimensions(api: Api) -> list[PromotionDimension]:
-    return msgspec.json.decode(api.answer("/lakehouse/promotion/dimensions"), type=list[PromotionDimension])
-
-
-def promotion_variants(api: Api) -> list[PromotionVariant]:
-    return msgspec.json.decode(api.answer("/lakehouse/promotion"), type=list[PromotionVariant])
-
-
-def lab_traces(api: Api) -> list[LabTraceRun]:
-    return msgspec.json.decode(api.answer("/lakehouse/lab-traces"), type=LabTraces).runs
-
-
 def games(api: Api) -> list[Game]:
     return msgspec.json.decode(api.answer("/games"), type=list[Game])
-
-
-def titles(api: Api) -> dict[str, str]:
-    return {game.slug: game.title for game in games(api)}
-
-
-def lab_runs(api: Api) -> list[LabRunSummary]:
-    return [
-        run
-        for game in games(api)
-        for run in msgspec.json.decode(api.answer(f"/games/{game.slug}/lab-runs"), type=list[LabRunSummary])
-    ]

@@ -6,12 +6,12 @@ import HomeHero from '@/components/home/HomeHero.vue'
 import TodayStrip from '@/components/home/TodayStrip.vue'
 import MusicVideo from '@/components/MusicVideo.vue'
 import { useRequest } from '@/composables/useRequest'
+import { useToday } from '@/composables/useToday'
 import { mergeOrder } from '@shared/ranking'
-import { VIEWER_ZONE } from '@shared/time'
 import { useRanking } from '@/engagement/useRanking'
 import { vViewOnce } from '@/engagement/viewOnce'
 import { TRAILER_URL } from '@/home/trailer'
-import { todayItems, type TodayItem } from '@/home/today'
+import type { TodayItem } from '@/home/today'
 import { speedlabApi } from '@/services/speedlab'
 import { track } from '@/tracking/analytics'
 import { GAMES_URL } from '@/channels'
@@ -19,9 +19,7 @@ import { GAMES_URL } from '@/channels'
 const { data: speedrun } = useRequest(null, speedlabApi.getSpeedrun)
 const liveGame = computed(() => speedrun.value?.game?.id ?? null)
 
-const loadToday = () => Promise.all([speedlabApi.getDaily(), speedlabApi.getRaceHour()])
-const { data: today, error: todayError } = useRequest(null, loadToday)
-const items = computed(() => (today.value === null ? [] : todayItems(today.value[0], today.value[1], VIEWER_ZONE)))
+const { items, error: todayError } = useToday()
 
 const SECTIONS = ['today', 'boards', 'trailer']
 const ranking = useRanking('home_sections')
@@ -93,8 +91,8 @@ const played = (item: TodayItem) => {
       </section>
     </template>
 
-    <RouterLink class="block text-center font-bold text-secondary no-underline hover:underline" to="/how-it-works">
-      Peek inside my workshop: how it works →
+    <RouterLink class="flex min-h-11 items-center justify-center font-bold text-secondary" to="/how-it-works">
+      How to race me →
     </RouterLink>
   </div>
 </template>

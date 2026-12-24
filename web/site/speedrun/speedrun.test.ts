@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
-import { bestAttemptVideo, fullRunVideo, progressLine, savedLine, searchLine, splitRows, stuckLine } from './speedrun'
+import { bestAttemptVideo, fullRunVideo, progressLine, splitRows } from './speedrun'
 
 const LEVELS = [
   { name: 'Level 1', states: ['Play', 'Gate'] },
@@ -26,24 +26,6 @@ const run = (seconds, won, splits, extra = {}) => ({
 test('before the run beats the game it counts the levels cleared', () => {
   assert.equal(progressLine(run(120, false, [LEVEL_1])), '1 of 3 levels cleared')
   assert.equal(progressLine(run(400, true, [LEVEL_1])), 'Beaten from power-on in 6:40.00')
-})
-
-test('the search line names the state and the goal the AI works toward there', () => {
-  const goals = { Level2: 'Climb the tower and ring the bell' }
-  assert.equal(searchLine(run(120, false, [LEVEL_1], { goals })), 'Level 2: Climb the tower and ring the bell')
-  assert.equal(searchLine(run(120, false, [LEVEL_1], { goals: {} })), 'Level 2')
-  assert.equal(searchLine(run(400, true, [LEVEL_1], { goals })), 'Shaving frames')
-})
-
-test('a stuck search names the state, how often it tried and since when', () => {
-  assert.equal(
-    stuckLine({ state: 'Step2', since: '2026-10-29T10:01:30+00:00', searches: 3 }, 'Oct 29, 12:01 GMT+2'),
-    'Stuck in Step 2 · 3 tries · since Oct 29, 12:01 GMT+2',
-  )
-})
-
-test('a level names the time the search saved since its first clear', () => {
-  assert.equal(savedLine(11.266666), '−11.27 s since its first clear')
 })
 
 test('the full run video plays once the game is beaten from power-on, the best attempt until then', () => {
