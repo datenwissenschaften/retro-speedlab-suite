@@ -1,7 +1,7 @@
 import { track } from './engagement.js'
 
 const PROGRESS_EVENT = 'speedlab:progress'
-const ARRIVAL_KEY = 'rsl-arrival-goals'
+const ARRIVAL_KEY = 'rsl-arrivals'
 const SOURCE = 'www'
 const STARTED = 'started'
 const SAVED = 'saved'
@@ -29,8 +29,16 @@ const promotionArrival = (source, content) => {
   return promotion.variants.includes(variant) ? { experiment: promotion.experiment, variant } : null
 }
 
-export const arrivalFrom = (search) => {
-  const params = new URLSearchParams(search)
+// the hero's text links only to www pages, so a visit that saw it adds its variant to every games link
+const CARRIED = new Map([['hero_text', ['current', 'challenge']]])
+
+const carriedArrivals = (params) =>
+  [...CARRIED].flatMap(([experiment, variants]) => {
+    const variant = params.get(experiment)
+    return variants.includes(variant) ? [{ experiment, variant }] : []
+  })
+
+const linkArrival = (params) => {
   const source = params.get('utm_source')
   const experiment = params.get('utm_campaign')
   const variant = params.get('utm_content')
@@ -38,25 +46,31 @@ export const arrivalFrom = (search) => {
   return TESTS.get(experiment)?.includes(variant) ? { experiment, variant } : null
 }
 
+export const arrivalFrom = (search) => {
+  const params = new URLSearchParams(search)
+  const arrival = linkArrival(params)
+  return [...(arrival === null ? [] : [arrival]), ...carriedArrivals(params)]
+}
+
 export const keepArrival = (storage, search) => {
-  const arrival = arrivalFrom(search)
-  if (arrival !== null) storage.setItem(ARRIVAL_KEY, JSON.stringify({ ...arrival, reached: [] }))
+  const arrivals = arrivalFrom(search)
+  if (arrivals.length === 0) return
+  storage.setItem(ARRIVAL_KEY, JSON.stringify(arrivals.map((arrival) => ({ ...arrival, reached: [] }))))
 }
 
 // each goal counts once per arrival, so a test's rates stay at most one per view
-export const arrivalGoal = (storage, goal) => {
+export const arrivalGoals = (storage, goal) => {
   const kept = storage.getItem(ARRIVAL_KEY)
-  if (kept === null) return null
-  const arrival = JSON.parse(kept)
-  if (arrival.reached.includes(goal)) return null
-  storage.setItem(ARRIVAL_KEY, JSON.stringify({ ...arrival, reached: [...arrival.reached, goal] }))
-  const { experiment, variant } = arrival
-  return { experiment, variant, goal, cell: `${experiment}|${variant}|${goal}` }
+  if (kept === null) return []
+  const arrivals = JSON.parse(kept)
+  const open = arrivals.filter((arrival) => !arrival.reached.includes(goal))
+  const reached = (arrival) => (open.includes(arrival) ? { ...arrival, reached: [...arrival.reached, goal] } : arrival)
+  storage.setItem(ARRIVAL_KEY, JSON.stringify(arrivals.map(reached)))
+  return open.map(({ experiment, variant }) => ({ experiment, variant, goal, cell: `${experiment}|${variant}|${goal}` }))
 }
 
 const reach = (goal) => {
-  const reached = arrivalGoal(sessionStorage, goal)
-  if (reached !== null) track('variant-goal', reached)
+  for (const reached of arrivalGoals(sessionStorage, goal)) track('variant-goal', reached)
 }
 
 // a run saved on the board after such a link is the test's "saved" goal

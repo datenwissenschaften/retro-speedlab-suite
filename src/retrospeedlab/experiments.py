@@ -25,7 +25,7 @@ class Experiment:
 
 EXPERIMENTS = {
     "cta_copy": Experiment(Scope.VISIT, ("watch_live", "beat_the_ai"), ("click", "started", "saved")),
-    "hero_text": Experiment(Scope.VISIT, ("current", "challenge"), ("click",)),
+    "hero_text": Experiment(Scope.VISIT, ("current", "challenge"), ("click", "started", "saved")),
     "hero_play": Experiment(Scope.VISIT, ("play_free", "race_the_ai"), ("play", "started", "saved")),
     "win_dialog": Experiment(Scope.VISIT, ("current", "compact"), ("signin", "saved")),
     "music_comet_courier_r1": Experiment(Scope.VISIT, ("current", "express_lane"), MUSIC_GOALS),

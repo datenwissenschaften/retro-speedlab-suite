@@ -1,3 +1,5 @@
+import { GAMES_URL } from '@/channels'
+
 const VARIANTS = {
   cta_copy: ['watch_live', 'beat_the_ai'],
   hero_text: ['current', 'challenge'],
@@ -30,5 +32,13 @@ export const variantLink = (url: string, experiment: Experiment, variant: string
     utm_campaign: experiment,
     utm_content: variant,
   }).toString()
+  return link.toString()
+}
+
+// a test whose links stay on www rides along on every games link of a visit that saw it
+export const carriedLink = (url: string, carried: ReadonlyMap<Experiment, string>) => {
+  const link = new URL(url)
+  if (link.origin !== new URL(GAMES_URL).origin) return url
+  for (const [experiment, variant] of carried) link.searchParams.set(experiment, variant)
   return link.toString()
 }

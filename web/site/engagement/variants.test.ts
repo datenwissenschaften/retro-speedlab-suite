@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { controlOf, variantLink, variantOf } from './variants'
+import { carriedLink, controlOf, variantLink, variantOf } from './variants'
 
 describe('the variants', () => {
   it('take the first variant as the control', () => {
@@ -25,5 +25,23 @@ describe('the variants', () => {
     expect(variantLink('https://games.retrospeedlab.com/sumspire/', 'board_cta', 'beat')).toBe(
       'https://games.retrospeedlab.com/sumspire/?utm_source=www&utm_medium=site&utm_campaign=board_cta&utm_content=beat',
     )
+  })
+
+  it('add the hero text a visit saw to a games link after its own test', () => {
+    const link = variantLink('https://games.retrospeedlab.com/', 'hero_play', 'race_the_ai')
+    expect(carriedLink(link, new Map([['hero_text', 'challenge']]))).toBe(
+      'https://games.retrospeedlab.com/?utm_source=www&utm_medium=site&utm_campaign=hero_play&utm_content=race_the_ai&hero_text=challenge',
+    )
+  })
+
+  it('leave a games link alone when the visit saw no hero text in the test', () => {
+    expect(carriedLink('https://games.retrospeedlab.com/sumspire/', new Map())).toBe(
+      'https://games.retrospeedlab.com/sumspire/',
+    )
+  })
+
+  it('keep the hero text off links that leave for other sites', () => {
+    const link = variantLink('https://www.twitch.tv/retrospeedlab', 'cta_copy', 'watch_live')
+    expect(carriedLink(link, new Map([['hero_text', 'current']]))).toBe(link)
   })
 })
