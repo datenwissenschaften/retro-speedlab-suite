@@ -77,7 +77,7 @@ class LabJob:
 
 def verify_command(slug: str, lab_config: Path, routes: Path) -> list[str]:
     module = "retrospeedlab.search.speedrun.run"
-    return ["uv", "run", "python", "-m", module, "verify", slug, str(lab_config), str(routes)]
+    return ["uv", "run", "python", "-m", module, slug, str(lab_config), str(routes)]
 
 
 def prepare(settings: RunnerSettings, slug: str) -> LabJob:
