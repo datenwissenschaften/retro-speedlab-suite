@@ -2,15 +2,8 @@ import { escaped, seoPage } from './gamePages.js'
 import { SITE_URL } from './site/channels.ts'
 import { PAGE_HEADS } from './site/router/pages.ts'
 
-// the home page's description stands for every page without its own, as the router does in the browser
-const siteDescription = (html) => {
-  const match = html.match(/content="([^"]*)"\s+name="description"/)
-  if (match === null) throw new Error('index.html has no description')
-  return match[1]
-}
-
 export const sitePage = (html, path, head) => {
-  const description = head.description === null ? siteDescription(html) : escaped(head.description)
+  const description = escaped(head.description)
   return seoPage(html, {
     heading: escaped(head.title),
     description,
