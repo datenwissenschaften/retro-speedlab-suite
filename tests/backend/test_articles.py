@@ -192,17 +192,20 @@ def test_a_failed_article_retries_its_step_on_the_hourly_round(monkeypatch: pyte
     assert state()["status"] == "rendered" and items == []
 
 
-def test_every_channel_says_first_that_the_retrospeedlab_bot_wrote_the_article(
+def test_every_channel_says_that_the_retrospeedlab_bot_wrote_the_article(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     uploaded()
     self_approved(monkeypatch, None)
     payloads = state()["payloads"]
     note = "Written by the RetroSpeedLab bot, an AI agent, from our own data and code history."
+    commentary = payloads["linkedin"]["commentary"]
 
     assert payloads["website"][f"src/content/blog/{SLUG}.md"].split("---\n\n", 1)[1].startswith(f"*{note}*\n\n")
     assert payloads["devto"]["article"]["body_markdown"].startswith(f"*{note}*\n\n")
-    assert payloads["linkedin"]["commentary"].startswith(f"{note}\n\n")
+    # the feed preview shows only the first lines, so they carry the post itself
+    assert commentary.startswith("Small files cost more than big data")
+    assert commentary.endswith(f"\n\n{note}\n\nhttps://www.datenwissenschaften.com/blog/{SLUG}")
 
 
 def test_little_text_escapes_reserved_characters_but_keeps_hashtags() -> None:
