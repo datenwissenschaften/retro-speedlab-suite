@@ -47,7 +47,7 @@ uv run python -m retrospeedlab.lake job gold src/retrospeedlab/lake/config.yaml 
 
 The backend writes each event to an outbox table in the same transaction as its row; the relay publishes those older than 10 seconds: `runs.live`, `runs.snapshots`, `lab.runs`, `lab.reports`, `highscores.entries`, `stream.exposures`, `promotion.*`, `hosts.metrics`, `donations.events`, `articles.metrics`, `games.ratings`.
 
-The search and runner publish directly: `runs.attempts`, `runs.steps`, `runs.records`, `runs.turn_minutes`, `runs.allocations`, `policy.rounds`, `lab.events`. `deploy/lake/EVENTS.md` describes the payloads of every topic but `games.ratings`.
+The search and runner publish directly: `runs.attempts`, `runs.steps`, `runs.records`, `runs.turn_minutes`, `runs.allocations`, `policy.rounds`, `lab.events`. `deploy/lake/EVENTS.md` describes the payloads of every topic.
 
 ### Delta medallion
 

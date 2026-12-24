@@ -1009,16 +1009,16 @@ wheels = [
 
 [[package]]
 name = "experimentation-toolkit"
-version = "0.4.0"
+version = "0.4.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
     { name = "pydantic" },
     { name = "scipy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/48/61/114f35a0e24ad086fa4a038d589d64e8deba2352cec3ad7ed6e298c3fb94/experimentation_toolkit-0.4.0.tar.gz", hash = "sha256:c7f1e6d72f78fcd6d26610b4745920a46dcffd25a593a1d6cbdf95fecd93e064", size = 37869, upload-time = "2026-12-23T16:53:27.959Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/56/7d/c231807cd1dc012bbb5a201a3b15e2da52ccf7125b510142bf1e17ecf9a6/experimentation_toolkit-0.4.2.tar.gz", hash = "sha256:5ac7c2f78db0929b729ba2f651525a312536316ac12df779ebcc0715af7f33df", size = 37171, upload-time = "2026-12-23T23:37:40.227Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f8/e6/4f94f56f232b253991bea2c4ff8141b50ef8ac6719f2eee0ac29a1fe1dce/experimentation_toolkit-0.4.0-py3-none-any.whl", hash = "sha256:35ad3bfb12a81d24eeca91fa01c0193b148f06092f041f05add48241b37c6b8a", size = 53301, upload-time = "2026-12-23T16:53:26.782Z" },
+    { url = "https://files.pythonhosted.org/packages/ba/34/a6e3c8a47020a4600d27e2e16b90569e0afab66ae799910a8fd31a15a1ef/experimentation_toolkit-0.4.2-py3-none-any.whl", hash = "sha256:b8051c615867ac52596f401b0da93a5849faf1f6e4b3effe8a9f7db2f728fb1f", size = 52918, upload-time = "2026-12-23T23:37:39.143Z" },
 ]
 
 [[package]]
@@ -2289,14 +2289,14 @@ wheels = [
 
 [[package]]
 name = "ops-gate"
-version = "0.1.1"
+version = "0.1.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/fc/d5/6804a8218f9c6cc4e052d984194d28e5498010a7eb569618b848777e4232/ops_gate-0.1.1.tar.gz", hash = "sha256:0b5394cef143da64b51a839534f1722cef8fadca3705dac3f18c9b098b30adc0", size = 11374, upload-time = "2026-12-03T12:04:03.733Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/41/f3/ee1d4e8519be199f90e6d33692f0c21ff759c8f7e8ffe66ad8051d0109ae/ops_gate-0.1.3.tar.gz", hash = "sha256:23ba041369ec67e5b09a9f4220032c694601391f7bb91d84c01f11e164ce1c20", size = 11502, upload-time = "2026-12-23T23:36:33.624Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/42/02/fe28dd3b0ed14ee86c73fbea4e208ca14013b2a87a57844461821b65f377/ops_gate-0.1.1-py3-none-any.whl", hash = "sha256:a9dba14ed5c666f40d615b025686fb8511d8da0d28497f40257b13923288ffb5", size = 13738, upload-time = "2026-12-03T12:04:02.524Z" },
+    { url = "https://files.pythonhosted.org/packages/f6/ba/54064b737e2fdd81dc08d3bbfb9bbec039e2791966228fa0e33bb4a9bf76/ops_gate-0.1.3-py3-none-any.whl", hash = "sha256:c0ee689a697b24ec3680be9d8b6a3e6300fff67097ba624af9a5031a456e2b23", size = 13873, upload-time = "2026-12-23T23:36:32.475Z" },
 ]
 
 [[package]]
@@ -2947,7 +2947,7 @@ wheels = [
 
 [[package]]
 name = "repo-steward"
-version = "0.11.0"
+version = "0.11.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cachetools" },
@@ -2962,9 +2962,9 @@ dependencies = [
     { name = "tenacity" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9c/03/9be39df8a6461942b2f45c13302520abe92cf5302f517aead098f1358c2e/repo_steward-0.11.0.tar.gz", hash = "sha256:5704ead0bfaf7e7ac27cec867339ee4bc2e0924b4466b5b4d6509b1cb23f2b85", size = 86230, upload-time = "2026-12-23T16:53:20.524Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ef/f2/aabb6feb45c1a0c245ee3bfb57a43dbe6c2943b9a417f2beaaad12b679c6/repo_steward-0.11.2.tar.gz", hash = "sha256:049e0fd0da80428ad3fcd925598954a3551c621f9b2a5d9bac1798b5322715d7", size = 85632, upload-time = "2026-12-23T23:36:48.528Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5d/8a/5b2b345846c4ff0b8b7dbdb266cfa002745e7f88d00fe7d6e377cddff092/repo_steward-0.11.0-py3-none-any.whl", hash = "sha256:7e6517b49718728322efc732c390634567045f7a4c989a9891927908ac6b7716", size = 114862, upload-time = "2026-12-23T16:53:19.27Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/c9/512cdd0cbb011dbd1c421da1a2d1f9cf10df34b5b3b7754e3f5912c67697/repo_steward-0.11.2-py3-none-any.whl", hash = "sha256:5e475b3807e09e517a000568f29ebb5739325a66b3a52d2baed8f6755b41c048", size = 114284, upload-time = "2026-12-23T23:36:47.33Z" },
 ]
 
 [[package]]
@@ -3176,9 +3176,9 @@ requires-dist = [
     { name = "deltalake", marker = "extra == 'backend'", specifier = "==1.6.6" },
     { name = "discord-py", marker = "extra == 'backend'", specifier = "==2.7.1" },
     { name = "duckdb", marker = "extra == 'lake'", specifier = "==2.0.0" },
-    { name = "experimentation-toolkit", marker = "extra == 'backend'", specifier = "==0.4.0" },
-    { name = "experimentation-toolkit", marker = "extra == 'lake'", specifier = "==0.4.0" },
-    { name = "experimentation-toolkit", marker = "extra == 'runner'", specifier = "==0.4.0" },
+    { name = "experimentation-toolkit", marker = "extra == 'backend'", specifier = "==0.4.2" },
+    { name = "experimentation-toolkit", marker = "extra == 'lake'", specifier = "==0.4.2" },
+    { name = "experimentation-toolkit", marker = "extra == 'runner'", specifier = "==0.4.2" },
     { name = "fastapi", marker = "extra == 'ask'", specifier = "==0.142.4" },
     { name = "fastapi", marker = "extra == 'backend'", specifier = "==0.142.4" },
     { name = "faster-whisper", marker = "extra == 'media'", specifier = "==1.2.1" },
@@ -3194,7 +3194,7 @@ requires-dist = [
     { name = "opencv-python", marker = "extra == 'search'", specifier = "==4.13.0.92" },
     { name = "opentelemetry-exporter-otlp-proto-http", marker = "extra == 'search'", specifier = "==1.45.2" },
     { name = "opentelemetry-sdk", marker = "extra == 'search'", specifier = "==1.45.2" },
-    { name = "ops-gate", marker = "extra == 'backend'", specifier = "==0.1.1" },
+    { name = "ops-gate", marker = "extra == 'backend'", specifier = "==0.1.3" },
     { name = "pillow", specifier = "==13.0.0" },
     { name = "psycopg", extras = ["binary"], marker = "extra == 'backend'", specifier = "==3.3.8" },
     { name = "psycopg", extras = ["binary"], marker = "extra == 'lake'", specifier = "==3.3.8" },
@@ -3210,7 +3210,7 @@ requires-dist = [
     { name = "python-dotenv", marker = "extra == 'backend'", specifier = "==1.2.3" },
     { name = "pyxel", specifier = "==3.0.1" },
     { name = "pyyaml", specifier = "==6.0.5" },
-    { name = "repo-steward", marker = "extra == 'maintainer'", specifier = "==0.11.0" },
+    { name = "repo-steward", marker = "extra == 'maintainer'", specifier = "==0.11.2" },
     { name = "resvg-py", marker = "extra == 'maintainer'", specifier = "==0.5.0" },
     { name = "resvg-py", marker = "extra == 'media'", specifier = "==0.5.0" },
     { name = "retrospeedlab", extras = ["search", "vision"], marker = "extra == 'runner'" },
