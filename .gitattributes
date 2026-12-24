@@ -7,3 +7,4 @@
 *.npz binary
 *.zip binary
 *.ttf binary
+*.woff2 binary

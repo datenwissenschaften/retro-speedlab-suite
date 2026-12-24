@@ -1,5 +1,5 @@
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"Press Start 2P";src:url(../pressstart2p.woff2) format("woff2");font-display:swap}
 .lab24-race{position:fixed;z-index:2;top:0;left:0;right:0;padding:6px 12px;background:#14121a;border-bottom:3px solid rgba(230,184,92,.3);color:#ece8f4;font:12px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 .lab24-race summary{height:52px;list-style:none;cursor:pointer}
 .lab24-race summary::-webkit-details-marker{display:none}
@@ -20,7 +20,6 @@
 .lab24-note{margin-top:8px!important;white-space:normal!important;color:#a49fb4;font-size:11px}
 .lab24-note a{color:#e6b85c}
 .lab24-endless{color:#5fd4c4}
-.lab24-plays{margin-top:8px!important;color:#a49fb4}
 .lab24-ghost{display:block;margin-top:4px;padding:12px 0;color:#ece8f4;cursor:pointer}
 .lab24-ghost input{width:18px;height:18px;margin:0 6px 0 0;vertical-align:-4px;accent-color:#5fd4c4;cursor:pointer}
 .lab24-split:not([hidden])~.lab24-endless{display:none}
@@ -64,7 +63,6 @@ html div#pyxel-screen{top:67px;height:calc(100% - 67px)}
 <p class="lab24-endless" data-lab24="endless"></p>
 </summary>
 <label class="lab24-ghost"><input type="checkbox" data-lab24="ghost" data-umami-event="Ghost switch" data-umami-event-game="$slug"> Ghost of the fastest verified run<span data-lab24="ghost-name"></span> and where others died</label>
-<p class="lab24-plays" data-lab24="plays"></p>
 <ol data-lab24="entries"></ol>
 <p class="lab24-note"><a href="$record">The AI's record and splits on RetroSpeedLab →</a></p>
 <p class="lab24-note">Every time counts game frames from power-on, the same clock as the AI's verified record. A time joins the board only after the server replays its inputs. $restart restarts the clock. Starts, cleared levels, wins, the level and frame count where a campaign run ends without a win, which win-dialog wording was shown, and which music take a play started with and whether it stayed on for two minutes are counted with cookieless Umami, without personal data; signed-in players who opt in under My runs are counted under a keyed hash of their Discord id, never the id itself. Every death and win sends the game, version, level, position and frame to show other players where runs end, with your player id only while you are signed in; it is kept 30 days, and your name shows on those markers only if you show it on the boards. A rating sends the game, its version, a random id of this browser tab and your stars, with your player id only while you are signed in; it is asked for once per visit.</p>
