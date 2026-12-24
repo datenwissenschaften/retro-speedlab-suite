@@ -1,6 +1,20 @@
 import json
+from urllib.parse import urlsplit
 
+from retrospeedlab.addresses import GAMES_URL
+from retrospeedlab.backend.promotion.dimensions import (
+    CTA,
+    CTAS,
+    DIMENSIONS,
+    ENDING,
+    ENDINGS,
+    HOOK,
+    SEPARATOR,
+    SHORT_CHOICES,
+    choices,
+)
 from retrospeedlab.experiments import EXPERIMENTS
+from retrospeedlab.utm import utm_link
 from tests.arcade.test_site import ARCADE, node
 
 ARRIVAL = ARCADE / "arrival.js"
@@ -73,3 +87,41 @@ def test_a_run_saved_after_a_www_test_link_counts_once_as_its_saved_goal() -> No
 
 def test_a_saved_run_without_a_www_test_link_counts_nothing() -> None:
     assert arrived(keep("?utm_source=bluesky&utm_campaign=record"), "save()") == []
+
+
+def promoted(channel: str, dimensions: dict[str, str]) -> str:
+    content = SEPARATOR.join(dimensions[name] for name in DIMENSIONS if name in dimensions)
+    return urlsplit(utm_link(f"{GAMES_URL}/sumspire/", channel, "record", content)).query
+
+
+def first_arms(choices: dict[str, tuple[str, ...]]) -> dict[str, str]:
+    return {name: arms[0] for name, arms in choices.items()}
+
+
+def test_every_promotion_call_to_action_is_known_to_the_games_site() -> None:
+    posts = [("bluesky", first_arms(choices(True)) | {CTA: cta}, "bluesky_cta", cta) for cta in CTAS] + [
+        ("youtube", first_arms(SHORT_CHOICES) | {ENDING: ending}, "youtube_ending", ending) for ending in ENDINGS
+    ]
+    found = node(
+        f"(async () => {{ const {{ arrivalFrom }} = await import('{ARRIVAL.as_uri()}');"
+        f" return {json.dumps(['?' + promoted(channel, dimensions) for channel, dimensions, _, _ in posts])}"
+        f".map((search) => arrivalFrom(search)) }})()"
+    )
+    assert found == [{"experiment": experiment, "variant": variant} for _, _, experiment, variant in posts]
+
+
+def test_a_game_started_and_a_run_saved_after_a_promotion_link_count_for_its_call_to_action() -> None:
+    search = "?" + promoted("youtube", {HOOK: "number", ENDING: "race"})
+    assert arrived(keep(search), "start()", "save()", "start()") == [
+        "youtube_ending|race|started",
+        "youtube_ending|race|saved",
+    ]
+
+
+def test_a_promotion_link_without_its_dimensions_counts_nothing() -> None:
+    searches = (
+        "?utm_source=bluesky&utm_campaign=record&utm_content=record:sumspire:1",
+        "?utm_source=bluesky&utm_campaign=record&utm_content=race",
+        "?utm_source=youtube&utm_campaign=record&utm_content=number-none",
+    )
+    assert arrived(*(keep(search) for search in searches), "start()") == []
