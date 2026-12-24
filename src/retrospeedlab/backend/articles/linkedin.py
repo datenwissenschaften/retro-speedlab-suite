@@ -60,7 +60,8 @@ def post_body(article: Article, person: str, image: str) -> dict[str, Any]:
     text = utm_links(article.linkedin.strip(), LINKEDIN, ARTICLE, article.slug)
     return {
         "author": person,
-        "commentary": little_text(f"{BOT_NOTE}\n\n{text}\n\n{post_url(article.slug)}"),
+        # the feed preview shows only the first lines, so the note comes after the post
+        "commentary": little_text(f"{text}\n\n{BOT_NOTE}\n\n{post_url(article.slug)}"),
         "visibility": "PUBLIC",
         "distribution": {"feedDistribution": "MAIN_FEED", "targetEntities": [], "thirdPartyDistributionChannels": []},
         "content": {"media": {"id": image, "altText": article.cover_alt}},
