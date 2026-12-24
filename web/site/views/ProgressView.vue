@@ -2,8 +2,10 @@
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import BasePageState from '@/components/BasePageState.vue'
+import LoadingState from '@/components/LoadingState.vue'
 import GameStory from '@/components/games/GameStory.vue'
 import GameSwitcher from '@/components/games/GameSwitcher.vue'
+import DialogueBox from '@/components/DialogueBox.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useRequest } from '@/composables/useRequest'
 import { gamePageTitle } from '@/games/gamePage'
@@ -24,12 +26,15 @@ watch([game, () => route.fullPath], ([shown]) => {
 
 <template>
   <div class="space-y-8">
-    <PageHeader eyebrow="The run" title="Pick a game, see my time">
-      <p>Every game has its own record from power-on. Here are my splits. Can you beat them?</p>
-    </PageHeader>
+    <div>
+      <PageHeader eyebrow="The run" title="Pick a game, see my time" />
+      <DialogueBox class="dialogue-wide mt-6">
+        Every game has its own record from power-on. Here are my splits. Can you beat them?
+      </DialogueBox>
+    </div>
 
     <div id="run" class="space-y-8">
-      <BasePageState v-if="loading" message="Loading the games..." />
+      <LoadingState v-if="loading" label="the games" />
       <BasePageState v-else-if="error" :message="error" />
       <section v-else-if="!games || !games.length" class="panel p-8 text-center md:p-10">
         <p class="eyebrow">No game yet</p>

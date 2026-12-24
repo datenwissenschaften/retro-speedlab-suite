@@ -1,6 +1,8 @@
 import type { Board, BoardEntry } from '@shared/highscores'
 
 const PODIUM = 3
+const ARCADE_ROWS = 4
+const FEWEST_OPEN = 2
 const HUNDREDTHS = 100
 const FLOAT_TOLERANCE = 1e-6
 
@@ -19,6 +21,12 @@ export const shownEntries = (board: Board): BoardEntry[] => {
   const podium = board.entries.slice(0, PODIUM)
   const ai = aiEntry(board)
   return ai === null || podium.includes(ai) ? podium : [...podium, ai]
+}
+
+// real humans only; the rest of the table stays open as YOUR NAME HERE slots
+export const arcadeRows = (board: Board) => {
+  const humans = board.entries.filter((entry) => !entry.ai).slice(0, ARCADE_ROWS - FEWEST_OPEN + 1)
+  return { record: aiEntry(board), humans, open: Math.max(FEWEST_OPEN, ARCADE_ROWS - humans.length) }
 }
 
 export const featuredBoards = (boards: readonly Board[], liveGame: string | null, count: number): Board[] => {

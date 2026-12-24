@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { featuredBoards, rivalry, shownEntries } from './highscores'
+import { arcadeRows, featuredBoards, rivalry, shownEntries } from './highscores'
 import type { Board, BoardEntry } from '@shared/highscores'
 
 const entry = (place: number, name: string, seconds: number): BoardEntry => ({
@@ -24,6 +24,24 @@ const board = (entries: BoardEntry[]): Board => ({
 })
 
 const ai = (place: number) => entry(place, 'RetroSpeedLab AI', 144.61)
+
+describe('Feature: an arcade high-score table that never invents players', () => {
+  it.each([
+    { humans: 0, shown: 0, open: 4 },
+    { humans: 1, shown: 1, open: 3 },
+    { humans: 3, shown: 3, open: 2 },
+    { humans: 6, shown: 3, open: 2 },
+  ])(
+    'Given $humans humans, when the table renders, then $shown real rows and $open open slots show',
+    ({ humans, shown, open }) => {
+      const people = Array.from({ length: humans }, (_, index) => entry(index + 2, `Player ${index + 1}`, 150 + index))
+      const rows = arcadeRows(board([ai(1), ...people]))
+      expect(rows.humans).toHaveLength(shown)
+      expect(rows.open).toBe(open)
+      expect(rows.record).toEqual(ai(1))
+    },
+  )
+})
 
 describe('highscores', () => {
   it('invites the first human while only the AI has won', () => {

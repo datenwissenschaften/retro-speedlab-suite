@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import DialogueBox from '@/components/DialogueBox.vue'
+
 defineProps<{ eyebrow: string; title: string }>()
 </script>
 
@@ -16,11 +18,6 @@ defineProps<{ eyebrow: string; title: string }>()
       </div>
       <slot name="illustration" />
     </div>
-    <div v-else-if="$slots.default" class="dialogue panel mt-6">
-      <img alt="" class="dialogue-portrait" height="48" src="/images/pixel/sprite-ai.webp" width="48" />
-      <div class="min-w-0 text-base leading-relaxed text-text-secondary">
-        <slot />
-      </div>
-    </div>
+    <DialogueBox v-else-if="$slots.default" class="mt-6"><slot /></DialogueBox>
   </header>
 </template>

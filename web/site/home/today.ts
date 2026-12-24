@@ -2,7 +2,7 @@ import type { Board, Challenge, Daily, RaceHour } from '@shared/highscores'
 import { stopwatch } from '@shared/runtime'
 import { playUrl } from '@/games/games'
 
-export interface TodayItem {
+interface TodayItem {
   key: 'daily' | 'challenge' | 'race_hour'
   game: string
   label: string
