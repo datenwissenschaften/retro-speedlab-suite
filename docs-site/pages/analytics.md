@@ -1,8 +1,5 @@
 ---
 description: "RetroSpeedLab's data lab in a few lines: it counts every run so the boards, the daily game and the race hour stay fresh."
-hide:
-  - navigation
-  - toc
 ---
 
 # Analytics
