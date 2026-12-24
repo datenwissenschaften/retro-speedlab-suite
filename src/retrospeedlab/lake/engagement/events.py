@@ -25,6 +25,11 @@ VIEWS_AFTER_HOURS = 48
 PUBLISHED = "published"
 DIMENSIONS = "map<string,string>"
 SEPARATOR = r"\|"
+VARIANT_GOAL = "variant-goal"
+STARTED = "started"
+PLAYS = "plays"
+# the dimension whose arm a post's link to the games site carries last in utm_content
+LINKED = {BLUESKY: "cta", YOUTUBE: "ending"}
 CELLS = StructType(
     [
         StructField("site", StringType(), False),
@@ -171,6 +176,38 @@ def short_dimension_events(events: DataFrame) -> DataFrame:
     )
 
 
+def play_events(records: DataFrame, events: DataFrame, since: datetime) -> DataFrame:
+    drafts = newest(events.where(F.col("topic") == PROMOTION_DRAFTS), ["key"])
+    linked = F.create_map(*(F.lit(part) for pair in LINKED.items() for part in pair))[field("channel")]
+    posts = (
+        drafts.where(field("channel").isin(*LINKED) & (field("status") == PUBLISHED))
+        .select(
+            F.concat_ws("_", field("channel"), linked).alias("dimension"),
+            F.from_json(field("copy.dimensions"), DIMENSIONS)[linked].alias("item"),
+            F.to_timestamp(field("published")).alias("published"),
+        )
+        .where(F.col("item").isNotNull())
+        .groupBy("dimension", "item")
+        # the cells count plays per hour, not per post, so a window's plays join the newest post of its arm
+        .agg(F.count("*").cast("double").alias("exposures"), F.date_trunc("hour", F.max("published")).alias("hour"))
+    )
+    started = (
+        umami_cells(records)
+        .where((F.col("event") == VARIANT_GOAL) & (F.size("parts") == 3) & (F.col("parts")[2] == STARTED))
+        .where(F.col("hour") >= F.lit(since))
+        .groupBy(F.col("parts")[0].alias("dimension"), F.col("parts")[1].alias("item"))
+        .agg(F.sum("total").cast("double").alias("outcomes"))
+    )
+    return posts.join(started, ["dimension", "item"], "left").select(
+        F.concat_ws("_", "dimension", F.lit(PLAYS)).alias("surface"),
+        "item",
+        F.lit(FIXED).alias("arm"),
+        "hour",
+        "exposures",
+        F.coalesce("outcomes", F.lit(0.0)).alias("outcomes"),
+    )
+
+
 def channel_events(outcomes: DataFrame) -> DataFrame:
     return (
         outcomes.withColumns({"surface": F.lit(TWITCH_CHANNEL), "hour": F.date_trunc("hour", "started_at")})
@@ -200,5 +237,6 @@ def engagement_events(
         .unionByName(channel_events(channel))
         .unionByName(dimension_events(recent, posts))
         .unionByName(short_dimension_events(recent))
+        .unionByName(play_events(records, recent, since))
     )
     return found.where((F.col("hour") >= F.lit(since)) & (F.col("exposures") > 0))

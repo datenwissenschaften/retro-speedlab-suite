@@ -62,6 +62,8 @@ engagement:
     bluesky_cta: {family: gamma, metric: interactions_per_post, holdout: false, catalog: false}
     youtube_hook: {family: gamma, metric: views_per_short, holdout: false, catalog: false}
     youtube_ending: {family: gamma, metric: views_per_short, holdout: false, catalog: false}
+    bluesky_cta_plays: {family: gamma, metric: plays_per_post, holdout: false, catalog: false}
+    youtube_ending_plays: {family: gamma, metric: plays_per_short, holdout: false, catalog: false}
     twitch_channel: {family: gamma, metric: follows_per_hour, holdout: true, catalog: false}
 
 sources:
