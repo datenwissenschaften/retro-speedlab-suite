@@ -4,7 +4,7 @@ RetroSpeedLab is one closed product: an AI that builds its own 8-bit games and s
 
 ## Kanso
 
-On every user prompt, use the kanso skill (installed globally).
+On every user prompt, use the kanso skill: the Kanso plugin locally, and in the maintainer's sessions the latest release, which repo-steward installs.
 Apply the guidance relevant to the task while respecting higher-priority
 instructions and repository contracts.
 
