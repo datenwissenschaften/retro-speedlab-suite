@@ -6,7 +6,7 @@ from loguru import logger
 from sqlalchemy import String, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
-from retrospeedlab.experiments import EXPERIMENTS
+from retrospeedlab.experiments import EXPERIMENTS, PLAIN_NAMES
 from retrospeedlab.retry import transient
 
 from ..autonomy.switch import paused
@@ -40,9 +40,11 @@ def shipped(session: Session) -> dict[str, str]:
 
 
 def announcement(name: str, winner: str, known: dict[str, str]) -> str:
+    plain = PLAIN_NAMES[name]
+    now = plain.now.format(plain.variants[winner])
     if name in known:
-        return f"🧪 A/B test {name}: back to {winner}, the data now favours it over {known[name]}."
-    return f"🧪 A/B test {name}: {winner} wins and is now what everyone gets."
+        return f"🧪 {now} again: it does better than {plain.variants[known[name]]} now."
+    return f"🧪 {now}: {plain.why}."
 
 
 def shipping_lines(session: Session, found: dict[str, str]) -> dict[str, str]:

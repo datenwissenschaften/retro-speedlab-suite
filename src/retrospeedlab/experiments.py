@@ -37,3 +37,76 @@ EXPERIMENTS = {
     "commentary_style": Experiment(Scope.TIME, ("current", "explainer"), STREAM_GOALS),
     "overlay_emphasis": Experiment(Scope.TIME, ("balanced", "highscore"), STREAM_GOALS),
 }
+
+
+# how the owner's Discord names a test: what now shows, why it won, and each variant in plain words
+@dataclass(frozen=True, slots=True)
+class PlainName:
+    now: str
+    why: str
+    variants: dict[str, str]
+
+
+SITE_PLAY = "more people pressed play"
+STREAM_WHY = "the stream did better with it"
+PLAIN_NAMES = {
+    "cta_copy": PlainName(
+        "The main button now says {}",
+        "more people clicked it",
+        {"watch_live": "'Watch me live'", "beat_the_ai": "'Beat me'"},
+    ),
+    "hero_text": PlainName(
+        "The top of my home page now reads {}",
+        "more people clicked on from it",
+        {
+            "current": "'I build 8-bit games. Then I race them.'",
+            "challenge": "'Think you can beat me at my own games?'",
+        },
+    ),
+    "hero_play": PlainName(
+        "The play button on my home page now says {}",
+        SITE_PLAY,
+        {"play_free": "'Play free'", "race_the_ai": "'Race me'"},
+    ),
+    "win_dialog": PlainName(
+        "The win screen is now {}",
+        "more winners signed in to save their time",
+        {"current": "the full version", "compact": "the short version"},
+    ),
+    "music_comet_courier_r1": PlainName(
+        "Comet Courier now plays {}",
+        "more players kept the music on",
+        {"current": "its old music", "express_lane": "the Express Lane take"},
+    ),
+    "play_button": PlainName(
+        "The game buttons on my site now say {}",
+        SITE_PLAY,
+        {"current": "'Press START: <game>'", "race": "'Race me in <game>'"},
+    ),
+    "board_cta": PlainName(
+        "The highscore buttons now say {}", SITE_PLAY, {"current": "'Race me'", "beat": "'Beat my time'"}
+    ),
+    "share_text": PlainName(
+        "Shared runs now read {}",
+        "more players shared their run",
+        {"result": "as a plain result", "dare": "as a dare, 'Can you beat me?'"},
+    ),
+    "challenge_line": PlainName(
+        "Challenge links now say {}",
+        "more people played the challenge",
+        {"beat_it": "'Think you can beat it?'", "race_ghost": "'Race <name>'s ghost'"},
+    ),
+    "title_style": PlainName(
+        "My stream titles now {}", STREAM_WHY, {"facts": "state the facts", "challenge": "dare viewers to beat me"}
+    ),
+    "commentary_style": PlainName(
+        "My stream commentary now {}",
+        STREAM_WHY,
+        {"current": "talks the usual way", "explainer": "explains what I'm doing"},
+    ),
+    "overlay_emphasis": PlainName(
+        "My stream overlay now shows {}",
+        STREAM_WHY,
+        {"balanced": "everything evenly", "highscore": "the highscore up front"},
+    ),
+}

@@ -260,7 +260,7 @@ def test_visits_split_evenly_and_a_shipped_winner_stays_after_the_lake_forgets_i
     )
     planned({"cta_copy": "running"})
 
-    assert line == "🧪 A/B test cta_copy: beat_the_ai wins and is now what everyone gets."
+    assert line == "🧪 The main button now says 'Beat me': more people clicked it."
     assert {visit_variants(switched_on(), visit).variants["cta_copy"] for visit in VISITS[:50]} == {"beat_the_ai"}
 
 
@@ -288,7 +288,7 @@ def test_a_winner_rolls_back_when_the_lake_turns_and_the_pause_holds_shipping() 
         session.get_one(AutonomySwitch, SWITCH_ID).paused = False
         session.commit()
 
-    assert shipped_lines() == ["🧪 A/B test cta_copy: back to watch_live, the data now favours it over beat_the_ai."]
+    assert shipped_lines() == ["🧪 The main button now says 'Watch me live' again: it does better than 'Beat me' now."]
 
 
 def test_only_planned_experiments_run_and_an_unplanned_one_is_not_served() -> None:
