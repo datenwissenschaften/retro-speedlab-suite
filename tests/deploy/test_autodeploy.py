@@ -169,16 +169,24 @@ def test_a_suite_commit_passed_ci_only_when_its_ci_run_succeeded(host: Host, run
     assert said.strip() == ("passed" if passed else "waiting")
 
 
+@pytest.mark.parametrize(("runs", "newest"), [(f'[{{"head_sha": "{GOOD}"}}]', GOOD), ("[]", "")])
+def test_the_newest_passed_commit_is_main_s_latest_green_ci_run(host: Host, runs: str, newest: str) -> None:
+    fake = f"github() {{ [[ $1 == read-token ]] && echo '{{\"workflow_runs\": {runs}}}'; }}"
+    assert host.run(f"{fake}\nnewest_passed read-token", {}).strip() == newest
+
+
 SUITE_FAKES = """
 git() {
     case " $* " in
     *" fetch "*) [[ "${FETCH}" == ok ]] || { echo "${FETCH}" >&2; return 128; } ;;
-    *" rev-parse "*) echo "${WANTED}" ;;
+    *" rev-parse "*) echo "${MAIN}" ;;
+    *" merge-base "*) ;;
     *" diff "*) [[ "$5" == "$6" ]] ;;
     *" push "*) echo "push ${*: -2:1}" >>"${CALLS}"; [[ "${*: -2:1}" != *":${FAILING}" ]] ;;
     esac
 }
-ci_passed() { echo "ci $2" >>"${CALLS}"; [[ "${CI}" == success ]]; }
+newest_passed() { echo "${PASSED}"; }
+ci_passed() { echo "ci $2" >>"${CALLS}"; [[ -n "${PASSED}" && "$2" == "${PASSED}" ]]; }
 mirror_signals() { [[ "${KAMADO}" == on ]]; }
 deploy_runner() { echo "runner $1" >>"${CALLS}"; }
 deploy_lakehouse() { echo "lakehouse $1" >>"${CALLS}"; }
@@ -190,20 +198,27 @@ PUSHES = [f"push {{{{DOKKU}}}}:{app}" for app in MAIN_APPS]
 DENIED = "git@github.com: Permission denied (publickey)."
 
 
-def deploy_suite(host: Host, fetch: str, ci: str, failing: str, kamado: str) -> str:
-    environment = {"WANTED": GOOD, "FETCH": fetch, "CI": ci, "FAILING": failing, "KAMADO": kamado}
+def deploy_suite(host: Host, fetch: str, main: str, passed: str, failing: str, kamado: str) -> str:
+    environment = {"MAIN": main, "PASSED": passed, "FETCH": fetch, "FAILING": failing, "KAMADO": kamado}
     return host.run(f"{PASSING_CI}{SUITE_FAKES}\ndeploy_suite", environment)
 
 
 def test_every_app_deploys_main_one_at_a_time_after_its_ci_run_passed(host: Host) -> None:
-    said = deploy_suite(host, "ok", "success", "none", "on")
+    said = deploy_suite(host, "ok", GOOD, GOOD, "none", "on")
     assert host.calls() == [f"runner {GOOD}", f"ci {GOOD}", *PUSHES, f"lakehouse {GOOD}", f"maintainer {GOOD}"]
     assert all(f"{app}: {GOOD[:7]} deployed" in said for app in MAIN_APPS)
     assert all(host.stamp(app, "deployed").read_text(encoding="utf-8").strip() == GOOD for app in MAIN_APPS)
 
 
+# waiting for main itself never ended while merges came faster than CI ran (24 Dec)
+def test_a_newer_main_still_in_ci_deploys_the_newest_commit_whose_ci_passed(host: Host) -> None:
+    deploy_suite(host, "ok", NEWER, GOOD, "none", "off")
+    assert host.calls() == [f"ci {GOOD}", *PUSHES, f"lakehouse {GOOD}", f"maintainer {GOOD}"]
+    assert all(host.stamp(app, "deployed").read_text(encoding="utf-8").strip() == GOOD for app in MAIN_APPS)
+
+
 def test_a_switched_off_kamado_skips_the_runner_quietly_and_the_other_apps_deploy(host: Host) -> None:
-    said = deploy_suite(host, "ok", "success", "none", "off")
+    said = deploy_suite(host, "ok", GOOD, GOOD, "none", "off")
     assert host.calls() == [f"ci {GOOD}", *PUSHES, f"lakehouse {GOOD}", f"maintainer {GOOD}"]
     assert RUNNER not in said
 
@@ -247,23 +262,23 @@ def test_kura_mirrors_only_the_runner_s_signal_files_and_drops_what_the_runner_r
     assert mirrored(host) == SIGNAL_FILES - {"comet_courier/.lab-run"}
 
 
-def test_a_commit_without_a_passed_ci_run_deploys_nothing(host: Host) -> None:
-    said = deploy_suite(host, "ok", "failure", "none", "on")
-    assert host.calls() == [f"runner {GOOD}", f"ci {GOOD}", f"lakehouse {GOOD}", f"maintainer {GOOD}"]
-    assert said.count(f"{GOOD[:7]} waits for a passed CI run") == len(MAIN_APPS)
+def test_without_any_passed_ci_run_on_main_nothing_deploys(host: Host) -> None:
+    said = deploy_suite(host, "ok", GOOD, "", "none", "on")
+    assert host.calls() == []
+    assert "retro-speedlab-suite: no commit on main has a passed CI run yet" in said
 
 
 def test_a_failed_push_is_retried_at_the_next_poll_and_the_others_are_not_pushed_again(host: Host) -> None:
-    said = deploy_suite(host, "ok", "success", STREAM, "on")
+    said = deploy_suite(host, "ok", GOOD, GOOD, STREAM, "on")
     assert f"{STREAM}: deploy of {GOOD[:7]} failed, see {STREAM}.deploy.log" in said
     assert not host.stamp(STREAM, "deployed").exists()
     (host.home / "calls").unlink()
-    deploy_suite(host, "ok", "success", "none", "on")
+    deploy_suite(host, "ok", GOOD, GOOD, "none", "on")
     assert [call for call in host.calls() if call.startswith("push")] == [f"push {{{{DOKKU}}}}:{STREAM}"]
 
 
 def test_a_failed_fetch_skips_every_suite_app_and_says_why(host: Host) -> None:
-    said = deploy_suite(host, DENIED, "success", "none", "on")
+    said = deploy_suite(host, DENIED, GOOD, GOOD, "none", "on")
     assert f"retro-speedlab-suite: fetch 3 of 3 from GitHub failed: {DENIED}" in said
     assert "retro-speedlab-suite: skipped until the next run" in said
     assert host.calls() == []

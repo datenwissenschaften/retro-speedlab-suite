@@ -84,7 +84,7 @@ readonly SUITE_RUNS="${SUITE_API}/actions/runs"
 readonly CI_WORKFLOW="CI"
 readonly COVERAGE_APP="retro-speedlab-coverage"
 readonly READ_TOKEN="GITHUB_TOKEN_READ"
-readonly COVERAGE_RUNS="${SUITE_API}/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1"
+readonly PASSED_RUNS="${SUITE_API}/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1"
 readonly COVERAGE_ARTIFACT="coverage-site"
 readonly COVERAGE_BUILD="${HOME_DIR}/coverage"
 readonly COVERAGE_STAMP="${HOME_DIR}/.${COVERAGE_APP}.deployed"
@@ -130,6 +130,12 @@ runs = [run for run in json.load(sys.stdin)["workflow_runs"] if run["name"] == s
 sys.exit(0 if runs and runs[0]["conclusion"] == "success" else 1)' "${CI_WORKFLOW}"
 }
 
+newest_passed() {
+    github "$1" "${PASSED_RUNS}" | python3 -c '
+import json, sys
+print(*(run["head_sha"] for run in json.load(sys.stdin)["workflow_runs"]))'
+}
+
 ready() {
     local app="$1" wanted="$2" token
     if [[ -z "${CI_STATE}" ]]; then
@@ -149,7 +155,7 @@ changed() {
 
 latest_coverage() {
     local token="$1" run
-    run="$(github "${token}" "${COVERAGE_RUNS}" | python3 -c '
+    run="$(github "${token}" "${PASSED_RUNS}" | python3 -c '
 import json, sys
 print(*(run["id"] for run in json.load(sys.stdin)["workflow_runs"]))')" || return
     [[ -n "${run}" ]] || return 0
@@ -426,13 +432,18 @@ mirror_signals() {
 }
 
 deploy_suite() {
-    local wanted app runner_on=false
+    local wanted app token runner_on=false
     # Kamado, the GPU server, is often switched off: its signals and its runner deploy catch up once it answers
     if mirror_signals >"${SIGNALS_LOG}" 2>&1; then
         runner_on=true
     fi
     fetch "${SUITE}" "${MIRROR}" +main:main || return 0
-    wanted="$(git -C "${MIRROR}" rev-parse main)"
+    # not main itself: while merges come faster than CI runs, main never has a passed run
+    token="$(read_token)" && wanted="$(newest_passed "${token}")" || return 0
+    if [[ -z "${wanted}" ]] || ! git -C "${MIRROR}" merge-base --is-ancestor "${wanted}" main; then
+        log "${SUITE}: no commit on main has a passed ${CI_WORKFLOW} run yet"
+        return 0
+    fi
     if "${runner_on}"; then
         deploy_runner "${wanted}"
     fi
