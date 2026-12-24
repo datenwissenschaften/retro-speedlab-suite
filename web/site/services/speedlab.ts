@@ -4,8 +4,6 @@ import type { GameSpeedrun, Speedrun } from '@shared/types'
 import type { LabGame } from '@/games/types'
 import type { Board, Challenge, Daily, RaceHour } from '@shared/highscores'
 import type { Season } from '@/highscores/types'
-import type { Insights } from '@/data/types'
-import type { HumanDropoff, HumansVsAi } from '@/mining/types'
 
 const NOT_FOUND = 404
 
@@ -30,7 +28,4 @@ export const speedlabApi = {
   getChallenge: () => get<Challenge>('/challenge'),
   getDaily: () => getLive<Daily>('/daily'),
   getRaceHour: () => getLive<RaceHour>('/race-hour'),
-  getLakehouse: () => get<Insights>('/lakehouse/insights'),
-  getGameHumans: (game: string) => get<HumansVsAi>(`/lakehouse/humans/${game}`),
-  getGameDropoff: (game: string) => get<HumanDropoff>(`/lakehouse/dropoff/${game}`),
 }

@@ -3,8 +3,6 @@ import { computed } from 'vue'
 import BasePageState from '@/components/BasePageState.vue'
 import GameChapter from '@/components/games/GameChapter.vue'
 import FullRun from '@/components/games/FullRun.vue'
-import DropoffChapter from '@/components/mining/DropoffChapter.vue'
-import HumansChapter from '@/components/mining/HumansChapter.vue'
 import RunChapter from '@/components/games/RunChapter.vue'
 import { useRequest } from '@/composables/useRequest'
 import { noRecordYet, openChapter } from '@/games/games'
@@ -29,8 +27,6 @@ const runVideo = computed(() => (speedrun.value === null ? null : fullRunVideo(s
       <FullRun v-if="runVideo && speedrun" :game="game.slug" :seconds="speedrun.seconds" :version="runVideo" />
       <BasePageState v-if="!speedrun" :message="noRecordYet(game)" />
       <RunChapter v-else :game="game" :opened="opened === 'run'" :speedrun="speedrun" />
-      <HumansChapter :game="game" :opened="opened === 'humans'" />
-      <DropoffChapter :game="game" :opened="opened === 'dropoff'" />
     </template>
   </div>
 </template>

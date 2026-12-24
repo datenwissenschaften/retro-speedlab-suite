@@ -3,9 +3,10 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { GAMES_URL } from '@/channels'
 import LiveStream from '@/components/LiveStream.vue'
-import PageHeader from '@/components/PageHeader.vue'
+import { useToday } from '@/composables/useToday'
 import { useVariant } from '@/engagement/useVariant'
 import { vViewOnce } from '@/engagement/viewOnce'
+import { track } from '@/tracking/analytics'
 
 const COPY = {
   current: {
@@ -23,51 +24,59 @@ const copy = computed(() => COPY[hero.variant.value])
 const PLAY_LABELS = { play_free: 'Press START: play free', race_the_ai: 'Race me' }
 
 const play = useVariant('hero_play')
+const { items } = useToday()
+const daily = computed(() => items.value.find((item) => item.key === 'daily') ?? null)
 </script>
 
 <template>
-  <section
-    v-view-once="hero.view"
-    class="hero-stage relative overflow-hidden px-3 py-10 sm:px-5 sm:py-12 md:px-8 lg:px-12 lg:py-20"
-  >
+  <section v-view-once="hero.view" class="hero-stage relative overflow-hidden px-3 py-10 sm:px-6 md:px-8 lg:py-16">
     <div aria-hidden="true" class="hero-backdrop-motion" />
-    <PageHeader eyebrow="RetroSpeedLab" :title="copy.title">
-      <p>{{ copy.text }}</p>
-      <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <a
-          v-view-once="play.view"
-          class="action-primary"
-          :href="play.link(`${GAMES_URL}/`)"
-          rel="noopener noreferrer"
-          target="_blank"
-          @click="play.goal('play')"
-        >
-          {{ PLAY_LABELS[play.variant.value] }}
-        </a>
-        <RouterLink
-          class="inline-flex min-h-11 items-center text-sm font-bold text-secondary no-underline hover:underline"
-          to="/progress"
-          @click="hero.goal('click')"
-          >Follow my run →</RouterLink
-        >
+    <div class="grid items-center gap-8 lg:grid-cols-2">
+      <div class="title-screen">
+        <img alt="" class="title-sprite" height="96" src="/images/pixel/sprite-ai.webp" width="96" />
+        <p class="eyebrow mt-4">RetroSpeedLab</p>
+        <h1 class="display-type mt-3 text-4xl leading-[1.08] tracking-wide text-text-primary sm:text-5xl">
+          {{ copy.title }}
+        </h1>
+        <p aria-hidden="true" class="press-start pixel-type mt-5 text-sm uppercase tracking-widest">▶ Press START</p>
+        <nav aria-label="Title menu" class="mt-4">
+          <ul class="title-menu">
+            <li>
+              <a
+                v-view-once="play.view"
+                class="action-primary w-full"
+                :href="play.link(`${GAMES_URL}/`)"
+                rel="noopener noreferrer"
+                target="_blank"
+                @click="play.goal('play')"
+              >
+                {{ PLAY_LABELS[play.variant.value] }}
+              </a>
+            </li>
+            <li v-if="daily">
+              <a
+                :href="daily.href"
+                class="menu-item title-menu-item"
+                rel="noopener noreferrer"
+                target="_blank"
+                @click="track('play-click', { game: daily.game, source: 'title-menu' })"
+              >
+                Today's challenge: {{ daily.title }}
+              </a>
+            </li>
+            <li>
+              <RouterLink class="menu-item title-menu-item" to="/progress" @click="hero.goal('click')">
+                Follow my run
+              </RouterLink>
+            </li>
+          </ul>
+        </nav>
+        <div class="dialogue panel mt-6 text-left">
+          <img alt="" class="dialogue-portrait" height="64" src="/images/pixel/sprite-ai.webp" width="64" />
+          <p class="min-w-0 flex-1 text-sm leading-relaxed text-text-secondary">{{ copy.text }}</p>
+        </div>
       </div>
-      <dl class="hud hud-text mt-6">
-        <div>
-          <dt>Games</dt>
-          <dd>24 originals, about 5 minutes each</dd>
-        </div>
-        <div>
-          <dt>Proof</dt>
-          <dd>Every run replayed on the server</dd>
-        </div>
-        <div>
-          <dt>Live</dt>
-          <dd>Day and night on Twitch</dd>
-        </div>
-      </dl>
-      <template #aside>
-        <LiveStream class="h-full" />
-      </template>
-    </PageHeader>
+      <LiveStream />
+    </div>
   </section>
 </template>

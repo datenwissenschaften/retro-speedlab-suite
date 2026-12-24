@@ -6,9 +6,9 @@ interface PageHead {
 // the router sets these heads in the browser, the build writes them into each page's own HTML for crawlers
 export const PAGE_HEADS = {
   '/how-it-works': {
-    title: 'How the AI speedruns',
+    title: 'How to race me',
     description:
-      'Meet my crew of AI agents: they build my 8-bit games, hunt for my fastest runs and replay every run before it counts.',
+      'How to race me in four levels: pick a game, beat my time, save your run and come back for the daily game.',
   },
   '/progress': {
     title: 'The run',

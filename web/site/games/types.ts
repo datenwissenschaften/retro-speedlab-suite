@@ -19,4 +19,4 @@ export interface LabGame {
   run: RunSummary | null
 }
 
-export type Chapter = 'game' | 'run' | 'humans' | 'dropoff'
+export type Chapter = 'game' | 'run'

@@ -36,10 +36,9 @@ export const FACTS = [
   ['Platform', 'Browser, free to play, nothing to install'],
   ['Live', 'An AI speedruns the games on Twitch, day and night'],
   ['Proof', 'Every run, human or AI, counts only after the server replays it'],
-  ['Stack', 'Open source under the MIT licence, on three self-hosted servers'],
 ]
 
-export const CHANNELS = [
+const CHANNELS = [
   { label: 'Website', href: SITE_URL },
   { label: 'All links', href: `${SITE_URL}/links` },
   { label: 'Play the games', href: GAMES_URL },
@@ -87,7 +86,7 @@ export const factSheet = () =>
     `# RetroSpeedLab: fact sheet\n\n${TAGLINE}.`,
     `## Facts\n\n${bullets(FACTS.map(([label, value]) => `**${label}:** ${value}`))}`,
     `## Links\n\n${bullets(CHANNELS.map((channel) => `${channel.label}: ${channel.href}`))}`,
-    `## Brand\n\n${bullets(PALETTE.map((colour) => `${colour.name} ${colour.hex}: ${colour.use}`))}\n\nFonts: ${FONTS.map((font) => `${font.name} (${font.role.toLowerCase()})`).join(', ')}.`,
+    `## Brand\n\n${bullets(PALETTE.map((colour) => `${colour.name} ${colour.hex}: ${colour.use}`))}\n\nFonts: ${FONTS.map((font) => `${font.name} (${font.role.toLowerCase()})`).join(', ')}, all under the SIL Open Font License 1.1.`,
     `## Logo\n\nDo:\n\n${bullets(LOGO_DOS)}\n\nDon't:\n\n${bullets(LOGO_DONTS)}`,
     `## Press contact\n\n${CONTACT_EMAIL}`,
     `© ${COMPANY}`,

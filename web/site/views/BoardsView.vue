@@ -22,10 +22,9 @@ const shared = (game: string) => track('share-click', { game })
 
 <template>
   <div class="space-y-8">
-    <PageHeader eyebrow="Humans vs the AI" title="Beat my time" />
-    <p class="-mt-4 max-w-3xl text-base leading-relaxed text-text-secondary">
-      My time is on every board. Win a game in your browser and yours goes right next to it.
-    </p>
+    <PageHeader eyebrow="Humans vs the AI" title="Beat my time">
+      <p>My time is on every board. Win a game in your browser and yours goes right next to it.</p>
+    </PageHeader>
     <WeeklyChallenge v-if="challenge" :challenge="challenge" @play="played" />
     <section class="space-y-4" aria-labelledby="boards-title">
       <div class="flex flex-wrap items-center justify-between gap-3">

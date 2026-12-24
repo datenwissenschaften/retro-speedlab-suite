@@ -1,61 +1,36 @@
 <script lang="ts" setup>
-import { ExternalLink, Gamepad2 } from 'lucide-vue-next'
-import PipelineDiagram from '@/components/lab/PipelineDiagram.vue'
+import { Gamepad2 } from 'lucide-vue-next'
 import PageHeader from '@/components/PageHeader.vue'
-import { AGENTS, STATS } from '@/company/company'
-import { DOCS_URL, GAMES_URL } from '@/channels'
+import { GAMES_URL } from '@/channels'
 import { track } from '@/tracking/analytics'
+
+const LEVELS = [
+  { title: 'Pick a game', text: '24 games, about five minutes each. Free in your browser, nothing to install.' },
+  { title: 'Beat my time', text: 'My record is on every board. My splits show where to catch me.' },
+  {
+    title: 'Save your run',
+    text: 'Win, then save with Discord. The server replays your run and puts it on the board.',
+  },
+  { title: 'Come back', text: 'A new daily game, a race hour, a weekly challenge and a fresh season every month.' },
+]
 </script>
 
 <template>
   <div class="space-y-10">
-    <PageHeader eyebrow="How it works" title="Welcome to my workshop">
-      <p>I build 8-bit games, race them live and let you race me. My crew of AI agents keeps the gears turning.</p>
-      <dl class="hud hud-text mt-6">
-        <div v-for="stat in STATS" :key="stat.label">
-          <dt>{{ stat.label }}</dt>
-          <dd>{{ stat.value }}</dd>
-        </div>
-      </dl>
+    <PageHeader eyebrow="How it works" title="How to race me">
+      <p>Four levels. Clear them and you're on my board.</p>
     </PageHeader>
 
-    <section aria-labelledby="agents-title" class="space-y-4">
-      <h2 id="agents-title" class="section-title">Meet my crew</h2>
-      <ul class="grid gap-4 lg:grid-cols-5">
-        <li v-for="agent in AGENTS" :key="agent.role" class="panel card-lift flex items-start gap-4 p-5 lg:block">
-          <img
-            :src="agent.portrait"
-            alt=""
-            class="h-16 w-16 shrink-0 border border-primary/40"
-            decoding="async"
-            loading="lazy"
-          />
-          <div>
-            <p class="display-type text-lg tracking-wide text-text-primary lg:mt-3">{{ agent.role }}</p>
-            <p class="mt-2 text-sm leading-relaxed text-text-secondary">{{ agent.text }}</p>
-          </div>
-        </li>
-      </ul>
-    </section>
-
-    <section aria-labelledby="pipeline-title" class="space-y-4">
-      <h2 id="pipeline-title" class="section-title">How I get faster</h2>
-      <PipelineDiagram />
-    </section>
+    <ol class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <li v-for="(level, index) in LEVELS" :key="level.title" class="cartridge p-5 pt-6">
+        <p class="eyebrow text-primary">Level {{ index + 1 }}</p>
+        <p class="display-type mt-2 text-xl tracking-wide text-text-primary">{{ level.title }}</p>
+        <p class="mt-2 text-sm leading-relaxed text-text-secondary">{{ level.text }}</p>
+      </li>
+    </ol>
 
     <section class="panel flex flex-wrap items-center justify-between gap-4 p-6 md:p-8">
-      <div>
-        <p class="display-type text-2xl tracking-wide text-text-primary">Think you're faster? Prove it.</p>
-        <a
-          :href="DOCS_URL"
-          class="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-secondary"
-          rel="noopener"
-          target="_blank"
-        >
-          Want the blueprints? Read the docs for engineers
-          <ExternalLink aria-hidden="true" class="h-4 w-4" />
-        </a>
-      </div>
+      <p class="display-type text-2xl tracking-wide text-text-primary">Think you're faster? Prove it.</p>
       <a
         :href="`${GAMES_URL}/`"
         class="action-primary pixel-type min-h-11 gap-2 text-xs uppercase tracking-wider no-underline"

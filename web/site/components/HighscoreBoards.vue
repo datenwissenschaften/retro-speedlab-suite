@@ -40,7 +40,7 @@ const played = (game: string) => {
         <span class="display-type text-lg leading-tight text-text-primary">{{ board.title }}</span>
         <NewBadge :released="board.released" />
       </p>
-      <p class="mt-1 text-xs text-text-secondary">v{{ board.version }} · {{ rivalry(board) }}</p>
+      <p class="mt-1 text-xs text-text-secondary">{{ rivalry(board) }}</p>
       <ol class="mt-4 flex-1 space-y-1 text-sm">
         <li
           v-for="entry in shownEntries(board)"

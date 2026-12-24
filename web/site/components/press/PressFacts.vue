@@ -8,10 +8,9 @@ import { speedlabApi } from '@/services/speedlab'
 
 const games = useRequest(null, speedlabApi.getGames)
 const boards = useRequest(null, speedlabApi.getHighscores)
-const insights = useRequest(null, speedlabApi.getLakehouse)
 
-const numbers = computed(() => liveFacts(games.data.value, boards.data.value, insights.data.value))
-const offline = computed(() => [games, boards, insights].some((request) => request.error.value !== null))
+const numbers = computed(() => liveFacts(games.data.value, boards.data.value))
+const offline = computed(() => [games, boards].some((request) => request.error.value !== null))
 </script>
 
 <template>

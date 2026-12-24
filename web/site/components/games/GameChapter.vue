@@ -45,7 +45,7 @@ const CONTROLS = [
       />
       <div class="min-w-0 space-y-4">
         <p class="pixel-type text-[10px] uppercase tracking-wider text-text-secondary">
-          {{ labNumber(game) }} · {{ game.genre }} · v{{ game.version }}
+          {{ labNumber(game) }} · {{ game.genre }}
         </p>
         <p class="text-sm leading-relaxed text-text-secondary">
           I built {{ game.title }} myself. It runs in your browser, so you can race me.

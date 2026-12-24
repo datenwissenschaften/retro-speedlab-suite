@@ -4,7 +4,6 @@ import { RouterLink } from 'vue-router'
 import { track } from '@/tracking/analytics'
 import { DISCORD_URL, DOCS_URL, GAMES_URL, GITHUB_URL, KOFI_URL, TWITCH_URL, YOUTUBE_URL } from '@/channels'
 
-const appVersion = import.meta.env.APP_VERSION
 const legalLinkClass =
   'inline-flex min-h-11 items-center px-2 text-text-secondary hover:text-secondary no-underline transition-colors'
 
@@ -67,9 +66,6 @@ const socialLinks = [
         >
           Dr. Franke Datenwissenschaften OÜ
         </a>
-      </p>
-      <p class="pixel-type mt-3 text-center text-[#827768] text-[9px] md:text-[10px] tracking-[0.12em] uppercase">
-        v{{ appVersion }}
       </p>
 
       <div

@@ -16,17 +16,11 @@ defineProps<{ eyebrow: string; title: string }>()
       </div>
       <slot name="illustration" />
     </div>
-    <div
-      v-else-if="$slots.default"
-      :class="$slots.aside ? 'grid items-stretch gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)]' : ''"
-      class="mt-6"
-    >
-      <div
-        class="panel flex h-full w-full flex-col justify-center p-4 text-base leading-relaxed text-text-secondary sm:p-6 md:p-7"
-      >
+    <div v-else-if="$slots.default" class="dialogue panel mt-6">
+      <img alt="" class="dialogue-portrait" height="64" src="/images/pixel/sprite-ai.webp" width="64" />
+      <div class="min-w-0 flex-1 text-base leading-relaxed text-text-secondary">
         <slot />
       </div>
-      <slot name="aside" />
     </div>
   </header>
 </template>

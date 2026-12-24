@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
-import { bestAttemptVideo, fullRunVideo, progressLine, savedLine, splitRows } from './speedrun'
+import { bestAttemptVideo, fullRunVideo, progressLine, splitRows } from './speedrun'
 
 const LEVELS = [
   { name: 'Level 1', states: ['Play', 'Gate'] },
@@ -26,10 +26,6 @@ const run = (seconds, won, splits, extra = {}) => ({
 test('before the run beats the game it counts the levels cleared', () => {
   assert.equal(progressLine(run(120, false, [LEVEL_1])), '1 of 3 levels cleared')
   assert.equal(progressLine(run(400, true, [LEVEL_1])), 'Beaten from power-on in 6:40.00')
-})
-
-test('a level names the time the search saved since its first clear', () => {
-  assert.equal(savedLine(11.266666), '−11.27 s since its first clear')
 })
 
 test('the full run video plays once the game is beaten from power-on, the best attempt until then', () => {

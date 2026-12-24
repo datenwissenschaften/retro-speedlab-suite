@@ -9,8 +9,4 @@ export const plural = (count: number, noun: string) => (count === 1 ? noun : `${
 
 export const counted = (count: number, noun: string) => `${count} ${plural(count, noun)}`
 
-const PERCENT = 100
-
 export const countLabel = (count: number) => count.toLocaleString('en')
-
-export const percentLabel = (share: number) => `${Math.round(share * PERCENT)}%`

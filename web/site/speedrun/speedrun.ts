@@ -9,6 +9,4 @@ export const fullRunVideo = (run: GameSpeedrun) => (run.won ? run.run_video : nu
 
 export const bestAttemptVideo = (run: GameSpeedrun) => (fullRunVideo(run) === null ? run.movie_video : null)
 
-export const savedLine = (seconds: number) => `−${seconds.toFixed(2)} s since its first clear`
-
 export const splitRows = (run: Speedrun, searching: boolean) => levelRows(run, searching ? searchedState(run) : null)

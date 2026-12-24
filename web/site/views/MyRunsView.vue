@@ -71,9 +71,7 @@ const toggle = (choice: keyof PlayerChoices, event: Event) => {
           <p class="text-text-secondary">No saved run yet. Win a game and save it to unlock your first one.</p>
           <a :href="`${GAMES_URL}/`" class="action-primary pixel-type text-xs uppercase tracking-wider">Press START</a>
         </template>
-        <p v-else class="pixel-type text-xs uppercase text-secondary">
-          Unlocked: personal bests × {{ player.bests.length }}
-        </p>
+        <p v-else class="achievement">Unlocked: personal bests × {{ player.bests.length }}</p>
         <ul v-if="player.bests.length" class="space-y-2">
           <li v-for="best in player.bests" :key="best.game" class="flex flex-wrap gap-x-4">
             <a :href="`${GAMES_URL}/${best.game}/`" class="text-primary no-underline">{{ best.title }}</a>

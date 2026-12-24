@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Limelight&family=Silkscreen:wght@400;700&display=swap');
+@import '../shared/fonts.css';
 @import 'tailwindcss/preflight.css' layer(base);
 
 .stream-view {
@@ -19,7 +19,7 @@
   --font-body: 'Josefin Sans', sans-serif;
   --font-display: 'Limelight', Georgia, serif;
   --font-pixel: 'Silkscreen', monospace;
-  --font-numbers: 'JetBrains Mono', monospace;
+  --font-numbers: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
   --size-tag: 0.42rem;
   --size-label: 0.5rem;
   --size-number: 0.62rem;

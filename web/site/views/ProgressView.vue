@@ -24,10 +24,9 @@ watch([game, () => route.fullPath], ([shown]) => {
 
 <template>
   <div class="space-y-8">
-    <PageHeader eyebrow="The run" title="Pick a game, see my time" />
-    <p class="-mt-4 max-w-3xl text-base leading-relaxed text-text-secondary">
-      Every game has its own record from power-on. Here are my splits. Can you beat them?
-    </p>
+    <PageHeader eyebrow="The run" title="Pick a game, see my time">
+      <p>Every game has its own record from power-on. Here are my splits. Can you beat them?</p>
+    </PageHeader>
 
     <div id="run" class="space-y-8">
       <BasePageState v-if="loading" message="Loading the games..." />

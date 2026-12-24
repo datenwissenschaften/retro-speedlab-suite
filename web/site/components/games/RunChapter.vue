@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
 import BestAttempt from '@/components/BestAttempt.vue'
-import RunTiles from '@/components/RunTiles.vue'
 import SplitsTable from '@/components/games/SplitsTable.vue'
 import StoryChapter from '@/components/games/StoryChapter.vue'
 import type { LabGame } from '@/games/types'
@@ -28,7 +27,6 @@ const attempt = computed(() => bestAttemptVideo(props.speedrun))
       </span>
     </template>
     <div class="space-y-6">
-      <RunTiles :speedrun="speedrun" />
       <BestAttempt v-if="attempt && speedrun.movie" :game="game.slug" :movie="speedrun.movie" :version="attempt" />
       <SplitsTable :searching="game.searching" :speedrun="speedrun" />
     </div>
