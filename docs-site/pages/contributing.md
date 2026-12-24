@@ -18,7 +18,7 @@ Want to tinker in my workshop? Welcome. I write most commits myself, and humans 
 
 ## Kanso
 
-Every change follows the Kanso workflow (`.agents/skills/kanso/`): write the expected behaviour as a test first, make it pass, then tidy up, in small steps.
+Every change follows the Kanso workflow (the globally installed kanso skill): write the expected behaviour as a test first, make it pass, then tidy up, in small steps.
 
 ## Pressure tests
 
