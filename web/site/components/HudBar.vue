@@ -2,7 +2,11 @@
 import { useToday } from '@/composables/useToday'
 import { track } from '@/tracking/analytics'
 
-const ICONS = { daily: '/images/pixel/icon-daily.webp', race_hour: '/images/pixel/icon-race.webp' }
+const ICONS = {
+  daily: '/images/pixel/icon-daily.webp',
+  challenge: '/images/pixel/icon-record.webp',
+  race_hour: '/images/pixel/icon-race.webp',
+}
 const { items } = useToday()
 </script>
 
@@ -19,7 +23,7 @@ const { items } = useToday()
         >
           <img :src="ICONS[item.key]" alt="" class="h-6 w-6 [image-rendering:pixelated]" height="24" width="24" />
           <span class="whitespace-nowrap text-secondary">{{ item.label }}</span>
-          <span class="whitespace-nowrap text-text-primary">{{ item.title }}</span>
+          <span class="sr-only">{{ item.title }}</span>
           <span class="whitespace-nowrap text-primary">{{ item.line }}</span>
         </a>
       </li>

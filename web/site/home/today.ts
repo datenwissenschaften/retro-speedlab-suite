@@ -1,9 +1,9 @@
-import type { Board, Daily, RaceHour } from '@shared/highscores'
+import type { Board, Challenge, Daily, RaceHour } from '@shared/highscores'
 import { stopwatch } from '@shared/runtime'
 import { playUrl } from '@/games/games'
 
 export interface TodayItem {
-  key: 'daily' | 'race_hour'
+  key: 'daily' | 'challenge' | 'race_hour'
   game: string
   label: string
   title: string
@@ -36,6 +36,15 @@ const dailyItem = (daily: Daily): TodayItem => ({
   href: playUrl(daily.board.game),
 })
 
+const challengeItem = (challenge: Challenge): TodayItem => ({
+  key: 'challenge',
+  game: challenge.board.game,
+  label: 'Weekly challenge',
+  title: challenge.board.title,
+  line: myTime(challenge.board),
+  href: playUrl(challenge.board.game),
+})
+
 const raceItem = (race: RaceHour, zone: string): TodayItem => ({
   key: 'race_hour',
   game: race.board.game,
@@ -45,7 +54,9 @@ const raceItem = (race: RaceHour, zone: string): TodayItem => ({
   href: playUrl(race.board.game),
 })
 
-export const todayItems = (daily: Daily | null, race: RaceHour | null, zone: string) =>
-  [daily === null ? null : dailyItem(daily), race === null ? null : raceItem(race, zone)].filter(
-    (item): item is TodayItem => item !== null,
-  )
+export const todayItems = (daily: Daily | null, challenge: Challenge | null, race: RaceHour | null, zone: string) =>
+  [
+    daily === null ? null : dailyItem(daily),
+    challenge === null ? null : challengeItem(challenge),
+    race === null ? null : raceItem(race, zone),
+  ].filter((item): item is TodayItem => item !== null)

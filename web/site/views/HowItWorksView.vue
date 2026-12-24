@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import { Gamepad2 } from 'lucide-vue-next'
+import HighscoreBoards from '@/components/HighscoreBoards.vue'
 import PageHeader from '@/components/PageHeader.vue'
+import { useToday } from '@/composables/useToday'
 import { GAMES_URL } from '@/channels'
 import { track } from '@/tracking/analytics'
 
@@ -13,12 +15,17 @@ const LEVELS = [
   },
   { title: 'Come back', text: 'A new daily game, a race hour, a weekly challenge and a fresh season every month.' },
 ]
+
+const { daily } = useToday()
 </script>
 
 <template>
   <div class="space-y-10">
     <PageHeader eyebrow="How it works" title="How to race me">
-      <p>Four levels. Clear them and you're on my board.</p>
+      <p>
+        Pick a game, beat my time in your browser, save your run with Discord, then come back for the daily and the race
+        hour.
+      </p>
     </PageHeader>
 
     <ol class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -28,6 +35,16 @@ const LEVELS = [
         <p class="mt-2 text-sm leading-relaxed text-text-secondary">{{ level.text }}</p>
       </li>
     </ol>
+
+    <section v-if="daily" aria-labelledby="daily-board" class="space-y-4">
+      <h2 id="daily-board" class="section-title">Today's board: {{ daily.board.title }}</h2>
+      <HighscoreBoards
+        :boards="[daily.board]"
+        :live-game="null"
+        @play="(game) => track('play-click', { game, source: 'how-it-works' })"
+        @share="(game) => track('share-click', { game })"
+      />
+    </section>
 
     <section class="panel flex flex-wrap items-center justify-between gap-4 p-6 md:p-8">
       <p class="display-type text-2xl tracking-wide text-text-primary">Think you're faster? Prove it.</p>

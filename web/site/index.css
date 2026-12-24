@@ -405,14 +405,20 @@ body::after {
 
 .dialogue {
   display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.75rem 1.1rem 0.75rem 0.75rem;
+}
+
+.dialogue-wide {
+  width: auto;
 }
 
 .dialogue-portrait {
-  width: 4rem;
-  height: 4rem;
+  width: 3rem;
+  height: 3rem;
   flex-shrink: 0;
   border: 2px solid var(--brass);
   background: var(--ink);
@@ -421,13 +427,6 @@ body::after {
 
 .title-screen {
   text-align: center;
-}
-
-.title-sprite {
-  width: 6rem;
-  height: 6rem;
-  margin: 0 auto;
-  image-rendering: pixelated;
 }
 
 .press-start {
@@ -750,11 +749,6 @@ body::after {
 }
 
 @media (max-width: 520px) {
-  .dialogue-portrait {
-    width: 3rem;
-    height: 3rem;
-  }
-
   .section-title::after,
   .ornament-rule::before,
   .ornament-rule::after {

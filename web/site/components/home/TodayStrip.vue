@@ -7,8 +7,8 @@ const emit = defineEmits<{ play: [item: TodayItem] }>()
 </script>
 
 <template>
-  <ul class="grid gap-4 sm:grid-cols-2">
-    <li v-for="item in items" :key="item.key" class="cartridge flex flex-wrap items-center justify-between gap-4 p-5">
+  <ul class="grid gap-4 md:grid-cols-3">
+    <li v-for="item in items" :key="item.key" class="cartridge flex flex-col gap-4 p-5">
       <div>
         <p class="eyebrow text-primary">{{ item.label }}</p>
         <p class="display-type mt-1 text-xl tracking-wide text-text-primary">{{ item.title }}</p>
@@ -16,7 +16,7 @@ const emit = defineEmits<{ play: [item: TodayItem] }>()
       </div>
       <a
         :href="item.href"
-        class="action-primary pixel-type min-h-11 gap-2 text-xs uppercase tracking-wider no-underline"
+        class="action-primary pixel-type mt-auto min-h-11 gap-2 self-start text-xs uppercase tracking-wider no-underline"
         rel="noopener noreferrer"
         :aria-label="`Press START: ${item.title}`"
         target="_blank"

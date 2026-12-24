@@ -17,7 +17,7 @@ const smallLinkClass =
   <div class="mx-auto flex w-full max-w-md flex-col items-center gap-8 text-center">
     <header class="flex flex-col items-center gap-3">
       <RouterLink aria-label="RetroSpeedLab home" to="/">
-        <img alt="" class="h-24 w-24" height="96" src="/images/branding/logo-192.png" width="96" />
+        <img alt="" class="dialogue-portrait" height="48" src="/images/pixel/sprite-ai.webp" width="48" />
       </RouterLink>
       <h1 class="display-type text-4xl tracking-wide text-text-primary">RetroSpeedLab</h1>
       <p class="text-lg text-text-secondary">I build 8-bit games. Then I race them.</p>

@@ -17,8 +17,8 @@ defineProps<{ eyebrow: string; title: string }>()
       <slot name="illustration" />
     </div>
     <div v-else-if="$slots.default" class="dialogue panel mt-6">
-      <img alt="" class="dialogue-portrait" height="64" src="/images/pixel/sprite-ai.webp" width="64" />
-      <div class="min-w-0 flex-1 text-base leading-relaxed text-text-secondary">
+      <img alt="" class="dialogue-portrait" height="48" src="/images/pixel/sprite-ai.webp" width="48" />
+      <div class="min-w-0 text-base leading-relaxed text-text-secondary">
         <slot />
       </div>
     </div>
