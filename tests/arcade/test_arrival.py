@@ -21,6 +21,7 @@ ARRIVAL = ARCADE / "arrival.js"
 STARTED = "started"
 SAVED = "saved"
 WWW_TESTS = {"cta_copy", "hero_play", "play_button", "board_cta"}
+CARRIED_TESTS = {"hero_text"}
 
 
 def link(experiment: str, variant: str) -> str:
@@ -29,10 +30,11 @@ def link(experiment: str, variant: str) -> str:
 
 def arrived(*steps: str) -> object:
     return node(
-        f"(async () => {{ const {{ arrivalFrom, arrivalGoal, keepArrival }} = await import('{ARRIVAL.as_uri()}');"
-        f" const goals = []; const reach = (name) => {{ const goal = arrivalGoal(sessionStorage, name);"
-        f" if (goal !== null) goals.push(goal.cell) }}; const start = () => reach('{STARTED}');"
-        f" const save = () => reach('{SAVED}'); {'; '.join(steps)}; return goals }})()"
+        f"(async () => {{ const {{ arrivalFrom, arrivalGoals, keepArrival }} = await import('{ARRIVAL.as_uri()}');"
+        f" const goals = []; const reach = (name) => {{"
+        f" for (const goal of arrivalGoals(sessionStorage, name)) goals.push(goal.cell) }};"
+        f" const start = () => reach('{STARTED}'); const save = () => reach('{SAVED}');"
+        f" {'; '.join(steps)}; return goals }})()"
     )
 
 
@@ -42,13 +44,14 @@ def keep(search: str) -> str:
 
 def test_every_www_test_with_a_started_goal_is_known_to_the_games_site() -> None:
     tests = {name: experiment for name, experiment in EXPERIMENTS.items() if STARTED in experiment.goals}
-    assert set(tests) == WWW_TESTS
+    assert set(tests) == WWW_TESTS | CARRIED_TESTS
+    tests = {name: experiment for name, experiment in tests.items() if name in WWW_TESTS}
     pairs = [(name, variant) for name, experiment in tests.items() for variant in experiment.variants]
     found = node(
         f"(async () => {{ const {{ arrivalFrom }} = await import('{ARRIVAL.as_uri()}');"
         f" return {json.dumps([link(*pair) for pair in pairs])}.map((search) => arrivalFrom(search)) }})()"
     )
-    assert found == [{"experiment": name, "variant": variant} for name, variant in pairs]
+    assert found == [[{"experiment": name, "variant": variant}] for name, variant in pairs]
 
 
 def test_a_game_started_after_a_www_test_link_counts_once_as_its_started_goal() -> None:
@@ -77,7 +80,40 @@ def test_links_that_are_not_a_www_test_count_nothing() -> None:
 
 
 def test_every_www_test_that_leads_to_the_games_scores_saved_runs() -> None:
-    assert {name for name, experiment in EXPERIMENTS.items() if experiment.goals[1:] == (STARTED, SAVED)} == WWW_TESTS
+    found = {name for name, experiment in EXPERIMENTS.items() if experiment.goals[1:] == (STARTED, SAVED)}
+    assert found == WWW_TESTS | CARRIED_TESTS
+
+
+def test_every_hero_text_variant_rides_along_on_a_www_test_link() -> None:
+    searches = [f"{link('board_cta', 'beat')}&hero_text={variant}" for variant in EXPERIMENTS["hero_text"].variants]
+    found = node(
+        f"(async () => {{ const {{ arrivalFrom }} = await import('{ARRIVAL.as_uri()}');"
+        f" return {json.dumps(searches)}.map((search) => arrivalFrom(search)) }})()"
+    )
+    assert found == [
+        [{"experiment": "board_cta", "variant": "beat"}, {"experiment": "hero_text", "variant": variant}]
+        for variant in EXPERIMENTS["hero_text"].variants
+    ]
+
+
+def test_a_game_started_and_a_run_saved_after_the_hero_count_for_the_hero_text_and_the_link_test() -> None:
+    steps = (keep(f"{link('hero_play', 'play_free')}&hero_text=challenge"), "start()", "save()", "start()")
+    assert arrived(*steps) == [
+        "hero_play|play_free|started",
+        "hero_text|challenge|started",
+        "hero_play|play_free|saved",
+        "hero_text|challenge|saved",
+    ]
+
+
+def test_a_hero_text_variant_alone_counts_for_the_hero_text() -> None:
+    assert arrived(keep("?hero_text=current"), "start()") == ["hero_text|current|started"]
+
+
+def test_an_unknown_hero_text_variant_counts_nothing() -> None:
+    assert arrived(keep(f"{link('cta_copy', 'beat_the_ai')}&hero_text=unknown"), "start()") == [
+        "cta_copy|beat_the_ai|started"
+    ]
 
 
 def test_a_run_saved_after_a_www_test_link_counts_once_as_its_saved_goal() -> None:
@@ -107,7 +143,7 @@ def test_every_promotion_call_to_action_is_known_to_the_games_site() -> None:
         f" return {json.dumps(['?' + promoted(channel, dimensions) for channel, dimensions, _, _ in posts])}"
         f".map((search) => arrivalFrom(search)) }})()"
     )
-    assert found == [{"experiment": experiment, "variant": variant} for _, _, experiment, variant in posts]
+    assert found == [[{"experiment": experiment, "variant": variant}] for _, _, experiment, variant in posts]
 
 
 def test_a_game_started_and_a_run_saved_after_a_promotion_link_count_for_its_call_to_action() -> None:

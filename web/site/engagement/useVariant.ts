@@ -1,9 +1,13 @@
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 import { track } from '@/tracking/analytics'
 import { loadVariants } from './api'
 import { variantGoalEvent, variantViewEvent } from './events'
 import type { Goal, VisitVariants } from './types'
-import { controlOf, type Experiment, type VariantOf, variantLink, variantOf } from './variants'
+import { carriedLink, controlOf, type Experiment, type VariantOf, variantLink, variantOf } from './variants'
+
+// the hero's text links only to www pages, so its started and saved goals ride along on the games links
+const CARRIED: ReadonlySet<Experiment> = new Set(['hero_text'])
+const carried = reactive(new Map<Experiment, string>())
 
 let request: Promise<VisitVariants> | null = null
 
@@ -32,12 +36,16 @@ export const useVariant = <E extends Experiment>(experiment: E) => {
   })
 
   // only a visit in the test tags its link, so every counted start has a view
-  const link = (url: string) => (served.value === null ? url : variantLink(url, experiment, served.value))
+  const link = (url: string) =>
+    carriedLink(served.value === null ? url : variantLink(url, experiment, served.value), carried)
 
   const view = () => {
     if (viewed) return
     viewed = true
-    whenShown(experiment, (shown) => track('variant-view', variantViewEvent(experiment, shown)))
+    whenShown(experiment, (shown) => {
+      track('variant-view', variantViewEvent(experiment, shown))
+      if (CARRIED.has(experiment)) carried.set(experiment, shown)
+    })
   }
 
   return { variant, view, link, goal: (goal: Goal) => trackGoal(experiment, goal) }
