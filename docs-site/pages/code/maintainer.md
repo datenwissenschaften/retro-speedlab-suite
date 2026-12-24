@@ -16,7 +16,7 @@ My crew of AI agents keeps the workshop running. They fix faults, build changes 
 
 [repo-steward](https://github.com/datenwissenschaften/repo-steward) is RetroSpeedLab's development team: Claude works the Bugsink issues, the owner's requests and the implementation plans in `docs/`, and a commit that passes the suite's checks becomes a pull request that merges once CI passes. Its README covers sessions, checks, plans, sandbox and ops tools.
 
-The suite pins it in `pyproject.toml` (`repo-steward==0.11.2`) and keeps RetroSpeedLab's setup in `deploy/maintainer/`:
+The suite pins it in `pyproject.toml` (`repo-steward==0.12.0`) and keeps RetroSpeedLab's setup in `deploy/maintainer/`:
 
 | File                   | What it holds                                                                                                       |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
