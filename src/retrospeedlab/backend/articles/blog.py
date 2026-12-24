@@ -92,6 +92,11 @@ def github(token: str, repository: str) -> httpx.AsyncClient:
             needed = f"WEBSITE_GITHUB_TOKEN needs {ACCESS[repository]} on {repository}"
             message = f"GitHub refused {response.request.method} {response.url}: {needed}"
             raise httpx.HTTPStatusError(message, request=response.request, response=response)
+        if response.status_code == httpx.codes.UNPROCESSABLE_ENTITY:
+            # only the body says why, such as a branch rule or a pull request without commits
+            await response.aread()
+            message = f"GitHub refused {response.request.method} {response.url}: {response.text}"
+            raise httpx.HTTPStatusError(message, request=response.request, response=response)
 
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
     return httpx.AsyncClient(

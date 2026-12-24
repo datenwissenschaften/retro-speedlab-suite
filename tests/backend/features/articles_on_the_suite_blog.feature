@@ -45,6 +45,12 @@ Feature: Every article also lands on the RetroSpeedLab blog
     Then the article is failed and its error is the access the token needs
     And datenwissenschaften.com has not got the post
 
+  Scenario: A step GitHub refuses as unprocessable stops the article with GitHub's reason
+    Given an approved article whose suite branch GitHub refuses by a branch rule
+    When the publisher runs a round
+    Then the article is failed and its error is GitHub's reason
+    And datenwissenschaften.com has not got the post
+
   Scenario: dev.to waits for the RetroSpeedLab post and names it canonical
     Given an approved article whose RetroSpeedLab post is deployed in the third round
     When the publisher runs two rounds

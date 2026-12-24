@@ -54,6 +54,7 @@ POST_ENTRY = f"    <url>\n        <loc>https://www.retrospeedlab.com/blog/{SLUG}
 BRANCH = f"blog/{SLUG}"
 PULL = {"html_url": f"{SUITE_URL}/pull/7", "state": "open", "merged_at": None}
 APPROVED_EARLIER = timedelta(hours=2)
+RULE_REFUSAL = '{"message":"Repository rule violations found. Cannot create ref due to creations being restricted."}'
 PULLS = {
     "is still open": PULL,
     "merged an hour ago": {**PULL, "state": "closed", "merged_at": (utc_now() - timedelta(hours=1)).isoformat()},
@@ -68,6 +69,7 @@ ERRORS = {
         'WEBSITE_GITHUB_TOKEN needs "Contents: read and write" and "Pull requests: read and write" '
         "on datenwissenschaften/retro-speedlab-suite"
     ),
+    "GitHub's reason": f"GitHub refused POST {SUITE}/git/refs: {RULE_REFUSAL}",
 }
 
 scenarios("features/articles_without_linkedin.feature", "features/articles_on_the_suite_blog.feature")
@@ -401,6 +403,12 @@ def suite_pull(suite_commit: dict[str, respx.Route], pull: str) -> None:
 def suite_refuses(suite_commit: dict[str, respx.Route]) -> None:
     suite_sitemap(suite_commit, "lists the blog index")
     respx.routes["suite blobs"].respond(403, json={"message": "Resource not accessible by personal access token"})
+
+
+@given("an approved article whose suite branch GitHub refuses by a branch rule")
+def suite_rule_refuses(suite_commit: dict[str, respx.Route]) -> None:
+    suite_sitemap(suite_commit, "lists the blog index")
+    suite_commit["branches"].respond(422, text=RULE_REFUSAL)
 
 
 @when("the publisher runs a round")
