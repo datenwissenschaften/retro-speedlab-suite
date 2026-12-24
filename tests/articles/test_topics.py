@@ -12,6 +12,7 @@ from retrospeedlab.articles.topics import (
     TOPICS,
     TOPICS_FILE,
     Topic,
+    arms,
     covered,
     record,
     searched_topic,
@@ -45,13 +46,13 @@ def demand(run: Run, few: int, first: str, many: int, second: str) -> None:
 
 @given(parsers.parse('"{name}" is covered'))
 def is_covered(run: Run, name: str) -> None:
-    record(run.folder, next(topic for topic in TOPICS if topic.name == name))
+    record(run.folder, name, next(topic for topic in TOPICS if topic.name == name))
 
 
 @given("every listed topic is covered")
 def all_covered(run: Run) -> None:
     for topic in TOPICS:
-        record(run.folder, topic)
+        record(run.folder, topic.name, topic)
 
 
 @when(parsers.parse("the article run draws {draw:f}"))
@@ -70,17 +71,40 @@ def names_queries(run: Run) -> None:
     assert "make a game with claude code 0; make a game with claude code 1" in text
 
 
+@given(parsers.parse('the article "{slug}" was drafted on "{name}"'))
+def drafted_on(run: Run, slug: str, name: str) -> None:
+    record(run.folder, slug, next(topic for topic in TOPICS if topic.name == name))
+
+
+@given(parsers.parse('the article "{slug}" was drafted on the writer\'s own pick'))
+def drafted_own(run: Run, slug: str) -> None:
+    record(run.folder, slug, None)
+
+
+@then(parsers.parse('"{searched}" is a search-topic article and "{own}" an own-topic article'))
+def kinds(run: Run, searched: str, own: str) -> None:
+    assert arms(run.folder) == {searched: "search", own: "own"}
+
+
+@then(parsers.parse('"{name}" is covered'))
+def then_covered(run: Run, name: str) -> None:
+    assert covered(run.folder) == [name]
+
+
 @then("the article is the writer's own pick")
 def own_pick(run: Run) -> None:
     assert run.picked is None and topic_text(run.picked) == FREE_TOPIC
 
 
 def test_a_recorded_topic_is_kept_next_to_the_earlier_ones(tmp_path: Path) -> None:
-    record(tmp_path, TOPICS[0])
-    record(tmp_path, TOPICS[1])
+    record(tmp_path, "first", TOPICS[0])
+    record(tmp_path, "second", TOPICS[1])
 
     assert covered(tmp_path) == [TOPICS[0].name, TOPICS[1].name]
-    assert json.loads((tmp_path / TOPICS_FILE).read_text(encoding="utf-8")) == [TOPICS[0].name, TOPICS[1].name]
+    assert json.loads((tmp_path / TOPICS_FILE).read_text(encoding="utf-8")) == {
+        "first": TOPICS[0].name,
+        "second": TOPICS[1].name,
+    }
 
 
 @respx.mock

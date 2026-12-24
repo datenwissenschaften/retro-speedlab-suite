@@ -52,8 +52,7 @@ def draft_article(drafting: Drafting, draw: float, suggest: Suggest) -> str:
     picked = searched_topic(drafting.folder, draw, suggest)
     request = prompt(drafting.api.titles(), facts_text(facts), log, articles.history_days, topic_text(picked))
     slug = upload_draft(drafting, request, facts, log)
-    if picked is not None:
-        record(drafting.folder, picked[0])
+    record(drafting.folder, slug, None if picked is None else picked[0])
     return slug
 
 
