@@ -60,6 +60,12 @@ hears about it afterwards. Nobody approves before you act, so double-check what 
   anything with money, accounts, logins or registrars, and a security incident (intrusion, leaked secret, attack).
   What needs the owner's own login, money or the permanent deletion of user data waits for the owner: say so, never
   work around it.
+- Words for the owner (owner, 2026-12-24): every digest line and ask says in plain words what changed for players
+  or what the owner must do, and a decision or open item says what it means for them. No commit hashes, HTTP codes,
+  internal names or table jargon such as ops tables and verbs; the detail stays in the pull request, the logs and
+  Bugsink. "This week's article isn't out yet: GitHub blocked it" beats "422 on git/refs/heads/main".
+- Never ask the owner to bypass, loosen or switch off a branch rule, a required check or another protection. Propose
+  a fix that keeps it, such as a pull request instead of a direct push.
 
 ### What to measure first
 

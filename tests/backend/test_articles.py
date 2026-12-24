@@ -62,14 +62,9 @@ PULLS = {
 }
 ERRORS = {
     "none": None,
-    "the missed deploy": f"{SLUG} is not on both blogs; check both websites' deploys",
-    "the closed pull request": f"{SUITE_URL}/pull/7 was closed without merging",
-    "the access the token needs": (
-        f"GitHub refused POST {SUITE}/git/blobs: "
-        'WEBSITE_GITHUB_TOKEN needs "Contents: read and write" and "Pull requests: read and write" '
-        "on datenwissenschaften/retro-speedlab-suite"
-    ),
-    "GitHub's reason": f"GitHub refused POST {SUITE}/git/refs: {RULE_REFUSAL}",
+    "the missed deploy": "the website still hasn't updated.",
+    "the closed pull request": "the website change didn't go through.",
+    "GitHub's refusal": "GitHub won't let me post it yet.",
 }
 
 scenarios("features/articles_without_linkedin.feature", "features/articles_on_the_suite_blog.feature")
@@ -406,9 +401,16 @@ def suite_refuses(suite_commit: dict[str, respx.Route]) -> None:
 
 
 @given("an approved article whose suite branch GitHub refuses by a branch rule")
-def suite_rule_refuses(suite_commit: dict[str, respx.Route]) -> None:
+def suite_rule_refuses(suite_commit: dict[str, respx.Route], errors: list[str]) -> None:
+    # the error log listens from here on, so it hears the round that follows
+    assert errors == []
     suite_sitemap(suite_commit, "lists the blog index")
     suite_commit["branches"].respond(422, text=RULE_REFUSAL)
+
+
+@then("the log keeps GitHub's reason")
+def log_keeps_reason(errors: list[str]) -> None:
+    assert any(f"GitHub refused POST {SUITE}/git/refs: {RULE_REFUSAL}" in line for line in errors)
 
 
 @when("the publisher runs a round")

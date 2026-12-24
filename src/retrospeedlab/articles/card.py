@@ -2,14 +2,15 @@ from dataclasses import dataclass
 from typing import Any
 
 FINAL = ("published", "dismissed")
-ERROR_SHOWN = 300
 LINES = {
-    "draft": "🤖 The critic reviews it; it publishes on its own once it passes and no article went out this week.",
-    "approved": "⏳ Publishing: the blog first, then LinkedIn and dev.to once the page is live.",
-    "rendered": "🧪 Dry run: nothing was sent; the exact commit and API payloads are in its payloads.json.",
+    "draft": "🤖 My critic is reading it. It goes out on its own once it passes and this week has room.",
+    "approved": "⏳ Waiting for the website to update, then LinkedIn and dev.to.",
+    "rendered": "🧪 Dry run: nothing went out. What would have gone out is in payloads.json.",
     "published": "✅ Published.",
-    "dismissed": "Held by the critic.",
+    "dismissed": "✋ My critic held it back.",
 }
+# the backend's error is already the plain reason, and the publisher retries a stopped step every hour
+WAITING = "⏸ Waiting: {reason} I'll try again in an hour."
 LINKS = (("blog_url", "Blog"), ("linkedin_url", "LinkedIn"), ("devto_url", "dev.to"))
 RENEW = "🔑 The LinkedIn sign-in expires on {expires}: renew it at {url} so the weekly articles keep posting."
 
@@ -24,7 +25,7 @@ class Shown:
 
 def status_line(state: dict[str, Any]) -> str:
     if state["status"] == "failed":
-        return f"⚠️ Stopped: {str(state['error'])[:ERROR_SHOWN]} It retries that step every hour."
+        return WAITING.format(reason=state["error"])
     return LINES[state["status"]]
 
 
