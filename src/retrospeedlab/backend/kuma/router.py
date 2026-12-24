@@ -1,5 +1,6 @@
 from hmac import compare_digest
 from typing import Annotated
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, HTTPException, Query, status
 from loguru import logger
@@ -21,13 +22,6 @@ OPS_HOSTS = frozenset(
 )
 
 
-# a push monitor, named without a dot, watches the base RetroSpeedLab stands on: a disk, a heartbeat, the backups
-def ours(name: str) -> bool:
-    if name.startswith(STATUS_PAGE_PREFIX) or "." not in name or name in OPS_HOSTS:
-        return True
-    return name == DOMAIN or name.endswith(f".{DOMAIN}")
-
-
 class Heartbeat(BaseModel):
     status: int
     msg: str
@@ -35,6 +29,21 @@ class Heartbeat(BaseModel):
 
 class Monitor(BaseModel):
     name: str
+    url: str | None = None
+
+
+def ours_host(host: str) -> bool:
+    return host in OPS_HOSTS or host == DOMAIN or host.endswith(f".{DOMAIN}")
+
+
+# an HTTP monitor is judged by the host it watches, whatever its name: another project's may be named without a dot;
+# a push monitor, named without a dot, watches the base RetroSpeedLab stands on: a disk, a heartbeat, the backups
+def ours(monitor: Monitor) -> bool:
+    if monitor.name.startswith(STATUS_PAGE_PREFIX):
+        return True
+    if host := urlsplit(monitor.url or "").hostname:
+        return ours_host(host)
+    return "." not in monitor.name or ours_host(monitor.name)
 
 
 class KumaMessage(BaseModel):
@@ -52,7 +61,7 @@ def kuma_router(token: str, bugsink: BugsinkAlerts) -> APIRouter:
         if message.heartbeat is None or message.monitor is None or message.heartbeat.status not in {DOWN, UP}:
             logger.info("Uptime Kuma sent a message without a down or up heartbeat")
             return
-        if not ours(message.monitor.name):
+        if not ours(message.monitor):
             logger.debug(f"Uptime Kuma: {message.monitor.name} is another project's monitor")
             return
         subject = monitor_name(message.monitor.name)

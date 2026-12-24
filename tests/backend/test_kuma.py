@@ -21,8 +21,9 @@ app.include_router(kuma_router(TOKEN, BugsinkAlerts(API, "token", "https://alert
 client = TestClient(app)
 
 
-def beat(status: int, name: str) -> dict[str, object]:
-    return {"heartbeat": {"status": status, "msg": "timeout", "time": "2026-11-25 10:00:00"}, "monitor": {"name": name}}
+def beat(status: int, name: str, url: str | None = None) -> dict[str, object]:
+    monitor = {"name": name} if url is None else {"name": name, "url": url}
+    return {"heartbeat": {"status": status, "msg": "timeout", "time": "2026-11-25 10:00:00"}, "monitor": monitor}
 
 
 def deliver(body: dict[str, object], token: str) -> httpx.Response:
@@ -70,6 +71,11 @@ def bugsink() -> Iterator[MockRouter]:
 @when(parsers.parse("Uptime Kuma reports {monitor} {state:w}"))
 def kuma_reports(bugsink: MockRouter, monitor: str, state: str) -> None:
     assert deliver(beat(0 if state == "down" else 1, monitor), TOKEN).status_code == 204
+
+
+@when(parsers.parse("Uptime Kuma's monitor {monitor} of {url} goes {state:w}"))
+def kuma_monitor_goes(bugsink: MockRouter, monitor: str, url: str, state: str) -> None:
+    assert deliver(beat(0 if state == "down" else 1, monitor, url), TOKEN).status_code == 204
 
 
 @then(parsers.parse("Bugsink gets the issue of {monitor}"))
