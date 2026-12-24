@@ -25,3 +25,17 @@ Feature: Only RetroSpeedLab's Uptime Kuma monitors become the steward's alerts
       | www.datenwissenschaften.com |
       | notretrospeedlab.com        |
       | retrospeedlab.com.example   |
+
+  Scenario Outline: A monitor of a RetroSpeedLab URL is one Bugsink issue, whatever its name
+    When Uptime Kuma's monitor <monitor> of <url> goes down
+    Then Bugsink gets the issue of <monitor>
+
+    Examples:
+      | monitor        | url                              |
+      | Games          | https://games.retrospeedlab.com/ |
+      | Backup nightly | https://                         |
+
+  Scenario: Another project's HTTP monitor named without a dot is ignored
+    When Uptime Kuma's monitor Niwa of https://niwa.example.com goes down
+    And Uptime Kuma's monitor Niwa of https://niwa.example.com goes up
+    Then Bugsink hears nothing
