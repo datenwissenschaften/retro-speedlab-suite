@@ -36,6 +36,17 @@ def test_numbers_must_come_from_the_facts_or_the_history_in_any_usual_unit() -> 
     )
 
 
+def test_a_total_of_a_facts_table_is_a_sourced_number() -> None:
+    rows = [
+        {"game": "blinkwisp", "side": "ai", "replays": 8},
+        {"game": "counterfall", "side": "ai", "replays": 7},
+        {"game": "counterfall", "side": "human", "replays": 1, "won": True},
+    ]
+    sources = known({"lakehouse/verification": rows}, "")
+
+    assert unverified("The AI replayed 15 runs, 16 in all, never 23.", sources) == ["23"]
+
+
 def test_a_character_reference_is_not_a_number_the_draft_claims() -> None:
     text = shown_text("<svg><text x='290' y='160'>&#160;</text><text>40&#x2009;min</text></svg>") + " 37&nbsp;min"
 
