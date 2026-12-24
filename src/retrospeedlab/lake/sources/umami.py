@@ -1,4 +1,5 @@
 import re
+from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
@@ -28,6 +29,9 @@ UTM_LIMIT = 10
 UTM_SLUG = re.compile(r"[a-z0-9_-]{1,24}")
 REFERRER_LIMIT = 100
 SEARCH_ENGINE = re.compile(r"(.+\.)?(google|bing|duckduckgo|yahoo|ecosia|yandex|baidu|qwant|startpage)\.[a-z.]+")
+LANDING_LIMIT = 10
+# anyone can send a path, so only the site's own kind of path shows
+SITE_PATH = re.compile(r"/[a-z0-9/_.-]{0,80}")
 
 
 def milliseconds(moment: datetime) -> int:
@@ -70,11 +74,29 @@ def utm_sources(session: httpx.Client, website: str, window: dict[str, int]) -> 
     ]
 
 
-def search_visitors(session: httpx.Client, website: str, window: dict[str, int]) -> Number:
+def search_visitors(session: httpx.Client, website: str, window: dict[str, int]) -> list[Number]:
     query = {**window, "type": "referrer", "limit": REFERRER_LIMIT}
     referrers = get_json(session, f"/websites/{website}/metrics", query)
-    found = sum(referrer["y"] for referrer in referrers if SEARCH_ENGINE.fullmatch(referrer["x"]))
-    return Number("search_visitors", "Visitors from search engines", found, "", WINDOW)
+    engines = [referrer for referrer in referrers if SEARCH_ENGINE.fullmatch(referrer["x"])]
+    found = sum(engine["y"] for engine in engines)
+    return [
+        Number("search_visitors", "Visitors from search engines", found, "", WINDOW),
+        *search_landings(session, website, window, [engine["x"] for engine in engines]),
+    ]
+
+
+def search_landings(session: httpx.Client, website: str, window: dict[str, int], engines: list[str]) -> list[Number]:
+    # a view inside the site has the previous page as its referrer, so a view from a search engine is a landing
+    views: Counter[str] = Counter()
+    for engine in engines:
+        query = {**window, "type": "path", "referrer": engine, "limit": LANDING_LIMIT}
+        for page in get_json(session, f"/websites/{website}/metrics", query):
+            if SITE_PATH.fullmatch(page["x"]):
+                views[page["x"]] += int(page["y"])
+    return [
+        Number(f"search_page{path}", f"Views from search landing on {path}", count, "", WINDOW)
+        for path, count in views.most_common(LANDING_LIMIT)
+    ]
 
 
 def visit_quality(stats: dict[str, Any]) -> list[Number]:
@@ -117,7 +139,7 @@ def umami_numbers(settings: UmamiSettings, min_exposures: int, now: datetime) ->
         Number("active", "Visitors now", active["visitors"], "", "at the last load"),
         *human_games(counts, GAMES_WINDOW),
         *sources,
-        search,
+        *search,
     ]
 
 

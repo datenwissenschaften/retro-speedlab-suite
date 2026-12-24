@@ -154,6 +154,33 @@ def test_umami_counts_the_weeks_visitors_from_search_engines(settings: Settings)
     assert (search.label, search.value, search.window) == ("Visitors from search engines", 7, "last 7 days")
 
 
+LANDINGS = {
+    "google.com": [{"x": "/", "y": 3}, {"x": "/games/blinkwisp", "y": 1}],
+    "duckduckgo.com": [{"x": "/games/blinkwisp", "y": 4}, {"x": "/", "y": 1}, {"x": "/<script>", "y": 9}],
+}
+
+
+def search_landings(request: httpx.Request) -> httpx.Response:
+    params = request.url.params
+    if params["type"] == "path":
+        return httpx.Response(200, json=LANDINGS[params["referrer"]])
+    return site_referrers(request)
+
+
+@respx.mock
+def test_umami_counts_the_pages_search_visitors_land_on(settings: Settings) -> None:
+    respx.post(f"{UMAMI}/auth/login").respond(json={"token": "token"})
+    respx.get(f"{UMAMI}/websites/site/stats").respond(json=SITE_STATS)
+    respx.get(f"{UMAMI}/websites/site/active").respond(json={"visitors": 1})
+    respx.get(f"{UMAMI}/websites/site/metrics").mock(side_effect=search_landings)
+    respx.get(f"{UMAMI}/websites/{GAMES_WEBSITE}/metrics").respond(json=[])
+    numbers = umami_numbers(settings.sources.umami, settings.engagement.min_exposures, NOW)
+    assert [(number.metric, number.label, number.value) for number in numbers if "search_page" in number.metric] == [
+        ("search_page/games/blinkwisp", "Views from search landing on /games/blinkwisp", 5),
+        ("search_page/", "Views from search landing on /", 4),
+    ]
+
+
 @respx.mock
 def test_umami_counts_the_bounce_rate_the_visit_duration_and_the_week_before(settings: Settings) -> None:
     respx.post(f"{UMAMI}/auth/login").respond(json={"token": "token"})
