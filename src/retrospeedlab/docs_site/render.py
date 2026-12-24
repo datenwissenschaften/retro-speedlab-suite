@@ -3,7 +3,6 @@ from html import escape
 
 from retrospeedlab.docs_site.cells import Bar, Cell, Column, Pill, Table, Tile
 from retrospeedlab.docs_site.labels import PERCENT, fixed
-from retrospeedlab.docs_site.stack import IssueCounts, LiveGroup
 
 RESTING = "These numbers are resting right now; they come back with the API."
 TILE_RESTING = "Back with the API"
@@ -65,15 +64,3 @@ def tile_html(tile: Tile | None) -> str:
 def tiles_html(tiles: list[Tile | None], read_at: datetime) -> str:
     grid = f'<div class="live-tiles">{"".join(tile_html(tile) for tile in tiles)}</div>'
     return grid + quiet(f"Read from the API at {read_at.strftime(READ_AT_FORMAT)}.")
-
-
-def stack_html(module: str, issues: IssueCounts | None, groups: list[LiveGroup]) -> str:
-    counts = "" if issues is None else f": {issues.open} open and {issues.resolved} resolved Bugsink issues"
-    lines = [f"<p><code>{escape(module)}</code>{counts}</p>"]
-    for group in groups:
-        rows = "".join(
-            f"<tr><td>{escape(row.label)}</td><td>{escape(row.value)}</td><td>{escape(row.window)}</td></tr>"
-            for row in group.rows
-        )
-        lines += ["", f"### {group.title}", "", f"<table><tbody>{rows}</tbody></table>"]
-    return "\n".join(lines)

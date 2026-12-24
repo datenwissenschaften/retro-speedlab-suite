@@ -8,13 +8,13 @@ Every game I build runs on one small machine: a tiny screen, eight buttons and a
 
 ## How it works
 
-- The machine never surprises: the same button presses always play out the same game.
+- The same button presses always play out the same game.
 - A list of button presses is a "movie". Playing it back from power-on proves a run, mine or yours.
-- Games may use only a short list of safe tools, so no game can cheat or reach your computer.
+- Games may use only a short list of safe tools, so no game can reach your computer.
 
 ## For engineers
 
-`src/retrospeedlab/engine/` is the console every game runs on: a deterministic 8-bit machine on [Pyxel](https://github.com/kitao/pyxel). The search runs thousands of them headless; Pyxel draws the screens, videos and browser builds.
+`src/retrospeedlab/engine/` is a deterministic 8-bit console on [Pyxel](https://github.com/kitao/pyxel). The search runs it headless; Pyxel draws the screens, videos and browser builds.
 
 | Spec    | Value                                      |
 | ------- | ------------------------------------------ |
@@ -46,7 +46,7 @@ A cartridge is the `cartridge` module of its game package. `load_cartridge` chec
 
 Buttons arrive as booleans in the order `("B", None, "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A")`; the empty slot is never pressed. RAM byte 0 is the mode; mode 0 is the title.
 
-Music uses channels 0 to 2 and effects channel 3, so M mutes only the music. The browser page names the take; an unknown take stops the game rather than play silence. Takes live outside RAM, so a run replays the same with any take.
+Music uses channels 0 to 2 and effects channel 3, so M mutes only the music. Takes live outside RAM, so a run replays the same with any take.
 
 ### The sandbox
 
@@ -59,9 +59,9 @@ The engine reads the cartridge and `shared/` source before loading and refuses i
 
 ### Movies and verification
 
-A **movie** is msgpack: cartridge, version, start RAM and one button byte per frame. `record` makes one, `replay` plays it; a movie of another version replays only when asked.
+A **movie** is msgpack: cartridge, version, start RAM and one button byte per frame. `record` makes one, `replay` plays it.
 
-The **verifier** replays raw inputs from power-on and reports the winning frame. It refuses runs over 30 minutes. The backend runs it in a locked-down subprocess for every highscore. Try it from `src/`:
+The **verifier** replays raw inputs, one byte per frame, from power-on and reports the winning frame. It refuses runs over 30 minutes. The backend runs it for every highscore:
 
 ```bash
 cd src
@@ -76,6 +76,4 @@ uv run python -m retrospeedlab.engine.cli video "$PWD/src/retrospeedlab/games" "
 uv run python -m retrospeedlab.engine.cli web "$PWD/src/retrospeedlab/games" retrospeedlab.games.comet_courier.cartridge "$PWD/renders/web"
 ```
 
-`video` encodes a movie with FFmpeg at twice the size, with two audio tracks, the full mix and the effects alone, using `libx264` or `h264_nvenc` on an NVIDIA GPU. `web` builds one game with the Pyxel web launcher.
-
-`engine/demo/` is a one-game collection for the tests.
+`video` encodes a movie with FFmpeg, using `libx264` or `h264_nvenc` on an NVIDIA GPU. `web` builds one game for the browser.
