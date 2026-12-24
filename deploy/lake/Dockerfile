@@ -6,16 +6,17 @@ RUN apt-get update \
     && apt-get install --yes --no-install-recommends procps \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=ghcr.io/astral-sh/uv:0.13.0 /uv /bin/
-ARG WHEELHOUSE=http://127.0.0.1:8765
+# Java and the Spark jars come from the wheelhouse, the Python packages from the PyPI proxy, which fetches new pins itself
+ARG WHEELHOUSE=http://127.0.0.1:8765 PYPI_PROXY=http://127.0.0.1:18092/index/ UV_HTTP_TIMEOUT=900
 COPY deploy/lake/jars.lock deploy/lake/java.lock /tmp/
 RUN read -r java_sum java_file </tmp/java.lock     && python -c "import sys, urllib.request; urllib.request.urlretrieve(sys.argv[1], '/tmp/java.tgz')"         "${WHEELHOUSE}/java/${java_file}"     && echo "${java_sum}  /tmp/java.tgz" | sha256sum --check     && mkdir /opt/java && tar -xzf /tmp/java.tgz -C /opt/java --strip-components=1 && rm /tmp/java.tgz     && mkdir /opt/spark-jars     && while read -r sum group artifact version; do         jar="${artifact}-${version}.jar";         python -c "import sys, urllib.request; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])"             "${WHEELHOUSE}/spark-jars/${jar}" "/opt/spark-jars/${jar}"         && echo "${sum}  /opt/spark-jars/${jar}" | sha256sum --check || exit 1;     done </tmp/jars.lock
 WORKDIR /lakehouse
 COPY pyproject.toml uv.lock ./
 RUN uv export --frozen --no-dev --extra lake --no-emit-project --quiet --output-file /tmp/requirements.txt \
     && uv venv /opt/venv \
-    && uv pip install --no-index --find-links "${WHEELHOUSE}/" --requirement /tmp/requirements.txt
+    && uv pip install --index-url "${PYPI_PROXY}" --no-deps --require-hashes --requirement /tmp/requirements.txt
 COPY . /lakehouse/
-RUN uv pip install --no-deps --no-index --find-links "${WHEELHOUSE}/" --editable .
+RUN uv pip install --index-url "${PYPI_PROXY}" --no-deps --editable .
 RUN useradd --uid 10002 --create-home lakehouse
 USER lakehouse
 # The ask export indexes the docs with DuckDB's full-text search; installed at build, the nightly job downloads nothing.
