@@ -118,7 +118,7 @@ def test_genre_chips_list_only_the_genre_words_two_games_share() -> None:
     ]
     chips = genre_chips(games)
     assert 'data-genre="platformer"' in chips
-    assert "Platformer <span>2</span>" in chips
+    assert ">Platformer</button>" in chips
     assert "shooter" not in chips
 
 
