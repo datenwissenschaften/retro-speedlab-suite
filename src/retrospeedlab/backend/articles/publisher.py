@@ -29,6 +29,11 @@ LIVE_WITHIN = timedelta(minutes=30)
 UNKNOWN_PERSON = "urn:li:person:{the owner's id from the LinkedIn sign-in}"
 UNKNOWN_IMAGE = "urn:li:image:{returned by initializeUpload}"
 FAILURES = (httpx.HTTPError, LookupError, TimeoutError)
+WEBSITE_LATE = "the website still hasn't updated."
+CHANGE_LOST = "the website change didn't go through."
+# the publisher reaches GitHub, LinkedIn and dev.to; every other host it calls is one of the two blogs
+SITES = (("github.com", "GitHub"), ("linkedin.com", "LinkedIn"), ("dev.to", "dev.to"))
+WEBSITE = "the website"
 
 
 def payloads(article: Article, person: str) -> dict[str, Any]:
@@ -45,6 +50,22 @@ def payloads(article: Article, person: str) -> dict[str, Any]:
         "linkedin": linkedin.post_body(article, person, UNKNOWN_IMAGE),
         "devto": devto.article_body(article),
     }
+
+
+def site(error: httpx.HTTPError) -> str:
+    host = error.request.url.host
+    return next((name for domain, name in SITES if host.endswith(domain)), WEBSITE)
+
+
+# the owner reads one plain reason in their channel; the log and Bugsink keep the error itself
+def owner_reason(error: httpx.HTTPError | LookupError | TimeoutError) -> str:
+    if isinstance(error, TimeoutError):
+        return WEBSITE_LATE
+    if isinstance(error, LookupError):
+        return CHANGE_LOST
+    if isinstance(error, httpx.HTTPStatusError):
+        return f"{site(error)} won't let me post it yet."
+    return f"{site(error)} isn't answering."
 
 
 def current_grant(session: Session, now: datetime) -> LinkedInGrant | None:
@@ -95,7 +116,7 @@ async def publish_approved(keys: ArticleKeys | None) -> None:
             try:
                 await advance(session, article, keys, utc_now())
             except FAILURES as error:
-                article.status, article.error = FAILED, str(error)
+                article.status, article.error = FAILED, owner_reason(error)
                 session.commit()
                 logger.error(f"Articles: publishing {article.slug} stopped: {error!r}")
 

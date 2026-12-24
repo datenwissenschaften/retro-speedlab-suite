@@ -4,6 +4,7 @@ Feature: Every article also lands on the RetroSpeedLab blog
   So that the RetroSpeedLab post ships through the suite's checks and becomes the canonical one for dev.to
 
   The suite's main takes changes only through pull requests with green checks; the steward merges them.
+  The error is the plain reason the owner reads in their channel; the log and Bugsink keep the error itself.
 
   Scenario: The post, its images and its sitemap entry reach the suite in one pull request before datenwissenschaften.com
     Given an approved article and a suite sitemap that lists the blog index
@@ -39,16 +40,17 @@ Feature: Every article also lands on the RetroSpeedLab blog
       | merged an hour ago         | failed   | the missed deploy          |
       | was closed without merging | failed   | the closed pull request    |
 
-  Scenario: A token the suite refuses stops the article with the access it needs
+  Scenario: A token the suite refuses stops the article with a plain reason for the owner
     Given an approved article and a suite that refuses the token
     When the publisher runs a round
-    Then the article is failed and its error is the access the token needs
+    Then the article is failed and its error is GitHub's refusal
     And datenwissenschaften.com has not got the post
 
-  Scenario: A step GitHub refuses as unprocessable stops the article with GitHub's reason
+  Scenario: A step GitHub refuses as unprocessable tells the owner plainly and logs GitHub's reason
     Given an approved article whose suite branch GitHub refuses by a branch rule
     When the publisher runs a round
-    Then the article is failed and its error is GitHub's reason
+    Then the article is failed and its error is GitHub's refusal
+    And the log keeps GitHub's reason
     And datenwissenschaften.com has not got the post
 
   Scenario: dev.to waits for the RetroSpeedLab post and names it canonical

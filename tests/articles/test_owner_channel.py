@@ -12,6 +12,7 @@ from retrospeedlab.articles.board import PAYLOADS_FILE, ArticleBoard, kept
 from retrospeedlab.articles.card import Shown
 from retrospeedlab.articles.settings import ArticleSettings
 from retrospeedlab.articles.writer import Draft
+from retrospeedlab.backend.discord.owner import SUPPRESS_EMBEDS, OwnerChannel, told
 
 scenarios("features/owner_channel.feature")
 
@@ -157,3 +158,24 @@ def renewed(world: dict[str, Any], days: int) -> None:
 @then("nothing more is told")
 def nothing_more(world: dict[str, Any]) -> None:
     assert len(world["told"]) == 1
+
+
+@when(parsers.parse("the backend reports the article {status} with the error {error}"))
+def reported(world: dict[str, Any], status: str, error: str) -> None:
+    world["api"].status = {**STATE, "status": status, "error": None if error == "none" else error}
+
+
+@then(parsers.parse('the last line the channel heard is "{line}"'))
+def last_line(world: dict[str, Any], line: str) -> None:
+    assert world["told"][-1] == (line, False)
+
+
+@when("the backend tells the owner's channel a line with a link, with and without a mention", target_fixture="bodies")
+def bodies() -> list[dict[str, object]]:
+    owner = OwnerChannel("token", "channel", "owner")
+    return [told(owner, "Read it at https://www.retrospeedlab.com/blog", mention) for mention in (True, False)]
+
+
+@then("neither post shows a link preview")
+def no_preview(bodies: list[dict[str, object]]) -> None:
+    assert [body["flags"] for body in bodies] == [SUPPRESS_EMBEDS, SUPPRESS_EMBEDS]
