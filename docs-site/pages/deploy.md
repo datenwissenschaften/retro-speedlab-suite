@@ -20,7 +20,7 @@ The autodeploy does not update itself. Run from WSL:
 
 ```bash
 deploy/autodeploy/setup.sh   # after autodeploy.sh, secrets.py or secrets.yaml changed
-deploy/wheelhouse.sh         # after uv.lock changed a package of the data lab or the search
+deploy/wheelhouse.sh         # after uv.lock changed a package of the search, or the lake's Java or Spark jars
 ```
 
 ## Level 3: Set up a server

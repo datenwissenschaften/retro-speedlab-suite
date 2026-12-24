@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# the lakehouse builds on Kura and the runner on Kamado, both offline from their own copy
-readonly SERVERS=("${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
-    "${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of Kamado, the GPU server}")
+# the runner builds offline on Kamado; the lakehouse on Kura takes only Java and the Spark jars from here
+readonly DATA="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
+readonly RUNNER="${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of Kamado, the GPU server}"
 readonly WHEELHOUSE="${WHEELHOUSE_DIR:?set WHEELHOUSE_DIR, the wheelhouse folder on Kura and Kamado}"
-readonly EXTRAS=(lake runner)
+readonly EXTRAS=(runner)
 readonly MAVEN=https://repo1.maven.org/maven2
 readonly JAVA=https://api.adoptium.net/v3/binary/version/jdk-21.0.13%2B9/linux/x64/jre/hotspot/normal/eclipse
 readonly CLAUDE_CODE=https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.316.tgz
@@ -38,9 +38,11 @@ while read -r sum group artifact version; do
     echo "${sum}  ${wheels}/spark-jars/${jar}" | sha256sum --check --quiet
 done <"${LAKE}/jars.lock"
 read -r java_sum java_file <"${LAKE}/java.lock"
-curl --fail --silent --show-error --location --output "${wheels}/java/${java_file}" "${JAVA}"
-echo "${java_sum}  ${wheels}/java/${java_file}" | sha256sum --check --quiet
+# a cached Java that matches its pin needs no download, so an Adoptium outage does not block the refresh
+if ! echo "${java_sum}  ${wheels}/java/${java_file}" | sha256sum --check --quiet 2>/dev/null; then
+    curl --fail --silent --show-error --location --output "${wheels}/java/${java_file}" "${JAVA}"
+    echo "${java_sum}  ${wheels}/java/${java_file}" | sha256sum --check --quiet
+fi
 curl --fail --silent --show-error --location --output "${wheels}/$(basename "${CLAUDE_CODE}")" "${CLAUDE_CODE}"
-for server in "${SERVERS[@]}"; do
-    rsync --archive --partial --whole-file "${wheels}/" "${server}:${WHEELHOUSE}/"
-done
+rsync --archive --partial --whole-file "${wheels}/" "${RUNNER}:${WHEELHOUSE}/"
+rsync --archive --partial --whole-file --include 'java/***' --include 'spark-jars/***' --exclude '*'     "${wheels}/" "${DATA}:${WHEELHOUSE}/"
