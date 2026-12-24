@@ -7,7 +7,7 @@ One public monorepo for all of RetroSpeedLab, worked by automated developers fro
 2. **Infrastructure:** public in `deploy/`; hosts, IPs, paths, emails and account IDs come only from configuration that Vaultwarden fills.
 3. **Licence:** MIT for code, games and art; copyright "Dr. Franke Datenwissenschaften OÜ"; RetroSpeedLab is the product name and the package author.
 4. **Old repos:** archived read-only for 7 days after the cutover, then deleted. Locally they move into `RetroSpeedLab\_bak` once everything is in the suite.
-5. **Kanso** is vendored in `.agents/skills/kanso/` and applies to every agent here.
+5. **Kanso** is installed globally as the kanso plugin and applies to every agent here.
 6. **Dead code** is removed, not moved; vulture and knip gate it.
 7. **Unlock keys** are game slugs; every unlock resets once at the cutover.
 8. **Games are browser-only** (owner, 1 Dec): no native app, no PortMaster.
