@@ -6,6 +6,7 @@ import { blogPages } from './blogPages.js'
 import { gamePages } from './gamePages.js'
 import { liveApi } from './liveApi.js'
 import { pressKitZip } from './pressKit.js'
+import { sitePages } from './sitePages.js'
 
 const PORTS = { site: 8112, stream: 8113 }
 const ASK_MODE = 'ask'
@@ -54,7 +55,10 @@ export default defineConfig(({ mode }) => {
   if (!(mode in PORTS)) throw new Error(`Unknown app "${mode}": build with --mode site, --mode stream or --mode ask`)
   return {
     ...base,
-    plugins: mode === 'site' ? [...base.plugins, liveApi(), pressKitZip(), gamePages(), blogPages()] : base.plugins,
+    plugins:
+      mode === 'site'
+        ? [...base.plugins, liveApi(), pressKitZip(), gamePages(), blogPages(), sitePages()]
+        : base.plugins,
     root: directory(`./${mode}`),
     build: { outDir: directory(`./dist/${mode}`), emptyOutDir: true },
     server: { port: PORTS[mode], strictPort: true },

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { folderPosts } from '../../blogPages.js'
+import { PAGE_HEADS } from './pages'
 
 const SITE = 'https://www.retrospeedlab.com'
 const ROBOTS = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8')
@@ -13,11 +14,8 @@ const OWN_POSTS = folderPosts()
   .map((post) => `/blog/${post.slug}`)
 const PUBLIC_PAGES = [
   '/',
-  '/how-it-works',
-  '/progress',
-  '/boards',
-  '/press',
-  '/links',
+  // each main page gets its own prebuilt head
+  ...Object.keys(PAGE_HEADS),
   ...GAME_PAGES,
   '/blog',
   ...OWN_POSTS,

@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import { SITE_URL } from '@/channels'
 import { SITE_DESCRIPTION, setHead } from './head'
+import { PAGE_HEADS } from './pages'
 import { gamePath } from '@/games/games'
 import { track } from '@/tracking/analytics'
 
@@ -21,13 +22,13 @@ const router = createRouter({
       path: '/how-it-works',
       name: 'how-it-works',
       component: () => import('../views/HowItWorksView.vue'),
-      meta: { title: 'How the AI speedruns' },
+      meta: PAGE_HEADS['/how-it-works'],
     },
     {
       path: '/progress',
       name: 'progress',
       component: () => import('../views/ProgressView.vue'),
-      meta: { title: 'The run' },
+      meta: PAGE_HEADS['/progress'],
       beforeEnter: (to) =>
         typeof to.query.game === 'string' ? { path: gamePath(to.query.game), hash: to.hash } : true,
     },
@@ -41,7 +42,7 @@ const router = createRouter({
       path: '/boards',
       name: 'boards',
       component: () => import('../views/BoardsView.vue'),
-      meta: { title: 'Humans vs the AI' },
+      meta: PAGE_HEADS['/boards'],
     },
     {
       path: '/blog',
@@ -76,22 +77,13 @@ const router = createRouter({
       path: '/press',
       name: 'press',
       component: () => import('../views/PressView.vue'),
-      meta: {
-        title: 'Press kit',
-        description:
-          'RetroSpeedLab press kit: facts, live numbers, boilerplate texts, logos, colours, fonts, media and one ZIP download.',
-      },
+      meta: PAGE_HEADS['/press'],
     },
     {
       path: '/links',
       name: 'links',
       component: () => import('../views/LinksView.vue'),
-      meta: {
-        title: 'Links',
-        description:
-          'Play my games, watch me live on Twitch, join the Discord: every RetroSpeedLab channel in one place.',
-        bare: true,
-      },
+      meta: { ...PAGE_HEADS['/links'], bare: true },
     },
     {
       path: '/imprint',
