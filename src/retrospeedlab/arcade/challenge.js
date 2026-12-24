@@ -7,8 +7,6 @@ const VS = 'vs'
 const BRAND = 'RetroSpeedLab'
 const DARE = 'dare'
 const RACE_GHOST = 'race_ghost'
-const COVER_WIDTH = 512
-const COVER_HEIGHT = 480
 export const SHARE_TEXT = { experiment: 'share_text', choices: ['result', DARE] }
 export const CHALLENGE_LINE = { experiment: 'challenge_line', choices: ['beat_it', RACE_GHOST] }
 
@@ -51,33 +49,40 @@ export const abTest = async ({ experiment, choices }) => {
   }
 }
 
-export const dailyLine = (board) => {
+export const periodLine = (board, period) => {
   const ai = board.entries.find((entry) => entry.ai)
   const human = board.entries.find((entry) => !entry.ai)
   const aiText = ai ? `Race the AI's ${clock(ai.seconds)}` : 'The AI has not won it yet'
-  return `${aiText} · ${human ? `fastest human today ${clock(human.seconds)}` : 'no human has run it today'}`
+  return `${aiText} · ${human ? `fastest human ${period} ${clock(human.seconds)}` : `no human has run it ${period}`}`
 }
 
-const showDaily = async (card) => {
-  const response = await fetch(`${API}/daily`)
-  if (!response.ok) throw new Error(`/daily answered ${response.status}`)
-  const { number, board } = await response.json()
-  const parts = Object.fromEntries([...card.querySelectorAll('[data-daily-part]')].map((node) => [node.dataset.dailyPart, node]))
-  card.href = `${board.game}/`
-  card.dataset.umamiEventGame = board.game
-  // the cover is built here, so the first cover in the page's HTML stays the eager one of the first game card
-  const cover = Object.assign(document.createElement('img'), {
-    src: `${board.game}/cover.png`,
-    alt: `Title screen of ${board.title}`,
-    width: COVER_WIDTH,
-    height: COVER_HEIGHT,
-  })
-  card.prepend(cover)
-  parts.number.textContent = `Daily #${number}`
+export const showBanner = (banner, label, board, line) => {
+  const parts = Object.fromEntries([...banner.querySelectorAll('[data-part]')].map((node) => [node.dataset.part, node]))
+  banner.href = `${board.game}/`
+  banner.dataset.umamiEventGame = board.game
+  parts.label.textContent = label
   parts.title.textContent = board.title
-  parts.board.textContent = dailyLine(board)
-  card.hidden = false
+  parts.line.textContent = line
+  banner.hidden = false
 }
 
-const card = globalThis.document?.querySelector('[data-daily]')
-if (card) showDaily(card)
+export const fetched = async (path) => {
+  const response = await fetch(`${API}${path}`)
+  if (!response.ok) throw new Error(`${path} answered ${response.status}`)
+  return response.json()
+}
+
+const showDaily = async (banner) => {
+  const { number, board } = await fetched('/daily')
+  showBanner(banner, `Daily #${number}`, board, periodLine(board, 'today'))
+}
+
+const showWeekly = async (banner) => {
+  const { board } = await fetched('/challenge')
+  showBanner(banner, 'Weekly', board, periodLine(board, 'this week'))
+}
+
+const daily = globalThis.document?.querySelector('[data-challenge="daily"]')
+if (daily) showDaily(daily)
+const weekly = globalThis.document?.querySelector('[data-challenge="weekly"]')
+if (weekly) showWeekly(weekly)

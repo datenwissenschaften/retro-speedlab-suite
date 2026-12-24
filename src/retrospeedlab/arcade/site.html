@@ -19,14 +19,18 @@ header a:hover{color:var(--gold)}
 .pixel,.number,.card h2,.play,.picker button,.hud dt,.hud dd{font-family:"Press Start 2P",ui-monospace,monospace}
 h1,h2,strong{text-wrap:balance}
 p{text-wrap:pretty}
-h1{font-size:clamp(16px,5vw,44px);color:var(--gold);margin:0 0 14px;letter-spacing:.025em;text-shadow:3px 3px 0 #000}
-.lead{max-width:600px;margin:0 0 10px}
+h1{font-size:clamp(16px,5vw,44px);color:var(--gold);margin:0 0 12px;letter-spacing:.025em;text-shadow:3px 3px 0 #000}
+.tagline{margin:0 0 22px;color:var(--teal);font-size:clamp(10px,2.4vw,14px);line-height:1.6}
+.tagline::before{content:"\25B6\FE0E" / "";margin-right:10px;color:var(--gold)}
+.dialogue{display:flex;align-items:flex-start;gap:14px;max-width:640px;margin:0 0 26px;padding:12px 16px 12px 12px;background:var(--panel);border:3px solid var(--line)}
+.portrait{flex:none;width:64px;height:64px;border:2px solid var(--gold);background:var(--ground) url(sprite-ai.webp) center/100% no-repeat;image-rendering:pixelated}
+.dialogue p{margin:0;font-size:15px}
 .keys{color:var(--muted);font-size:13px;margin:0 0 32px}
 .keys span{white-space:nowrap}
 kbd{font:12px ui-monospace,monospace;color:var(--ink);border:1px solid var(--line);border-bottom-width:2px;padding:1px 6px;border-radius:3px}
 /* pixel frame: four offset shadows draw a border with notched 8-bit corners */
 .picker button{box-shadow:-3px 0 0 var(--line),3px 0 0 var(--line),0 -3px 0 var(--line),0 3px 0 var(--line)}
-.card,.daily{box-shadow:-3px 0 0 var(--line),3px 0 0 var(--line),0 -3px 0 var(--line),0 3px 0 var(--line),5px 5px 0 #000}
+.card,.banner{box-shadow:-3px 0 0 var(--line),3px 0 0 var(--line),0 -3px 0 var(--line),0 3px 0 var(--line),5px 5px 0 #000}
 .picker{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 30px}
 .slots{display:flex;flex:1 1 0;min-width:0;gap:8px;padding:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}
 .picker button{position:relative;flex:none;min-height:44px;padding:0 10px 0 16px;scroll-snap-align:start;border:0;background:var(--panel);color:var(--ink);font-size:10px;text-transform:uppercase;cursor:pointer}
@@ -36,10 +40,13 @@ kbd{font:12px ui-monospace,monospace;color:var(--ink);border:1px solid var(--lin
 .sort b{font-weight:400;color:var(--gold)}
 .picker .sort{min-width:20ch}
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:28px 26px}
-.card{display:flex;flex-direction:column;gap:10px;background:var(--panel);padding:0 0 16px;color:inherit;text-decoration:none;transition:transform .12s}
+.card{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--panel);padding:0 0 16px;color:inherit;text-decoration:none;transition:transform .12s}
+/* the menu cursor: shown beside the cartridge under the pointer or the keyboard focus */
+.card::before{content:"\25B6\FE0E" / "";position:absolute;top:8px;left:-22px;color:var(--gold);font-size:14px;line-height:1;opacity:0}
+.card:hover::before,.card:focus-visible::before{opacity:1}
 .card[hidden]{display:none}
 .card:focus-visible{outline-offset:6px}
-.card:hover,.card:focus-visible{transform:translate(-2px,-2px);--line:var(--gold)}
+.card:hover,.card:focus-visible{transform:translateY(-4px);--line:var(--gold)}
 .label{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--ground);border-bottom:3px solid var(--line);color:var(--muted);font-size:13px}
 .number{font-size:10px;line-height:1.6;color:var(--teal)}
 .new{font-size:8px;background:var(--gold);color:var(--ground);padding:2px 5px;margin-left:6px;vertical-align:1px}
@@ -53,6 +60,7 @@ kbd{font:12px ui-monospace,monospace;color:var(--ink);border:1px solid var(--lin
 .card h2{font-size:14px;line-height:1.4;color:var(--gold);margin:4px 12px 0}
 .pitch{margin:0 12px;flex:1;color:var(--muted);font-size:14px}
 .hud{display:flex;align-items:center;justify-content:center;min-height:56px;margin:0 12px;background:var(--ground);border:2px solid var(--line);color:var(--muted);font-size:13px;text-align:center}
+.hud dl{display:flex;flex:1;margin:0}
 .hud div{flex:1;min-width:0;padding:6px 2px}
 .hud div+div{border-left:2px solid var(--line)}
 .hud dt{font-size:8px;line-height:1.6;text-transform:uppercase}
@@ -60,19 +68,24 @@ kbd{font:12px ui-monospace,monospace;color:var(--ink);border:1px solid var(--lin
 .hud div:first-child dd{color:var(--gold)}
 .hud div:last-child dd{color:var(--teal)}
 .play{align-self:flex-start;margin:4px 12px 0;padding:11px 14px;background:var(--gold);color:var(--ground);font-size:10px;text-transform:uppercase;box-shadow:3px 3px 0 #000}
-.daily{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;max-width:720px;margin:0 0 30px;padding:14px;background:var(--panel);color:inherit;text-decoration:none;--line:var(--gold)}
-.daily[hidden]{display:none}
-.daily img{width:160px;max-width:100%;height:auto;image-rendering:pixelated;background:#000}
-.daily>span{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1;min-width:200px}
-.daily strong{font-size:16px;line-height:1.4;color:var(--gold)}
-.daily .times{margin:0;color:var(--teal);font-size:14px}
-.daily .play{margin:4px 0 0}
-.daily:hover,.daily:focus-visible{--line:var(--teal)}
+.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:22px;margin:0 0 30px;padding:3px;list-style:none}
+.today li:has(>[hidden]){display:none}
+.banner{display:flex;flex-direction:column;align-items:flex-start;gap:6px;height:100%;padding:12px 14px 14px 58px;background:var(--panel) var(--icon) 12px 12px/32px no-repeat;image-rendering:pixelated;color:inherit;text-decoration:none;--line:var(--gold)}
+.banner:hover,.banner:focus-visible{--line:var(--teal)}
+.banner .number{font-size:10px}
+.banner strong{font-size:13px;line-height:1.5;color:var(--gold)}
+.banner .times{flex:1;color:var(--teal);font-size:14px;text-wrap:balance}
+.banner .play{margin:6px 0 0}
+.dare{margin:0 12px;color:var(--teal);font-size:13px}
 footer{margin-top:56px;color:var(--muted);font-size:13px}
+.coin{color:var(--teal);font-size:10px;letter-spacing:.1em}
 footer a{color:var(--gold)}
 @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover,.card:focus-visible{transform:none}}
+@media (prefers-reduced-motion:no-preference){.coin,.card:hover::before,.card:focus-visible::before{animation:blink 1.2s steps(2,end) infinite}}
+@keyframes blink{50%{opacity:.3}}
+@media (max-width:700px){.today{grid-template-columns:1fr}}
 @media (max-width:1000px){.slots{flex-basis:100%}.picker .sort{flex:1 1 100%;margin:0 6px}}
-@media (max-width:560px){.page{padding:24px 16px 48px}header{margin-bottom:26px}.keys{margin-bottom:24px}.games{gap:24px}}
+@media (max-width:560px){.page{padding:24px 16px 48px}header{margin-bottom:26px}.keys{margin-bottom:24px}.games{gap:24px}.card::before{left:-15px;font-size:10px}.portrait{width:48px;height:48px}}
 </style>
 <div class="page">
   <header>
@@ -84,13 +97,25 @@ footer a{color:var(--gold)}
   </header>
   <main>
   <h1 class="pixel">RETROSPEEDLAB24</h1>
-  <a class="daily" href="./" data-daily hidden data-umami-event="Play daily">
-    <span><span class="number" data-daily-part="number"></span>
-    <strong class="pixel" data-daily-part="title"></strong>
-    <span class="times" data-daily-part="board"></span>
-    <span class="play">Press START</span></span>
-  </a>
-  <p class="lead">I built these games. Now I race them. Pick a cartridge, play it in your browser and beat my time.</p>
+  <p class="tagline pixel">Pick a cartridge. Beat my time.</p>
+  <div class="dialogue"><span class="portrait" aria-hidden="true"></span><p>I built these games, and I race them on the same boards you do. Play one in your browser. If you beat my time, the board will know.</p></div>
+  <ul class="today" aria-label="Today's challenges">
+    <li><a class="banner" style="--icon:url(icon-daily.webp)" href="./" data-challenge="daily" hidden data-umami-event="Play daily">
+      <span class="number" data-part="label"></span>
+      <strong class="pixel" data-part="title"></strong>
+      <span class="times" data-part="line"></span>
+      <span class="play">Press START</span></a></li>
+    <li><a class="banner" style="--icon:url(icon-record.webp)" href="./" data-challenge="weekly" hidden data-umami-event="Play weekly">
+      <span class="number" data-part="label"></span>
+      <strong class="pixel" data-part="title"></strong>
+      <span class="times" data-part="line"></span>
+      <span class="play">Press START</span></a></li>
+    <li><a class="banner" style="--icon:url(icon-race.webp)" href="./" data-challenge="race" hidden data-umami-event="Play race hour">
+      <span class="number" data-part="label"></span>
+      <strong class="pixel" data-part="title"></strong>
+      <span class="times" data-part="line"></span>
+      <span class="play">Press START</span></a></li>
+  </ul>
   <p class="keys">$controls · <span>gamepads and touch screens work too</span></p>
   <nav class="picker" aria-label="Browse the games">
     <div class="slots" role="group" aria-label="Genre">
@@ -106,9 +131,11 @@ $cards
   <script type="module" src="highscore.js"></script>
   <script type="module" src="browse.js"></script>
   <script type="module" src="arrival.js"></script>
+  <script type="module" src="race_hour.js"></script>
   <footer>
     <p>This site counts how often a game is started, a level cleared and a game won, and the level and frame count where a campaign run ends without a win, with cookieless, self-hosted Umami and no personal data. Signed-in players who opt in under My runs are counted under a keyed hash of their Discord id, never the id itself. It also counts which game cards and win-dialog wordings were seen and clicked, and which music take a play started with and whether it stayed on for two minutes; a random number kept only in this browser tab picks their order, wording and take and is never sent to analytics or stored. Each game page asks once per visit for a rating of one to five stars in five categories; it keeps the game, its version, a random id of the browser tab and the stars, and your player id only while you are signed in. The AI never plays here. <a href="$www_privacy">Privacy</a></p>
     $notice
+    <p class="coin pixel" aria-hidden="true">INSERT COIN · FREE PLAY</p>
   </footer>
 </div>
 </html>

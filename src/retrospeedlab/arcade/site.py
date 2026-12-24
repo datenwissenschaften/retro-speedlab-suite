@@ -41,6 +41,7 @@ NOTICES = Path(__file__).with_name("licenses")
 LICENSE = Path(__file__).parents[3] / "LICENSE"
 LICENSE_TEXT = "LICENSE.txt"
 FONT = "pressstart2p.woff2"
+IMAGES = ("sprite-ai.webp", "icon-daily.webp", "icon-race.webp", "icon-record.webp")
 SCRIPTS = (
     TRACKING_SCRIPT,
     "highscore.js",
@@ -83,7 +84,7 @@ CARD = Template("""<a class="card" href="$slug/" data-rank-item="$slug" data-num
     <img src="$slug/$cover" alt="Title screen of $title" width="512" height="480" $loading decoding="async"></span>
   <h2>$title</h2>
   <p class="pitch">$pitch</p>
-  <dl class="hud" data-board="$slug">Loading the highscore…</dl>
+  <div class="hud" data-board="$slug">Loading the highscore…</div>
   <span class="play">Press START</span>
 </a>""")
 
@@ -335,7 +336,7 @@ def build(output: Path) -> None:
     (output / "robots.txt").write_text(seo.robots(), encoding="utf-8")
     (output / "sitemap.xml").write_text(seo.sitemap(games), encoding="utf-8")
     (output / "llms.txt").write_text(seo.llms(games), encoding="utf-8")
-    for file in (*SCRIPTS, FONT):
+    for file in (*SCRIPTS, FONT, *IMAGES):
         shutil.copyfile(Path(__file__).with_name(file), output / file)
     version_scripts(output)
     copy_notices(output)
