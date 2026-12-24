@@ -28,8 +28,7 @@ from retrospeedlab.docs_site.lake import (
     source_numbers_table,
     stream_table,
 )
-from retrospeedlab.docs_site.render import RESTING, quiet, stack_html, table_html, tiles_html
-from retrospeedlab.docs_site.stack import issue_counts, live_groups
+from retrospeedlab.docs_site.render import RESTING, quiet, table_html, tiles_html
 from retrospeedlab.docs_site.supporters import supporters_table, supporters_tile
 from retrospeedlab.engine.collection import GAMES_COLLECTION, load_collection
 
@@ -85,15 +84,6 @@ def analytics_tiles() -> str:
     return tiles_html([read_tile(load) for load in TILES], READ_AT)
 
 
-def tech_stack_numbers() -> str:
-    try:
-        stack = live.tech_stack(API)
-    except live.UNREADABLE as failure:
-        logger.warning("The tech stack numbers rest: {}", failure)
-        return quiet("The live numbers are resting right now; they come back with the API.")
-    return stack_html(stack.module, issue_counts(stack.numbers), live_groups(stack))
-
-
 def studio_facts() -> str:
     count = len(load_collection(GAMES_COLLECTION).games)
     try:
@@ -113,5 +103,5 @@ def games_table() -> str:
 
 
 def define_env(env: MacroEnv) -> None:
-    for macro in (analytics_table, analytics_tiles, tech_stack_numbers, games_table, studio_facts):
+    for macro in (analytics_table, analytics_tiles, games_table, studio_facts):
         env.macro(macro)

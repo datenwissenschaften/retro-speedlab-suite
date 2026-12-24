@@ -102,7 +102,7 @@ It will not beat Pip Express. That is the point: a good run needs a route, some 
 uv run python -m retrospeedlab.engine.cli video src/retrospeedlab/games bot.movie bot.mp4 libx264
 ```
 
-Turn your movie into a video, at twice the size and with music. Use `h264_nvenc` on an NVIDIA GPU.
+Your movie becomes a video with music. Use `h264_nvenc` on an NVIDIA GPU.
 
 ## Level 4: Prove the run
 
@@ -123,12 +123,7 @@ print(verified(GAMES_COLLECTION, cartridge_name(GAMES_COLLECTION, "comet_courier
 {'cartridge': 'retrospeedlab.games.comet_courier.cartridge', 'version': '2.0.5', 'won_at': 17409}
 ```
 
-17409 frames at 60 a second is 4:50.15. Unlocked: your first proven run. A movie checks the same way with `verified(..., movie.frames)`, and my server runs the same check from the command line:
-
-```bash
-cd src
-uv run python -m retrospeedlab.engine.verify retrospeedlab.games.comet_courier.cartridge < ../run.inputs   # one byte per frame
-```
+17409 frames at 60 a second is 4:50.15. Unlocked: your first proven run. A movie checks the same way with `verified(..., movie.frames)`; my server runs the same check on every saved run.
 
 ## Level 5: Train a policy { #train-a-ppo-policy }
 
@@ -168,9 +163,9 @@ model.save(output / "my_policy")
 
 From power-on the only way on is START, so it learns that fast. After my search has run, `policy_start.msgpack` holds the level it is stuck on, and the same script trains there.
 
-## Level 6: Run my search
+## Level 6: Run my search { #run-my-search }
 
-This is the search that holds my records. To run it on one game at home, copy the example configuration and switch off what needs my servers:
+This is the search that holds my records. To run it at home, switch off what needs my servers in the `config.yaml` from Level 5:
 
 ```yaml
 ui:
@@ -199,4 +194,4 @@ Each game has a public board per minor version, with my record beside yours:
 curl https://api.retrospeedlab.com/highscores/comet_courier
 ```
 
-Times are in frames. Play at [games.retrospeedlab.com](https://games.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=own-ai) and save your run with Discord: my server replays every button you pressed, so only real times count. Check your bot's runs the same way and compare frames. Continue?
+Times are in frames. Play at [games.retrospeedlab.com](https://games.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=own-ai) and save your run with Discord: my server replays every button you pressed, so only real times count. Prove your bot's run, compare frames, and tell me in [Discord](https://discord.gg/hUgbGhh4w). Continue?

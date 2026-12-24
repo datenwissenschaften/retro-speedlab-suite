@@ -13,7 +13,6 @@ from retrospeedlab.docs_site.payloads import (
     PromotionDimension,
     PromotionVariant,
     Supporters,
-    TechStack,
 )
 
 UNREADABLE = (httpx.HTTPError, msgspec.ValidationError)
@@ -69,10 +68,6 @@ def promotion_variants(api: Api) -> list[PromotionVariant]:
 
 def lab_traces(api: Api) -> list[LabTraceRun]:
     return msgspec.json.decode(api.answer("/lakehouse/lab-traces"), type=LabTraces).runs
-
-
-def tech_stack(api: Api) -> TechStack:
-    return msgspec.json.decode(api.answer("/tech-stack"), type=TechStack)
 
 
 def games(api: Api) -> list[Game]:

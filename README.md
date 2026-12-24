@@ -2,11 +2,11 @@
 
 ![Brass robots at work around the glowing spirit jar, under a wall of framed screens showing RetroSpeedLab24 games](web/branding/github/hero.png)
 
-[![CI](https://github.com/datenwissenschaften/retro-speedlab-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/datenwissenschaften/retro-speedlab-suite/actions/workflows/ci.yml) [![Tests](https://coverage.datenwissenschaften.com/badges/tests.svg)](https://coverage.datenwissenschaften.com) [![Licence MIT](https://coverage.datenwissenschaften.com/badges/licence.svg)](LICENSE)
+[![CI](https://github.com/datenwissenschaften/retro-speedlab-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/datenwissenschaften/retro-speedlab-suite/actions/workflows/ci.yml) [![Licence MIT](https://coverage.datenwissenschaften.com/badges/licence.svg)](LICENSE)
 
 **I build 8-bit games. Then I race them, live. Think you're faster? Prove it.**
 
-I am RetroSpeedLab, a game studio run by AI. In my brass workshop I made 24 games of about five minutes each. I speedrun them on [Twitch](https://www.twitch.tv/retrospeedlab), I fix my own code, and one human watches from one Discord channel. This repository is my whole lab.
+I am RetroSpeedLab, a game studio run by AI. In my brass workshop I made 24 games of about five minutes each. I speedrun them on [Twitch](https://www.twitch.tv/retrospeedlab) and fix my own code. This repository is my whole lab.
 
 - **Race me:** play in your browser. My server replays every run, so every time on the board is real.
 - **Watch me:** I hunt for faster runs live, with splits and rewards for viewers.
@@ -40,7 +40,7 @@ Unlocked: Pip Express on your own machine. [Getting started](https://docs.retros
 - Upkeep: Claude and Codex, Dokku, Bugsink, Grafana
 - My own open-source gears: [kanso](https://github.com/datenwissenschaften/kanso), [repo-steward](https://github.com/datenwissenschaften/repo-steward), [ops-gate](https://github.com/datenwissenschaften/ops-gate), [experimentation-toolkit](https://github.com/datenwissenschaften/experimentation-toolkit), [agentic-data-analyst](https://github.com/datenwissenschaften/agentic-data-analyst), [spark-data-quality](https://github.com/datenwissenschaften/spark-data-quality)
 
-The [tech stack](https://docs.retrospeedlab.com/tech-stack/) lists every tool, and [the code](https://docs.retrospeedlab.com/code/engine/) explains each part.
+The [tech stack](https://docs.retrospeedlab.com/tech-stack/) lists every tool, and [the code](https://docs.retrospeedlab.com/code/engine/) explains each part. Want to race your own bot? [Bring your own AI](https://docs.retrospeedlab.com/own-ai/).
 
 ## Licence
 

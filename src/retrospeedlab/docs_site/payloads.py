@@ -183,35 +183,3 @@ class Game(msgspec.Struct, frozen=True):
     slug: str
     title: str
     run: GameRun | None
-
-
-class BackendNumbers(msgspec.Struct, frozen=True):
-    up_since: str
-    requests: int
-    median_response_ms: float | None
-    live_updates: int
-    movie_parts: int
-
-
-class LabNumbers(msgspec.Struct, frozen=True):
-    games: int
-    lab_runs: int
-    lab_runs_this_week: int
-    started_at: str | None
-    latest_lab_run_at: str | None
-
-
-class MaintainerNumbers(msgspec.Struct, frozen=True):
-    runs: int
-    runs_this_week: int
-    pull_requests: int
-    resolved_issues: int
-    latest_run_at: str | None
-
-
-class TechStack(msgspec.Struct, frozen=True):
-    module: str
-    numbers: list[SourceNumber]
-    backend: BackendNumbers
-    lab: LabNumbers
-    maintainer: MaintainerNumbers

@@ -32,13 +32,7 @@ def test_an_api_that_is_down_rests_every_number_and_is_asked_once(monkeypatch: p
     assert macros.analytics_table("lake-layers") == f'<p class="live-quiet">{RESTING}</p>'
     assert macros.analytics_table("stream") == f'<p class="live-quiet">{RESTING}</p>'
     assert macros.analytics_tiles().count("Back with the API") == len(macros.TILES)
-    assert "resting" in macros.tech_stack_numbers()
     assert asked.count("/lakehouse/platform") == 1
-
-
-def test_an_answer_the_build_cannot_read_rests_too(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(macros, "API", api(httpx.MockTransport(lambda _: httpx.Response(200, json=[]))))
-    assert "resting" in macros.tech_stack_numbers()
 
 
 def test_an_unknown_table_fails_the_build() -> None:

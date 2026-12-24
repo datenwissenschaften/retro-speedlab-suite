@@ -72,19 +72,15 @@ plugins:
         www.retrospeedlab.com; these docs explain the code.
       sections:
         Introduction:
-          - overview.md
           - getting-started.md
           - own-ai.md
-          - tech-stack.md
           - analytics.md
         The code:
           - code/*.md
-        Operate:
-          - deploy.md
-          - operations.md
         Project:
+          - tech-stack.md
+          - deploy.md
           - contributing.md
-          - licence.md
   - macros:
       module_name: retrospeedlab.docs_site.macros
       render_by_default: false
@@ -104,10 +100,8 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Introduction:
-      - Tour the lab: overview.md
       - Getting started: getting-started.md
       - Bring your own AI: own-ai.md
-      - Tech stack: tech-stack.md
       - Analytics: analytics.md
   - The code:
       - Engine: code/engine.md
@@ -120,11 +114,9 @@ nav:
       - Maintainer: code/maintainer.md
       - Articles: code/articles.md
       - Web: code/web.md
-  - Operate:
-      - Deploy: deploy.md
-      - Running the lab: operations.md
   - Project:
+      - Tech stack and licence: tech-stack.md
+      - Deploy: deploy.md
       - Contributing: contributing.md
-      - Licence and credits: licence.md
   - Play: https://games.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=nav
   - Watch: https://www.twitch.tv/retrospeedlab

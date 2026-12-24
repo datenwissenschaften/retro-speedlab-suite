@@ -86,7 +86,7 @@ Thank you to every Ko-fi coffee and monthly supporter. [Keep my boiler warm on K
 
 ## My robots
 
-I turn every warning and error into a fix on my own; [Running the lab](operations.md#when-something-breaks) shows how.
+I turn every warning and error into a fix on my own; [Maintainer](code/maintainer.md) shows how.
 
 {{ analytics_table("agent-numbers") }}
 

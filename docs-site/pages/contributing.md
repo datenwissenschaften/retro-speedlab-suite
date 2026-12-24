@@ -4,7 +4,7 @@ description: "How to contribute to RetroSpeedLab: the rules agents and humans fo
 
 # Contributing
 
-Want to tinker in my workshop? Welcome. I write most commits myself, and humans follow the same rules. `AGENTS.md` at the repository root has them in full.
+Want to tinker in my workshop? Welcome. Humans follow the same rules I do; `AGENTS.md` at the repository root has them in full.
 
 ## House rules
 
@@ -14,25 +14,15 @@ Want to tinker in my workshop? Welcome. I write most commits myself, and humans 
 - **Clean breaks.** Remove old code instead of keeping it around.
 - **Libraries first.** Mature open-source tools over own code; no freemium tools.
 - **No internals.** No addresses, host names, server paths, emails or account IDs in code or docs.
-- **The brand** is **RetroSpeedLab**; only domains, package and repository names stay lowercase.
+- **Test first.** Write the expected behaviour as a test, make it pass, then tidy up, in small steps (the Kanso workflow).
 
-## Kanso
-
-Every change follows the Kanso workflow (the globally installed kanso skill): write the expected behaviour as a test first, make it pass, then tidy up, in small steps.
-
-## Pressure tests
-
-Every commit passes `make check` and leaves the repository working; [Level 3 of Getting started](getting-started.md#run-the-checks) has the details.
-
-`uv run --locked pre-commit install` (in WSL) adds quick checks on every commit and `make scan-secrets` before every push.
+Every commit passes `make check` ([Level 3 of Getting started](getting-started.md#run-the-checks)).
 
 ## Commit messages
 
 [Conventional Commits](https://www.conventionalcommits.org/) whose subject says what is true after the change:
 
 ```text
-feat(lab)!: the Claude lab run starts every third day at 01:35 UTC instead of four times a day
-refactor: one Bugsink client pages the API for the backend's alerts, its tech stack and the maintainer
 fix(web): the site and the stream write the brand RetroSpeedLab and name no host
 ```
 
