@@ -32,7 +32,7 @@ uv run python -m retrospeedlab.articles art a-published-slug --out art
 
 ### Writing
 
-Claude writes the technical article from the lake's public numbers and 30 days of git history. Its topic is the uncovered one of `TOPICS` (`articles/topics.py`) that Google's autocomplete suggests the most queries for, and those queries go into the prompt; one draft in five, and every draft once all are covered, picks its own topic. `topics.json` in the articles folder keeps the covered ones. A launch article comes from the next public README in `LAUNCHES` (`articles/launches.py`). `LAUNCH.md` and `WRITING.md` hold the prompts. A draft with a number above ten found in neither the facts nor the history is never uploaded. Codex draws the cover from `web/branding/image-prompts.md`.
+Claude writes the technical article from the lake's public numbers and 30 days of git history. Its topic is the uncovered one of `TOPICS` (`articles/topics.py`) that Google's autocomplete suggests the most queries for, and those queries go into the prompt; one draft in five, and every draft once all are covered, picks its own topic. `topics.json` in the articles folder keeps every drafted article's slug with its search topic, or `null` for the writer's own pick, so the experiment can tell search-topic and own-topic articles apart. A launch article comes from the next public README in `LAUNCHES` (`articles/launches.py`). `LAUNCH.md` and `WRITING.md` hold the prompts. A draft with a number above ten found in neither the facts nor the history is never uploaded. Codex draws the cover from `web/branding/image-prompts.md`.
 
 ### Publishing
 

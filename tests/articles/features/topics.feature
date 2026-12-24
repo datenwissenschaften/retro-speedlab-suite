@@ -23,3 +23,9 @@ Feature: Article topics from search demand
     Given every listed topic is covered
     When the article run draws 0.5
     Then the article is the writer's own pick
+
+  Scenario: Each article keeps the kind of its topic
+    Given the article "ai-speedruns" was drafted on "How an AI speedruns 8-bit games with tree search"
+    And the article "own-story" was drafted on the writer's own pick
+    Then "ai-speedruns" is a search-topic article and "own-story" an own-topic article
+    And "How an AI speedruns 8-bit games with tree search" is covered

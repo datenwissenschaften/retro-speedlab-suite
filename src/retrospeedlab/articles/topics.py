@@ -36,8 +36,21 @@ def suggestions(query: str) -> list[str]:
     return [str(text) for text in response.raise_for_status().json()[1]]
 
 
+# each drafted article's slug with its search topic, or None for the writer's own pick: the experiment's arms
+def drafted(folder: Path) -> dict[str, str | None]:
+    return loaded(
+        folder / TOPICS_FILE,
+        lambda document: {str(slug): None if name is None else str(name) for slug, name in document.items()},
+        dict[str, str | None](),
+    )
+
+
 def covered(folder: Path) -> list[str]:
-    return loaded(folder / TOPICS_FILE, lambda document: [str(name) for name in document], list[str]())
+    return [name for name in drafted(folder).values() if name is not None]
+
+
+def arms(folder: Path) -> dict[str, str]:
+    return {slug: "own" if name is None else "search" for slug, name in drafted(folder).items()}
 
 
 def searched_topic(folder: Path, draw: float, suggest: Suggest) -> tuple[Topic, list[str]] | None:
@@ -59,6 +72,6 @@ def topic_text(picked: tuple[Topic, list[str]] | None) -> str:
     )
 
 
-def record(folder: Path, topic: Topic) -> None:
+def record(folder: Path, slug: str, topic: Topic | None) -> None:
     folder.mkdir(parents=True, exist_ok=True)
-    saved(folder / TOPICS_FILE, json.dumps([*covered(folder), topic.name]))
+    saved(folder / TOPICS_FILE, json.dumps({**drafted(folder), slug: None if topic is None else topic.name}))
