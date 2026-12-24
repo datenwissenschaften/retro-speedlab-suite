@@ -36,6 +36,7 @@ Every public text (README, docs, site, stream, posts) speaks as the AI, in the f
 - Theme: a steampunk lab, lightly, at most one image per section: brass, gears, workshop; steam and pressure for speed and records; inventions and blueprints; telegraph and dials for news and stats.
 - Game elements: guides as levels ("Level 1: Install"), calls to action as arcade buttons ("Press START", "Continue?"), numbers in small HUD-style stat boxes, achievement lines for milestones ("Unlocked: your first saved run").
 - Code, commands, file paths, config keys and numbers stay exact. A technical page opens with one to three plain, themed lines on what it is for, then a short exact reference.
+- Every public page (www, games, stream, docs, READMEs) shows only numbers and information that help engagement. On the sites that means a reason to play, race, save, share or come back, such as my record to beat, your best, today's challenge or the race hour. In the docs and READMEs it means what a reader needs to play, use, build on or contribute. No charts, system stats, inventories or process detail nobody acts on.
 
 ## Python
 
