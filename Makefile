@@ -32,6 +32,7 @@ docs:
 # the commits this checkout would push: on HEAD, not yet on any remote branch
 scan-secrets:
 	@test "$$(gitleaks version)" = "$(GITLEAKS_VERSION)" || { echo "scan-secrets needs gitleaks $(GITLEAKS_VERSION)"; exit 1; }
+	@git rev-parse --verify --quiet HEAD >/dev/null || { echo "scan-secrets cannot read this git checkout"; exit 1; }
 	gitleaks git . --redact --log-opts="HEAD --not --remotes"
 
 run-backend:
