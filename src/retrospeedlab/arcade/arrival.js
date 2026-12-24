@@ -13,12 +13,29 @@ const TESTS = new Map([
   ['board_cta', ['current', 'beat']],
 ])
 
+// a promotion's link carries its post's dimensions in utm_content, the scored one last
+const PROMOTIONS = new Map([
+  ['bluesky', { experiment: 'bluesky_cta', dimensions: 5, variants: ['watch', 'race', 'beat', 'none'] }],
+  ['youtube', { experiment: 'youtube_ending', dimensions: 2, variants: ['beat', 'race'] }],
+])
+const DIMENSION_SEPARATOR = '-'
+
+const promotionArrival = (source, content) => {
+  const promotion = PROMOTIONS.get(source)
+  if (promotion === undefined || content === null) return null
+  const dimensions = content.split(DIMENSION_SEPARATOR)
+  if (dimensions.length !== promotion.dimensions) return null
+  const variant = dimensions.at(-1)
+  return promotion.variants.includes(variant) ? { experiment: promotion.experiment, variant } : null
+}
+
 export const arrivalFrom = (search) => {
   const params = new URLSearchParams(search)
+  const source = params.get('utm_source')
   const experiment = params.get('utm_campaign')
   const variant = params.get('utm_content')
-  if (params.get('utm_source') !== SOURCE || !TESTS.get(experiment)?.includes(variant)) return null
-  return { experiment, variant }
+  if (source !== SOURCE) return promotionArrival(source, variant)
+  return TESTS.get(experiment)?.includes(variant) ? { experiment, variant } : null
 }
 
 export const keepArrival = (storage, search) => {
