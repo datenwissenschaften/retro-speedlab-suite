@@ -3,32 +3,21 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import HomeBoards from '@/components/home/HomeBoards.vue'
 import HomeHero from '@/components/home/HomeHero.vue'
-import TodayStrip from '@/components/home/TodayStrip.vue'
 import MusicVideo from '@/components/MusicVideo.vue'
 import { useRequest } from '@/composables/useRequest'
-import { useToday } from '@/composables/useToday'
 import { mergeOrder } from '@shared/ranking'
 import { useRanking } from '@/engagement/useRanking'
 import { vViewOnce } from '@/engagement/viewOnce'
 import { TRAILER_URL } from '@/home/trailer'
-import type { TodayItem } from '@/home/today'
 import { speedlabApi } from '@/services/speedlab'
-import { track } from '@/tracking/analytics'
 import { GAMES_URL } from '@/channels'
 
 const { data: speedrun } = useRequest(null, speedlabApi.getSpeedrun)
 const liveGame = computed(() => speedrun.value?.game?.id ?? null)
 
-const { items, error: todayError } = useToday()
-
-const SECTIONS = ['today', 'boards', 'trailer']
+const SECTIONS = ['boards', 'trailer']
 const ranking = useRanking('home_sections')
 const sections = computed(() => mergeOrder(SECTIONS, ranking.served.value, (section) => section))
-
-const played = (item: TodayItem) => {
-  track('play-click', { game: item.game, source: item.key })
-  ranking.click('today')
-}
 </script>
 
 <template>
@@ -37,18 +26,7 @@ const played = (item: TodayItem) => {
 
     <template v-for="section in sections" :key="section">
       <section
-        v-if="section === 'today' && (items.length || todayError)"
-        v-view-once="() => ranking.view(section)"
-        aria-labelledby="today-title"
-        class="space-y-4"
-      >
-        <h2 id="today-title" class="section-title">Today in the lab</h2>
-        <p v-if="todayError" class="text-sm text-text-secondary">{{ todayError }}</p>
-        <TodayStrip v-else :items="items" @play="played" />
-      </section>
-
-      <section
-        v-else-if="section === 'boards'"
+        v-if="section === 'boards'"
         v-view-once="() => ranking.view(section)"
         aria-labelledby="highscore-title"
         class="space-y-4"

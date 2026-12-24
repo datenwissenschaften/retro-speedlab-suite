@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { Gamepad2 } from 'lucide-vue-next'
-import HighscoreBoards from '@/components/HighscoreBoards.vue'
+import DailyBoard from '@/components/howto/DailyBoard.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useToday } from '@/composables/useToday'
 import { GAMES_URL } from '@/channels'
@@ -36,17 +36,9 @@ const { daily } = useToday()
       </li>
     </ol>
 
-    <section v-if="daily" aria-labelledby="daily-board" class="space-y-4">
-      <h2 id="daily-board" class="section-title">Today's board: {{ daily.board.title }}</h2>
-      <HighscoreBoards
-        :boards="[daily.board]"
-        :live-game="null"
-        @play="(game) => track('play-click', { game, source: 'how-it-works' })"
-        @share="(game) => track('share-click', { game })"
-      />
-    </section>
+    <DailyBoard v-if="daily" :board="daily.board" />
 
-    <section class="panel flex flex-wrap items-center justify-between gap-4 p-6 md:p-8">
+    <section v-else class="panel flex flex-wrap items-center justify-between gap-4 p-6 md:p-8">
       <p class="display-type text-2xl tracking-wide text-text-primary">Think you're faster? Prove it.</p>
       <a
         :href="`${GAMES_URL}/`"

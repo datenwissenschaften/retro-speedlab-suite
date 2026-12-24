@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { GAMES_URL } from '@/channels'
+import DialogueBox from '@/components/DialogueBox.vue'
 import LiveStream from '@/components/LiveStream.vue'
 import { useToday } from '@/composables/useToday'
 import { useVariant } from '@/engagement/useVariant'
@@ -73,9 +74,6 @@ const dailyItem = computed(() => items.value.find((item) => item.key === 'daily'
       </div>
       <LiveStream class="h-full" />
     </div>
-    <div class="dialogue dialogue-wide panel mt-6">
-      <img alt="" class="dialogue-portrait" height="48" src="/images/pixel/sprite-ai.webp" width="48" />
-      <p class="min-w-0 text-base leading-relaxed text-text-secondary">{{ copy.text }}</p>
-    </div>
+    <DialogueBox class="dialogue-wide mt-6">{{ copy.text }}</DialogueBox>
   </section>
 </template>

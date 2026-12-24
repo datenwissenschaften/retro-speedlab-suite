@@ -394,13 +394,111 @@ body::after {
   visibility: visible;
 }
 
-.hud-bar {
+.ticker {
+  overflow: hidden;
   border-bottom: 2px solid var(--edge);
   background: var(--ink);
   font-family: 'Silkscreen', monospace;
   font-size: 0.7rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+}
+
+/* each copy is at least as wide as the screen, so the loop never shows a gap */
+.ticker-list {
+  display: flex;
+  min-width: 100vw;
+  flex-shrink: 0;
+  justify-content: space-around;
+  gap: 2.5rem;
+  padding: 0 1.25rem;
+}
+
+.ticker-item {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ticker-item:hover,
+.ticker-item:focus-visible {
+  color: var(--brass-light);
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 3rem 1rem;
+  text-align: center;
+}
+
+.loading-sprite {
+  width: 3rem;
+  height: 3rem;
+  image-rendering: pixelated;
+}
+
+.loading-bar {
+  display: block;
+  width: 10rem;
+  height: 0.75rem;
+  overflow: hidden;
+  border: 2px solid var(--brass);
+  background: var(--ink);
+}
+
+.loading-bar > span {
+  display: block;
+  width: 60%;
+  height: 100%;
+  background: var(--mint);
+}
+
+.arcade-table {
+  display: grid;
+  gap: 4px;
+  font-family: 'Silkscreen', monospace;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.arcade-row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 2px solid var(--edge);
+  background: var(--ink);
+  color: var(--brass-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.arcade-record {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+
+.arcade-open {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.action-big {
+  min-height: 3.5rem;
+  padding: 0.9rem 1.6rem;
+  font-size: 0.95rem;
 }
 
 .dialogue {
@@ -474,13 +572,64 @@ body::after {
   image-rendering: pixelated;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .ticker {
+    overflow-x: auto;
+  }
+
+  .ticker-copy {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .ticker-track {
+    animation: ticker-scroll 45s linear infinite;
+  }
+
+  .ticker:hover .ticker-track,
+  .ticker:focus-within .ticker-track {
+    animation-play-state: paused;
+  }
+
+  .loading-bar > span {
+    animation: loading-fill 1.2s steps(6, end) infinite;
+  }
+
+  .loading-dots > span {
+    animation: press-start-blink 1.2s steps(2, end) infinite;
+  }
+
+  .loading-dots > span:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .loading-dots > span:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+
   .press-start {
     animation: press-start-blink 1.4s steps(2, end) infinite;
   }
 
   .wipe-enter-active {
     animation: screen-wipe 240ms steps(6, end);
+  }
+}
+
+@keyframes ticker-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes loading-fill {
+  from {
+    width: 0;
+  }
+
+  to {
+    width: 100%;
   }
 }
 

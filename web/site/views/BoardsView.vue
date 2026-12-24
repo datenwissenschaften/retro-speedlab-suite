@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
 import BasePageState from '@/components/BasePageState.vue'
+import LoadingState from '@/components/LoadingState.vue'
 import HighscoreBoards from '@/components/HighscoreBoards.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import WeeklyChallenge from '@/components/WeeklyChallenge.vue'
@@ -43,7 +44,7 @@ const shared = (game: string) => track('share-click', { game })
       <p v-if="period !== ALL_TIME" class="text-sm text-text-secondary">
         A new season starts on the 1st of each month at 00:00 UTC.
       </p>
-      <BasePageState v-if="loading" message="Loading the boards..." />
+      <LoadingState v-if="loading" label="the boards" />
       <BasePageState v-else-if="error" :message="error" />
       <HighscoreBoards v-else-if="boards" :boards="boards" :live-game="liveGame" @play="played" @share="shared" />
     </section>

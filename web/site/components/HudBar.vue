@@ -2,31 +2,40 @@
 import { useToday } from '@/composables/useToday'
 import { track } from '@/tracking/analytics'
 
-const ICONS = {
-  daily: '/images/pixel/icon-daily.webp',
-  challenge: '/images/pixel/icon-record.webp',
-  race_hour: '/images/pixel/icon-race.webp',
-}
+// ▲ marks a time to beat, ● marks a race at a set hour
+const MARKERS = { daily: '▲', challenge: '▲', race_hour: '●' }
+const COPIES = [0, 1]
 const { items } = useToday()
 </script>
 
 <template>
-  <aside v-if="items.length" aria-label="Today" class="hud-bar">
-    <ul class="container mx-auto flex max-w-screen-xl flex-wrap gap-x-6 px-4">
-      <li v-for="item in items" :key="item.key">
-        <a
-          :href="item.href"
-          class="menu-item inline-flex min-h-11 flex-wrap items-center gap-x-2 py-1 no-underline"
-          rel="noopener noreferrer"
-          target="_blank"
-          @click="track('play-click', { game: item.game, source: 'hud' })"
-        >
-          <img :src="ICONS[item.key]" alt="" class="h-6 w-6 [image-rendering:pixelated]" height="24" width="24" />
-          <span class="whitespace-nowrap text-secondary">{{ item.label }}</span>
-          <span class="sr-only">{{ item.title }}</span>
-          <span class="whitespace-nowrap text-primary">{{ item.line }}</span>
-        </a>
-      </li>
-    </ul>
+  <aside v-if="items.length" aria-label="Today" class="ticker">
+    <div class="ticker-track">
+      <ul
+        v-for="copy in COPIES"
+        :key="copy"
+        :aria-hidden="copy > 0"
+        :class="{ 'ticker-copy': copy > 0 }"
+        class="ticker-list"
+      >
+        <li v-for="item in items" :key="item.key">
+          <a
+            :href="item.href"
+            :tabindex="copy > 0 ? -1 : undefined"
+            class="ticker-item"
+            rel="noopener noreferrer"
+            target="_blank"
+            @click="track('play-click', { game: item.game, source: 'hud' })"
+          >
+            <span aria-hidden="true" class="text-secondary">{{ MARKERS[item.key] }}</span>
+            <span class="text-secondary">{{ item.label }}</span>
+            <span aria-hidden="true">·</span>
+            <span class="text-text-primary">{{ item.title }}</span>
+            <span aria-hidden="true">·</span>
+            <span class="text-primary">{{ item.line }}</span>
+          </a>
+        </li>
+      </ul>
+    </div>
   </aside>
 </template>

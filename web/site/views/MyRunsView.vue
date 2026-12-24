@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { isAxiosError } from 'axios'
 import BasePageState from '@/components/BasePageState.vue'
+import LoadingState from '@/components/LoadingState.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useRequest } from '@/composables/useRequest'
 import { choose, deleteData, loadPlayer, player, shareUrl, signInUrl, signOut } from '@/players/player'
@@ -35,7 +36,7 @@ const toggle = (choice: keyof PlayerChoices, event: Event) => {
 <template>
   <div class="space-y-8">
     <PageHeader eyebrow="Humans vs the AI" title="My runs" />
-    <BasePageState v-if="loading" message="Loading your runs..." />
+    <LoadingState v-if="loading" label="your runs" />
     <BasePageState v-else-if="error" :message="error" />
     <section v-else-if="player === null" class="panel max-w-3xl space-y-4 p-6">
       <p class="text-text-secondary leading-relaxed">
