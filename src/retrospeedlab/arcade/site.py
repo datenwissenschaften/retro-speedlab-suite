@@ -40,6 +40,7 @@ NOTICE_TEMPLATE = Path(__file__).with_name("notice.html")
 NOTICES = Path(__file__).with_name("licenses")
 LICENSE = Path(__file__).parents[3] / "LICENSE"
 LICENSE_TEXT = "LICENSE.txt"
+FONT = "pressstart2p.woff2"
 SCRIPTS = (
     TRACKING_SCRIPT,
     "highscore.js",
@@ -334,8 +335,8 @@ def build(output: Path) -> None:
     (output / "robots.txt").write_text(seo.robots(), encoding="utf-8")
     (output / "sitemap.xml").write_text(seo.sitemap(games), encoding="utf-8")
     (output / "llms.txt").write_text(seo.llms(games), encoding="utf-8")
-    for script in SCRIPTS:
-        shutil.copyfile(Path(__file__).with_name(script), output / script)
+    for file in (*SCRIPTS, FONT):
+        shutil.copyfile(Path(__file__).with_name(file), output / file)
     version_scripts(output)
     copy_notices(output)
     logger.info(f"Built {len(games)} games into {output}")

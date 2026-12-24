@@ -84,12 +84,6 @@ import { winDialog } from './win_dialog.js'
 
   const levelsText = (levels) => counted(levels, 'level')
 
-  const playsText = (plays) => {
-    if (plays === null) return 'Human plays are not counted yet'
-    const played = plays.all_time.campaign + plays.all_time.endless
-    return `Played ${counted(played, 'time')} by humans · ${counted(plays.all_time.won, 'campaign win')}`
-  }
-
   const endlessStatus = (unlocked, best) => {
     if (best !== null) return `Endless best: ${levelsText(best)} · Shift on the title`
     if (unlocked) return 'Endless mode unlocked: press Shift on the title'
@@ -120,14 +114,11 @@ import { winDialog } from './win_dialog.js'
 
   const place = (board, frames) => 1 + board.entries.filter((entry) => entry.frames <= frames).length
 
-  const fillCards = async (cards, plays) => {
+  const fillCards = async (cards) => {
     const boards = await fetchJson('/highscores')
     const bySlug = Object.fromEntries(boards.map((board) => [board.game, board]))
     for (const card of cards) {
       card.textContent = card.dataset.board in bySlug ? summary(bySlug[card.dataset.board]) : ''
-    }
-    for (const line of plays) {
-      line.textContent = line.dataset.plays in bySlug ? playsText(bySlug[line.dataset.plays].plays) : ''
     }
     window.dispatchEvent(new CustomEvent(BOARDS_EVENT, { detail: boards }))
   }
@@ -179,7 +170,6 @@ import { winDialog } from './win_dialog.js'
 
     const showBoard = () => {
       parts.summary.textContent = summary(board)
-      parts.plays.textContent = playsText(board.plays)
       parts.target.textContent =
         challenger === null
           ? target(board, storedBest(game, board.version))
@@ -467,7 +457,7 @@ import { winDialog } from './win_dialog.js'
   if (root) race(root)
   const cards = document.querySelectorAll('[data-board]')
   if (cards.length > 0) {
-    fillCards(cards, document.querySelectorAll('[data-plays]')).catch(() =>
+    fillCards(cards).catch(() =>
       cards.forEach((card) => (card.textContent = 'The highscore is offline right now')),
     )
   }

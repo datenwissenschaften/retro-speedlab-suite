@@ -53,10 +53,8 @@ const stat = (label, value) => {
 
 const showHud = (hud, board, best) => {
   const record = board.entries[0]
-  const plays = board.plays === null ? NO_STAT : String(board.plays.all_time.campaign + board.plays.all_time.endless)
   hud.replaceChildren(
     stat('Record', record === undefined ? NO_STAT : clock(record.seconds)),
-    stat('Plays', plays),
     stat('You', best === undefined ? NO_STAT : clock(best.seconds)),
   )
 }
