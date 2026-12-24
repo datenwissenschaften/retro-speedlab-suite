@@ -25,11 +25,11 @@ import {
 import { beaten } from '@/press/liveFacts'
 
 export const BIO_SOURCE = 'links'
-const CALM_LINE = 'Original 8-bit games, speedrun live by an AI'
+const CALM_LINE = 'My own 8-bit games, speedrun live'
 
 export const BIO_LINKS = [
-  { label: 'Play the games', href: GAMES_URL, event: 'games-click', icon: Gamepad2 },
-  { label: 'Watch live on Twitch', href: TWITCH_URL, event: 'twitch-click', icon: Twitch },
+  { label: 'Press START: play my games', href: GAMES_URL, event: 'games-click', icon: Gamepad2 },
+  { label: 'Watch me live on Twitch', href: TWITCH_URL, event: 'twitch-click', icon: Twitch },
   { label: 'Join the Discord', href: DISCORD_URL, event: 'discord-click', icon: MessageCircle },
   { label: 'YouTube', href: YOUTUBE_URL, event: 'youtube-click', icon: Youtube },
   { label: 'Bluesky', href: BLUESKY_URL, event: 'bluesky-click', icon: Cloud },
@@ -41,4 +41,4 @@ export const BIO_LINKS = [
 ]
 
 export const liveLine = (games: LabGame[] | null) =>
-  games?.length ? `${beaten(games)} of ${games.length} games beaten by the AI` : CALM_LINE
+  games?.length ? `${beaten(games)} of ${games.length} games beaten by me` : CALM_LINE

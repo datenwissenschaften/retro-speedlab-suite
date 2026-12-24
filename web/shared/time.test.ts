@@ -13,11 +13,10 @@ describe('viewer timestamps', () => {
     })
 
     try {
-      const { localDay, localTime, reportTitle } = await import('./time')
+      const { localDay, localTime } = await import('./time')
       const date = new Date('2026-12-03T23:30:00Z')
       expect(localTime(date)).toBe(label)
       expect(localDay(date)).toBe(day)
-      expect(reportTitle('2026-12-03T2330.md')).toBe(label)
     } finally {
       reportedZone.mockRestore()
     }

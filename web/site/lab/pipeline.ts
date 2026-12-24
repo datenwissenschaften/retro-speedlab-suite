@@ -7,7 +7,7 @@ export interface PipelineStep {
 }
 
 export const PIPELINE: PipelineStep[] = [
-  { id: 'search', title: 'Search', summary: 'The TAS search and the PPO policy try millions of inputs.' },
+  { id: 'search', title: 'Search', summary: 'I try millions of button presses, frame by frame.' },
   { id: 'verifier', title: 'Verify', summary: 'A new part counts only if the whole run replays from power-on.' },
-  { id: 'ship', title: 'Ship', summary: 'The proven run goes live, then the hunt for fewer frames begins.' },
+  { id: 'ship', title: 'Ship', summary: 'The proven run goes live. Then I hunt for fewer frames.' },
 ]

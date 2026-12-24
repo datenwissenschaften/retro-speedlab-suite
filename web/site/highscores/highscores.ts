@@ -1,4 +1,4 @@
-import type { Board, BoardEntry, HumanPlays } from '@shared/highscores'
+import type { Board, BoardEntry } from '@shared/highscores'
 
 const PODIUM = 3
 const HUNDREDTHS = 100
@@ -25,15 +25,6 @@ export const featuredBoards = (boards: readonly Board[], liveGame: string | null
   const top = boards.slice(0, count)
   const live = boards.find((board) => board.game === liveGame)
   return live === undefined || top.includes(live) ? top : [...top.slice(0, count - 1), live]
-}
-
-const played = (plays: HumanPlays) => plays.all_time.campaign + plays.all_time.endless
-
-export const humanPlays = (board: Board) => {
-  const { plays = null, itch_plays: itchPlays = null } = board
-  const itch = itchPlays === null ? '' : ` Plays on itch.io: ${played(itchPlays).toLocaleString('en')}.`
-  if (plays === null) return `Human plays are not counted yet.${itch}`
-  return `Played ${plural(played(plays), 'time')} by humans · ${plural(plays.all_time.won, 'campaign win')}.${itch}`
 }
 
 export const rivalry = (board: Board) => {

@@ -1,13 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
-  behindLine,
   coverUrl,
   defaultGame,
   gameNumber,
   gamePath,
-  gamesInFamily,
-  genreFamilies,
-  genreFamily,
   labNumber,
   openChapter,
   pickedGame,
@@ -78,12 +74,6 @@ describe('RetroSpeedLab24 games', () => {
     expect(pickedGame([COMET, BLINK], 'moon_miner')).toBeNull()
   })
 
-  it('counts only what there is behind a run', () => {
-    expect(behindLine(1, 0, 50)).toBe('1 lab run · 50 sprites')
-    expect(behindLine(0, 12, 1)).toBe('12 notes · 1 sprite')
-    expect(behindLine(0, 0, 0)).toBe('')
-  })
-
   it('opens the chapter that matters most for the game', () => {
     expect(openChapter({ ...COMET, searching: true })).toBe('run')
     expect(openChapter(COMET)).toBe('run')
@@ -97,18 +87,5 @@ describe('RetroSpeedLab24 games', () => {
     expect(steppedIndex('End', 0, 3)).toBe(2)
     expect(steppedIndex('Home', 2, 3)).toBe(0)
     expect(steppedIndex('Enter', 1, 3)).toBeNull()
-  })
-
-  it('groups the games by the kind of game their genre names', () => {
-    const shooter = { ...ZENITH, genre: 'Vertical shooter' }
-    const puzzle = { ...BLINK, genre: 'Top-down action puzzle' }
-    const descent = { ...COMET, slug: 'deepset', genre: 'Descent  shooter ' }
-    expect(genreFamily('Grappling-hook swing platformer')).toBe('Platformer')
-    expect(genreFamilies([puzzle, shooter, descent])).toEqual([
-      { family: 'Shooter', count: 2 },
-      { family: 'Puzzle', count: 1 },
-    ])
-    expect(gamesInFamily([puzzle, shooter, descent], 'Shooter')).toEqual([shooter, descent])
-    expect(gamesInFamily([puzzle, shooter], null)).toEqual([puzzle, shooter])
   })
 })

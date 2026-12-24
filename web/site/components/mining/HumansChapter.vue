@@ -41,7 +41,7 @@ const summary = computed(() => {
 </script>
 
 <template>
-  <StoryChapter :game="game.slug" :number="5" :opened="opened" chapter="humans" title="Humans vs the AI">
+  <StoryChapter :game="game.slug" :number="3" :opened="opened" chapter="humans" title="Humans vs the AI">
     <template #summary>
       <span class="display-type mt-1 block text-xl leading-tight text-text-primary md:text-2xl">{{ summary }}</span>
       <span class="mt-1 block text-sm text-text-secondary"> Every run, replayed and verified each night. </span>
@@ -93,7 +93,7 @@ const summary = computed(() => {
           target="_blank"
         >
           <Gamepad2 aria-hidden="true" class="h-4 w-4" />
-          Race the AI
+          Press START: race me
         </a>
       </section>
       <p v-else-if="comparedHumans === 0" class="text-sm text-text-secondary">

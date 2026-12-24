@@ -62,19 +62,19 @@ export const PALETTE = [
   { name: 'Ivory', hex: '#fff8e8', use: 'Text' },
 ]
 
-export const FONTS = [
-  { name: 'Limelight', role: 'Headlines', family: "'Limelight', Georgia, serif" },
-  { name: 'Josefin Sans', role: 'Body text', family: "'Josefin Sans', sans-serif" },
-  { name: 'Silkscreen', role: 'Labels and buttons', family: "'Silkscreen', monospace" },
+const FONTS = [
+  { name: 'Limelight', role: 'Headlines' },
+  { name: 'Josefin Sans', role: 'Body text' },
+  { name: 'Silkscreen', role: 'Labels and buttons' },
 ]
 
-export const LOGO_DOS = [
+const LOGO_DOS = [
   'Write the name as RetroSpeedLab: one word, three capitals.',
   'Use brass on ink on dark backgrounds, the ink logo on light ones.',
   'Leave clear space around the logo of at least a quarter of its height.',
 ]
 
-export const LOGO_DONTS = [
+const LOGO_DONTS = [
   'Recolour, stretch, rotate or outline the logo.',
   'Add shadows, glows or other effects.',
   'Write Retro Speed Lab, Retrospeedlab or RSL.',

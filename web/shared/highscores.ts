@@ -12,7 +12,7 @@ interface PlayCounts {
   won: number
 }
 
-export interface HumanPlays {
+interface HumanPlays {
   last_day: PlayCounts
   last_week: PlayCounts
   all_time: PlayCounts

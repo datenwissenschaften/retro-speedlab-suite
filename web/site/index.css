@@ -435,143 +435,6 @@ body::after {
   animation-delay: 180ms;
 }
 
-.explanation-chapter {
-  display: grid;
-  min-height: 540px;
-  grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
-  align-items: center;
-  gap: clamp(1.5rem, 4vw, 4rem);
-  padding: clamp(1.25rem, 3vw, 2.5rem);
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 18% 50%, rgba(97, 231, 207, 0.08), transparent 34%),
-    linear-gradient(120deg, rgba(168, 93, 53, 0.09), transparent 42%), rgba(24, 19, 23, 0.96);
-}
-
-.explanation-chapter-reverse {
-  grid-template-columns: minmax(320px, 0.88fr) minmax(0, 1.12fr);
-  background:
-    radial-gradient(circle at 82% 50%, rgba(97, 231, 207, 0.08), transparent 34%),
-    linear-gradient(240deg, rgba(168, 93, 53, 0.09), transparent 42%), rgba(24, 19, 23, 0.96);
-}
-
-.explanation-chapter-reverse .explanation-figure {
-  order: 2;
-}
-
-.explanation-figure {
-  position: relative;
-  display: flex;
-  min-width: 0;
-  min-height: 460px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.explanation-figure::after {
-  position: absolute;
-  right: 8%;
-  bottom: 5.5rem;
-  left: 8%;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--brass), var(--mint), transparent);
-  box-shadow: 0 0 28px rgba(97, 231, 207, 0.35);
-  content: '';
-}
-
-.explanation-orbit {
-  position: absolute;
-  top: 46%;
-  left: 50%;
-  width: min(72%, 350px);
-  aspect-ratio: 1;
-  border: 1px dashed rgba(230, 184, 92, 0.28);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  animation: orbit-spin 24s linear infinite;
-}
-
-.explanation-orbit::before,
-.explanation-orbit::after {
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  background: var(--mint);
-  box-shadow: 0 0 14px var(--mint);
-  content: '';
-}
-
-.explanation-orbit::before {
-  top: 12%;
-  right: 12%;
-}
-
-.explanation-orbit::after {
-  bottom: 12%;
-  left: 12%;
-  background: var(--copper);
-  box-shadow: 0 0 14px var(--copper);
-}
-
-.explanation-art {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-height: 360px;
-  object-fit: contain;
-  filter: drop-shadow(0 26px 26px rgba(0, 0, 0, 0.55));
-  animation: illustration-float 5.5s ease-in-out infinite;
-  transition:
-    filter 220ms ease,
-    transform 220ms ease;
-}
-
-.explanation-chapter:nth-child(2) .explanation-art {
-  animation-delay: -1.8s;
-}
-
-.explanation-chapter:nth-child(3) .explanation-art {
-  animation-delay: -3.6s;
-}
-
-.explanation-figure:hover .explanation-art {
-  filter: drop-shadow(0 30px 32px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 18px rgba(97, 231, 207, 0.15));
-}
-
-.explanation-steps {
-  position: relative;
-  z-index: 3;
-  display: grid;
-  gap: 1rem;
-}
-
-.explanation-step {
-  position: relative;
-  padding: 1.35rem 1.35rem 1.35rem 1.6rem;
-  border: 1px solid rgba(230, 184, 92, 0.28);
-  background: rgba(18, 15, 18, 0.8);
-  box-shadow: 4px 4px 0 rgba(99, 53, 31, 0.45);
-  transition:
-    border-color 180ms ease,
-    transform 180ms ease;
-}
-
-.explanation-step::before {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 3px;
-  background: linear-gradient(var(--mint), var(--brass));
-  content: '';
-}
-
-.explanation-step:hover {
-  border-color: var(--mint);
-  transform: translateX(4px);
-}
-
 .page-picture {
   position: relative;
   display: grid;
@@ -760,20 +623,6 @@ body::after {
 }
 
 @media (max-width: 900px) {
-  .explanation-chapter,
-  .explanation-chapter-reverse {
-    min-height: 0;
-    grid-template-columns: 1fr;
-  }
-
-  .explanation-chapter-reverse .explanation-figure {
-    order: initial;
-  }
-
-  .explanation-figure {
-    min-height: 410px;
-  }
-
   .legal-hero {
     grid-template-columns: 1fr;
   }
@@ -800,24 +649,6 @@ body::after {
 
   .hero-console {
     grid-template-columns: 1fr;
-  }
-
-  .explanation-chapter,
-  .explanation-chapter-reverse {
-    gap: 0.75rem;
-    padding: 1rem;
-  }
-
-  .explanation-figure {
-    min-height: 340px;
-  }
-
-  .explanation-art {
-    max-height: 255px;
-  }
-
-  .explanation-figure::after {
-    bottom: 5rem;
   }
 
   .page-picture,

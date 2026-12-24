@@ -31,7 +31,7 @@ const summary = computed(() =>
 </script>
 
 <template>
-  <StoryChapter :game="game.slug" :number="6" :opened="opened" chapter="dropoff" title="Where humans give up">
+  <StoryChapter :game="game.slug" :number="4" :opened="opened" chapter="dropoff" title="Where humans give up">
     <template #summary>
       <span class="display-type mt-1 block text-xl leading-tight text-text-primary md:text-2xl">{{ summary }}</span>
       <span class="mt-1 block text-sm text-text-secondary">

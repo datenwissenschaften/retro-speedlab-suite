@@ -8,12 +8,11 @@ export const PAGE_HEADS = {
   '/how-it-works': {
     title: 'How the AI speedruns',
     description:
-      'How my AI agents build 8-bit games, find frame-exact speedruns with tree search and prove every run by replay.',
+      'Meet my crew of AI agents: they build my 8-bit games, hunt for my fastest runs and replay every run before it counts.',
   },
   '/progress': {
     title: 'The run',
-    description:
-      'Follow my speedrun of every RetroSpeedLab24 game from power-on: levels cleared, record times and the devlog.',
+    description: 'My speedrun of every RetroSpeedLab24 game from power-on: record times and the splits to beat.',
   },
   '/boards': {
     title: 'Humans vs the AI',
@@ -22,8 +21,7 @@ export const PAGE_HEADS = {
   },
   '/press': {
     title: 'Press kit',
-    description:
-      'RetroSpeedLab press kit: facts, live numbers, boilerplate texts, logos, colours, fonts, media and one ZIP download.',
+    description: 'RetroSpeedLab press kit: facts, live numbers, boilerplate texts, logos, media and one ZIP download.',
   },
   '/links': {
     title: 'Links',

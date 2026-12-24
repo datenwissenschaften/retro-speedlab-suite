@@ -15,7 +15,7 @@ const offline = computed(() => [games, boards, insights].some((request) => reque
 </script>
 
 <template>
-  <PressSection id="facts" intro="The short version, with live numbers from the lab." title="Facts">
+  <PressSection id="facts" intro="The short version, with live numbers from my lab." title="Facts">
     <dl class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <div v-for="fact in numbers" :key="fact.label" class="border border-primary/30 p-4">
         <dt class="text-xs uppercase tracking-widest text-text-secondary">{{ fact.label }}</dt>

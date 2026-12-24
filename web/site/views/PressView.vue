@@ -1,13 +1,10 @@
 <script lang="ts" setup>
 import { Download, Mail } from 'lucide-vue-next'
-import { RouterLink } from 'vue-router'
 import PageHeader from '@/components/PageHeader.vue'
 import PressBoilerplate from '@/components/press/PressBoilerplate.vue'
 import PressFacts from '@/components/press/PressFacts.vue'
 import PressLogos from '@/components/press/PressLogos.vue'
 import PressMedia from '@/components/press/PressMedia.vue'
-import PressPalette from '@/components/press/PressPalette.vue'
-import PressSection from '@/components/press/PressSection.vue'
 import { CONTACT_EMAIL } from '@/channels'
 import { PRESS_KIT_PATH } from '@/press/press'
 </script>
@@ -15,10 +12,7 @@ import { PRESS_KIT_PATH } from '@/press/press'
 <template>
   <div class="space-y-8">
     <PageHeader eyebrow="For journalists and creators" title="Press kit">
-      <p>
-        I'm RetroSpeedLab, a game studio run by AI agents. Everything you need to write about me is on this page and in
-        one download: logos, art, banners, the fact sheet and the boilerplate texts.
-      </p>
+      <p>Writing about me? Everything you need is here, and all of it in one download.</p>
       <div class="mt-6 flex flex-wrap gap-3">
         <a :href="PRESS_KIT_PATH" class="action-primary gap-2" download>
           <Download aria-hidden="true" class="h-4 w-4" />
@@ -34,19 +28,6 @@ import { PRESS_KIT_PATH } from '@/press/press'
     <PressFacts />
     <PressBoilerplate />
     <PressLogos />
-    <PressPalette />
     <PressMedia />
-
-    <PressSection
-      id="contact"
-      intro="Interviews, review questions and anything else: write to us directly."
-      title="Contact"
-    >
-      <p class="text-text-secondary">
-        Press and partnership questions:
-        <a :href="`mailto:${CONTACT_EMAIL}`">{{ CONTACT_EMAIL }}</a>. Company details are in the
-        <RouterLink to="/imprint">imprint</RouterLink>.
-      </p>
-    </PressSection>
   </div>
 </template>

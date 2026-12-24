@@ -14,7 +14,7 @@ const { data: games } = useRequest(null, speedlabApi.getGames)
 <template>
   <PressSection
     id="media"
-    intro="The music video, the channels and the title screens of the games. Every cover links to its full-size PNG."
+    intro="The music video, my channels and a few title screens. Each cover downloads in full size."
     title="Media"
   >
     <MusicVideo />

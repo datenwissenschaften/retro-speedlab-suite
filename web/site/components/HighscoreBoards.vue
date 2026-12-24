@@ -4,7 +4,7 @@ import NewBadge from '@/components/games/NewBadge.vue'
 import { useVariant } from '@/engagement/useVariant'
 import { vViewOnce } from '@/engagement/viewOnce'
 import { playUrl } from '@/games/games'
-import { aiEntry, humanPlays, rivalry, shownEntries } from '@/highscores/highscores'
+import { aiEntry, rivalry, shownEntries } from '@/highscores/highscores'
 import type { Board } from '@shared/highscores'
 import ShareButton from '@/share/ShareButton.vue'
 import { recordShareUrl } from '@/share/share'
@@ -41,7 +41,6 @@ const played = (game: string) => {
         <NewBadge :released="board.released" />
       </p>
       <p class="mt-1 text-xs text-text-secondary">v{{ board.version }} · {{ rivalry(board) }}</p>
-      <p class="mt-1 text-xs text-text-secondary">{{ humanPlays(board) }}</p>
       <ol class="mt-4 flex-1 space-y-1 text-sm">
         <li
           v-for="entry in shownEntries(board)"

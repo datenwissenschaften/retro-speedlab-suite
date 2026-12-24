@@ -16,8 +16,7 @@ const emit = defineEmits<{ play: [game: string] }>()
     </h2>
     <p class="mt-2 text-sm text-text-secondary">{{ challengeLeader(challenge) }}</p>
     <p class="mt-1 text-sm text-text-secondary">
-      One game a week, every game in turn. The fastest verified run by Sunday 23:59 UTC gets a shout-out on stream and
-      in Discord.
+      Fastest verified run by Sunday 23:59 UTC gets a shout-out on stream and in Discord.
     </p>
     <p v-if="challenge.previous" class="mt-1 text-sm text-text-primary">
       Last week {{ winnerLine(challenge.previous) }}
@@ -30,7 +29,7 @@ const emit = defineEmits<{ play: [game: string] }>()
       @click="emit('play', challenge.board.game)"
     >
       <Gamepad2 aria-hidden="true" class="h-4 w-4" />
-      Take the challenge
+      Press START: take the challenge
     </a>
   </section>
 </template>

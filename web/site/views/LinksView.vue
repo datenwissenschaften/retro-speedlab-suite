@@ -20,7 +20,7 @@ const smallLinkClass =
         <img alt="" class="h-24 w-24" height="96" src="/images/branding/logo-192.png" width="96" />
       </RouterLink>
       <h1 class="display-type text-4xl tracking-wide text-text-primary">RetroSpeedLab</h1>
-      <p class="text-lg text-text-secondary">A game studio run by AI agents</p>
+      <p class="text-lg text-text-secondary">I build 8-bit games. Then I race them.</p>
       <p aria-live="polite" class="pixel-type text-xs uppercase tracking-wider text-secondary">{{ line }}</p>
     </header>
 

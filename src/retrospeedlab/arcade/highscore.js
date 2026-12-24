@@ -237,24 +237,24 @@ import { winDialog } from './win_dialog.js'
       const facts = [placeFact(progress.frames)]
       if (ai) {
         const behind = slower(seconds, ai.seconds)
-        const versus = behind ? `+${gap(seconds, ai.seconds)} s behind the AI` : `${gap(seconds, ai.seconds)} s faster than the AI`
+        const versus = behind ? `+${gap(seconds, ai.seconds)} s behind me` : `Unlocked: you beat my time by ${gap(seconds, ai.seconds)} s`
         facts.push(fact(versus, behind ? 'lab24-behind' : 'lab24-ahead'))
       }
       if (challenger !== null) {
         const theirs = challenger.frames / board.frame_rate
         const behind = slower(seconds, theirs)
-        const versus = behind ? `+${gap(seconds, theirs)} s behind ${challenger.name}` : `${gap(seconds, theirs)} s faster than ${challenger.name}`
+        const versus = behind ? `+${gap(seconds, theirs)} s behind ${challenger.name}` : `Unlocked: you beat ${challenger.name} by ${gap(seconds, theirs)} s`
         facts.push(fact(versus, behind ? 'lab24-behind' : 'lab24-ahead'))
         challenger.test.goal('won')
       }
       if (best === null || progress.frames < best) {
-        const improvement = best === null ? 'Your first win here' : `New personal best by ${gap(best / board.frame_rate, seconds)} s`
+        const improvement = best === null ? 'Unlocked: your first win here' : `Unlocked: a new personal best, ${gap(best / board.frame_rate, seconds)} s faster`
         facts.push(fact(improvement, 'lab24-ahead'))
         storeBest(game, progress.version, progress.frames)
       } else {
         facts.push(fact(`+${gap(seconds, best / board.frame_rate)} s behind your best`, 'lab24-behind'))
       }
-      if (unlocking) facts.push(fact('Endless mode unlocked: press Shift on the title', 'lab24-ahead'))
+      if (unlocking) facts.push(fact('Unlocked: endless mode. Press Shift on the title', 'lab24-ahead'))
       openDialog(progress, facts, false)
       parts.status.hidden = !endlessPlayed
       parts.status.textContent = endlessPlayed ? 'This run played endless mode first, so it cannot be saved. Press R for a timed run from power-on.' : ''
@@ -362,7 +362,7 @@ import { winDialog } from './win_dialog.js'
     const welcomeBack = (result) => {
       if (!result.has('highscore')) return
       const messages = {
-        saved: `Saved: you are #${result.get('place')} on the board`,
+        saved: `Unlocked: #${result.get('place')} on the board. Your time is saved`,
         kept: `Your faster time stays on the board at #${result.get('place')}`,
         cancelled: 'Discord sign-in was cancelled; nothing was saved',
         expired: 'The sign-in took too long; win again to save a time',

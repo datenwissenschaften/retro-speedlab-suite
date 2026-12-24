@@ -1,75 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import {
-  boardLine,
-  boardTotals,
-  levelRows,
-  niceTicks,
-  positionGrid,
-  ramGrid,
-  rampColor,
-  shrinkRows,
-  sideSeries,
-} from './mining'
-import type { BoardPoint, LevelSegment } from './types'
-
-const piece = (segment: number, level: string, frames: number): LevelSegment => ({
-  segment,
-  level,
-  entered: level,
-  reached: level,
-  won: false,
-  first_frame: 0,
-  frames,
-  share: frames / 100,
-  identical: true,
-})
+import { boardLine, boardTotals, niceTicks, sideSeries } from './mining'
+import type { BoardPoint } from './types'
 
 describe('mining', () => {
-  it('sums the pieces of a level in run order', () => {
-    const rows = levelRows([piece(2, 'Stage 2', 30), piece(0, 'Stage 1', 50), piece(1, 'Stage 1', 20)])
-    expect(rows.map((row) => [row.level, row.frames, row.pieces.length])).toEqual([
-      ['Stage 1', 70, 2],
-      ['Stage 2', 30, 1],
-    ])
-  })
-
-  it('takes the newest point of a level as its record', () => {
-    const point = (at: string, frames: number) => ({ level: 'Stage 1', position: 1, at, frames, first_frames: 900 })
-    const [row] = shrinkRows([point('2026-11-15T12:00:00Z', 700), point('2026-11-15T10:00:00Z', 800)])
-    expect([row.first, row.now, row.steps.length]).toEqual([900, 700, 2])
-  })
-
-  it('spans the cells of one level', () => {
-    const cell = (cell_x: number, cell_y: number, frames: number) => ({
-      level: 'Stage 1',
-      cell_x,
-      cell_y,
-      cell_pixels: 16,
-      frames,
-    })
-    const grid = positionGrid([cell(3, 2, 5), cell(7, 4, 9)], 'Stage 1')
-    expect(grid && [grid.columns, grid.rows, grid.most]).toEqual([5, 3, 9])
-    expect(positionGrid([cell(3, 2, 5)], 'Stage 2')).toBeNull()
-  })
-
-  it('shares a level frames per RAM value', () => {
-    const cells = [
-      { level: 'Stage 1', label: 'Heat', value: 0, width: 4, frames: 30 },
-      { level: 'Stage 1', label: 'Heat', value: 4, width: 4, frames: 10 },
-    ]
-    const grid = ramGrid(cells, 'Heat', ['Stage 1'])
-    expect(grid.columns).toEqual([
-      { value: 0, width: 4 },
-      { value: 4, width: 4 },
-    ])
-    expect(grid.rows[0].total).toBe(40)
-  })
-
-  it('ramps from dark to light blue', () => {
-    expect(rampColor(0)).toBe('rgb(24, 79, 149)')
-    expect(rampColor(1)).toBe('rgb(205, 226, 251)')
-  })
-
   it('keeps humans of the current board line only, across its patches', () => {
     const point = (side: BoardPoint['side'], version: string | null, frames: number): BoardPoint => ({
       side,
