@@ -7,7 +7,7 @@ from retrospeedlab.arcade import itch, site
 from retrospeedlab.engine.launcher import PYODIDE_VERSION, PYXEL_VERSION
 
 COPYRIGHT = "© 2026 Dr. Franke Datenwissenschaften OÜ"
-DISCORD = "https://discord.gg/hUgbGhh4w"
+DISCORD = "https://discord.gg/TBUnsMm5d4"
 LICENCE_LINKS = ["licenses/LICENSE.txt", DISCORD, "licenses/index.html"]
 GAMES = site.site_games()
 

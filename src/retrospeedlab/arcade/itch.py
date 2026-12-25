@@ -30,7 +30,7 @@ PAGE_TEMPLATE = Path(__file__).with_name("itch.html")
 BAR_TEMPLATE = Path(__file__).with_name("itch_bar.html")
 # itch.io has no API for a project's description, so the owner pastes this text
 DESCRIPTION_TEMPLATE = Path(__file__).with_name("itch_page.html")
-DISCORD_URL = "https://discord.gg/hUgbGhh4w"
+DISCORD_URL = "https://discord.gg/TBUnsMm5d4"
 HOME = "../index.html"
 GAME_FOLDER = "../"
 UTM_SOURCE = "itch"
