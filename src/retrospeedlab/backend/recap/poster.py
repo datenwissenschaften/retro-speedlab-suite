@@ -89,7 +89,7 @@ async def post_recap(
     store: LiveStore, discord: DiscordSettings | None, openrouter: dict[str, str] | None, at: datetime
 ) -> None:
     sections = day_sections(today(await reported_run(store), at))
-    variant = planned(sections, at)
+    variant = await asyncio.to_thread(planned, sections, at)
     if variant is None:
         logger.info("Daily recap skipped: nothing new since the last one")
         return

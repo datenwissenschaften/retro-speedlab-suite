@@ -56,18 +56,21 @@ def shipping_lines(session: Session, found: dict[str, str]) -> dict[str, str]:
     return {name: announcement(name, winner, known) for name, winner in changed.items()}
 
 
-async def ship_winners(tell: Tell) -> None:
+def winning_lines() -> dict[str, str]:
     with Session(engine) as session:
-        if paused(session):
-            return
-        try:
-            lines = shipping_lines(session, winners())
-        except LAKE_ERRORS as error:
-            if transient(error):
-                logger.warning(f"Experiments: the lake is unreachable, the next round ships the winners: {error!r}")
-            else:
-                logger.error(f"Experiments: no winner shipped, the lake's verdicts are unreadable: {error!r}")
-            return
+        return {} if paused(session) else shipping_lines(session, winners())
+
+
+async def ship_winners(tell: Tell) -> None:
+    # a hanging lake read must never freeze the event loop that answers every API request
+    try:
+        lines = await asyncio.to_thread(winning_lines)
+    except LAKE_ERRORS as error:
+        if transient(error):
+            logger.warning(f"Experiments: the lake is unreachable, the next round ships the winners: {error!r}")
+        else:
+            logger.error(f"Experiments: no winner shipped, the lake's verdicts are unreadable: {error!r}")
+        return
     for name, line in lines.items():
         logger.info(f"Experiments: {line}")
         try:

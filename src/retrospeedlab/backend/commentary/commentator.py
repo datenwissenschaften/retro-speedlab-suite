@@ -1,3 +1,4 @@
+import asyncio
 import math
 import time
 from datetime import UTC, datetime, timedelta
@@ -43,7 +44,7 @@ class Commentator:
         said = UPDATE if kind is None else kind
         data = facts(previous, current, said)
         prompt = commentary_prompt(data, [] if moved else self.feed.texts(RECENT_LINES))
-        style = stream_variant(self.engagement, COMMENTARY_STYLE, datetime.now(UTC))
+        style = await asyncio.to_thread(stream_variant, self.engagement, COMMENTARY_STYLE, datetime.now(UTC))
         written = await complete(self.openrouter, commentary_system(current.game, style), prompt)
         text = validated_line(written, data, COMMENTARY_LIMIT)
         line = CommentaryLine(at=datetime.now(UTC), kind=said, text=text)

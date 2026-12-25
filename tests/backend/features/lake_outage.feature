@@ -20,3 +20,8 @@ Feature: The API keeps serving while the lake is down
     When the stream narration reads the lake on 2 polls
     Then the narration is still running after both polls
     And no error is logged
+
+  Scenario: the backend keeps answering while a lake read hangs
+    Given the lake hangs before it fails
+    When the backend checks the experiment winners
+    Then the API kept answering during the read
