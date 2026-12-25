@@ -38,11 +38,6 @@ def test_the_title_screen_draws(console: None) -> None:
     assert HEADLESS.screen().any()
 
 
-def test_play_sound_handles_every_frame_of_the_run(console: None) -> None:
-    for ram in full_run():
-        cartridge.play_sound(ram)
-
-
 def test_every_bar_of_music_lasts_one_bar_at_every_tempo(console: None) -> None:
     for song in range(len(SONGS)):
         for bar in range(BARS):

@@ -6,8 +6,12 @@ from types import ModuleType
 import numpy as np
 import pytest
 
+from retrospeedlab.arcade.console import cartridge as cartridge_of
+from retrospeedlab.arcade.console import frames
+from retrospeedlab.engine.cartridge import Sound
 from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name, load_collection
 from retrospeedlab.engine.console import Console
+from retrospeedlab.engine.screen import HEADLESS
 from retrospeedlab.games.shared.pad import BUTTON_NAMES, buttons_of
 from retrospeedlab.games.speedrun.routes import RUNS, load_route, route_frames
 from retrospeedlab.search.route.route_map import RouteMap
@@ -16,6 +20,7 @@ SLUGS = [game.slug for game in load_collection(GAMES_COLLECTION).games]
 # Tiltknight drops its ball straight from the title, every other game opens with an intro.
 FIRST_MODES = {slug: "INTRO" for slug in SLUGS} | {"tiltknight": "PLUNGE"}
 START_SLOT = BUTTON_NAMES.index("START")
+SOUNDED_SLUGS = [slug for slug in SLUGS if isinstance(cartridge_of(slug), Sound)]
 # Each of these games' speedrun test modules holds NOISE_FIELDS: the RAM addresses its readings branch on,
 # with the values a run can hold there.
 NOISY_SLUGS = [
@@ -90,3 +95,12 @@ def test_a_savestate_resumes_the_same_run(slug: str) -> None:
         cartridge.step(ram, buttons)
         cartridge.step(resumed, buttons)
     assert resumed == ram
+
+
+@pytest.mark.parametrize("slug", SOUNDED_SLUGS, ids=SOUNDED_SLUGS)
+def test_play_sound_handles_every_frame_of_the_run(slug: str) -> None:
+    cartridge = cartridge_of(slug)
+    assert isinstance(cartridge, Sound)
+    HEADLESS.stage(slug, cartridge)
+    for ram in frames(cartridge, False, route_frames(load_route(RUNS / slug / "full.route"))):
+        cartridge.play_sound(ram)

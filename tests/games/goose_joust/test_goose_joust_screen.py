@@ -56,8 +56,3 @@ def test_endless_and_its_game_over_draw(console: None) -> None:
     assert busy(bytes(ram))
     assert busy(bytes(until_play(ram))) and ram[MODE] == PLAY
     assert busy(bytes(endless_game_over()))
-
-
-def test_play_sound_handles_every_frame_of_the_run(console: None) -> None:
-    for ram in full_run():
-        cartridge.play_sound(ram)
