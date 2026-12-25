@@ -52,10 +52,8 @@ jobs:
           fi
           notes=$(uv run python -m retrospeedlab.arcade.itch notes)
           if [ "$REPUBLISH" = true ]; then
-            # a rerun keeps its old commit, so only main's newest commit may overwrite the pack
-            head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
-            if [ "$GITHUB_REF" != refs/heads/main ] || [ "$GITHUB_SHA" != "$head" ] || [ -z "$released" ]; then
-              echo "::error::A republish ships only the newest commit on main, under an existing release."
+            if [ "$GITHUB_REF" != refs/heads/main ] || [ -z "$released" ]; then
+              echo "::error::A republish ships only main, under an existing release."
               exit 1
             fi
             if [ "$notes" != "$released" ]; then
@@ -143,6 +141,18 @@ jobs:
           echo "$BUTLER_SHA256  $RUNNER_TEMP/butler.zip" | sha256sum --check --strict
           unzip -q "$RUNNER_TEMP/butler.zip" -d "$RUNNER_TEMP/butler"
           echo "$RUNNER_TEMP/butler" >> "$GITHUB_PATH"
+      # a rerun keeps its old commit and main can move on meanwhile, so check right before the pack is overwritten
+      - name: Check a republish is still main's newest commit under the latest release
+        if: needs.plan.outputs.republish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          latest=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          if [ "$GITHUB_SHA" != "$head" ] || [ "$latest" != "v$VERSION" ]; then
+            echo "::error::main or the latest release moved on since this run started; dispatch the republish again."
+            exit 1
+          fi
       - name: Push to itch.io
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
