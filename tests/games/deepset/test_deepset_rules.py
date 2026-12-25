@@ -1,4 +1,3 @@
-from retrospeedlab.games.deepset import cartridge
 from retrospeedlab.games.deepset.body import hero_pixel, place_hero
 from retrospeedlab.games.deepset.boss import MAX_HP as BOSS_MAX_HP
 from retrospeedlab.games.deepset.boss import SLAG_ROW, SLAG_TOP, TALL
@@ -53,8 +52,7 @@ from retrospeedlab.games.deepset.tuning import (
     WIN_LOCK_FRAMES,
 )
 from retrospeedlab.games.shared.ram import set_word, signed_word, word
-from retrospeedlab.games.speedrun.routes import load_route, route_frames
-from tests.games.deepset.helpers import FULL_RUN, dropped, final_ram, playing_depth, press, replay
+from tests.games.deepset.helpers import FULL_RUN, dropped, final_ram, playing_depth, press
 
 DROP = 6
 SETTLE = 90
@@ -216,16 +214,6 @@ def test_the_gristmother_gnaws_mortar_back_into_slag() -> None:
 
 def test_the_full_route_beats_the_game() -> None:
     assert final_ram(FULL_RUN)[MODE] == WIN
-
-
-def test_a_savestate_resumes_the_same_run() -> None:
-    inputs = list(route_frames(load_route(FULL_RUN)))
-    frames = list(replay(FULL_RUN, False))
-    middle = len(inputs) // 2
-    resumed = bytearray(frames[middle - 1])
-    for buttons in inputs[middle:]:
-        cartridge.step(resumed, buttons)
-    assert bytes(resumed) == frames[-1]
 
 
 def test_start_returns_to_the_title_only_after_the_results_show() -> None:

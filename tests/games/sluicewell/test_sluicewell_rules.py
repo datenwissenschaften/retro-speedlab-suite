@@ -38,15 +38,13 @@ from retrospeedlab.games.sluicewell.tuning import (
     WIN_HOLD_FRAMES,
 )
 from retrospeedlab.games.sluicewell.well import RUBBLE_MARK
-from retrospeedlab.games.speedrun.routes import load_route, route_frames
-from tests.games.sluicewell.helpers import FULL_RUN, NOTHING, full_run, playing, press, tap
+from tests.games.sluicewell.helpers import NOTHING, full_run, playing, press, tap
 
 ROD, ELBOW = 0, 1
 UPRIGHT = 1
 SETTLE_LIMIT = 600
 SINKING_FRAMES = 30
 SPAWN_ROOM = 4
-HALF_RUN = 2
 
 
 def cell(ram: bytearray, x: int, y: int) -> int:
@@ -212,17 +210,6 @@ def test_the_full_route_beats_the_game_without_a_jam() -> None:
     last = full_run()[-1]
 
     assert cartridge.won(last) and last[JAMS] == 0 and cartridge.level(last) == FINAL_LOCK
-
-
-def test_a_savestate_resumes_the_same_run() -> None:
-    frames = full_run()
-    inputs = list(route_frames(load_route(FULL_RUN)))
-    middle = len(frames) // HALF_RUN
-    ram = bytearray(frames[middle])
-    for buttons in inputs[middle + 1 :]:
-        cartridge.step(ram, buttons)
-
-    assert bytes(ram) == frames[-1]
 
 
 def test_start_returns_to_the_title_only_after_the_win_screen_settles() -> None:

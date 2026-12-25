@@ -9,6 +9,7 @@ import pytest
 from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name, load_collection
 from retrospeedlab.engine.console import Console
 from retrospeedlab.games.shared.pad import BUTTON_NAMES, buttons_of
+from retrospeedlab.games.speedrun.routes import RUNS, load_route, route_frames
 from retrospeedlab.search.route.route_map import RouteMap
 
 SLUGS = [game.slug for game in load_collection(GAMES_COLLECTION).games]
@@ -73,3 +74,19 @@ def test_any_memory_reads_without_crashing(slug: str) -> None:
         reading.remaining_lives()
         reading.level()
         reading.failed()
+
+
+@pytest.mark.parametrize("slug", SLUGS, ids=SLUGS)
+def test_a_savestate_resumes_the_same_run(slug: str) -> None:
+    cartridge = import_module(f"retrospeedlab.games.{slug}.cartridge")
+    inputs = list(route_frames(load_route(RUNS / slug / "full.route")))
+    middle = len(inputs) // 2
+    ram = bytearray(cartridge.RAM_SIZE)
+    cartridge.reset(ram, False)
+    for buttons in inputs[:middle]:
+        cartridge.step(ram, buttons)
+    resumed = bytearray(bytes(ram))
+    for buttons in inputs[middle:]:
+        cartridge.step(ram, buttons)
+        cartridge.step(resumed, buttons)
+    assert resumed == ram

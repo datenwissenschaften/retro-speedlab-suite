@@ -48,16 +48,6 @@ def test_the_game_is_deterministic() -> None:
     assert replayed(pilot.presses) == pilot.ram
 
 
-def test_a_savestate_resumes_the_same_game() -> None:
-    pilot = area_one()
-    half = len(pilot.presses) // 2
-    saved = bytes(replayed(pilot.presses[:half]))
-    resumed = bytearray(saved)
-    for names in pilot.presses[half:]:
-        cartridge.step(resumed, buttons_of(names))
-    assert resumed == pilot.ram
-
-
 def test_falling_into_a_pit_respawns_at_the_room_entry() -> None:
     pilot = started()
     pilot.walk_to(120, 104)

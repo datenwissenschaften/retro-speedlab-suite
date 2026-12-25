@@ -43,17 +43,6 @@ def test_the_same_inputs_give_the_same_ram() -> None:
     assert first == second
 
 
-def test_a_savestate_restores_the_game_exactly() -> None:
-    ram = started()
-    press(ram, "RIGHT+A", 40)
-    savestate = bytes(ram)
-    press(ram, "RIGHT+B", 90)
-    restored = bytearray(savestate)
-    press(restored, "RIGHT+B", 90)
-
-    assert restored == ram
-
-
 def test_the_scripted_run_clears_stage_one() -> None:
     modes = [(ram[LEVEL], ram[MODE]) for ram in replay(STAGE_ONE_RUN)]
 

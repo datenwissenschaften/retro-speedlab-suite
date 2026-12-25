@@ -6,8 +6,7 @@ from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
 from retrospeedlab.games.drumfort import cartridge
 from retrospeedlab.games.drumfort import layout as at
 from retrospeedlab.games.drumfort.codes import TITLE
-from retrospeedlab.games.speedrun.routes import load_route, route_frames
-from tests.games.drumfort.bench import COLLECTION, FULL_RUN, powered_on, replay, replayed
+from tests.games.drumfort.bench import COLLECTION, FULL_RUN, powered_on, replay
 
 SLUG = "drumfort"
 SAVE_AT, PLAY_ON = 2400, 1800
@@ -32,12 +31,3 @@ def test_the_same_inputs_give_the_same_ram() -> None:
     first = sha256(b"".join(islice(replay(FULL_RUN), SAVE_AT + PLAY_ON))).hexdigest()
     second = sha256(b"".join(islice(replay(FULL_RUN), SAVE_AT + PLAY_ON))).hexdigest()
     assert first == second
-
-
-def test_a_savestate_resumes_exactly() -> None:
-    ram = replayed(FULL_RUN, SAVE_AT)
-    restored = bytearray(bytes(ram))
-    for buttons in islice(route_frames(load_route(FULL_RUN)), SAVE_AT, SAVE_AT + PLAY_ON):
-        cartridge.step(ram, buttons)
-        cartridge.step(restored, buttons)
-    assert ram == restored
