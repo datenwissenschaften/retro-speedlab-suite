@@ -5,7 +5,7 @@ Feature: The docs home states the studio's facts for search and AI answer engine
     When the docs build the studio facts
     Then the facts name RetroSpeedLab, a game studio run by AI agents, by Dr. Franke Datenwissenschaften OÜ
     And the facts count every game of the collection
-    And the facts say the AI has beaten 2 of them from power-on
+    And the facts say I have beaten 2 of my 3 games from power-on
     And the facts name the fastest full run, Drumfort in 3:11.80
     And the website link carries the docs UTM tags
 

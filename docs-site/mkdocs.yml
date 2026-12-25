@@ -71,13 +71,13 @@ plugins:
         server replays its inputs from power-on. Play at games.retrospeedlab.com, follow the records at
         www.retrospeedlab.com; these docs explain the code.
       sections:
-        Introduction:
-          - getting-started.md
+        Bring your own AI:
           - own-ai.md
-          - analytics.md
         The code:
           - code/*.md
         Project:
+          - getting-started.md
+          - analytics.md
           - tech-stack.md
           - deploy.md
           - contributing.md
@@ -99,10 +99,7 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - Introduction:
-      - Getting started: getting-started.md
-      - Bring your own AI: own-ai.md
-      - Analytics: analytics.md
+  - Bring your own AI: own-ai.md
   - The code:
       - Engine: code/engine.md
       - Games: code/games.md
@@ -115,8 +112,10 @@ nav:
       - Articles: code/articles.md
       - Web: code/web.md
   - Project:
+      - Getting started: getting-started.md
+      - Contributing: contributing.md
+      - Analytics: analytics.md
       - Tech stack and licence: tech-stack.md
       - Deploy: deploy.md
-      - Contributing: contributing.md
   - Play: https://games.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=nav
   - Watch: https://www.twitch.tv/retrospeedlab

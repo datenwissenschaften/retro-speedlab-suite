@@ -50,9 +50,9 @@ def counts_the_collection(facts: str) -> None:
     assert f"{len(load_collection(GAMES_COLLECTION).games)} original 8-bit games" in facts
 
 
-@then("the facts say the AI has beaten 2 of them from power-on")
+@then("the facts say I have beaten 2 of my 3 games from power-on")
 def counts_the_beaten(facts: str) -> None:
-    assert "has beaten 2 of them from power-on" in facts
+    assert "I have beaten 2 of my 3 games from power-on" in facts
 
 
 @then("the facts name the fastest full run, Drumfort in 3:11.80")
@@ -67,4 +67,4 @@ def tagged_link(facts: str) -> None:
 
 @then("the facts say the live record numbers are resting")
 def resting(facts: str) -> None:
-    assert "The live record numbers are resting right now" in facts
+    assert "My live record numbers are resting right now" in facts
