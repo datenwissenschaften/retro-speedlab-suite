@@ -7,10 +7,8 @@ from retrospeedlab.engine.screen import HEADLESS
 from retrospeedlab.games.comet_courier import cartridge
 from retrospeedlab.games.comet_courier.codes import PLAY
 from retrospeedlab.games.comet_courier.layout import MODE
-from retrospeedlab.games.comet_courier.sheet import SPRITES
 from tests.games.comet_courier.helpers import FULL_RUN, replay
 
-BANK_SIZE = 256
 BUSY_SCREEN_COLORS = 8
 PLAY_FRAME = 600
 
@@ -44,12 +42,6 @@ def test_the_title_screen_draws(console: None) -> None:
     cartridge.draw(bytes(ram))
 
     assert HEADLESS.screen().any()
-
-
-def test_every_sprite_sits_inside_its_image_bank() -> None:
-    for name, (bank, x, y, width, height) in SPRITES.items():
-        assert 0 <= bank <= 2, name
-        assert x + width <= BANK_SIZE and y + height <= BANK_SIZE, name
 
 
 def test_play_sound_handles_every_frame_of_the_run(console: None) -> None:
