@@ -25,6 +25,7 @@ export const speedlabApi = {
   getHighscores: () => get<Board[]>('/highscores'),
   getSeasons: () => get<string[]>('/seasons'),
   getSeason: (season: string) => get<Season>(`/seasons/${season}`),
+  getThemes: () => get<string[]>('/seasons/themes'),
   getChallenge: () => get<Challenge>('/challenge'),
   getDaily: () => getLive<Daily>('/daily'),
   getRaceHour: () => getLive<RaceHour>('/race-hour'),

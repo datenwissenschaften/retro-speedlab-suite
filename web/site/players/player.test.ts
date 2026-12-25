@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '@shared/api'
 import { identify } from '@/tracking/analytics'
-import { deleteData, loadPlayer, player, signInUrl } from './player'
+import { deleteData, loadPlayer, pickTheme, player, signInUrl } from './player'
 import type { PlayerProfile } from './types'
 
 vi.mock('@shared/api', async (importOriginal) => ({
@@ -20,6 +20,7 @@ const profile = (analyticsId: string | null): PlayerProfile => ({
   analytics_id: analyticsId,
   since: '2026-11-26T10:00:00Z',
   bests: [],
+  theme_to_pick: null,
 })
 
 describe('player', () => {
@@ -46,5 +47,11 @@ describe('player', () => {
     await deleteData()
     expect(api.delete).toHaveBeenCalledWith('/players/me', { withCredentials: true })
     expect(player.value).toBeNull()
+  })
+
+  it("picks the season's theme as the signed-in champion", async () => {
+    vi.mocked(api.put).mockResolvedValueOnce({ data: { theme: 'Lava forge' } })
+    await pickTheme('2026-12', 'Lava forge')
+    expect(api.put).toHaveBeenCalledWith('/seasons/2026-12/theme', { theme: 'Lava forge' }, { withCredentials: true })
   })
 })

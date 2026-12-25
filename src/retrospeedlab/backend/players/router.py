@@ -18,6 +18,7 @@ from ..highscores.discord_login import authorize_url, signed_in_player
 from ..highscores.router import DISCORD_PROMPT, REDIRECT_URI, STATE_BYTES, client_address
 from ..highscores.saving import Claims, saved_run
 from ..highscores.settings import DiscordLogin
+from ..seasons.champion import theme_to_pick
 from ..tech_stack.collection import CollectionFile
 from .bests import personal_bests
 from .identity import OptionalPlayer, SignedInPlayer
@@ -46,6 +47,7 @@ def players_router(login: DiscordLogin, sessions: PlayerSessions, claims: Claims
             analytics_id=sessions.analytics_id(player.discord_id) if player.analytics else None,
             since=player.created,
             bests=personal_bests(session, player, published.games),
+            theme_to_pick=theme_to_pick(session, player.discord_id),
         )
 
     @players.get("/auth/discord/login")

@@ -23,6 +23,10 @@ export const loadPlayer = async () => signedIn((await api.get<PlayerProfile | nu
 export const choose = async (choices: PlayerChoices) =>
   signedIn((await api.put<PlayerProfile>('/players/me', choices, CREDENTIALS)).data)
 
+export const pickTheme = async (season: string, theme: string) => {
+  await api.put(`/seasons/${season}/theme`, { theme }, CREDENTIALS)
+}
+
 export const signOut = async () => {
   await api.post('/auth/logout', null, CREDENTIALS)
   signedIn(null)

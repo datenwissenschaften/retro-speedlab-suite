@@ -29,6 +29,7 @@ EXPECTED = (httpx.HTTPError, HTTPException, SQLAlchemyError, ValueError)
 CHALLENGE, WINNER, CHAMPION = "challenge", "winner", "champion"
 CHALLENGE_TITLE = "🎯 Weekly challenge:"
 CHAMPION_ROLE = "🏆 Season champion"
+THEME_INVITATION = "Champion, sign in on the boards page and pick the theme of my next bonus level."
 
 
 def ai_text(ai_seconds: float | None) -> str:
@@ -67,7 +68,7 @@ def champion_post(discord: DiscordSettings, season: str, champion: Champion) -> 
     month = datetime.strptime(season, SEASON_FORMAT).strftime("%B %Y")
     text = (
         f"{name} won {len(champion.titles)} of the season's {champion.boards} boards: {listed(champion.titles)}. "
-        f"The champion of each month's season gets the {CHAMPION_ROLE} role."
+        f"The champion of each month's season gets the {CHAMPION_ROLE} role. {THEME_INVITATION}"
     )
     link = utm_link(f"{WWW_URL}/boards", UTM_SOURCE, CHAMPION, season)
     return Announcement(discord.announcements_channel, None, f"{CHAMPION_ROLE} of {month}: {name}", text, link)

@@ -2,13 +2,15 @@ from collections import Counter
 from dataclasses import dataclass
 from math import inf
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..database import as_utc
 from ..games.collection import board_line
 from ..players.store import DETACHED
-from .archive import archived_boards
+from .archive import archived_boards, archived_seasons
 from .boards import VerifiedRow, verified_rows
+from .model import SeasonTheme
 from .periods import named_season
 
 
@@ -44,3 +46,11 @@ def season_champion(session: Session, season: str) -> Champion | None:
     titles = [board.title for board, row in winners if row.discord_id == best]
     name = next(row.name for _, row in winners if row.discord_id == best)
     return Champion(best, name, titles, len(boards))
+
+
+def theme_to_pick(session: Session, discord_id: str) -> str | None:
+    seasons = archived_seasons(session)
+    if not seasons or session.scalar(select(SeasonTheme.id).where(SeasonTheme.season == seasons[0])) is not None:
+        return None
+    champion = season_champion(session, seasons[0])
+    return seasons[0] if champion is not None and champion.discord_id == discord_id else None
