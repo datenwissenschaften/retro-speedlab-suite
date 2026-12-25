@@ -52,8 +52,10 @@ jobs:
           fi
           notes=$(uv run python -m retrospeedlab.arcade.itch notes)
           if [ "$REPUBLISH" = true ]; then
-            if [ "$GITHUB_REF" != refs/heads/main ] || [ -z "$released" ]; then
-              echo "::error::A republish ships main under an existing release only."
+            # a rerun keeps its old commit, so only main's newest commit may overwrite the pack
+            head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+            if [ "$GITHUB_REF" != refs/heads/main ] || [ "$GITHUB_SHA" != "$head" ] || [ -z "$released" ]; then
+              echo "::error::A republish ships only the newest commit on main, under an existing release."
               exit 1
             fi
             if [ "$notes" != "$released" ]; then
