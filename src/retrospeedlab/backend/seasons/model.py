@@ -38,6 +38,13 @@ class AnnouncedChallenge(Base):
     week: Mapped[str] = mapped_column(String(8), unique=True)
 
 
+class CrownedSeason(Base):
+    __tablename__ = "crowned_seasons"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    season: Mapped[str] = mapped_column(String(7), unique=True)
+
+
 class Season(BaseModel):
     season: str
     starts: datetime

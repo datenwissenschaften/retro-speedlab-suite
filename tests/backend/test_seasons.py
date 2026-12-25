@@ -1,4 +1,5 @@
 import asyncio
+import json
 from collections.abc import Iterator
 from datetime import UTC, date, datetime
 
@@ -18,7 +19,7 @@ from retrospeedlab.backend.seasons import herald
 from retrospeedlab.backend.seasons.archive import archive_finished_season
 from retrospeedlab.backend.seasons.boards import period_boards
 from retrospeedlab.backend.seasons.challenge import challenge_game
-from retrospeedlab.backend.seasons.model import AnnouncedChallenge, ArchivedBoard, SeasonRun
+from retrospeedlab.backend.seasons.model import AnnouncedChallenge, ArchivedBoard, CrownedSeason, SeasonRun
 from retrospeedlab.backend.seasons.periods import month_of, named_season, week_of
 from retrospeedlab.backend.tech_stack.model import CollectionGame
 
@@ -53,7 +54,7 @@ GAMES = [game(2, "blinkwisp"), game(1, "comet_courier"), game(3, "zenith_rush")]
 @pytest.fixture(autouse=True)
 def no_seasons() -> Iterator[None]:
     with Session(engine) as session:
-        for table in (SeasonRun, ArchivedBoard, AnnouncedChallenge):
+        for table in (SeasonRun, ArchivedBoard, AnnouncedChallenge, CrownedSeason):
             session.execute(delete(table))
         session.commit()
     yield
@@ -170,10 +171,48 @@ def test_the_week_starts_with_a_shout_out_for_last_weeks_fastest_human_and_the_n
     posts = published.post(NEWS_URL).respond(200, json={"id": "1"})
     monkeypatch.setattr(herald, "utc_now", lambda: MONDAY_AFTER_FIRST_WEEK)
 
-    asyncio.run(herald.check_seasons(SETTINGS))
-    asyncio.run(herald.check_seasons(SETTINGS))
+    asyncio.run(herald.check_seasons(SETTINGS, "900"))
+    asyncio.run(herald.check_seasons(SETTINGS, "900"))
 
     embeds = [call.request.read().decode() for call in posts.calls]
     assert len(embeds) == 2
     assert "Weekly challenge winner: Speedy" in embeds[0] and "0:55.00" in embeds[0] and "beats the AI" in embeds[0]
     assert "Weekly challenge: Blinkwisp" in embeds[1] and "has not beaten it yet" in embeds[1]
+
+
+def test_the_player_who_won_the_most_boards_of_a_finished_season_is_crowned_once_with_the_champion_role(
+    published: respx.MockRouter, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ran("comet_courier", "7", "Speedy", 3000, JANUARY_2030)
+    ran("blinkwisp", "7", "Speedy", 4000, JANUARY_2030)
+    ran("zenith_rush", "8", "Early", 5000, datetime(2030, 1, 2, tzinfo=UTC))
+    ran("comet_courier", "8", "Early", 3100, JANUARY_2030)
+    ran("comet_courier", "detached-ab", "Anonymous", 2000, JANUARY_2030)
+    ran("comet_courier", "9", "Late", 1000, ARCHIVED_AT)
+    roles = published.get(f"{DISCORD_API}/guilds/900/roles").respond(200, json=[{"id": "5", "name": "Other"}])
+    created = published.post(f"{DISCORD_API}/guilds/900/roles").respond(200, json={"id": "950"})
+    granted = published.put(f"{DISCORD_API}/guilds/900/members/7/roles/950").respond(204)
+    posts = published.post(NEWS_URL).respond(200, json={"id": "1"})
+    monkeypatch.setattr(herald, "utc_now", lambda: ARCHIVED_AT)
+    monkeypatch.setattr(herald, "announce_challenge", lambda discord, challenge: asyncio.sleep(0))
+
+    asyncio.run(herald.check_seasons(SETTINGS, "900"))
+    asyncio.run(herald.check_seasons(SETTINGS, "900"))
+
+    assert (roles.call_count, created.call_count, granted.call_count) == (1, 1, 1)
+    assert json.loads(created.calls[0].request.read())["name"] == herald.CHAMPION_ROLE
+    embeds = [json.loads(call.request.read())["embeds"][0] for call in posts.calls]
+    assert [embed["title"] for embed in embeds] == ["🏆 Season champion of January 2030: Speedy"]
+    assert embeds[0]["description"].startswith("Speedy won 2 of the season's 3 boards: Comet Courier and Blinkwisp.")
+
+
+def test_a_season_without_human_runs_crowns_nobody(
+    published: respx.MockRouter, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    posts = published.post(NEWS_URL).respond(200, json={"id": "1"})
+    monkeypatch.setattr(herald, "utc_now", lambda: ARCHIVED_AT)
+    monkeypatch.setattr(herald, "announce_challenge", lambda discord, challenge: asyncio.sleep(0))
+
+    asyncio.run(herald.check_seasons(SETTINGS, "900"))
+
+    assert posts.call_count == 0
