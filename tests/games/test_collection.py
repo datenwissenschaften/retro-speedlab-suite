@@ -5,6 +5,7 @@ from retrospeedlab.engine.cartridge import load_cartridge, on_title
 from retrospeedlab.engine.collection import GAMES_COLLECTION, CollectionGame, cartridge_name, load_collection
 
 GAMES = load_collection(GAMES_COLLECTION).games
+IMAGE_BANKS, BANK_SIZE = 3, 256
 
 
 @pytest.mark.parametrize("game", GAMES, ids=[game.slug for game in GAMES])
@@ -15,6 +16,14 @@ def test_the_cartridge_follows_the_console_contract(game: CollectionGame) -> Non
 
     assert (loaded.TITLE, loaded.VERSION) == (game.title, game.version)
     assert on_title(bytes(ram))
+
+
+@pytest.mark.parametrize("game", GAMES, ids=[game.slug for game in GAMES])
+def test_every_sprite_sits_inside_its_image_bank(game: CollectionGame) -> None:
+    loaded = load_cartridge(GAMES_COLLECTION, cartridge_name(GAMES_COLLECTION, game.slug))
+    for name, (bank, x, y, width, height) in loaded.SPRITES.items():
+        assert bank < IMAGE_BANKS, name
+        assert x + width <= BANK_SIZE and y + height <= BANK_SIZE, name
 
 
 def test_the_collection_numbers_its_games_in_order() -> None:

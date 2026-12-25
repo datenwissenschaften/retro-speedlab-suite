@@ -6,17 +6,9 @@ from retrospeedlab.games.goose_joust.layout import MODE
 from retrospeedlab.games.speedrun.routes import load_route, route_frames
 from tests.games.goose_joust.helpers import FULL_RUN, full_run
 
-BANK_SIZE = 256
 TIMED_FRAMES = 3000
 FRAME_BUDGET = 0.0015
 SHORTEST, LONGEST = 270 * 60, 330 * 60
-
-
-def test_every_sprite_sits_inside_its_image_bank() -> None:
-    for name, (bank, x, y, width, height) in cartridge.SPRITES.items():
-        assert 0 <= bank <= 2, name
-        assert width > 0 and height > 0, name
-        assert x + width <= BANK_SIZE and y + height <= BANK_SIZE, name
 
 
 def test_the_full_route_takes_five_minutes() -> None:

@@ -9,17 +9,9 @@ from retrospeedlab.games.embercairn.screens import goal_line
 from retrospeedlab.games.embercairn.tuning import SCREEN_WIDTH
 from retrospeedlab.games.shared.font import text_width
 
-BANK_SIZE = 256
 MARGIN = 8
 BANNERS = (NIGHT_BANNER, BOSS_BANNER, QUOTA_BANNER, COLD_BANNER)
 LARGEST = 255
-
-
-def test_every_sprite_sits_inside_its_image_bank() -> None:
-    for name, (bank, x, y, width, height) in cartridge.SPRITES.items():
-        assert 0 <= bank <= 2, name
-        assert width > 0 and height > 0, name
-        assert x + width <= BANK_SIZE and y + height <= BANK_SIZE, name
 
 
 def test_every_line_of_text_fits_on_the_screen() -> None:

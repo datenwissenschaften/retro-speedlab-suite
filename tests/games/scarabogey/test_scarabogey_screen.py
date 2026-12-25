@@ -7,10 +7,8 @@ from retrospeedlab.engine.screen import HEADLESS
 from retrospeedlab.games.scarabogey import cartridge
 from retrospeedlab.games.scarabogey.codes import AIM, CROWNED, INTRO, METER, ROLL, SUNK, WIN
 from retrospeedlab.games.scarabogey.layout import MODE
-from retrospeedlab.games.scarabogey.sheet import SPRITES
 from tests.games.scarabogey.helpers import full_run, powered_on
 
-BANK_SIZE = 256
 BUSY_SCREEN_COLORS = 10
 SOUND_STRIDE = 5
 
@@ -43,12 +41,6 @@ def test_every_screen_draws(console: None) -> None:
         cartridge.draw(bytes(ram))
         assert HEADLESS.screen().any()
     assert full_run()[-1][MODE] == WIN
-
-
-def test_every_sprite_sits_inside_its_image_bank() -> None:
-    for name, (bank, x, y, width, height) in SPRITES.items():
-        assert 0 <= bank <= 2, name
-        assert x + width <= BANK_SIZE and y + height <= BANK_SIZE, name
 
 
 def test_play_sound_handles_the_run(console: None) -> None:
