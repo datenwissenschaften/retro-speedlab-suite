@@ -72,6 +72,7 @@ from .hosts.external import Signals
 from .hosts.router import admin_router
 from .hosts.router import router as hosts_router
 from .hosts.silence import SilenceWatch, watch_silence
+from .hosts.stopped import StoppedUnitWatch, watch_stopped_units
 from .kofi.router import kofi_router, thanks_router
 from .kuma.router import kuma_router
 from .lab_runs.router import router as lab_runs_router
@@ -210,9 +211,12 @@ def _chat_bridge() -> ChatBridge | None:
 
 def _silence_runs() -> list[Coroutine[None, None, None]]:
     if DISCORD is None:
-        logger.warning("Server silence alerts are off: set the Discord bot")
+        logger.warning("Server silence and stopped unit alerts are off: set the Discord bot")
         return []
-    return [watch_silence(SilenceWatch(ALERTS.rules.host_silent, DISCORD.token, DISCORD_OWNER, utc_now()))]
+    return [
+        watch_silence(SilenceWatch(ALERTS.rules.host_silent, DISCORD.token, DISCORD_OWNER, utc_now())),
+        watch_stopped_units(StoppedUnitWatch(ALERTS.rules.unit_stopped, DISCORD.token, DISCORD_OWNER)),
+    ]
 
 
 def _redemption_runs(chat: ChatBridge | None) -> list[Coroutine[None, None, None]]:

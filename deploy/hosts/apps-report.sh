@@ -8,7 +8,7 @@ readonly SERVICES=/var/lib/dokku/services
 readonly USER_CRONTABS=/var/spool/cron/crontabs
 readonly SYSTEM_CRONTABS=/etc/cron.d
 readonly UNITS=(nginx nsd crowdsec crowdsec-firewall-bouncer fail2ban docker postgresql redis-server wg-quick@wg0
-    beszel-agent pihole-FTL unbound)
+    beszel-agent pihole-FTL unbound containerd cron dokku-event-listener systemd-resolved)
 # shortcut: a job's last log line mentioning a failure or error marks its run failed; exit codes would need a wrapper
 readonly FAILED_LINE='fail|error'
 readonly DOKKU_WORD='^[a-z0-9][a-z0-9:-]*$'

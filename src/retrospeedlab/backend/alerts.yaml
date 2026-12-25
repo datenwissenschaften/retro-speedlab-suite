@@ -21,6 +21,10 @@ rules:
     title: Server silent
     severity: warning
     minutes: 5
+  unit_stopped:
+    title: Server unit stopped
+    severity: critical
+    minutes: 3
   monitor_down:
     title: Monitor down
     severity: critical

@@ -44,6 +44,7 @@ class Rules(Frozen):
     airflow_failed: Rule
     quality_failed: QualityRule
     host_silent: MinutesRule
+    unit_stopped: MinutesRule
     monitor_down: Rule
     lab_cost_spike: SpikeRule
     relay_stopped: MinutesRule
