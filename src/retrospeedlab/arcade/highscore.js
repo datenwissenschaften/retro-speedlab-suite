@@ -1,5 +1,5 @@
 import { API, STATS_URL, accountLink, identify, signedInPlayer } from './account.js'
-import { CHALLENGE_LINE, SHARE_TEXT, abTest, challengeLine, sharedRun, shareText } from './challenge.js'
+import { CHALLENGE_LINE, PLAY_PROMPT, SHARE_TEXT, abTest, challengeLine, playPrompt, sharedRun, shareText } from './challenge.js'
 import { runSaved } from './arrival.js'
 import { clock, gap, slower } from './clock.js'
 import { tableRows } from './table.js'
@@ -103,11 +103,9 @@ import { winDialog } from './win_dialog.js'
     return `${aiText} · ${humanText}`
   }
 
-  const target = (board, best) => {
+  const target = (board, best, wording) => {
     const ai = aiEntry(board)
-    if (best === null) {
-      return ai ? `Beat the AI's ${clock(ai.seconds)}` : 'Win it to set the first time'
-    }
+    if (best === null) return ai ? playPrompt(wording, ai.seconds) : 'Win it to set the first time'
     const ahead = board.entries.filter((entry) => entry.frames < best)
     if (ahead.length === 0) return `Your best ${clock(best / board.frame_rate)} beats the whole board`
     const next = ahead[ahead.length - 1]
@@ -152,6 +150,9 @@ import { winDialog } from './win_dialog.js'
     let unlocked = false
     let endlessPlayed = false
     let challenger = null
+    let prompt = null
+    let prompted = false
+    let promptStarted = false
     let started = false
 
     const showEndless = () => {
@@ -171,12 +172,22 @@ import { winDialog } from './win_dialog.js'
     }
 
     const showBoard = () => {
+      const best = storedBest(game, board.version)
       parts.summary.textContent = summary(board)
       parts.target.textContent =
         challenger === null
-          ? target(board, storedBest(game, board.version))
+          ? target(board, best, prompt === null ? PLAY_PROMPT.choices[0] : prompt.variant)
           : challengeLine(challenger.test.variant, challenger.name, challenger.frames / board.frame_rate)
       listEntries(parts.entries, board)
+      // only a first-timer without a challenge sees the play prompt, so only they count for its test
+      if (prompted || prompt === null || challenger !== null || best !== null || !aiEntry(board)) return
+      prompted = true
+      prompt.view(parts.target)
+    }
+
+    const loadPrompt = async () => {
+      prompt = await abTest(PLAY_PROMPT)
+      if (board !== null) showBoard()
     }
 
     const loadChallenger = async (run) => {
@@ -249,6 +260,7 @@ import { winDialog } from './win_dialog.js'
         facts.push(fact(versus, behind ? 'lab24-behind' : 'lab24-ahead'))
         challenger.test.goal('won')
       }
+      if (prompted) prompt.goal('won')
       if (best === null || progress.frames < best) {
         const improvement = best === null ? 'Unlocked: your first win here' : `Unlocked: a new personal best, ${gap(best / board.frame_rate, seconds)} s faster`
         facts.push(fact(improvement, 'lab24-ahead'))
@@ -411,6 +423,10 @@ import { winDialog } from './win_dialog.js'
         started = true
         challenger.test.goal('play')
       }
+      if (prompted && !promptStarted) {
+        promptStarted = true
+        prompt.goal('play')
+      }
       if (progress.endless) {
         endlessPlayed = true
         showEndlessRun(progress)
@@ -438,6 +454,7 @@ import { winDialog } from './win_dialog.js'
     showEndless()
     if (window.matchMedia('(min-aspect-ratio: 8/5) and (min-width: 1000px)').matches) parts.details.open = true
     loadBoard()
+    loadPrompt()
     const vs = sharedRun(window.location.search)
     // a shared run that left the board is no challenge; the page races the board as usual
     if (vs !== null) loadChallenger(vs).catch(() => (challenger = null))

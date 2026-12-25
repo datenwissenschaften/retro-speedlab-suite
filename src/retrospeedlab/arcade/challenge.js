@@ -9,6 +9,7 @@ const DARE = 'dare'
 const RACE_GHOST = 'race_ghost'
 export const SHARE_TEXT = { experiment: 'share_text', choices: ['result', DARE] }
 export const CHALLENGE_LINE = { experiment: 'challenge_line', choices: ['beat_it', RACE_GHOST] }
+export const PLAY_PROMPT = { experiment: 'play_prompt', choices: ['beat_ai', DARE] }
 
 export const sharedRun = (search) => {
   const run = new URLSearchParams(search).get(VS)
@@ -32,6 +33,9 @@ export const shareText = (wording, daily, title, seconds, ai) => {
 
 export const challengeLine = (wording, name, seconds) =>
   wording === RACE_GHOST ? `Race ${name}'s ghost: ${clock(seconds)} to beat. I'll be watching.` : `${name} ran ${clock(seconds)}. Think you can beat it?`
+
+export const playPrompt = (wording, ai) =>
+  wording === DARE ? `My record: ${clock(ai)}. Think you're faster?` : `Beat the AI's ${clock(ai)}`
 
 let served = null
 

@@ -27,6 +27,7 @@ from retrospeedlab.engine.collection import CollectionGame
 from retrospeedlab.engine.pad import packed
 from retrospeedlab.engine.route import parse_route
 from retrospeedlab.engine.verify import won_at
+from retrospeedlab.experiments import EXPERIMENTS
 from retrospeedlab.games.speedrun.routes import RUNS, load_route, route_frames
 
 # a hook fits one line on a phone-width cartridge
@@ -97,7 +98,7 @@ def node(script: str) -> object:
         f"import {{ isNew }} from '{RELEASE.as_uri()}';"
         f"import {{ accountLink, signedInPlayer }} from '{ACCOUNT.as_uri()}';"
         f"import {{ hasBest, routeInputs }} from '{GHOST.as_uri()}';"
-        f"import {{ challengeLine, sharedRun, shareText }} from '{CHALLENGE.as_uri()}';"
+        f"import {{ PLAY_PROMPT, challengeLine, playPrompt, sharedRun, shareText }} from '{CHALLENGE.as_uri()}';"
         f"import {{ NO_RUN, complete, firstAsk, followed, keepsKeys, leaving, sent }} from '{RATING.as_uri()}';"
         f"import {{ showRace, startsLine }} from '{RACE_HOUR.as_uri()}';"
         f"import {{ myTime, tickerItems }} from '{TICKER.as_uri()}';"
@@ -267,6 +268,15 @@ def test_a_challenge_link_names_only_a_run_key_and_dares_with_its_time() -> None
     assert node("[challengeLine('beat_it', 'Ada', 102.37), challengeLine('race_ghost', 'Ada', 102.37)]") == [
         "Ada ran 1:42.37. Think you can beat it?",
         "Race Ada's ghost: 1:42.37 to beat. I'll be watching.",
+    ]
+
+
+def test_a_first_timer_is_prompted_to_play_by_the_play_prompt_tests_variant() -> None:
+    variants = node("PLAY_PROMPT.choices")
+    assert variants == list(EXPERIMENTS["play_prompt"].variants)
+    assert node(f"{json.dumps(variants)}.map((wording) => playPrompt(wording, 293.67))") == [
+        "Beat the AI's 4:53.67",
+        "My record: 4:53.67. Think you're faster?",
     ]
 
 
