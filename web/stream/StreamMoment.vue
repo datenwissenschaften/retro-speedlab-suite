@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { fetchChallenge, shoutOutText } from './challenge'
+import { JINGLE, createJingle } from './jingle'
 import { fetchLabRuns } from './liveApi'
 import { counted } from '@shared/naming'
 import { beatenText } from './speedrun'
@@ -14,6 +15,7 @@ interface Moment {
   layout: string
   title: string
   text: string
+  jingle: boolean
 }
 
 const SHOW_MS = 8000
@@ -45,6 +47,7 @@ const splitTitleSize = (title: string) =>
 
 const props = defineProps<{ milestones: Milestone[]; run: Speedrun | null }>()
 const emit = defineEmits<{ showing: [boolean] }>()
+const playJingle = createJingle(new Audio(JINGLE), console.error)
 
 const queue = ref<Moment[]>([])
 const shown = ref<Moment | null>(null)
@@ -59,7 +62,9 @@ let challengeLoaded = false
 
 const next = () => {
   shown.value = queue.value.shift() ?? null
-  if (shown.value) showTimer = window.setTimeout(next, SHOW_MS)
+  if (!shown.value) return
+  if (shown.value.jingle) playJingle()
+  showTimer = window.setTimeout(next, SHOW_MS)
 }
 
 watch(shown, (moment) => emit('showing', moment !== null))
@@ -83,6 +88,7 @@ watch(
             layout: LAYOUTS[milestone.kind],
             title: TITLES[milestone.kind],
             text: milestone.text,
+            jingle: milestone.kind === 'best',
           }),
         )
     }
@@ -96,7 +102,14 @@ watch(
   (run, previous) => {
     const text = beatenText(previous ?? null, run)
     if (run && text)
-      add({ key: `won-${run.updated_at}`, image: IMAGES.won, layout: LAYOUTS.won, title: 'Game beaten', text })
+      add({
+        key: `won-${run.updated_at}`,
+        image: IMAGES.won,
+        layout: LAYOUTS.won,
+        title: 'Game beaten',
+        text,
+        jingle: true,
+      })
   },
 )
 
@@ -106,6 +119,7 @@ const shipped = (run: LabRunSummary) => ({
   layout: LAYOUTS.ship,
   title: 'The lab shipped code',
   text: `${counted(run.subagents, 'subagent task')} in ${counted(Math.round(run.minutes), 'minute')}, now in the search`,
+  jingle: false,
 })
 
 const checkLab = async () => {
@@ -124,7 +138,14 @@ const checkThanks = async () => {
     const thanks = await fetchThanks()
     if (thanksLoaded)
       unseenThanks(thanks, seenThanks).forEach((said) =>
-        add({ key: said.id, image: IMAGES.thanks, layout: LAYOUTS.thanks, title: 'Thank you!', text: said.text }),
+        add({
+          key: said.id,
+          image: IMAGES.thanks,
+          layout: LAYOUTS.thanks,
+          title: 'Thank you!',
+          text: said.text,
+          jingle: false,
+        }),
       )
     thanks.forEach((said) => seenThanks.add(said.id))
     thanksLoaded = true
@@ -143,6 +164,7 @@ const checkChallenge = async () => {
         layout: LAYOUTS.won,
         title: 'Challenge winner',
         text: shoutOutText(previous),
+        jingle: false,
       })
     seenWinner = previous ? previous.week : null
     challengeLoaded = true

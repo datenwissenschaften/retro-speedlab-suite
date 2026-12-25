@@ -42,6 +42,8 @@ npm run lint && npm run format:check && npm test && npm run build && npm run kni
 
 A director switches scenes (run, search, compare, lab, intermission) and panels. It reloads on a new deploy. With the OBS page permission **Full access to OBS**, it restarts the stream whenever OBS stops it, and goes off air for two minutes daily at 00:00 UTC so Twitch opens a new broadcast.
 
+A new best time or a first beaten game plays the record jingle, `public/sounds/new-record.mp3`. OBS sends it to Twitch only with **Control audio via OBS** on in the browser source.
+
 `npm run mock:stream` takes `?scenario=mid`, `search`, `lab`, `stuck`, `won`, `null`, `down`, `restart`, `bestruns`, `paused` or `perks`, plus `#api_key=x`.
 
 ### Deploy
