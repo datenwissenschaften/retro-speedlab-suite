@@ -2,6 +2,7 @@ import { track } from './engagement.js'
 
 const PROGRESS_EVENT = 'speedlab:progress'
 const ARRIVAL_KEY = 'rsl-arrivals'
+const RANK_CLICK_KEY = 'rsl-rank-click'
 const SOURCE = 'www'
 const STARTED = 'started'
 const SAVED = 'saved'
@@ -69,6 +70,15 @@ export const arrivalGoals = (storage, goal) => {
   return open.map(({ experiment, variant }) => ({ experiment, variant, goal, cell: `${experiment}|${variant}|${goal}` }))
 }
 
+// a click on a ranked games card leads to its game, so the first game started after it scores the card's plays
+export const keepRankClick = (storage, cell) => storage.setItem(RANK_CLICK_KEY, cell)
+
+export const rankStart = (storage) => {
+  const cell = storage.getItem(RANK_CLICK_KEY)
+  storage.removeItem(RANK_CLICK_KEY)
+  return cell
+}
+
 const reach = (goal) => {
   for (const reached of arrivalGoals(sessionStorage, goal)) track('variant-goal', reached)
 }
@@ -90,7 +100,10 @@ const arrive = () => {
     return
   }
   window.addEventListener(PROGRESS_EVENT, (event) => {
-    if (event.detail.playing) reach(STARTED)
+    if (!event.detail.playing) return
+    reach(STARTED)
+    const cell = rankStart(sessionStorage)
+    if (cell !== null) track('rank-start', { cell })
   })
 }
 

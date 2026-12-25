@@ -161,3 +161,26 @@ def test_a_promotion_link_without_its_dimensions_counts_nothing() -> None:
         "?utm_source=youtube&utm_campaign=record&utm_content=number-none",
     )
     assert arrived(*(keep(search) for search in searches), "start()") == []
+
+
+def card_starts(*steps: str) -> object:
+    return node(
+        f"(async () => {{ const {{ keepRankClick, rankStart }} = await import('{ARRIVAL.as_uri()}');"
+        f" const cells = []; const click = (cell) => keepRankClick(sessionStorage, cell);"
+        f" const start = () => {{ const cell = rankStart(sessionStorage); if (cell !== null) cells.push(cell) }};"
+        f" {'; '.join(steps)}; return cells }})()"
+    )
+
+
+def test_a_game_started_after_a_games_card_click_counts_once_for_the_card() -> None:
+    steps = ("click('games_cards|adaptive|drumfort')", "start()", "start()")
+    assert card_starts(*steps) == ["games_cards|adaptive|drumfort"]
+
+
+def test_the_newest_games_card_click_gets_the_start() -> None:
+    steps = ("click('games_cards|holdout|drumfort')", "click('games_cards|holdout|sumspire')", "start()")
+    assert card_starts(*steps) == ["games_cards|holdout|sumspire"]
+
+
+def test_a_game_started_without_a_games_card_click_counts_for_no_card() -> None:
+    assert card_starts("start()") == []

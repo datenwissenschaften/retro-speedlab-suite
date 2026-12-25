@@ -165,6 +165,28 @@ def test_umami_cells_count_views_and_clicks_per_item_and_arm(spark: SparkSession
     assert found == {("adaptive", "drumfort"): (40.0, 5.0), ("fixed", "sumspire"): (2.0, 2.0)}
 
 
+def test_games_started_after_a_games_card_click_count_for_its_plays(spark: SparkSession) -> None:
+    def body(event: str, cells: dict[str, int]) -> tuple[str]:
+        return (json.dumps({"site": "games", "event": event, "hour": "2026-11-16T10:00:00+00:00", "cells": cells}),)
+
+    records = spark.createDataFrame(
+        [
+            body("rank-view", {"games_cards|adaptive|drumfort": 40, "home_games|adaptive|drumfort": 9}),
+            body("rank-click", {"games_cards|adaptive|drumfort": 5}),
+            body("rank-start", {"games_cards|adaptive|drumfort": 3, "games_cards|bogus|drumfort": 1}),
+        ],
+        RECORD,
+    )
+    found = {
+        (row["surface"], row["item"]): (row["exposures"], row["outcomes"]) for row in umami_events(records).collect()
+    }
+    assert found == {
+        ("games_cards", "drumfort"): (40.0, 5.0),
+        ("games_cards_plays", "drumfort"): (40.0, 3.0),
+        ("home_games", "drumfort"): (9.0, 0.0),
+    }
+
+
 def test_promotion_posts_join_their_newest_numbers(spark: SparkSession) -> None:
     published = {"kind": "record", "published": "2026-11-16T09:10:00+00:00"}
     first = {"kind": "record", "likes": 1, "reposts": 0, "replies": 0}
