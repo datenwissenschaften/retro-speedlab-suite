@@ -5,12 +5,14 @@ from datetime import UTC, date, datetime
 
 import pytest
 import respx
+from fastapi.testclient import TestClient
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from retrospeedlab.backend.database import engine, utc_now
 from retrospeedlab.backend.discord.post import DISCORD_API
 from retrospeedlab.backend.discord.settings import DiscordSettings
+from retrospeedlab.backend.highscores.discord_login import TOKEN_URL, USER_URL
 from retrospeedlab.backend.highscores.model import Highscore, VerifiedRun
 from retrospeedlab.backend.highscores.store import kept_best
 from retrospeedlab.backend.players.model import Player, PlayerChoices
@@ -19,11 +21,12 @@ from retrospeedlab.backend.seasons import herald
 from retrospeedlab.backend.seasons.archive import archive_finished_season
 from retrospeedlab.backend.seasons.boards import period_boards
 from retrospeedlab.backend.seasons.challenge import challenge_game
-from retrospeedlab.backend.seasons.model import AnnouncedChallenge, ArchivedBoard, CrownedSeason, SeasonRun
+from retrospeedlab.backend.seasons.model import AnnouncedChallenge, ArchivedBoard, CrownedSeason, SeasonRun, SeasonTheme
 from retrospeedlab.backend.seasons.periods import month_of, named_season, week_of
 from retrospeedlab.backend.tech_stack.model import CollectionGame
 
 from .test_highscores import ai_won, client, published
+from .test_players import SAME_SITE, WWW, browser, signed_in
 
 SETTINGS = DiscordSettings("token", "records", "lab", "clips", "news", "ideas", "111", "222")
 NEWS_URL = f"{DISCORD_API}/channels/news/messages"
@@ -54,7 +57,7 @@ GAMES = [game(2, "blinkwisp"), game(1, "comet_courier"), game(3, "zenith_rush")]
 @pytest.fixture(autouse=True)
 def no_seasons() -> Iterator[None]:
     with Session(engine) as session:
-        for table in (SeasonRun, ArchivedBoard, AnnouncedChallenge, CrownedSeason):
+        for table in (SeasonRun, ArchivedBoard, AnnouncedChallenge, CrownedSeason, SeasonTheme):
             session.execute(delete(table))
         session.commit()
     yield
@@ -141,7 +144,7 @@ def test_a_finished_season_credits_its_champion_by_name_and_the_current_season_n
     champion = client.get("/seasons/2030-01").json()["champion"]
     current = client.get(f"/seasons/{month_of(utc_now().date()).name}").json()
 
-    assert champion == {"name": "Speedy", "won": 2, "boards": 3}
+    assert champion == {"name": "Speedy", "won": 2, "boards": 3, "theme": None}
     assert current["champion"] is None
 
 
@@ -230,3 +233,38 @@ def test_a_season_without_human_runs_crowns_nobody(
     asyncio.run(herald.check_seasons(SETTINGS, "900"))
 
     assert posts.call_count == 0
+
+
+def signed_in_as(mock: respx.MockRouter, discord_id: str) -> TestClient:
+    mock.post(TOKEN_URL).respond(200, json={"access_token": "token"})
+    mock.get(USER_URL).respond(200, json={"id": discord_id, "username": "p", "global_name": "P", "avatar": None})
+    player, _ = signed_in(f"{WWW}/boards")
+    return player
+
+
+def test_only_a_finished_seasons_champion_picks_the_bonus_levels_theme_once_from_the_offered_themes(
+    published: respx.MockRouter,
+) -> None:
+    ran("comet_courier", "7", "Speedy", 3000, JANUARY_2030)
+    ran("zenith_rush", "8", "Early", 5000, datetime(2030, 1, 2, tzinfo=UTC))
+    ran("blinkwisp", "7", "Speedy", 4000, JANUARY_2030)
+    with Session(engine) as session:
+        archive_finished_season(session, GAMES, ARCHIVED_AT)
+    themes = client.get("/seasons/themes").json()
+    pick = {"theme": themes[0]}
+    current = month_of(utc_now().date()).name
+
+    assert len(themes) >= 2
+    assert browser().put("/seasons/2030-01/theme", json=pick, headers=SAME_SITE).status_code == 401
+    assert signed_in_as(published, "8").put("/seasons/2030-01/theme", json=pick, headers=SAME_SITE).status_code == 403
+    champion = signed_in_as(published, "7")
+    assert champion.put(f"/seasons/{current}/theme", json=pick, headers=SAME_SITE).status_code == 404
+    assert champion.put("/seasons/2030-01/theme", json={"theme": "Anything"}, headers=SAME_SITE).status_code == 422
+    assert client.get("/seasons/2030-01").json()["champion"]["theme"] is None
+
+    picked = champion.put("/seasons/2030-01/theme", json=pick, headers=SAME_SITE)
+    again = champion.put("/seasons/2030-01/theme", json={"theme": themes[1]}, headers=SAME_SITE)
+
+    assert picked.status_code == 200 and picked.json()["theme"] == themes[0]
+    assert again.status_code == 409
+    assert client.get("/seasons/2030-01").json()["champion"]["theme"] == themes[0]

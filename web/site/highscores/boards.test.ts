@@ -4,7 +4,7 @@ import { ALL_TIME, boardsOf } from './boards'
 
 const ALL_TIME_BOARDS = [{ game: 'blinkwisp' }] as Board[]
 const SEASON_BOARDS = [{ game: 'drumfort' }] as Board[]
-const CHAMPION = { name: 'Speedy', won: 2, boards: 24 }
+const CHAMPION = { name: 'Speedy', won: 2, boards: 24, theme: null }
 
 vi.mock('@/services/speedlab', () => ({
   speedlabApi: {
