@@ -11,9 +11,10 @@ RETRY_AFTER = "Retry-After"
 TOO_MANY_REQUESTS = 429
 SERVER_ERROR = 500
 backoff = wait_exponential(multiplier=2, max=30)
-# How the lake's object store reports a server error once its own retries ran out, as an OSError or a DeltaError;
-# matched by its message, since the lakehouse image that shares this module has no deltalake.
-LAKE_SERVER_ERROR = re.compile(r"non-2xx status code: 5\d\d")
+# How the lake's object store reports a server error or a timeout once its own retries ran out, as an OSError or a
+# DeltaError; it retries only what may pass, so any retry marks the error transient. Matched by its message, since
+# the lakehouse image that shares this module has no deltalake.
+LAKE_SERVER_ERROR = re.compile(r"non-2xx status code: 5\d\d|after [1-9]\d* retries")
 
 
 def rate_limited(error: BaseException) -> TypeGuard[httpx.HTTPStatusError]:

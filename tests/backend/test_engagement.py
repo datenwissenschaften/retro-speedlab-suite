@@ -27,7 +27,13 @@ from retrospeedlab.backend.engagement.settings import ENGAGEMENT, EngagementSett
 from retrospeedlab.backend.engagement.shipped import ExperimentWinner, ship_winners
 from retrospeedlab.backend.engagement.variants import stream_variant, stream_variants, visit_variants
 from retrospeedlab.backend.lakehouse import lake
-from retrospeedlab.backend.lakehouse.lake import CONTENT_RANKING, ENGAGEMENT_EXPERIMENTS, EXPERIMENT_PLAN, LakeTable
+from retrospeedlab.backend.lakehouse.lake import (
+    CONTENT_RANKING,
+    ENGAGEMENT_EXPERIMENTS,
+    EXPERIMENT_PLAN,
+    LakeTable,
+    LakeUnavailable,
+)
 from retrospeedlab.backend.lakehouse.outbox import LakeEvent
 from retrospeedlab.backend.main import app
 from retrospeedlab.backend.promotion.event import LAB, RECORD, WEEKLY, PromotionEvent
@@ -356,19 +362,26 @@ def unreadable(error: OSError) -> Callable[[], dict[str, str]]:
     return winners
 
 
-def test_a_lake_gateway_error_is_a_warning_and_a_refused_lake_read_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_lake_gateway_error_or_timeout_is_a_warning_and_a_refused_lake_read_an_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     gateway = OSError(
         "Kernel error -> Generic S3 error: Error performing GET https://lake.example.com/gold/engagement_experiments/"
         "_delta_log/_last_checkpoint, after 10 retries - Server returned non-2xx status code: 502 Bad Gateway"
+    )
+    timeout = LakeUnavailable(
+        "The lake cannot read gold.engagement_experiments: Generic S3 error: Error performing GET "
+        "https://lake.example.com/gold/engagement_experiments/_delta_log/_last_checkpoint in 180.2s, after 10 "
+        "retries, max_retries: 10, retry_timeout: 180s - HTTP error: error sending request: operation timed out"
     )
     refused = OSError("Generic S3 error: Server returned non-2xx status code: 403 Forbidden")
     levels = []
     sink = logger.add(lambda message: levels.append(message.record["level"].name), level="WARNING")
     try:
-        for error in (gateway, refused):
+        for error in (gateway, timeout, refused):
             monkeypatch.setattr(shipped, "winners", unreadable(error))
             assert shipped_lines() == []
     finally:
         logger.remove(sink)
 
-    assert levels == ["WARNING", "ERROR"]
+    assert levels == ["WARNING", "WARNING", "ERROR"]
