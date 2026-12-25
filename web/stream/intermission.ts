@@ -129,7 +129,8 @@ export const useIntermission = (
   const game = ref(window.sessionStorage.getItem(GAME_STORAGE))
   const replay = ref<Replay | null>(null)
   const reel = ref<string[]>([])
-  const active = computed(() => racing() !== null || bestRuns() || silent(heardAt.value, now().getTime()))
+  const searchSilent = computed(() => silent(heardAt.value, now().getTime()))
+  const active = computed(() => racing() !== null || bestRuns() || searchSilent.value)
   let turn = 0
   let timer: number | undefined
 
@@ -181,6 +182,7 @@ export const useIntermission = (
 
   return {
     active,
+    searchSilent,
     replay,
     video: computed(() => (replay.value ? replayVideo(replay.value) : null)),
     reel,
