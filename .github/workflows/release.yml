@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
+    inputs:
+      republish:
+        description: Push the current pack to itch.io under the last version, without a new release
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -22,6 +27,7 @@ jobs:
     outputs:
       version: ${{ steps.plan.outputs.version }}
       notes: ${{ steps.plan.outputs.notes }}
+      republish: ${{ steps.plan.outputs.republish }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,6 +39,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
+          REPUBLISH: ${{ inputs.republish }}
           # the old games repository's last pack release, which the suite's first release counts on from
           FIRST_TAG: v2.0.2
         run: |
@@ -44,6 +51,20 @@ jobs:
             last=$FIRST_TAG
           fi
           notes=$(uv run python -m retrospeedlab.arcade.itch notes)
+          if [ "$REPUBLISH" = true ]; then
+            if [ "$GITHUB_REF" != refs/heads/main ] || [ -z "$released" ]; then
+              echo "::error::A republish ships only main, under an existing release."
+              exit 1
+            fi
+            if [ "$notes" != "$released" ]; then
+              echo "::error::A game version changed since $last, so this needs a real release, not a republish."
+              exit 1
+            fi
+            echo "Republishing ${last#v} to itch.io without a new release."
+            echo "version=${last#v}" >> "$GITHUB_OUTPUT"
+            echo "republish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ "$EVENT" != workflow_dispatch ] && [ "$notes" = "$released" ]; then
             echo "No game version changed since $last."
             exit 0
@@ -120,12 +141,25 @@ jobs:
           echo "$BUTLER_SHA256  $RUNNER_TEMP/butler.zip" | sha256sum --check --strict
           unzip -q "$RUNNER_TEMP/butler.zip" -d "$RUNNER_TEMP/butler"
           echo "$RUNNER_TEMP/butler" >> "$GITHUB_PATH"
+      # a rerun keeps its old commit and main can move on meanwhile, so check right before the pack is overwritten
+      - name: Check a republish is still main's newest commit under the latest release
+        if: needs.plan.outputs.republish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          latest=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          if [ "$GITHUB_SHA" != "$head" ] || [ "$latest" != "v$VERSION" ]; then
+            echo "::error::main or the latest release moved on since this run started; dispatch the republish again."
+            exit 1
+          fi
       - name: Push to itch.io
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
           TARGET: ${{ vars.ITCH_USER }}/${{ vars.ITCH_GAME }}
         run: butler push html5 "$TARGET:html5" --userversion "$VERSION"
       - name: Tag the release on GitHub
+        if: needs.plan.outputs.republish != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           NOTES: ${{ needs.plan.outputs.notes }}

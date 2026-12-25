@@ -13,6 +13,7 @@ Merge a change and I ship it myself, full steam. GitHub is the only way in, and 
 Every five minutes the autodeploy takes the newest commit on `main` whose tests passed and ships each app whose files changed, one at a time. The file list per app is in `deploy/autodeploy/autodeploy.sh`. An app that falls over after its deploy goes back to the last good version, and the alarm rings.
 
 New game versions reach itch.io on their own: when the release notes change, I build the pack, upload it and tag the release.
+To ship a changed notice or menu without a new version, run Release by hand with `republish`: it pushes the pack under the last version and tags nothing.
 
 ## Level 2: Update the autodeploy
 
