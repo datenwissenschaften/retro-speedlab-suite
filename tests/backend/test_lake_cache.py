@@ -1,4 +1,5 @@
 import sys
+import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
@@ -13,6 +14,7 @@ from retrospeedlab.backend.main import app
 TABLES = [lake.LakeTable("gold", f"table_{number}") for number in range(8)]
 READS = 4000
 THREADS = 8
+UNREACHABLE_SECONDS = 1
 
 
 def test_concurrent_reads_of_expiring_tables_never_fail(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -69,3 +71,30 @@ def test_a_lake_outage_never_serves_stale_live_rows(monkeypatch: pytest.MonkeyPa
 
     with pytest.raises(lake.LakeUnavailable):
         lake.rows(lake.LIVE_RUN)
+
+
+def test_an_unreachable_lake_fails_within_seconds() -> None:
+    started = time.monotonic()
+    with pytest.raises(OSError):
+        lake.DeltaTable("s3://retro-speedlab-lake/silver/highscores", storage_options=lake.LAKE_STORAGE)
+
+    assert time.monotonic() - started < UNREACHABLE_SECONDS
+
+
+def test_a_lake_outage_serves_the_last_rows_without_asking_the_lake_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    board = [{"game": "tidepool", "frames": 1200}]
+    load = flaky_lake(board)
+    reads: list[lake.LakeTable] = []
+
+    def counted(table: lake.LakeTable) -> list[lake.Row]:
+        reads.append(table)
+        return load(table)
+
+    lake.served_rows.clear()
+    monkeypatch.setattr(lake, "kept_rows", {})
+    monkeypatch.setattr(lake, "loaded", counted)
+    lake.rows(lake.HIGHSCORES)
+    lake.served_rows.clear()
+
+    assert [lake.rows(lake.HIGHSCORES), lake.rows(lake.HIGHSCORES)] == [board, board]
+    assert len(reads) == 2
