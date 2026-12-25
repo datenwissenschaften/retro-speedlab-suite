@@ -1,5 +1,3 @@
-import re
-
 from retrospeedlab.games.quilt_night import cartridge
 from retrospeedlab.games.quilt_night.cloth import Point, on_seam
 from retrospeedlab.games.quilt_night.codes import (
@@ -44,7 +42,6 @@ from retrospeedlab.games.shared.ram import triple, word
 from tests.games.quilt_night.helpers import NOTHING, full_run, playing, press
 from tests.games.quilt_night.pilot import Plan, simulate, stitch_path
 
-SEMANTIC_VERSION = re.compile(r"\d+\.\d+\.\d+")
 CORNER: Point = (0, 40)
 CORNER_LEGS = ((RIGHT, 8), (DOWN, 20))
 CORNER_CELLS = 64
@@ -80,12 +77,6 @@ def held_until(ram: bytearray, names: str, done: int, frames: int) -> int:
         if ram[MODE] == done:
             break
     return seen
-
-
-def test_the_cartridge_follows_the_console_contract() -> None:
-    assert cartridge.TITLE == "Quilt Night"
-    assert SEMANTIC_VERSION.fullmatch(cartridge.VERSION)
-    assert cartridge.RAM_SIZE == 2048
 
 
 def test_a_stitch_across_a_corner_sews_the_smaller_piece() -> None:

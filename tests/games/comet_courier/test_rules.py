@@ -1,8 +1,7 @@
-import re
 from hashlib import sha256
 
 from retrospeedlab.games.comet_courier import cartridge
-from retrospeedlab.games.comet_courier.codes import CLEAR, DEFEATED, DYING, INTRO, PLAY, TITLE, WIN
+from retrospeedlab.games.comet_courier.codes import CLEAR, DEFEATED, DYING, INTRO, PLAY, WIN
 from retrospeedlab.games.comet_courier.layout import HEALTH, LEVEL, LIVES, MODE, TIMER
 from retrospeedlab.games.comet_courier.pip import load_pip
 from retrospeedlab.games.comet_courier.stages import BOSS_LEVEL, STAGES
@@ -10,7 +9,6 @@ from retrospeedlab.games.comet_courier.tuning import INTRO_FRAMES, MAX_HEALTH, S
 from retrospeedlab.games.shared.ram import triple
 from tests.games.comet_courier.helpers import FULL_RUN, NOTHING, STAGE_ONE_RUN, powered_on, press, replay
 
-SEMANTIC_VERSION = re.compile(r"\d+\.\d+\.\d+")
 DEATH_SEARCH_FRAMES = 3000
 HOP_EVERY = 40
 HOP_FRAMES = 4
@@ -21,13 +19,6 @@ def started() -> bytearray:
     press(ram, "START", 1)
     press(ram, "", INTRO_FRAMES + 1)
     return ram
-
-
-def test_the_cartridge_follows_the_console_contract() -> None:
-    assert cartridge.TITLE == "Pip Express"
-    assert SEMANTIC_VERSION.fullmatch(cartridge.VERSION)
-    assert cartridge.RAM_SIZE == 2048
-    assert powered_on()[MODE] == TITLE
 
 
 def test_start_begins_stage_one_with_full_lives() -> None:

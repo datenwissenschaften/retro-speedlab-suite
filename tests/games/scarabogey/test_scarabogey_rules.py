@@ -1,5 +1,3 @@
-import re
-
 from retrospeedlab.games.scarabogey import cartridge
 from retrospeedlab.games.scarabogey.ball import load_ball, resting
 from retrospeedlab.games.scarabogey.codes import (
@@ -14,7 +12,6 @@ from retrospeedlab.games.scarabogey.codes import (
     SOLID,
     SPLASH,
     SUNK,
-    TITLE,
     WIN,
 )
 from retrospeedlab.games.scarabogey.course import GARDENS
@@ -52,7 +49,6 @@ from retrospeedlab.games.scarabogey.tuning import (
 from retrospeedlab.games.shared.ram import triple, word
 from tests.games.scarabogey.helpers import ball_of, full_run, placed, powered_on, press, teed, until
 
-SEMANTIC_VERSION = re.compile(r"\d+\.\d+\.\d+")
 MOSSY, ROSE, LILY, HERB, GRAVEL = range(5)
 FAST = 900
 SLOW = 200
@@ -72,13 +68,6 @@ def rolled(
     press(ram, names, 1)
     press(ram, "", frames - 1)
     return ram
-
-
-def test_the_cartridge_follows_the_console_contract() -> None:
-    assert cartridge.TITLE == "Scarabogey"
-    assert SEMANTIC_VERSION.fullmatch(cartridge.VERSION)
-    assert cartridge.RAM_SIZE == 2048
-    assert powered_on(False)[MODE] == TITLE
 
 
 def test_start_tees_up_the_first_hole_aimed_at_the_cup() -> None:

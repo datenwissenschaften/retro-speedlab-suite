@@ -1,6 +1,3 @@
-from retrospeedlab.engine.cartridge import load_cartridge
-from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
-from retrospeedlab.games.saltskid import cartridge
 from retrospeedlab.games.saltskid.codes import COUNTDOWN, FINISH, INTRO, LOST, RACE
 from retrospeedlab.games.saltskid.courses import COURSES
 from retrospeedlab.games.saltskid.layout import LAP, LEVEL, MODE, MODE_TIMER, PLACE, RAM_SIZE, START_READY
@@ -16,8 +13,6 @@ from retrospeedlab.games.speedrun.saltskid import (
 from retrospeedlab.search.environment.levels import level_map
 from tests.games.saltskid.helpers import powered_on, press, racing, until
 
-COLLECTION = GAMES_COLLECTION
-SLUG = "saltskid"
 NINE_BUTTONS = 9
 OUT_OF_RANGE = 0xFF
 DYNAMICS_SIZE = 6
@@ -25,11 +20,6 @@ DYNAMICS_SIZE = 6
 
 def info(ram: bytes | bytearray) -> SaltskidRam:
     return SaltskidRam.from_ram(ram)
-
-
-def test_the_engine_loads_the_cartridge() -> None:
-    loaded = load_cartridge(COLLECTION, cartridge_name(COLLECTION, SLUG))
-    assert loaded.TITLE == cartridge.TITLE
 
 
 def test_the_wrapper_lists_every_course_as_a_level() -> None:

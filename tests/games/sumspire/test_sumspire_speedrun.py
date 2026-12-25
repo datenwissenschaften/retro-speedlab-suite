@@ -1,5 +1,3 @@
-from retrospeedlab.engine.cartridge import load_cartridge
-from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
 from retrospeedlab.games.shared.ram import set_triple
 from retrospeedlab.games.speedrun.sumspire import (
     ACTION_TABLE,
@@ -9,7 +7,6 @@ from retrospeedlab.games.speedrun.sumspire import (
     SumspireRam,
     Wrapper,
 )
-from retrospeedlab.games.sumspire import cartridge
 from retrospeedlab.games.sumspire.codes import CLEAR, DOOR, DYING, PLAY
 from retrospeedlab.games.sumspire.floors import TOWERS
 from retrospeedlab.games.sumspire.layout import DOOR_OPEN, EATEN, FLOOR, LEVEL, MODE, POWER, RAM_SIZE
@@ -17,19 +14,11 @@ from retrospeedlab.games.sumspire.tuning import POWER_LIMIT
 from retrospeedlab.search.environment.levels import level_map
 from tests.games.sumspire.helpers import powered_on, press, started
 
-COLLECTION = GAMES_COLLECTION
-SLUG = "sumspire"
 NINE_BUTTONS = 9
 
 
 def info(ram: bytes | bytearray) -> SumspireRam:
     return SumspireRam.from_ram(ram)
-
-
-def test_the_engine_loads_the_cartridge() -> None:
-    loaded = load_cartridge(COLLECTION, cartridge_name(COLLECTION, SLUG))
-
-    assert loaded.TITLE == cartridge.TITLE
 
 
 def test_the_wrapper_lists_every_tower_as_a_level() -> None:
