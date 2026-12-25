@@ -131,6 +131,20 @@ def test_a_finished_season_is_archived_once_and_stays_browsable() -> None:
     assert client.get("/seasons/2030-13").status_code == 422
 
 
+def test_a_finished_season_credits_its_champion_by_name_and_the_current_season_nobody() -> None:
+    ran("comet_courier", "7", "Speedy", 3000, JANUARY_2030)
+    ran("blinkwisp", "7", "Speedy", 4000, JANUARY_2030)
+    ran("zenith_rush", "8", "Early", 5000, JANUARY_2030)
+    with Session(engine) as session:
+        archive_finished_season(session, GAMES, ARCHIVED_AT)
+
+    champion = client.get("/seasons/2030-01").json()["champion"]
+    current = client.get(f"/seasons/{month_of(utc_now().date()).name}").json()
+
+    assert champion == {"name": "Speedy", "won": 2, "boards": 3}
+    assert current["champion"] is None
+
+
 @pytest.mark.parametrize("leaves", ["hides", "deletes"])
 def test_only_the_player_who_leaves_is_anonymised_in_an_archived_season_even_beside_a_namesake(leaves: str) -> None:
     ran("comet_courier", "7", "Sam", 3000, JANUARY_2030)

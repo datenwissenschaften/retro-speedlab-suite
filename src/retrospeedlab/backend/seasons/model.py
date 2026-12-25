@@ -45,11 +45,18 @@ class CrownedSeason(Base):
     season: Mapped[str] = mapped_column(String(7), unique=True)
 
 
+class Credit(BaseModel):
+    name: str
+    won: int
+    boards: int
+
+
 class Season(BaseModel):
     season: str
     starts: datetime
     ends: datetime
     boards: list[Board]
+    champion: Credit | None
 
 
 class Winner(BaseModel):

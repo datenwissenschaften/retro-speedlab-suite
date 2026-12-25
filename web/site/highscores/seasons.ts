@@ -1,5 +1,6 @@
 import { stopwatch } from '@shared/runtime'
 import { aiEntry, fastestHuman } from './highscores'
+import type { Credit } from './types'
 import type { Challenge, Winner } from '@shared/highscores'
 
 export const seasonLabel = (season: string) =>
@@ -17,3 +18,6 @@ export const winnerLine = (winner: Winner) => {
   const beaten = winner.ai_seconds !== null && winner.seconds < winner.ai_seconds
   return `${winner.week}: ${winner.name} won ${winner.title} in ${stopwatch(winner.seconds)}${beaten ? ', faster than the AI' : ''}.`
 }
+
+export const championLine = (champion: Credit) =>
+  `🏆 Season champion: ${champion.name}, fastest human on ${champion.won} of ${champion.boards} boards.`

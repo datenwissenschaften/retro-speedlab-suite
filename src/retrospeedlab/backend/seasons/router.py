@@ -9,8 +9,9 @@ from ..tech_stack.collection import CollectionFile
 from .archive import archived_boards, archived_seasons
 from .boards import period_boards
 from .challenge import weekly_challenge
+from .champion import season_champion
 from .daily import daily_challenge
-from .model import Challenge, Daily, Season
+from .model import Challenge, Credit, Daily, Season
 from .periods import month_of, named_season
 
 SEASON_NAME = r"^\d{4}-(0[1-9]|1[0-2])$"
@@ -32,12 +33,18 @@ def read_season(
     season = named_season(name)
     if season.name == month_of(utc_now().date()).name:
         return Season(
-            season=name, starts=season.starts, ends=season.ends, boards=period_boards(session, published.games, season)
+            season=name,
+            starts=season.starts,
+            ends=season.ends,
+            boards=period_boards(session, published.games, season),
+            champion=None,
         )
     boards = archived_boards(session, name)
     if not boards:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"No season {name} is archived")
-    return Season(season=name, starts=season.starts, ends=season.ends, boards=boards)
+    champion = season_champion(session, name)
+    credit = None if champion is None else Credit(name=champion.name, won=len(champion.titles), boards=champion.boards)
+    return Season(season=name, starts=season.starts, ends=season.ends, boards=boards, champion=credit)
 
 
 @router.get("/challenge")
