@@ -14,8 +14,8 @@ ARMS = ("fixed", "adaptive", "holdout")
 RANK_VIEW = "rank-view"
 RANK_CLICK = "rank-click"
 RANK_START = "rank-start"
-# the games site's ranked surfaces, where a game started after a card's click scores the card's plays
-STARTED_SURFACES = ("games_cards",)
+# the ranked surfaces whose click leads to a game, so a game started after it scores the item's plays
+STARTED_SURFACES = ("games_cards", "home_sections")
 STREAM_GAMES = "stream_games"
 PROMOTION = "promotion"
 PROMOTION_DRAFTS = topics.PROMOTION_DRAFTS

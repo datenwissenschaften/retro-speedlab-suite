@@ -187,6 +187,29 @@ def test_games_started_after_a_games_card_click_count_for_its_plays(spark: Spark
     }
 
 
+def test_games_started_after_the_home_pages_games_link_count_for_its_section(spark: SparkSession) -> None:
+    def body(site: str, event: str, cells: dict[str, int]) -> tuple[str]:
+        return (json.dumps({"site": site, "event": event, "hour": "2026-11-16T10:00:00+00:00", "cells": cells}),)
+
+    records = spark.createDataFrame(
+        [
+            body("www", "rank-view", {"home_sections|adaptive|boards": 30, "home_sections|adaptive|trailer": 20}),
+            body("www", "rank-click", {"home_sections|adaptive|boards": 4}),
+            body("games", "rank-start", {"home_sections|adaptive|boards": 2}),
+        ],
+        RECORD,
+    )
+    found = {
+        (row["surface"], row["item"]): (row["exposures"], row["outcomes"]) for row in umami_events(records).collect()
+    }
+    assert found == {
+        ("home_sections", "boards"): (30.0, 4.0),
+        ("home_sections", "trailer"): (20.0, 0.0),
+        ("home_sections_plays", "boards"): (30.0, 2.0),
+        ("home_sections_plays", "trailer"): (20.0, 0.0),
+    }
+
+
 def test_promotion_posts_join_their_newest_numbers(spark: SparkSession) -> None:
     published = {"kind": "record", "published": "2026-11-16T09:10:00+00:00"}
     first = {"kind": "record", "likes": 1, "reposts": 0, "replies": 0}

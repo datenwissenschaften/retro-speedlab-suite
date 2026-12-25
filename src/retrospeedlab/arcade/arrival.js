@@ -73,6 +73,18 @@ export const arrivalGoals = (storage, goal) => {
 // a click on a ranked games card leads to its game, so the first game started after it scores the card's plays
 export const keepRankClick = (storage, cell) => storage.setItem(RANK_CLICK_KEY, cell)
 
+// www's ranked links to this site carry their arm, and only the home page's boards section links here
+const RANKED_LINKS = new Map([['home_sections', 'boards']])
+const ARMS = ['fixed', 'adaptive', 'holdout']
+
+export const keepRankArrival = (storage, search) => {
+  const params = new URLSearchParams(search)
+  for (const [surface, item] of RANKED_LINKS) {
+    const arm = params.get(surface)
+    if (ARMS.includes(arm)) keepRankClick(storage, `${surface}|${arm}|${item}`)
+  }
+}
+
 export const rankStart = (storage) => {
   const cell = storage.getItem(RANK_CLICK_KEY)
   storage.removeItem(RANK_CLICK_KEY)
@@ -95,6 +107,7 @@ export const runSaved = () => {
 const arrive = () => {
   try {
     keepArrival(sessionStorage, window.location.search)
+    keepRankArrival(sessionStorage, window.location.search)
   } catch (error) {
     console.info(`the arrival is not kept (${error.message})`)
     return

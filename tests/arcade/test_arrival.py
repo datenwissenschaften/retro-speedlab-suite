@@ -165,7 +165,7 @@ def test_a_promotion_link_without_its_dimensions_counts_nothing() -> None:
 
 def card_starts(*steps: str) -> object:
     return node(
-        f"(async () => {{ const {{ keepRankClick, rankStart }} = await import('{ARRIVAL.as_uri()}');"
+        f"(async () => {{ const {{ keepRankArrival, keepRankClick, rankStart }} = await import('{ARRIVAL.as_uri()}');"
         f" const cells = []; const click = (cell) => keepRankClick(sessionStorage, cell);"
         f" const start = () => {{ const cell = rankStart(sessionStorage); if (cell !== null) cells.push(cell) }};"
         f" {'; '.join(steps)}; return cells }})()"
@@ -184,3 +184,20 @@ def test_the_newest_games_card_click_gets_the_start() -> None:
 
 def test_a_game_started_without_a_games_card_click_counts_for_no_card() -> None:
     assert card_starts("start()") == []
+
+
+def ranked_arrival(search: str, *steps: str) -> object:
+    return card_starts(f"keepRankArrival(sessionStorage, {json.dumps(search)})", *steps)
+
+
+def test_a_game_started_after_the_home_pages_games_link_counts_for_its_section() -> None:
+    assert ranked_arrival("?home_sections=holdout", "start()", "start()") == ["home_sections|holdout|boards"]
+
+
+def test_a_games_card_click_after_the_home_pages_link_gets_the_start() -> None:
+    steps = ("click('games_cards|adaptive|drumfort')", "start()")
+    assert ranked_arrival("?home_sections=adaptive", *steps) == ["games_cards|adaptive|drumfort"]
+
+
+def test_a_home_page_link_with_an_unknown_arm_counts_for_no_section() -> None:
+    assert ranked_arrival("?home_sections=bogus", "start()") == []
