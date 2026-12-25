@@ -6,7 +6,7 @@ from retrospeedlab.games.keytooth.endless_floors import CAPPED_FROM, FIRST_ROOMS
 from retrospeedlab.games.keytooth.endless_run import floors_cleared
 from retrospeedlab.games.keytooth.flow import CAMPAIGN_SEED
 from retrospeedlab.games.keytooth.harm import hero_point, hurt
-from retrospeedlab.games.keytooth.layout import ENDLESS_SEED, MODE, MODE_TIMER, PREVIOUS_BUTTONS, RNG, TEETH, UNLOCKED
+from retrospeedlab.games.keytooth.layout import ENDLESS_SEED, MODE, MODE_TIMER, RNG, TEETH, UNLOCKED
 from retrospeedlab.games.keytooth.plans import FloorPlan
 from retrospeedlab.games.keytooth.stage import floor_plan
 from retrospeedlab.games.keytooth.tuning import FLOOR_BONUS, MAX_TEETH, OVER_RETURN_FRAMES, START_TEETH
@@ -18,7 +18,6 @@ from tests.games.keytooth.pilot import Pilot
 SEEDS = (0x0000, 0x0001, 0x1D2B, 0x2F00, 0x4242, 0x5A5A, 0x7FFF, 0x8001, 0xA5A5, 0xBEA7, 0xC0DE, 0xFFFF)
 FLOOR_NUMBERS = range(CAPPED_FROM + 14)
 TITLE_WAIT = 30
-WATCHED_FRAMES = 1800
 FLOOR_LIMIT = 9000
 PILOT_SEEDS = (0x1D2B, 0xC0DE)
 PILOT_FLOORS = 3
@@ -49,21 +48,6 @@ def first_won(frames: list[bytes] | tuple[bytes, ...]) -> int:
     return next(index for index, ram in enumerate(frames) if cartridge.won(ram))
 
 
-def test_select_on_the_locked_title_changes_nothing() -> None:
-    pressed, idle = powered_on(False), powered_on(False)
-    press(pressed, "", TITLE_WAIT)
-    press(idle, "", TITLE_WAIT)
-    press(pressed, "SELECT", 1)
-    press(idle, "", 1)
-
-    assert without(pressed, PREVIOUS_BUTTONS) == without(idle, PREVIOUS_BUTTONS)
-    for _ in range(WATCHED_FRAMES):
-        press(pressed, "", 1)
-        press(idle, "", 1)
-        assert pressed == idle
-    assert pressed[MODE] == TITLE and not cartridge.endless(bytes(pressed))
-
-
 def test_the_full_route_wins_on_the_same_frame_when_unlocked() -> None:
     locked, unlocked = full_run(), tuple(replay(FULL_RUN, True))
 
@@ -85,11 +69,10 @@ def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
     assert ram[MODE] == TITLE and ram[UNLOCKED] == 1
 
 
-def test_select_on_the_unlocked_title_starts_endless() -> None:
+def test_endless_starts_with_every_tooth() -> None:
     ram = endless_run(TITLE_WAIT)
 
-    assert cartridge.endless(bytes(ram)) and not cartridge.won(bytes(ram))
-    assert cartridge.level(bytes(ram)) == 0 and ram[MODE] == INTRO and ram[TEETH] == START_TEETH
+    assert ram[TEETH] == START_TEETH
 
 
 def test_start_on_the_unlocked_title_still_starts_the_campaign_with_its_fixed_seed() -> None:

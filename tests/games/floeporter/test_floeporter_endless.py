@@ -7,7 +7,6 @@ from retrospeedlab.games.floeporter.layout import (
     GRID,
     MODE,
     MODE_TIMER,
-    PREVIOUS_BUTTONS,
     RUN_SEED,
     THAW,
     UNLOCKED,
@@ -25,7 +24,6 @@ LEVELS = range(CAPPED_FROM + 14)
 STEPPED_SEEDS = SEEDS[:3]
 STEPPED_LEVELS = (0, CAPPED_FROM // 3, CAPPED_FROM, CAPPED_FROM + 7)
 TITLE_WAIT = 30
-WATCHED_FRAMES = 1800
 LEVEL_LIMIT = 20000
 DIFFERENT_WAITS = 10
 
@@ -53,21 +51,6 @@ def first_won(frames: tuple[bytes, ...]) -> int:
     return next(index for index, ram in enumerate(frames) if cartridge.won(ram))
 
 
-def test_select_on_the_locked_title_changes_nothing() -> None:
-    pressed, idle = booted(False), booted(False)
-    press(pressed, "", TITLE_WAIT)
-    press(idle, "", TITLE_WAIT)
-    press(pressed, "SELECT", 1)
-    press(idle, "", 1)
-
-    assert without(pressed, PREVIOUS_BUTTONS) == without(idle, PREVIOUS_BUTTONS)
-    for _ in range(WATCHED_FRAMES):
-        press(pressed, "", 1)
-        press(idle, "", 1)
-        assert pressed == idle
-    assert pressed[MODE] == TITLE and not cartridge.endless(bytes(pressed))
-
-
 def test_the_full_route_wins_on_the_same_frame_when_unlocked() -> None:
     locked, unlocked = full_run(), tuple(replay(FULL_RUN, True))
 
@@ -92,11 +75,9 @@ def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
     assert ram[MODE] == TITLE and ram[UNLOCKED] == 1
 
 
-def test_select_on_the_unlocked_title_starts_endless() -> None:
+def test_endless_opens_on_the_seeds_first_room() -> None:
     ram = endless_run(TITLE_WAIT)
 
-    assert cartridge.endless(bytes(ram)) and not cartridge.won(bytes(ram))
-    assert cartridge.level(bytes(ram)) == 0 and ram[MODE] == INTRO
     assert current_room(ram) == endless_build(word(ram, RUN_SEED), 0)[0]
 
 

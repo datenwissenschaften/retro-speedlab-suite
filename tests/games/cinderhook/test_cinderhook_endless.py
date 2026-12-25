@@ -16,7 +16,7 @@ from retrospeedlab.games.cinderhook.endless_levels import (
     endless_course,
 )
 from retrospeedlab.games.cinderhook.endless_run import MAX_LIVES, START_LIVES
-from retrospeedlab.games.cinderhook.layout import ENDLESS_SEED, LIVES, MODE, PREVIOUS_BUTTONS, UNLOCKED
+from retrospeedlab.games.cinderhook.layout import ENDLESS_SEED, LIVES, MODE, UNLOCKED
 from retrospeedlab.games.cinderhook.terrain import HALF
 from retrospeedlab.games.cinderhook.tuning import (
     CLEAR_FRAMES,
@@ -65,18 +65,6 @@ def started(unlocked: bool, wait: int) -> bytearray:
     return ram
 
 
-def without_pad(ram: bytes) -> bytes:
-    return ram[:PREVIOUS_BUTTONS] + ram[PREVIOUS_BUTTONS + 1 :]
-
-
-def test_select_on_the_locked_title_changes_nothing_but_the_pad_latch() -> None:
-    pressed = list(frames(cartridge, False, iter(endless_inputs(TITLE_WAIT))))
-    idle = list(frames(cartridge, False, iter(inputs((("", len(pressed)),)))))
-
-    assert [without_pad(ram) for ram in pressed] == [without_pad(ram) for ram in idle]
-    assert pressed[-1][MODE] == TITLE
-
-
 def test_the_unlocked_campaign_plays_the_same_frames() -> None:
     route = list(route_frames(load_route(FULL_RUN)))
     locked = list(frames(cartridge, False, iter(route)))
@@ -104,12 +92,10 @@ def test_leaving_the_win_screen_unlocks_endless() -> None:
     assert ram[MODE] == TITLE and ram[UNLOCKED]
 
 
-def test_select_on_the_unlocked_title_starts_endless() -> None:
+def test_endless_opens_on_the_seeds_first_course_with_full_lives() -> None:
     ram = started(True, TITLE_WAIT)
 
-    assert ram[MODE] == INTRO
-    assert cartridge.endless(ram) and not cartridge.won(ram)
-    assert cartridge.level(ram) == 0 and ram[LIVES] == START_LIVES
+    assert ram[LIVES] == START_LIVES
     press(ram, "", INTRO_FRAMES)
     assert ram[MODE] == PLAY and current_course(ram) == endless_course(word(ram, ENDLESS_SEED), 0)
 

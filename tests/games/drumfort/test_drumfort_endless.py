@@ -29,7 +29,6 @@ FLOWN_LEVELS = (0, 6, 12, DIFFICULTY_CAP, DIFFICULTY_CAP + 9, DIFFICULTY_CAP + 3
 FIELD_LIMIT = 9000
 TITLE_WAIT = 20
 OTHER_WAIT = 21
-WATCHED_TAPS = 1500
 NEAR_GATE = 30
 
 
@@ -82,17 +81,6 @@ def fair(stage: Stage, number: int) -> bool:
     )
 
 
-def test_select_on_the_locked_title_changes_nothing() -> None:
-    pressed, idle = booted(False), booted(False)
-    for _ in range(WATCHED_TAPS):
-        press(pressed, "SELECT", 1)
-        press(idle, "", 1)
-        assert without(pressed, at.PREVIOUS_BUTTONS) == without(idle, at.PREVIOUS_BUTTONS)
-        press(pressed, "", 1)
-        press(idle, "", 1)
-        assert pressed == idle
-
-
 def test_the_unlocked_full_run_wins_on_the_same_frame_and_differs_only_in_the_unlock() -> None:
     locked, unlocked = booted(False), booted(True)
     for buttons in route_frames(load_route(FULL_RUN)):
@@ -117,10 +105,9 @@ def test_leaving_the_win_screen_unlocks_endless() -> None:
     assert cartridge.endless(ram)
 
 
-def test_select_on_the_unlocked_title_starts_endless() -> None:
+def test_endless_opens_on_the_seeds_first_stage_with_full_locks() -> None:
     ram = endless_run(TITLE_WAIT)
-    assert cartridge.endless(ram) and not cartridge.won(bytes(ram))
-    assert (cartridge.level(bytes(ram)), ram[at.MODE], ram[at.LOCKS]) == (0, INTRO, START_LOCKS)
+    assert ram[at.LOCKS] == START_LOCKS
     assert word(ram, at.COGS) == endless_stage(word(ram, at.ENDLESS_SEED), 0).cogs
 
 

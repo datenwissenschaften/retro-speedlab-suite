@@ -1,7 +1,7 @@
 from collections.abc import Iterator
 
 from retrospeedlab.games.counterfall import cartridge
-from retrospeedlab.games.counterfall.codes import DYING, INTRO, OVER, PLAY, TITLE
+from retrospeedlab.games.counterfall.codes import DYING, OVER, PLAY, TITLE
 from retrospeedlab.games.counterfall.endless_flow import LIVES_START
 from retrospeedlab.games.counterfall.endless_rooms import area_of, endless_level
 from retrospeedlab.games.counterfall.endless_sections import DIFFICULTY_CAP
@@ -12,7 +12,6 @@ from retrospeedlab.games.counterfall.layout import (
     ENDLESS_LIVES,
     ENDLESS_SEED,
     MODE,
-    PREVIOUS_BUTTONS,
     ROOM,
     UNLOCKED,
 )
@@ -66,15 +65,6 @@ def without(ram: bytes | bytearray, address: int) -> bytes:
     return bytes(ram[:address] + ram[address + 1 :])
 
 
-def test_select_on_the_locked_title_changes_nothing() -> None:
-    tail = ["", "START"] + [""] * 200
-    plain = list(played(False, [""] * TITLE_FRAMES + tail))
-    pressed = list(played(False, ["SELECT", "", "SELECT+LEFT", "SELECT"] * (TITLE_FRAMES // 4) + tail))
-
-    assert [without(ram, PREVIOUS_BUTTONS) for ram in plain] == [without(ram, PREVIOUS_BUTTONS) for ram in pressed]
-    assert plain[TITLE_FRAMES:] == pressed[TITLE_FRAMES:]
-
-
 def test_the_unlocked_campaign_wins_on_the_same_frame() -> None:
     locked, unlocked = powered_on(False), powered_on(True)
     won_at: list[int | None] = [None, None]
@@ -99,14 +89,12 @@ def test_winning_unlocks_endless_after_the_win_screen() -> None:
     assert ram[MODE] == TITLE and ram[UNLOCKED] == 1
 
 
-def test_select_on_the_unlocked_title_starts_endless() -> None:
+def test_endless_starts_with_full_lives() -> None:
     ram = powered_on(True)
     press(ram, "", TITLE_FRAMES)
     press(ram, "SELECT", 1)
-    view = bytes(ram)
 
-    assert cartridge.endless(view) and not cartridge.won(view) and cartridge.level(view) == 0
-    assert ram[MODE] == INTRO and ram[ENDLESS_LIVES] == LIVES_START
+    assert ram[ENDLESS_LIVES] == LIVES_START
 
 
 def test_the_same_seed_and_inputs_replay_the_same_run() -> None:

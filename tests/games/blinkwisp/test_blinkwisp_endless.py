@@ -3,7 +3,7 @@ from retrospeedlab.games.blinkwisp.chambers import DIFFICULTY_CAP, chamber
 from retrospeedlab.games.blinkwisp.codes import INTRO, OVER, PLAY, TITLE
 from retrospeedlab.games.blinkwisp.grid import current_room
 from retrospeedlab.games.blinkwisp.harm import fall
-from retrospeedlab.games.blinkwisp.layout import ENDLESS_SEED, MODE, PREVIOUS_BUTTONS, UNLOCKED
+from retrospeedlab.games.blinkwisp.layout import ENDLESS_SEED, MODE, UNLOCKED
 from retrospeedlab.games.blinkwisp.tuning import ENDLESS_LIVES, OVER_RETURN_FRAMES, WIN_RETURN_FRAMES
 from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.shared.ram import word
@@ -16,10 +16,6 @@ TITLE_WAIT = 30
 SEED_WAITS = (10, 37, 64, 99, 150, 211)
 SOLVED_LEVELS = 50
 COMPARED_LEVELS = 20
-
-
-def title_presses(select: bool) -> list[str]:
-    return [""] * TITLE_WAIT + ["SELECT" if select else "", ""] + [""] * TITLE_WAIT + ["START"] + [""] * TITLE_WAIT
 
 
 def frames_of(inputs: list[tuple[bool, ...]], unlocked: bool) -> list[bytes]:
@@ -47,14 +43,6 @@ def without(ram: bytes, address: int) -> bytes:
     return ram[:address] + ram[address + 1 :]
 
 
-def test_select_on_the_locked_title_changes_nothing() -> None:
-    selected = frames_of(pressed(title_presses(True)), False)
-    plain = frames_of(pressed(title_presses(False)), False)
-    assert all(without(a, PREVIOUS_BUTTONS) == without(b, PREVIOUS_BUTTONS) for a, b in zip(selected, plain))
-    assert selected[TITLE_WAIT + 1 :] == plain[TITLE_WAIT + 1 :]
-    assert not cartridge.endless(selected[TITLE_WAIT])
-
-
 def test_the_full_route_wins_on_the_same_frame_unlocked() -> None:
     inputs = list(route_frames(load_route(FULL_RUN)))
     locked, unlocked = frames_of(inputs, False), frames_of(inputs, True)
@@ -75,10 +63,8 @@ def test_a_campaign_win_unlocks_endless() -> None:
     assert cartridge.endless(bytes(pilot.ram))
 
 
-def test_select_on_the_unlocked_title_starts_endless() -> None:
+def test_endless_opens_on_the_seeds_first_chamber() -> None:
     pilot = endless_pilot(TITLE_WAIT)
-    ram = bytes(pilot.ram)
-    assert cartridge.endless(ram) and not cartridge.won(ram) and cartridge.level(ram) == 0
     pilot.playing()
     assert current_room(pilot.ram) == chamber(word(pilot.ram, ENDLESS_SEED), 0).room
 

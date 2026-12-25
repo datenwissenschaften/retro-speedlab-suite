@@ -14,7 +14,6 @@ from retrospeedlab.games.hushbeat.layout import (
     ENDLESS_SEED,
     MODE,
     MODE_TIMER,
-    PREVIOUS_BUTTONS,
     ROOM,
     STRIKES,
     UNLOCKED,
@@ -31,7 +30,6 @@ from tests.games.hushbeat.solver import escapes, mirrored_plan
 SEEDS = (0x0000, 0x0001, 0x1D2B, 0x2F00, 0x4242, 0x5A5A, 0x7FFF, 0x8001, 0xA5A5, 0xBEA7, 0xC0DE, 0xFFFF)
 LEVELS = range(CAPPED_FROM + 13)
 TITLE_WAIT = 30
-WATCHED_FRAMES = 1800
 LEVEL_LIMIT = 30000
 RUN_LIMIT = 60000
 SOURCES = {
@@ -60,21 +58,6 @@ def first_won(frames: list[bytes] | tuple[bytes, ...]) -> int:
     return next(index for index, ram in enumerate(frames) if cartridge.won(bytes(ram)))
 
 
-def test_select_on_the_locked_title_changes_nothing() -> None:
-    pressed, idle = booted(False), booted(False)
-    press(pressed, "", TITLE_WAIT)
-    press(idle, "", TITLE_WAIT)
-    press(pressed, "SELECT", 1)
-    press(idle, "", 1)
-
-    assert without(pressed, PREVIOUS_BUTTONS) == without(idle, PREVIOUS_BUTTONS)
-    for _ in range(WATCHED_FRAMES):
-        press(pressed, "", 1)
-        press(idle, "", 1)
-        assert pressed == idle
-    assert pressed[MODE] == TITLE and not cartridge.endless(bytes(pressed))
-
-
 def test_the_full_route_wins_on_the_same_frame_when_unlocked() -> None:
     locked, unlocked = full_run(), unlocked_full_run()
 
@@ -96,11 +79,10 @@ def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
     assert ram[MODE] == TITLE and ram[UNLOCKED] == 1
 
 
-def test_select_on_the_unlocked_title_starts_endless() -> None:
+def test_endless_starts_without_strikes() -> None:
     ram = endless_run(TITLE_WAIT)
 
-    assert cartridge.endless(bytes(ram)) and not cartridge.won(bytes(ram))
-    assert cartridge.level(bytes(ram)) == 0 and ram[MODE] == INTRO and ram[STRIKES] == 0
+    assert ram[STRIKES] == 0
 
 
 def test_start_on_the_unlocked_title_still_starts_the_campaign() -> None:

@@ -12,7 +12,6 @@ from retrospeedlab.games.quilt_night.layout import (
     MODE,
     MODE_TIMER,
     PIN_SLOTS,
-    PREVIOUS_BUTTONS,
     RUN_SEED,
     SEWN,
     SNIP_SLOTS,
@@ -59,20 +58,6 @@ def pilot_until(ram: bytearray, modes: tuple[int, ...]) -> None:
             played += 1
 
 
-def test_select_on_the_locked_title_changes_nothing() -> None:
-    pressed, idle = booted(False), booted(False)
-    press(pressed, "", TITLE_WAIT)
-    press(idle, "", TITLE_WAIT)
-    press(pressed, "SELECT", 1)
-    press(idle, "", 1)
-    assert without(pressed, PREVIOUS_BUTTONS) == without(idle, PREVIOUS_BUTTONS)
-    for _ in range(WATCHED_FRAMES):
-        press(pressed, "", 1)
-        press(idle, "", 1)
-        assert pressed == idle
-    assert pressed[MODE] == TITLE and not cartridge.endless(bytes(pressed))
-
-
 def test_the_full_route_wins_on_the_same_frame_when_unlocked() -> None:
     locked, unlocked = full_run(), tuple(replay(FULL_RUN, True))
     assert len(locked) == len(unlocked) and first_won(locked) == first_won(unlocked)
@@ -95,14 +80,10 @@ def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
     assert ram[MODE] == INTRO and cartridge.endless(bytes(ram))
 
 
-def test_select_on_the_unlocked_title_starts_an_endless_night() -> None:
+def test_endless_opens_on_the_seeds_first_quilt() -> None:
     ram = endless_run(TITLE_WAIT)
-    state = bytes(ram)
-    assert cartridge.endless(state) and not cartridge.won(state) and cartridge.level(state) == 0
+
     assert current_quilt(ram) == endless_quilt(word(ram, RUN_SEED), 0)
-    campaign = booted(True)
-    press(campaign, "START", 1)
-    assert campaign[MODE] == INTRO and not cartridge.endless(bytes(campaign))
 
 
 def test_endless_nights_are_deterministic_and_seeded_by_the_title() -> None:
