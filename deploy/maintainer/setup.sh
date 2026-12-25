@@ -24,6 +24,8 @@ dokku storage:mount "${APP}" "${WORKSPACE}:/workspace"
 dokku storage:mount "${APP}" "${RUNNER_SIGNALS}:/signals/working:ro"
 dokku storage:mount "${APP}" "${CACHE}:/workspace/agent/cache"
 dokku docker-options:add "${APP}" deploy,run "--oom-score-adj=1000 --cpus=4"
+# Its Spark test runs swapped Kura until every app on it hung, so it gets a hard cap with no swap.
+dokku resource:limit --memory 6144m --memory-swap 6144m "${APP}"
 dokku docker-options:add "${APP}" build "--network host"
 dokku proxy:disable "${APP}"
 dokku checks:disable "${APP}"
