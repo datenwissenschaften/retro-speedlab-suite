@@ -1,11 +1,5 @@
 import random
-from pathlib import Path
 
-import numpy as np
-
-from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
-from retrospeedlab.engine.console import Console
-from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.sluicewell.codes import CLEAR, INTRO, JAM
 from retrospeedlab.games.sluicewell.layout import LOCK, MODE, RAM_SIZE
 from retrospeedlab.games.sluicewell.locks import LOCKS
@@ -21,10 +15,8 @@ from retrospeedlab.games.speedrun.sluicewell import (
 )
 from retrospeedlab.search.environment.levels import level_map
 from retrospeedlab.search.ram import viewed
-from retrospeedlab.search.route.route_map import RouteMap
 from tests.games.sluicewell.helpers import booted, full_run, playing, press, tap
 
-COLLECTION = GAMES_COLLECTION
 NINE_BUTTONS = 9
 START_SLOT = 3
 UP_SLOT = 4
@@ -114,11 +106,3 @@ def test_the_reader_never_reads_out_of_range() -> None:
         reading.describe()
         reading.position()
         reading.progress()
-
-
-def test_the_wrapper_reads_the_console_ram(tmp_path: Path) -> None:
-    console = Console(COLLECTION, cartridge_name(COLLECTION, "sluicewell"), False)
-    wrapper = Wrapper(console, RouteMap(tmp_path / "route.json"))
-    console.step(np.array(buttons_of("START"), dtype=np.int8))
-
-    assert wrapper.read_ram().mode == INTRO

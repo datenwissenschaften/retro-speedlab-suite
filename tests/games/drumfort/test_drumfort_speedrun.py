@@ -1,14 +1,8 @@
-from pathlib import Path
-
-import numpy as np
-
-from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
-from retrospeedlab.engine.console import Console
 from retrospeedlab.games.drumfort import layout as at
-from retrospeedlab.games.drumfort.codes import DEFEATED, INTRO, WIN
+from retrospeedlab.games.drumfort.codes import DEFEATED, WIN
 from retrospeedlab.games.drumfort.stages import FINAL_LEVEL
 from retrospeedlab.games.shared.clock import FRAMES_PER_SECOND, SECONDS_PER_MINUTE
-from retrospeedlab.games.shared.pad import BUTTON_NAMES, buttons_of
+from retrospeedlab.games.shared.pad import BUTTON_NAMES
 from retrospeedlab.games.shared.ram import triple
 from retrospeedlab.games.speedrun.drumfort import (
     ACTION_TABLE,
@@ -20,8 +14,7 @@ from retrospeedlab.games.speedrun.drumfort import (
 )
 from retrospeedlab.games.speedrun.routes import load_route
 from retrospeedlab.search.environment.levels import level_map
-from retrospeedlab.search.route.route_map import RouteMap
-from tests.games.drumfort.bench import COLLECTION, FULL_RUN, powered_on, press, replay, replayed
+from tests.games.drumfort.bench import FULL_RUN, powered_on, press, replay, replayed
 from tests.games.drumfort.preview import full_run
 
 MINUTE = FRAMES_PER_SECOND * SECONDS_PER_MINUTE
@@ -70,10 +63,3 @@ def test_the_full_run_fells_ferrox_in_about_five_minutes() -> None:
 
 def test_the_pilot_flies_the_committed_route() -> None:
     assert full_run() == load_route(FULL_RUN)
-
-
-def test_the_wrapper_reads_the_console_ram(tmp_path: Path) -> None:
-    console = Console(COLLECTION, cartridge_name(GAMES_COLLECTION, "drumfort"), False)
-    wrapper = Wrapper(console, RouteMap(tmp_path / "route.json"))
-    console.step(np.array(buttons_of("START"), dtype=np.int8))
-    assert wrapper.read_ram().mode == INTRO

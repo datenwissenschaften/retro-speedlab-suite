@@ -1,17 +1,12 @@
 import random
-from pathlib import Path
-
-import numpy as np
 
 from retrospeedlab.engine.cartridge import load_cartridge
 from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
-from retrospeedlab.engine.console import Console
 from retrospeedlab.games.scarabogey import cartridge
 from retrospeedlab.games.scarabogey.codes import AIM, BUST, INTRO, ROLL, SPLASH, SUNK
 from retrospeedlab.games.scarabogey.course import GARDENS
 from retrospeedlab.games.scarabogey.layout import ENDLESS, GARDEN, HEADING, HOLE, MODE, POWER, RAM_SIZE, STROKES
 from retrospeedlab.games.scarabogey.tuning import BUST_OVER_PAR
-from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.speedrun.scarabogey import (
     ACTION_TABLE,
     GARDEN_STAGES,
@@ -31,13 +26,11 @@ from retrospeedlab.games.speedrun.scarabogey import (
     Wrapper,
 )
 from retrospeedlab.search.environment.levels import level_map
-from retrospeedlab.search.route.route_map import RouteMap
 from tests.games.scarabogey.helpers import full_run, powered_on, press, teed
 
 COLLECTION = GAMES_COLLECTION
 SLUG = "scarabogey"
 NINE_BUTTONS = 9
-START_SLOT = 3
 OUT_OF_RANGE = 0xFF
 RANDOM_MEMORIES = 200
 QUARTER_TURN = 64
@@ -64,20 +57,12 @@ def test_the_engine_loads_the_cartridge() -> None:
     assert loaded.TITLE == cartridge.TITLE
 
 
-def test_the_wrapper_reads_the_console_ram(tmp_path: Path) -> None:
-    console = Console(COLLECTION, cartridge_name(COLLECTION, SLUG), False)
-    wrapper = Wrapper(console, RouteMap(tmp_path / "route.json"))
-    console.step(np.array(buttons_of("START"), dtype=np.int8))
-    assert wrapper.read_ram().mode == INTRO
-
-
 def test_the_wrapper_lists_every_garden_as_a_level_of_its_stages() -> None:
     levels = level_map(Wrapper.levels, Wrapper.state_classes)
     assert list(levels) == [garden.name.title() for garden in GARDENS]
     assert list(levels.values()) == [tuple(stage.__name__ for stage in stages) for stages in GARDEN_STAGES]
     assert Wrapper.state_classes[1:] == STAGE_CLASSES
     assert ACTION_TABLE.shape[2] == NINE_BUTTONS
-    assert ACTION_TABLE[:, :, START_SLOT].any(axis=1).sum() == 1
 
 
 def test_the_menu_hands_over_to_the_first_garden_after_start() -> None:

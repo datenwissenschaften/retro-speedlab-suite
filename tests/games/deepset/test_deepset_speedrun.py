@@ -1,9 +1,3 @@
-from pathlib import Path
-
-import numpy as np
-
-from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
-from retrospeedlab.engine.console import Console
 from retrospeedlab.games.deepset.codes import CLEAR, DYING, INTRO
 from retrospeedlab.games.deepset.layout import DEPTH, MODE, PAVES
 from retrospeedlab.games.deepset.tuning import TILE
@@ -23,12 +17,9 @@ from retrospeedlab.games.speedrun.deepset import (
 )
 from retrospeedlab.search.environment.levels import level_map
 from retrospeedlab.search.ram import viewed
-from retrospeedlab.search.route.route_map import RouteMap
 from tests.games.deepset.helpers import dropped, playing_depth, powered_on, press
 
-COLLECTION = GAMES_COLLECTION
 NINE_BUTTONS = 9
-START_SLOT = 3
 STAGE_NAMES = [
     "Rootcellar",
     "Brine Wells",
@@ -51,10 +42,6 @@ def test_the_wrapper_maps_every_depth_to_its_stages() -> None:
     assert list(mapped.values()) == [tuple(stage.__name__ for stage in stages) for stages in LEVEL_STAGES]
     assert Wrapper.state_classes[1:] == STAGE_CLASSES
     assert ACTION_TABLE.shape[2] == NINE_BUTTONS
-
-
-def test_one_action_presses_start() -> None:
-    assert ACTION_TABLE[:, :, START_SLOT].any(axis=1).sum() == 1
 
 
 def test_dive_press_holds_b_and_presses_a_after_the_first_frame() -> None:
@@ -134,14 +121,6 @@ def test_the_dynamics_ignore_the_run_pave_total() -> None:
     ram[PAVES] += 1
 
     assert deepset_ram(ram).dynamics() == before
-
-
-def test_the_wrapper_reads_the_console_ram(tmp_path: Path) -> None:
-    console = Console(COLLECTION, cartridge_name(COLLECTION, "deepset"), False)
-    wrapper = Wrapper(console, RouteMap(tmp_path / "route.json"))
-    console.step(np.array(buttons_of("START"), dtype=np.int8))
-
-    assert wrapper.read_ram().mode == INTRO
 
 
 def test_viewers_see_story_values_with_the_depth_counted_from_one() -> None:

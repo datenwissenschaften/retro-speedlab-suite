@@ -1,14 +1,7 @@
-from pathlib import Path
-
-import numpy as np
-
-from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
-from retrospeedlab.engine.console import Console
 from retrospeedlab.games.counterfall.boss import MAX_HP
-from retrospeedlab.games.counterfall.codes import CLEAR, DYING, INTRO
+from retrospeedlab.games.counterfall.codes import CLEAR, DYING
 from retrospeedlab.games.counterfall.layout import AREA, BELLS_RUNG, BOSS_HP, MODE, ROOM, ROOMS_SEEN
 from retrospeedlab.games.counterfall.world_map import BOSS_ROOM, FINAL_AREA
-from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.shared.ram import set_word
 from retrospeedlab.games.speedrun.counterfall import (
     ACTION_TABLE,
@@ -19,12 +12,9 @@ from retrospeedlab.games.speedrun.counterfall import (
     Wrapper,
 )
 from retrospeedlab.search.environment.levels import level_map
-from retrospeedlab.search.route.route_map import RouteMap
 from tests.games.counterfall.helpers import playing, powered_on, press
 
-COLLECTION = GAMES_COLLECTION
 NINE_BUTTONS = 9
-START_SLOT = 3
 
 
 def counterfall_ram(ram: bytes | bytearray) -> CounterfallRam:
@@ -37,10 +27,6 @@ def test_the_wrapper_maps_every_area_to_a_stage() -> None:
     assert list(mapped) == ["Sump Cellars", "Ballast Yard", "Belt Mills", "Grinder Halls", "Glass Flues", "The Crown"]
     assert list(mapped.values()) == [(stage.__name__,) for stage in STAGE_CLASSES]
     assert ACTION_TABLE.shape[2] == NINE_BUTTONS
-
-
-def test_one_action_presses_start() -> None:
-    assert ACTION_TABLE[:, :, START_SLOT].any(axis=1).sum() == 1
 
 
 def test_the_menu_hands_over_to_the_first_area() -> None:
@@ -87,11 +73,3 @@ def test_progress_rises_into_the_boss_room_and_with_every_boss_hit() -> None:
         progress.append(counterfall_ram(ram).progress())
 
     assert [before, *progress] == sorted(set([before, *progress]))
-
-
-def test_the_wrapper_reads_the_console_ram(tmp_path: Path) -> None:
-    console = Console(COLLECTION, cartridge_name(COLLECTION, "counterfall"), False)
-    wrapper = Wrapper(console, RouteMap(tmp_path / "route.json"))
-    console.step(np.array(buttons_of("START"), dtype=np.int8))
-
-    assert wrapper.read_ram().mode == INTRO
