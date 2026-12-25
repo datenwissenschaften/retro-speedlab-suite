@@ -22,6 +22,7 @@ from .settings import DiscordSettings
 
 SWEEP_SECONDS = 3600
 KEPT_FOR = timedelta(days=7)
+NOTICE_KEPT_FOR = timedelta(days=1)
 # shortcut: reads eight days back, so a post older than that stays; read further back once one slips past
 LOOKED_BACK = timedelta(days=8)
 PAGE = 100
@@ -75,15 +76,22 @@ def obsolete_live_notices(messages: list[Message], now: datetime) -> list[Messag
     return superseded(messages, lambda message: LIVE_NOTICE.match(message["content"]) is not None)
 
 
-def tidies(discord: DiscordSettings, twitch_chat: str | None) -> list[Tidy]:
-    public = [
+# a post with a thread is an alert or an ask, which repo-steward removes itself once it is resolved
+def stale_notices(messages: list[Message], now: datetime) -> list[Message]:
+    return [message for message in messages if "thread" not in message and now - posted(message) > NOTICE_KEPT_FOR]
+
+
+def tidies(discord: DiscordSettings, twitch_chat: str | None, owner_channel: str | None) -> list[Tidy]:
+    channels = [
         Tidy("records", discord.records_channel, aged),
         Tidy("clips", discord.clips_channel, aged),
         Tidy("announcements", discord.announcements_channel, obsolete_announcements),
     ]
-    if twitch_chat is None:
-        return public
-    return [*public, Tidy("the Twitch chat relay", twitch_chat, obsolete_live_notices)]
+    if twitch_chat is not None:
+        channels.append(Tidy("the Twitch chat relay", twitch_chat, obsolete_live_notices))
+    if owner_channel is not None:
+        channels.append(Tidy("the owner's channel", owner_channel, stale_notices))
+    return channels
 
 
 async def recent(token: str, channel: str, since: datetime) -> list[Message]:

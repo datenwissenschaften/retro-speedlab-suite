@@ -27,7 +27,14 @@ scenarios("features/discord_sweep.feature")
 NOW = datetime(2026, 12, 23, 12, tzinfo=UTC)
 SETTINGS = DiscordSettings("token", "records", "lab", "clips", "news", "ideas", "111", "222")
 TWITCH_CHAT = "chat"
-CHANNELS = {"records": "records", "clips": "clips", "announcements": "news", "twitch-chat": TWITCH_CHAT}
+OWNER_CHANNEL = "owner"
+CHANNELS = {
+    "records": "records",
+    "clips": "clips",
+    "announcements": "news",
+    "twitch-chat": TWITCH_CHAT,
+    "owner": OWNER_CHANNEL,
+}
 BOT, MEMBER, OTHER_BOT = "500", "501", "502"
 AUTHORS = {"the bot": (BOT, True), "pinned": (BOT, True), "a member": (MEMBER, False), "another bot": (OTHER_BOT, True)}
 EMBEDS = {
@@ -68,6 +75,8 @@ class FakeDiscord:
             "content": CONTENTS[kind] if kind in CONTENTS else "",
             "embeds": [{"title": EMBEDS[kind]}] if kind in EMBEDS else [],
         }
+        if kind == "alert":
+            found["thread"] = {"id": message}
         self.channels.setdefault(channel, []).append(found)
         self.labels[label] = message
         return message
@@ -176,7 +185,7 @@ def rate_limited(discord: FakeDiscord, seconds: int) -> None:
 
 @when("the sweep runs")
 def sweep_runs(discord: FakeDiscord, waits: list[float]) -> None:
-    asyncio.run(sweep(SETTINGS.token, tidies(SETTINGS, TWITCH_CHAT), NOW))
+    asyncio.run(sweep(SETTINGS.token, tidies(SETTINGS, TWITCH_CHAT, OWNER_CHANNEL), NOW))
 
 
 @then(parsers.parse("the bot removed {posts}"))

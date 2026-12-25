@@ -67,6 +67,17 @@ Feature: The Discord server stays clean on its own
     When the sweep runs
     Then the bot removed live A
 
+  Scenario: The owner's channel keeps a day of notices and every thread
+    Given these posts in #owner
+      | post     | by       | hours ago |
+      | notice A | the bot  | 30        |
+      | notice B | the bot  | 5         |
+      | alert A  | the bot  | 50        |
+      | notice C | a member | 50        |
+      | notice D | pinned   | 50        |
+    When the sweep runs
+    Then the bot removed notice A
+
   Scenario: A post someone already removed counts as removed
     Given these posts in #records
       | post     | by      | hours ago |

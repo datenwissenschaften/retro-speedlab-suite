@@ -282,7 +282,9 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
             watch_race(DISCORD),
             stay_online(DISCORD.token, chat, presence, DISCORD_OWNER, BADGES.guild),
             measure_recaps(DISCORD.token),
-            sweep_regularly(DISCORD.token, tidies(DISCORD, TWITCH_CHAT_CHANNEL)),
+            sweep_regularly(
+                DISCORD.token, tidies(DISCORD, TWITCH_CHAT_CHANNEL, None if OWNER is None else OWNER.channel)
+            ),
         ]
         if DISCORD
         else []
