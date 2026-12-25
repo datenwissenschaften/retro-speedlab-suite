@@ -20,6 +20,7 @@ VOLUMES = ["/usr/bin/docker", "volume", "prune"]
 JOURNAL = ["/usr/bin/journalctl", "--vacuum-size=500M"]
 STORAGE = ["/usr/bin/du", "-xh", "--max-depth=2", "--threshold=1G", "/var/lib/dokku/data"]
 DOKKU = "/usr/bin/dokku"
+SYSTEMCTL = "/usr/bin/systemctl"
 SUDOERS_ESCAPE = re.compile(r"\\([,:=\\])")
 APP_COMMANDS = ("ps:report {app}", "logs {app} --num 10", "ps:restart {app}")
 CAP_SUDOERS = (
@@ -70,6 +71,23 @@ def one_repair(tmp_path: Path) -> None:
 @then("the sudoers drop-in allows exactly the sizes 2GB and 4GB")
 def allowed(table: Table) -> None:
     assert CAP_SUDOERS in sudoers(table).splitlines()
+
+
+@then("the gate runs systemctl start nginx under sudo")
+def started(host: Host) -> None:
+    assert host.commands == [[*SUDO, SYSTEMCTL, "start", "nginx"]]
+
+
+@then(parsers.parse("sudo lets systemctl only start {listed}"))
+def systemctl_allowed(table: Table, listed: str) -> None:
+    units = "|".join(names(listed))
+    rules = {line for line in sudoers(table).splitlines() if f" {SYSTEMCTL} " in line}
+    assert rules == {f"maintainer-ops ALL=(root) NOPASSWD: {SYSTEMCTL} ^start ({units})$"}
+
+
+@then("the journal verb reads every unit start-unit starts")
+def journal_reads(table: Table) -> None:
+    assert set(table["arguments"]["core_unit"]["values"]) <= set(table["arguments"]["unit"]["values"])
 
 
 @then("the gate runs journalctl --vacuum-size=500M under sudo")

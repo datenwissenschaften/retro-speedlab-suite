@@ -25,7 +25,7 @@ The `ops` tools reach Mado (`mado`) and Kura (`kura`); each gate runs only the f
 - `docker_usage`: images, containers, volumes and build cache, with what is reclaimable.
 - `containers`: every container with its status and age.
 - `app_status <app>`, `app_logs <app> <lines>`: one Dokku app's processes and its last log lines.
-- `journal <unit> <minutes>`: a system unit's journal, for docker, containerd, nginx, ssh, cron and the others listed.
+- `journal <unit> <minutes>`: a system unit's journal, for docker, containerd, nginx, ssh, cron, systemd-resolved and the others listed.
 
 ## Repair verbs
 
@@ -39,6 +39,8 @@ skill) on the evidence the read verbs showed.
 - `kafka_topics` on `kura` when the stream or a Spark job fails with `UnknownTopicOrPartitionException`: it
   creates only the lakehouse topics that are missing and leaves the others alone. Check the app's logs afterwards.
 - `restart <app>`: the maintainer, Bugsink and the databases cannot be restarted this way.
+- `start_unit <unit>` when nginx, docker, containerd, cron, dokku-event-listener or systemd-resolved is inactive or
+  failed: read its `journal` first, run it once, then check the service answers again. A running unit stays as it is.
 
 ## Guarded repairs
 

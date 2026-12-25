@@ -34,7 +34,7 @@ The maintainer never gets a shell. Each server runs [ops-gate](https://github.co
 
 #### Add a verb
 
-1. Add an entry to `verbs.toml`, a line to `deploy/maintainer/skills/servers/SKILL.md`, and tests. A new program also joins `programs` in `verbs.toml`.
+1. Add an entry to `verbs.toml`, a line to `deploy/maintainer/skills/servers/SKILL.md`, and tests. A new program also joins `programs` in `verbs.toml` and in `REACH` of `src/retrospeedlab/backend/maintainer/ops.py`.
 2. After the merge, the maintainer asks the backend to sign: `POST /maintainer/ops-tables/{commit}`.
 3. The backend signs a main commit only while `user`, `purpose`, `hosts`, `programs` and `apps` equal the constants in `src/retrospeedlab/backend/maintainer/ops.py`; otherwise it answers 503.
 4. It signs alone only a table no wider than the last: no new or changed verb (`about` aside), no looser limit, no wider argument, no higher `approval_seconds`, `output_characters` or `step_seconds`.

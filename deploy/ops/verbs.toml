@@ -1,7 +1,7 @@
 # The verb table RetroSpeedLab's maintainer agent runs on Mado, the web server, and Kura, the data server.
 user = "maintainer-ops"
 purpose = "retro-speedlab-ops"
-programs = ["/usr/bin/df", "/usr/bin/docker", "/usr/bin/dokku", "/usr/bin/du", "/usr/bin/journalctl", "/usr/bin/sha256sum"]
+programs = ["/usr/bin/df", "/usr/bin/docker", "/usr/bin/dokku", "/usr/bin/du", "/usr/bin/journalctl", "/usr/bin/sha256sum", "/usr/bin/systemctl"]
 hosts = ["mado", "kura"]
 approval_seconds = 900
 output_characters = 12000
@@ -49,7 +49,12 @@ maximum = 1440
 
 [arguments.unit]
 kind = "choice"
-values = ["docker", "containerd", "nginx", "ssh", "cron", "systemd-journald", "dokku-event-listener", "postgresql@16-main"]
+values = ["docker", "containerd", "nginx", "ssh", "cron", "systemd-journald", "dokku-event-listener", "postgresql@16-main", "systemd-resolved"]
+
+# the host units the product stands on; never ssh, so no start can touch the way in
+[arguments.core_unit]
+kind = "choice"
+values = ["nginx", "docker", "containerd", "cron", "dokku-event-listener", "systemd-resolved"]
 
 [arguments.builder_hours]
 kind = "integer"
@@ -161,6 +166,14 @@ limit = "repairs"
 about = "Restart one Dokku app; never the maintainer, Bugsink or a database."
 arguments = ["restartable"]
 steps = [["/usr/bin/dokku", "ps:restart", "{restartable}"]]
+
+# no reset-failed: systemd lets a failed unit start by hand once its start limit interval passed, so its loop guard stays
+[verbs.start-unit]
+class = "repair"
+limit = "repairs"
+about = "Start one stopped or failed core unit again; a running unit stays as it is."
+arguments = ["core_unit"]
+steps = [["/usr/bin/systemctl", "start", "{core_unit}"]]
 
 [verbs.kafka-topics]
 class = "repair"
