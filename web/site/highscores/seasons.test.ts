@@ -45,8 +45,14 @@ describe('seasons', () => {
   })
 
   it('credits the season champion with the boards they won', () => {
-    expect(championLine({ name: 'Speedy', won: 2, boards: 24 })).toBe(
+    expect(championLine({ name: 'Speedy', won: 2, boards: 24, theme: null })).toBe(
       '🏆 Season champion: Speedy, fastest human on 2 of 24 boards.',
+    )
+  })
+
+  it("names the bonus level's theme once the champion picked it", () => {
+    expect(championLine({ name: 'Speedy', won: 2, boards: 24, theme: 'Lava forge' })).toBe(
+      "🏆 Season champion: Speedy, fastest human on 2 of 24 boards. They picked my next bonus level's theme: Lava forge.",
     )
   })
 })

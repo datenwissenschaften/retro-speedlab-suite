@@ -19,5 +19,7 @@ export const winnerLine = (winner: Winner) => {
   return `${winner.week}: ${winner.name} won ${winner.title} in ${stopwatch(winner.seconds)}${beaten ? ', faster than the AI' : ''}.`
 }
 
-export const championLine = (champion: Credit) =>
-  `🏆 Season champion: ${champion.name}, fastest human on ${champion.won} of ${champion.boards} boards.`
+export const championLine = (champion: Credit) => {
+  const credit = `🏆 Season champion: ${champion.name}, fastest human on ${champion.won} of ${champion.boards} boards.`
+  return champion.theme === null ? credit : `${credit} They picked my next bonus level's theme: ${champion.theme}.`
+}

@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel
 from sqlalchemy import JSON, DateTime, String, UniqueConstraint
@@ -45,10 +45,26 @@ class CrownedSeason(Base):
     season: Mapped[str] = mapped_column(String(7), unique=True)
 
 
+BonusTheme = Literal["Ice caverns", "Lava forge", "Sky ruins", "Neon city", "Haunted woods", "Sunken temple"]
+
+
+class SeasonTheme(Base):
+    __tablename__ = "season_themes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    season: Mapped[str] = mapped_column(String(7), unique=True)
+    theme: Mapped[str] = mapped_column(String(40))
+
+
+class ThemePick(BaseModel):
+    theme: BonusTheme
+
+
 class Credit(BaseModel):
     name: str
     won: int
     boards: int
+    theme: str | None
 
 
 class Season(BaseModel):

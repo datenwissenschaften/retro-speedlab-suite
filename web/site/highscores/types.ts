@@ -4,6 +4,7 @@ export interface Credit {
   name: string
   won: number
   boards: number
+  theme: string | null
 }
 
 export interface Season {
