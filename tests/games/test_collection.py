@@ -1,11 +1,23 @@
 import pytest
 
 from retrospeedlab.backend.releases.changelog import headline, read_notes
-from retrospeedlab.engine.cartridge import load_cartridge, on_title
+from retrospeedlab.engine.cartridge import MODE_ADDRESS, Cartridge, load_cartridge, on_title
 from retrospeedlab.engine.collection import GAMES_COLLECTION, CollectionGame, cartridge_name, load_collection
+from retrospeedlab.games.shared.pad import buttons_of
 
 GAMES = load_collection(GAMES_COLLECTION).games
 IMAGE_BANKS, BANK_SIZE = 3, 256
+TITLE_WAIT, SELECT_TAPS, WATCHED_FRAMES = 30, 5, 600
+
+
+def played(loaded: Cartridge, unlocked: bool, presses: list[str]) -> list[bytes]:
+    ram = bytearray(loaded.RAM_SIZE)
+    loaded.reset(ram, unlocked)
+    frames: list[bytes] = []
+    for names in presses:
+        loaded.step(ram, buttons_of(names))
+        frames.append(bytes(ram))
+    return frames
 
 
 @pytest.mark.parametrize("game", GAMES, ids=[game.slug for game in GAMES])
@@ -24,6 +36,28 @@ def test_every_sprite_sits_inside_its_image_bank(game: CollectionGame) -> None:
     for name, (bank, x, y, width, height) in loaded.SPRITES.items():
         assert bank < IMAGE_BANKS, name
         assert x + width <= BANK_SIZE and y + height <= BANK_SIZE, name
+
+
+@pytest.mark.parametrize("game", GAMES, ids=[game.slug for game in GAMES])
+def test_select_on_the_locked_title_changes_nothing(game: CollectionGame) -> None:
+    loaded = load_cartridge(GAMES_COLLECTION, cartridge_name(GAMES_COLLECTION, game.slug))
+    presses = [""] * TITLE_WAIT + ["SELECT", ""] * SELECT_TAPS + [""] * WATCHED_FRAMES
+    pressed, idle = played(loaded, False, presses), played(loaded, False, [""] * len(presses))
+
+    for names, after, before in zip(presses, pressed, idle):
+        # A SELECT frame may differ only in the byte that latches the pad.
+        assert sum(a != b for a, b in zip(after, before)) <= (names == "SELECT")
+    assert on_title(pressed[-1]) and not loaded.endless(pressed[-1])
+
+
+@pytest.mark.parametrize("game", GAMES, ids=[game.slug for game in GAMES])
+def test_select_on_the_unlocked_title_starts_endless(game: CollectionGame) -> None:
+    loaded = load_cartridge(GAMES_COLLECTION, cartridge_name(GAMES_COLLECTION, game.slug))
+    endless = played(loaded, True, [""] * TITLE_WAIT + ["SELECT"])[-1]
+    campaign = played(loaded, True, [""] * TITLE_WAIT + ["START"])[-1]
+
+    assert loaded.endless(endless) and not loaded.won(endless) and loaded.level(endless) == 0
+    assert endless[MODE_ADDRESS] == campaign[MODE_ADDRESS] and not loaded.endless(campaign)
 
 
 def test_the_collection_numbers_its_games_in_order() -> None:

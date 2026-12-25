@@ -4,7 +4,7 @@ import pytest
 
 from retrospeedlab.games.comet_courier import cartridge
 from retrospeedlab.games.comet_courier.chunks import CHUNKS, Chunk, walkable
-from retrospeedlab.games.comet_courier.codes import GAME_OVER, INTRO, PLAY, TITLE
+from retrospeedlab.games.comet_courier.codes import GAME_OVER, PLAY, TITLE
 from retrospeedlab.games.comet_courier.endless import (
     DIFFICULTY_CAP,
     GOAL_PAD,
@@ -18,7 +18,6 @@ from retrospeedlab.games.comet_courier.layout import (
     HEALTH,
     LIVES,
     MODE,
-    PREVIOUS_BUTTONS,
     RAM_SIZE,
     UNLOCKED,
 )
@@ -43,7 +42,6 @@ from tests.games.comet_courier.helpers import FULL_RUN, press
 
 CHUNK_ROUTES = Path(__file__).parent / "chunks"
 TITLE_FRAMES = 240
-SELECT_EVERY = 7
 ENDLESS_PLAY_FRAMES = 900
 SEEDS = tuple(range(0, 0x10000, 0x1111))
 LEVELS = range(DIFFICULTY_CAP * 3)
@@ -78,18 +76,6 @@ def frames_of(ram: bytearray, inputs: list[str]) -> list[bytes]:
     return played
 
 
-def without_latch(frames: list[bytes]) -> list[bytes]:
-    return [frame[:PREVIOUS_BUTTONS] + frame[PREVIOUS_BUTTONS + 1 :] for frame in frames]
-
-
-def test_select_on_the_locked_title_changes_nothing() -> None:
-    inputs = ["SELECT" if frame % SELECT_EVERY == 0 else "" for frame in range(TITLE_FRAMES)]
-    pressed, untouched = frames_of(powered_on(False), inputs), frames_of(powered_on(False), [""] * TITLE_FRAMES)
-
-    assert without_latch(pressed) == without_latch(untouched)
-    assert pressed[-1] == untouched[-1]
-
-
 def test_the_unlocked_campaign_differs_only_in_the_unlock_byte() -> None:
     locked, unlocked = powered_on(False), powered_on(True)
     for buttons in route_frames(load_route(FULL_RUN)):
@@ -99,15 +85,6 @@ def test_the_unlocked_campaign_differs_only_in_the_unlock_byte() -> None:
         assert cartridge.won(bytes(locked)) == cartridge.won(bytes(unlocked))
 
     assert cartridge.won(bytes(unlocked))
-
-
-def test_select_on_the_unlocked_title_starts_endless() -> None:
-    ram = endless_run(TITLE_FRAMES)
-
-    assert ram[MODE] == INTRO
-    assert cartridge.endless(bytes(ram))
-    assert not cartridge.won(bytes(ram))
-    assert cartridge.level(bytes(ram)) == 0
 
 
 def test_the_same_seed_and_inputs_give_the_same_run() -> None:

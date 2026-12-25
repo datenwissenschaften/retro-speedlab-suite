@@ -95,14 +95,6 @@ def from_the_campaign(spawn: Spawn) -> bool:
     return (spawn.kind, spawn.x) in SHAPES or (spawn.kind, SCREEN_WIDTH - spawn.x) in SHAPES
 
 
-def test_select_on_the_locked_title_changes_nothing() -> None:
-    inputs = [""] * TITLE_WAIT + ["SELECT"] * 5 + [""] * TITLE_WAIT
-    pressed, idle = list(played(False, inputs)), list(played(False, [""] * len(inputs)))
-    assert all(without(a, at.PREVIOUS_BUTTONS) == without(b, at.PREVIOUS_BUTTONS) for a, b in zip(pressed, idle))
-    assert pressed[-1] == idle[-1]
-    assert pressed[-1][at.MODE] == TITLE
-
-
 def test_unlocked_full_route_wins_on_the_same_frame() -> None:
     inputs = [names for names, frames in load_route(FULL_RUN) for _ in range(frames)]
     locked_wins: list[bool] = []
@@ -127,14 +119,6 @@ def test_leaving_the_win_screen_unlocks_endless() -> None:
     press(ram, "", 1)
     press(ram, "SELECT", 1)
     assert cartridge.endless(bytes(ram))
-
-
-def test_select_on_the_unlocked_title_starts_endless() -> None:
-    ram = endless_run(TITLE_WAIT)
-    assert cartridge.endless(bytes(ram))
-    assert not cartridge.won(bytes(ram))
-    assert cartridge.level(bytes(ram)) == 0
-    assert ram[at.MODE] == INTRO and ram[at.LEVEL] == 0
 
 
 def test_endless_runs_are_deterministic() -> None:

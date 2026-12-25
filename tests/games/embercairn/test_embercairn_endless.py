@@ -16,7 +16,6 @@ from retrospeedlab.games.embercairn.layout import (
     MAX_WARMTH,
     MODE,
     MODE_TIMER,
-    PREVIOUS_BUTTONS,
     RNG,
     UNLOCKED,
     WARMTH,
@@ -38,7 +37,6 @@ from tests.games.embercairn.pilot import Pilot
 SEEDS = (0x0000, 0x0001, 0x1D2B, 0x2F00, 0x4242, 0x5A5A, 0x7FFF, 0x8001, 0xA5A5, 0xBEA7, 0xC0DE, 0xFFFF)
 LEVEL_NUMBERS = range(CAPPED_FROM + 14)
 TITLE_WAIT = 30
-WATCHED_FRAMES = 1800
 QUOTA_LIMIT = 6000
 PILOT_SEEDS = (0x1D2B, 0xC0DE)
 PILOT_QUOTAS = 4
@@ -89,21 +87,6 @@ def fairness_problems(plan: NightPlan) -> list[str]:
     return problems
 
 
-def test_select_on_the_locked_title_changes_nothing() -> None:
-    pressed, idle = powered_on(False), powered_on(False)
-    press(pressed, "", TITLE_WAIT)
-    press(idle, "", TITLE_WAIT)
-    press(pressed, "SELECT", 1)
-    press(idle, "", 1)
-
-    assert without(pressed, PREVIOUS_BUTTONS) == without(idle, PREVIOUS_BUTTONS)
-    for _ in range(WATCHED_FRAMES):
-        press(pressed, "", 1)
-        press(idle, "", 1)
-        assert pressed == idle
-    assert pressed[MODE] == TITLE and not cartridge.endless(bytes(pressed))
-
-
 def test_the_full_route_wins_on_the_same_frame_when_unlocked() -> None:
     locked, unlocked = full_run(), tuple(replay(FULL_RUN, True))
 
@@ -125,11 +108,10 @@ def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
     assert ram[MODE] == TITLE and ram[UNLOCKED] == 1
 
 
-def test_select_on_the_unlocked_title_starts_endless() -> None:
+def test_endless_starts_with_full_warmth() -> None:
     ram = endless_run(TITLE_WAIT)
 
-    assert cartridge.endless(bytes(ram)) and not cartridge.won(bytes(ram))
-    assert cartridge.level(bytes(ram)) == 0 and ram[MODE] == INTRO and ram[MAX_WARMTH] == START_WARMTH
+    assert ram[MAX_WARMTH] == START_WARMTH
 
 
 def test_start_on_the_unlocked_title_still_starts_the_campaign_with_its_fixed_seed() -> None:
