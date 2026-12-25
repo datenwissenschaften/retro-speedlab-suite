@@ -34,7 +34,7 @@ const sections = computed(() => mergeOrder(SECTIONS, ranking.served.value, (sect
         <div class="flex flex-wrap items-baseline justify-between gap-3">
           <h2 id="highscore-title" class="section-title">Humans vs the AI</h2>
           <a
-            :href="GAMES_URL"
+            :href="ranking.link(GAMES_URL)"
             class="inline-flex min-h-11 items-center text-sm font-bold text-secondary no-underline hover:underline"
             rel="noopener noreferrer"
             target="_blank"

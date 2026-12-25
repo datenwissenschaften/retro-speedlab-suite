@@ -8,6 +8,13 @@ export const rankEvent = (surface: Surface, arm: Arm, item: string) => ({
   cell: `${surface}|${arm}|${item}`,
 })
 
+// a ranked link to the games site carries its surface's arm, so the games site counts the game started after it
+export const rankLink = (url: string, surface: Surface, arm: Arm) => {
+  const link = new URL(url)
+  link.searchParams.set(surface, arm)
+  return link.toString()
+}
+
 export const variantViewEvent = (experiment: string, variant: string) => ({
   experiment,
   variant,
