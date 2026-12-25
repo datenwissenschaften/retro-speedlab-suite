@@ -9,6 +9,7 @@ readonly OWNER_DISCORD_ID="${DISCORD_OWNER_ID:?set DISCORD_OWNER_ID, the Discord
 readonly GATE=/etc/nginx/gate
 readonly SECRETS=/etc/nginx/gate/secrets
 readonly OWNER_GATE=/etc/nginx/conf.d/owner-gate.conf
+readonly NGINX_RESTART=/etc/systemd/system/nginx.service.d/restart.conf
 readonly BUGSINK_GATE=/var/lib/dokku/data/storage/bugs-gate
 readonly TOOLS_SHELL="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the server of Bugsink, Umami and Uptime Kuma}"
 readonly TOOLS_DOKKU="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of the dokku on Kura}"
@@ -72,6 +73,8 @@ shared_files() {
     for file in proxy.conf signed-in.conf framed.conf umami-login.html; do
         install_file "${shell}" "${GATE_FILES}/${file}" "${GATE}/${file}" root 644
     done
+    install_file "${shell}" "${GATE_FILES}/nginx-restart.conf" "${NGINX_RESTART}" root 644
+    ssh "${shell}" "sudo systemctl daemon-reload"
 }
 
 secrets_for() {

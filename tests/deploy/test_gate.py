@@ -28,3 +28,11 @@ def test_the_tools_page_and_grafana_on_kura_answer_only_after_the_sign_in() -> N
         assert conf.startswith("include /etc/nginx/gate/gate.conf;")
         assert conf.count("include /etc/nginx/gate/signed-in.conf;") == conf.count("proxy_pass ") == 1
         assert f"proxy_pass http://{app}-{port};" in conf
+
+
+def test_nginx_retries_a_start_that_cannot_resolve_the_sign_in_host() -> None:
+    restart = (GATE / "nginx-restart.conf").read_text(encoding="utf-8")
+    assert "Restart=on-failure" in restart.splitlines()
+    setup = (GATE.parent / "dokku" / "gate-setup.sh").read_text(encoding="utf-8")
+    assert "/etc/systemd/system/nginx.service.d/restart.conf" in setup
+    assert '"${GATE_FILES}/nginx-restart.conf" "${NGINX_RESTART}"' in setup
