@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { fetchChallenge, shoutOutText } from './challenge'
 import { JINGLE, createJingle } from './jingle'
 import { fetchLabRuns } from './liveApi'
+import { fetchBoards, newPlayerRecords } from './playerRecord'
 import { counted } from '@shared/naming'
 import { beatenText } from './speedrun'
 import { fetchThanks, unseenThanks } from './support'
@@ -59,6 +60,8 @@ const seenThanks = new Set<string>()
 let thanksLoaded = false
 let seenWinner: string | null = null
 let challengeLoaded = false
+const seenRecords = new Map<string, number>()
+let recordsLoaded = false
 
 const next = () => {
   shown.value = queue.value.shift() ?? null
@@ -173,10 +176,22 @@ const checkChallenge = async () => {
   }
 }
 
+const checkPlayers = async () => {
+  try {
+    newPlayerRecords(await fetchBoards(), seenRecords, recordsLoaded).forEach(({ key, text }) =>
+      add({ key, image: IMAGES.won, layout: LAYOUTS.won, title: 'New human record', text, jingle: true }),
+    )
+    recordsLoaded = true
+  } catch (error) {
+    console.error(error)
+  }
+}
+
 const poll = () => {
   checkLab()
   checkThanks()
   checkChallenge()
+  checkPlayers()
 }
 
 onMounted(() => {
