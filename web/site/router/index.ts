@@ -62,17 +62,12 @@ const router = createRouter({
       beforeEnter: async (to) =>
         (await import('@/blog/posts')).postOf(String(to.params.slug)) === null ? '/blog' : true,
     },
-    { path: '/lab', redirect: '/progress' },
-    { path: '/reports', redirect: '/progress' },
-    { path: '/learned', redirect: '/progress' },
     {
       path: '/me',
       name: 'me',
       component: () => import('../views/MyRunsView.vue'),
       meta: { title: 'My runs' },
     },
-    { path: '/tracker', redirect: '/progress' },
-    { path: '/devlog', redirect: '/progress' },
     {
       path: '/press',
       name: 'press',
@@ -103,7 +98,12 @@ const router = createRouter({
       component: () => import('../views/TermsView.vue'),
       meta: { title: 'Terms of Use' },
     },
-    { path: '/:pathMatch(.*)*', redirect: '/' },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('../views/NotFoundView.vue'),
+      meta: { title: 'Page not found' },
+    },
   ],
 })
 
