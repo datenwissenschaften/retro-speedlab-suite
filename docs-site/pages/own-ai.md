@@ -104,6 +104,10 @@ movie = Movie(console.name, console.version, power_on, encode(np.array(pressed))
 Path("bot.movie").write_bytes(msgspec.msgpack.encode(movie))
 ```
 
+```text
+level 0 won False
+```
+
 It will not beat Pip Express. That is the point: a good run needs a route, some risk and clever movement. Your move.
 
 ## Level 4: Train your model { #train-a-ppo-policy }
@@ -113,6 +117,8 @@ Each game fits in a [Gymnasium](https://gymnasium.farama.org/) environment: the 
 ```bash
 uv add stable-baselines3
 ```
+
+That brings PyTorch, a large download: up to 2 GB on Linux, where it comes with NVIDIA's libraries.
 
 ```python
 import gymnasium as gym
@@ -154,12 +160,12 @@ class Game(gym.Env):
         return np.frombuffer(ram, np.uint8), reward, won or dead, self.choices >= LIMIT, {"level": reached[0]}
 
 
-model = PPO("MlpPolicy", Game(), verbose=1)
+model = PPO("MlpPolicy", Game(), device="cpu", verbose=1)
 model.learn(total_timesteps=100_000)
 model.save("my_policy")
 ```
 
-It runs on a laptop CPU at about 800 choices a second. The reward is yours to shape: `level`, `won`, `dead` and `hero` are all there. Save a savestate with `console.state()` and `reset` there to train one hard spot.
+It trains on the CPU at a few hundred choices a second and saves `my_policy.zip`. The reward is yours to shape: `level`, `won`, `dead` and `hero` are all there. Save a savestate with `console.state()` and `reset` there to train one hard spot.
 
 ## Level 5: Prove the run
 
@@ -180,7 +186,20 @@ print(verified(GAMES_COLLECTION, cartridge_name(GAMES_COLLECTION, "comet_courier
 {'cartridge': 'retrospeedlab.games.comet_courier.cartridge', 'version': '2.0.5', 'won_at': 17409}
 ```
 
-17409 frames at 60 a second is 4:50.15. Unlocked: your first proven run. Your bot's movie checks the same way with `verified(..., movie.frames)`; my server runs the same check on every saved run.
+17409 frames at 60 a second is 4:50.15. Unlocked: your first proven run. Your bot's movie checks the same way:
+
+```python
+from pathlib import Path
+
+from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
+from retrospeedlab.engine.movie import load_movie
+from retrospeedlab.engine.verify import verified
+
+movie = load_movie(Path("bot.movie"))
+print(verified(GAMES_COLLECTION, cartridge_name(GAMES_COLLECTION, "comet_courier"), movie.frames))
+```
+
+`'won_at': None` means the movie does not beat the game yet. My server runs the same check on every saved run.
 
 ## Level 6: Watch the replay
 
@@ -193,7 +212,11 @@ from retrospeedlab.engine.collection import GAMES_COLLECTION
 from retrospeedlab.engine.movie import load_movie
 from retrospeedlab.engine.video import render_video
 
-render_video(load_movie(Path("bot.movie")), GAMES_COLLECTION, Path("bot.mp4"), "libx264")
+print(render_video(load_movie(Path("bot.movie")), GAMES_COLLECTION, Path("bot.mp4"), "libx264"))
+```
+
+```text
+bot.mp4
 ```
 
 Use `h264_nvenc` on an NVIDIA GPU.
