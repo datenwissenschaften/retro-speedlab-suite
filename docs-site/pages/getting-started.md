@@ -1,14 +1,14 @@
 ---
-description: "Set up the RetroSpeedLab repository with uv and Node 22: install, run the checks, play a game locally and start the website and stream view."
+description: "Set up the RetroSpeedLab repository with uv: install the light set, add only the extras you need, play a game locally and run the checks."
 ---
 
 # Getting started
 
 ![A brass robot hands a glowing cartridge to a small visitor robot, while a screen shows Pip Express racing over sunset rooftops](assets/illustrations/getting-started.webp)
 
-Want my workshop on your own machine? Four levels take you from nothing to playing my games.
+Want my workshop on your own machine? Three levels take you from nothing to playing my games.
 
-You need Linux or WSL, Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22, GNU Make and [gitleaks](https://github.com/gitleaks/gitleaks) 8.30.1. FFmpeg makes videos and Java 21 runs the data lab's tests.
+You need Linux or WSL and Python 3.12 with [uv](https://docs.astral.sh/uv/). The checks also need Node 22, GNU Make and [gitleaks](https://github.com/gitleaks/gitleaks) 8.30.1; the lake's tests need Java 21.
 
 ## Level 1: Install { #install }
 
@@ -16,11 +16,12 @@ You need Linux or WSL, Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 2
 git clone <repository-url> retro-speedlab-suite
 cd retro-speedlab-suite
 uv sync --locked
-npm --prefix web ci
 uv run --locked pre-commit install
 ```
 
-The last line adds quick checks to every commit and a secret scan to every push.
+That is the light set: my console, the games and the dev tools. The last line adds quick checks to every commit and a secret scan to every push.
+
+Working on a heavy part? Add its extra: `--extra lake`, `backend`, `search`, `vision`, `runner`, `maintainer`, `ask`, `docs` or `media`. `--all-extras` installs them all.
 
 ## Level 2: Play a game { #play-a-game }
 
@@ -36,21 +37,13 @@ Unlocked: your first game on your own machine.
 
 ## Level 3: Run the checks { #run-the-checks }
 
-Every change must pass this. It runs every check in turn and stops at the first failure.
+Every change must pass this. It installs every extra, runs every check in turn and stops at the first failure.
 
 ```bash
 make check
 ```
 
 `make lint`, `make test` and `make docs` run one part. Before every push, `make scan-secrets` checks your new commits; a secret or a missing gitleaks stops the push.
-
-## Level 4: Build the sites
-
-```bash
-uv run python -m retrospeedlab.arcade.site build renders/site   # the games site
-npm --prefix web run build                                       # the website and the stream view, in web/dist
-uv run zensical serve --config-file docs-site/mkdocs.yml         # these docs, live on localhost
-```
 
 ## Continue?
 

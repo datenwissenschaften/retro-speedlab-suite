@@ -38,7 +38,7 @@ lab:
   git_name: Speedlab lab
   git_email: lab@retrospeedlab.com
   checks:
-    - uv sync --locked
+    - uv sync --locked --all-extras
     - uv run --locked ruff check
     - uv run --locked ruff format --check
     - uv run --locked pyright

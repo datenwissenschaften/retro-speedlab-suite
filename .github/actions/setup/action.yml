@@ -8,12 +8,12 @@ runs:
       with:
         version: "0.13.0"
 
-    - name: Install the locked environment without torch and its CUDA packages
+    - name: Install the locked environment with every extra, without torch and its CUDA packages
       shell: bash
       run: |
         grep -oP '^name = "\K(torch|triton|nvidia-[^"]+|cuda-[^"]+)(?=")' uv.lock \
           | sed 's/^/--no-install-package=/' \
-          | xargs uv sync --locked
+          | xargs uv sync --locked --all-extras
 
     - name: Install the CPU build of torch
       shell: bash

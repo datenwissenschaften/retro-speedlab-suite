@@ -94,7 +94,6 @@ media = ["faster-whisper==1.2.1", "librosa==1.0.1", "resvg-py==0.5.0", "scipy==1
 
 [dependency-groups]
 dev = [
-    "retrospeedlab[search,vision,runner,backend,maintainer,lake,docs,ask]",
     "pre-commit==4.7.0",
     "pyright==1.1.408",
     "pyarrow-stubs==20.0.0.20251215",
