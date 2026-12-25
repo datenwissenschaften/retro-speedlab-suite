@@ -129,8 +129,10 @@ def rows(table: LakeTable) -> list[Row]:
     except LakeUnavailable as error:
         with caching:
             kept = kept_rows.get(table)
-        if kept is None:
-            raise
+            if kept is None:
+                raise
+            # The kept rows stand in for the next reads too, so one failed read waits on the lake, not every request.
+            cache[table] = kept
         logger.warning(f"{error}; serving its last rows")
         return kept
     with caching:

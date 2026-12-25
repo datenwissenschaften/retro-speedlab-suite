@@ -188,6 +188,10 @@ LAKE_STORAGE = {
     "AWS_REGION": "garage",
     "AWS_ALLOW_HTTP": "true",
     "AWS_VIRTUAL_HOSTED_STYLE_REQUEST": "false",
+    # An unreachable lake fails in seconds instead of holding every API request for a minute of retries.
+    "connect_timeout": "2s",
+    "max_retries": "2",
+    "retry_timeout": "10s",
 }
 RESTREAM = _restream()
 OPENROUTER = _openrouter()
