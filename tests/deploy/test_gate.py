@@ -16,10 +16,22 @@ def test_the_remote_gate_answers_every_gate_location_the_local_one_does() -> Non
 
 def test_the_remote_gate_asks_the_sign_in_over_https_with_a_verified_certificate() -> None:
     remote = (GATE / "remote-gate.conf").read_text(encoding="utf-8")
-    assert re.findall(r"proxy_pass (\w+://[^/]+)/(\w+)", remote) == [(SSO, "check"), (SSO, "enter"), (SSO, "adopt")]
+    upstream = "https://$sso_host"
+    assert re.findall(r"proxy_pass (\S+?)/(\w+)", remote) == [
+        (upstream, "check"),
+        (upstream, "enter"),
+        (upstream, "adopt"),
+    ]
+    assert f"set $sso_host {SSO.removeprefix('https://')};" in remote
     assert "proxy_ssl_verify on;" in remote
     assert "proxy_cache owner_gate;" in remote
     assert "keys_zone=owner_gate:" in (GATE / "owner-gate.conf").read_text(encoding="utf-8")
+
+
+def test_the_remote_gate_looks_up_the_sign_in_per_request_so_nginx_starts_without_dns() -> None:
+    remote = (GATE / "remote-gate.conf").read_text(encoding="utf-8")
+    assert re.search(r"^resolver \S+ valid=\d+s;$", remote, re.MULTILINE)
+    assert "proxy_pass https://sso." not in remote
 
 
 def test_the_tools_page_and_grafana_on_kura_answer_only_after_the_sign_in() -> None:
