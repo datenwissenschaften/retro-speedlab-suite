@@ -58,3 +58,4 @@ class PlayerProfile(BaseModel):
     analytics_id: str | None
     since: datetime
     bests: list[PersonalBest]
+    theme_to_pick: str | None

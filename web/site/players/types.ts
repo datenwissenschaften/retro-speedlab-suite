@@ -21,4 +21,5 @@ export interface PlayerProfile extends PlayerChoices {
   analytics_id: string | null
   since: string
   bests: PersonalBest[]
+  theme_to_pick: string | null
 }

@@ -221,6 +221,7 @@ def test_the_player_who_won_the_most_boards_of_a_finished_season_is_crowned_once
     embeds = [json.loads(call.request.read())["embeds"][0] for call in posts.calls]
     assert [embed["title"] for embed in embeds] == ["🏆 Season champion of January 2030: Speedy"]
     assert embeds[0]["description"].startswith("Speedy won 2 of the season's 3 boards: Comet Courier and Blinkwisp.")
+    assert embeds[0]["description"].endswith(herald.THEME_INVITATION)
 
 
 def test_a_season_without_human_runs_crowns_nobody(
@@ -255,12 +256,14 @@ def test_only_a_finished_seasons_champion_picks_the_bonus_levels_theme_once_from
     current = month_of(utc_now().date()).name
 
     assert len(themes) >= 2
+    assert signed_in_as(published, "8").get("/players/me").json()["theme_to_pick"] is None
     assert browser().put("/seasons/2030-01/theme", json=pick, headers=SAME_SITE).status_code == 401
     assert signed_in_as(published, "8").put("/seasons/2030-01/theme", json=pick, headers=SAME_SITE).status_code == 403
     champion = signed_in_as(published, "7")
     assert champion.put(f"/seasons/{current}/theme", json=pick, headers=SAME_SITE).status_code == 404
     assert champion.put("/seasons/2030-01/theme", json={"theme": "Anything"}, headers=SAME_SITE).status_code == 422
     assert client.get("/seasons/2030-01").json()["champion"]["theme"] is None
+    assert champion.get("/players/me").json()["theme_to_pick"] == "2030-01"
 
     picked = champion.put("/seasons/2030-01/theme", json=pick, headers=SAME_SITE)
     again = champion.put("/seasons/2030-01/theme", json={"theme": themes[1]}, headers=SAME_SITE)
@@ -268,3 +271,4 @@ def test_only_a_finished_seasons_champion_picks_the_bonus_levels_theme_once_from
     assert picked.status_code == 200 and picked.json()["theme"] == themes[0]
     assert again.status_code == 409
     assert client.get("/seasons/2030-01").json()["champion"]["theme"] == themes[0]
+    assert champion.get("/players/me").json()["theme_to_pick"] is None

@@ -4,10 +4,12 @@ import BasePageState from '@/components/BasePageState.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import HighscoreBoards from '@/components/HighscoreBoards.vue'
 import PageHeader from '@/components/PageHeader.vue'
+import ThemePick from '@/components/ThemePick.vue'
 import WeeklyChallenge from '@/components/WeeklyChallenge.vue'
 import { useRequest } from '@/composables/useRequest'
 import { ALL_TIME, boardsOf } from '@/highscores/boards'
 import { championLine, seasonLabel } from '@/highscores/seasons'
+import { loadPlayer, player } from '@/players/player'
 import { speedlabApi } from '@/services/speedlab'
 import { track } from '@/tracking/analytics'
 
@@ -19,6 +21,12 @@ const { data: seasons } = useRequest(null, speedlabApi.getSeasons)
 const liveGame = computed(() => (speedrun.value?.game ? speedrun.value.game.id : null))
 const played = (game: string) => track('play-click', { game })
 const shared = (game: string) => track('share-click', { game })
+const themeToPick = computed(() => (player.value === null ? null : player.value.theme_to_pick))
+const picked = async (season: string, theme: string) => {
+  if (period.value === season && shown.value !== null && shown.value.champion !== null)
+    shown.value.champion.theme = theme
+  await loadPlayer()
+}
 </script>
 
 <template>
@@ -45,6 +53,7 @@ const shared = (game: string) => track('share-click', { game })
         A new season starts on the 1st of each month at 00:00 UTC.
       </p>
       <p v-if="shown?.champion" class="font-mono text-sm text-text-primary">{{ championLine(shown.champion) }}</p>
+      <ThemePick v-if="themeToPick" :season="themeToPick" @picked="picked" />
       <LoadingState v-if="loading" label="the boards" />
       <BasePageState v-else-if="error" :message="error" />
       <HighscoreBoards v-else-if="shown" :boards="shown.boards" :live-game="liveGame" @play="played" @share="shared" />
