@@ -1,6 +1,3 @@
-import random
-
-from retrospeedlab.games.quilt_night import cartridge
 from retrospeedlab.games.quilt_night.codes import CLEAR, INTRO, LOST, PLAY, UNRAVEL
 from retrospeedlab.games.quilt_night.layout import ENDLESS, LEVEL, MODE
 from retrospeedlab.games.quilt_night.quilts import LAST_QUILT
@@ -29,9 +26,7 @@ QUILT_NAMES = [
     "Wedding Ring",
     "Lone Star",
 ]
-NOISE_SAMPLES = 600
-NOISE_SEED = 16
-NOISE_MODES = (INTRO, PLAY, CLEAR, LOST, UNRAVEL)
+NOISE_FIELDS = {MODE: (INTRO, PLAY, CLEAR, LOST, UNRAVEL), LEVEL: range(LAST_QUILT + 3), ENDLESS: range(2)}
 
 
 def info(ram: bytes | bytearray) -> QuiltNightRam:
@@ -90,20 +85,3 @@ def test_only_a_mishap_counts_as_a_lost_life() -> None:
         if lost_life(info(before).remaining_lives(), info(after))
     ]
     assert not lost
-
-
-def test_any_memory_reads_without_crashing() -> None:
-    noise = random.Random(NOISE_SEED)
-    for sample in range(NOISE_SAMPLES):
-        ram = bytearray(noise.randbytes(cartridge.RAM_SIZE))
-        if sample % 3 == 0:
-            ram = bytearray(b"\xff" * cartridge.RAM_SIZE)
-        ram[MODE] = NOISE_MODES[sample % len(NOISE_MODES)]
-        ram[LEVEL] = sample % (LAST_QUILT + 3)
-        ram[ENDLESS] = sample % 2 * noise.randrange(2)
-        reading = info(ram)
-        reading.progress()
-        reading.position()
-        reading.describe()
-        reading.dynamics()
-        reading.remaining_lives()

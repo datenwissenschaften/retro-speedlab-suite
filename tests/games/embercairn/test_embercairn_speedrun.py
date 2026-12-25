@@ -1,6 +1,3 @@
-import random
-
-from retrospeedlab.games.embercairn import cartridge
 from retrospeedlab.games.embercairn.codes import CLEAR, DEFEAT, INTRO, PICK, PLAY, SNUFF
 from retrospeedlab.games.embercairn.harm import hero_point, hurt
 from retrospeedlab.games.embercairn.layout import BOSS_HP, CARRIED, HERO_X, MODE, NIGHT
@@ -21,10 +18,7 @@ from retrospeedlab.search.ram import viewed
 from tests.games.embercairn.helpers import full_run, playing, powered_on, press
 
 NINE_BUTTONS = 9
-NOISE_SAMPLES = 400
-NOISE_SEED = 13
-WORLD_MODES = (PLAY, PICK, SNUFF, CLEAR, DEFEAT)
-FILLS = (0x00, 0xFF)
+NOISE_FIELDS = {MODE: (PLAY, PICK, SNUFF, CLEAR, DEFEAT), NIGHT: range(len(NIGHTS) + 2)}
 
 
 def info(ram: bytes | bytearray) -> EmbercairnRam:
@@ -105,17 +99,3 @@ def test_losing_warmth_is_not_a_lost_life() -> None:
     hurt(ram, x + 4, y)
 
     assert not lost_life(before.remaining_lives(), info(ram)) and not info(ram).failed()
-
-
-def test_any_memory_reads_without_crashing() -> None:
-    noise = random.Random(NOISE_SEED)
-    samples = [bytearray(noise.randbytes(cartridge.RAM_SIZE)) for _ in range(NOISE_SAMPLES)]
-    samples += [bytearray([fill]) * cartridge.RAM_SIZE for fill in FILLS]
-    for sample, ram in enumerate(samples):
-        ram[MODE] = WORLD_MODES[sample % len(WORLD_MODES)]
-        ram[NIGHT] = sample % (len(NIGHTS) + 2) if sample < NOISE_SAMPLES else ram[NIGHT]
-        reading = info(ram)
-        reading.progress()
-        reading.position()
-        reading.describe()
-        reading.dynamics()

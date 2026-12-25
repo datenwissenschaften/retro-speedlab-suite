@@ -1,5 +1,3 @@
-import random
-
 from retrospeedlab.games.shared.ram import set_word
 from retrospeedlab.games.speedrun.windrung import (
     ACTION_TABLE,
@@ -26,9 +24,7 @@ from tests.games.windrung.helpers import flying, full_run, playing, press
 
 NINE_BUTTONS = 9
 SKY_NAMES = ["Meadow Hills", "Chimney Row", "Gull Coast", "Thunderhead", "Spire Peaks", "Storm Eye"]
-NOISE_SAMPLES = 600
-NOISE_SEED = 23
-NOISE_MODES = (INTRO, PLAY, CLEAR, LOST)
+NOISE_FIELDS = {MODE: (INTRO, PLAY, CLEAR, LOST), SKY: range(LAST_SKY + 3), DELIVERY: range(5)}
 CURTAIN_SKY = 3
 CURTAIN_APPROACH = 104
 CURTAIN_HEIGHT = 136
@@ -120,23 +116,6 @@ def test_only_a_pop_counts_as_a_lost_life() -> None:
     grounded[MODE] = COLLAPSE
 
     assert not lost and info(grounded).failed()
-
-
-def test_any_memory_reads_without_crashing() -> None:
-    noise = random.Random(NOISE_SEED)
-    for sample in range(NOISE_SAMPLES):
-        ram = bytearray(noise.randbytes(cartridge.RAM_SIZE))
-        if sample % 3 == 0:
-            ram = bytearray(b"\xff" * cartridge.RAM_SIZE)
-        ram[MODE] = NOISE_MODES[sample % len(NOISE_MODES)]
-        ram[SKY] = sample % (LAST_SKY + 3)
-        ram[DELIVERY] = sample % 5
-        reading = info(ram)
-        reading.progress()
-        reading.position()
-        reading.describe()
-        reading.dynamics()
-        reading.remaining_lives()
 
 
 def test_the_full_route_wins_from_power_on_without_a_pop() -> None:

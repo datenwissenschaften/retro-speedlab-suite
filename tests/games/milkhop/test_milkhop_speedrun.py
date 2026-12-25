@@ -1,5 +1,3 @@
-import random
-
 from retrospeedlab.games.milkhop import cartridge
 from retrospeedlab.games.milkhop.codes import CLEAR, FINALE, INTRO, LOST, PLAY, SPILL, WET
 from retrospeedlab.games.milkhop.districts import CAMPAIGN, FINALE_DISTRICT
@@ -33,9 +31,7 @@ DISTRICT_NAMES = [
     "Lantern Docks",
     "Market Drawbridge",
 ]
-NOISE_SAMPLES = 600
-NOISE_SEED = 21
-NOISE_MODES = (INTRO, PLAY, CLEAR, LOST, SPILL)
+NOISE_FIELDS = {MODE: (INTRO, PLAY, CLEAR, LOST, SPILL), DISTRICT: range(FINALE_DISTRICT + 3), ENDLESS: range(2)}
 SHORTEST_RUN = (4 * 60 + 30) * 60
 LONGEST_RUN = (5 * 60 + 30) * 60
 
@@ -122,23 +118,6 @@ def test_only_a_mishap_counts_as_a_lost_life() -> None:
     spilled[MODE] = SPILL
 
     assert not lost and info(spilled).failed()
-
-
-def test_any_memory_reads_without_crashing() -> None:
-    noise = random.Random(NOISE_SEED)
-    for sample in range(NOISE_SAMPLES):
-        ram = bytearray(noise.randbytes(cartridge.RAM_SIZE))
-        if sample % 3 == 0:
-            ram = bytearray(b"\xff" * cartridge.RAM_SIZE)
-        ram[MODE] = NOISE_MODES[sample % len(NOISE_MODES)]
-        ram[DISTRICT] = sample % (FINALE_DISTRICT + 3)
-        ram[ENDLESS] = sample % 2 * noise.randrange(2)
-        reading = info(ram)
-        reading.progress()
-        reading.position()
-        reading.describe()
-        reading.dynamics()
-        reading.remaining_lives()
 
 
 def test_the_full_route_wins_from_power_on_in_about_five_minutes_without_a_mishap() -> None:

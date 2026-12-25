@@ -1,5 +1,3 @@
-import random
-
 from retrospeedlab.games.speedrun.tiltknight import (
     ACTION_TABLE,
     ACTIONS,
@@ -22,9 +20,7 @@ from tests.games.tiltknight.helpers import full_run, press, until_play
 
 NINE_BUTTONS = 9
 FLOOR_NAMES = ["Root Cellar", "Scullery", "Armory", "Map Library", "Clock Loft", "Rookery", "The Belfry"]
-NOISE_SAMPLES = 600
-NOISE_SEED = 22
-NOISE_MODES = (INTRO, PLUNGE, PLAY, LIFT, DROP)
+NOISE_FIELDS = {MODE: (INTRO, PLUNGE, PLAY, LIFT, DROP), FLOOR: range(BELFRY_FLOOR + 3)}
 FIRST_SHIELDS = campaign_playfield(0).targets
 
 
@@ -105,22 +101,6 @@ def test_lit_shields_beyond_the_floor_count_are_ignored() -> None:
     ram[LIT] = 0xFF
 
     assert info(ram).lit() == FIRST_SHIELDS and info(ram).goals()
-
-
-def test_any_memory_reads_without_crashing() -> None:
-    noise = random.Random(NOISE_SEED)
-    for sample in range(NOISE_SAMPLES):
-        ram = bytearray(noise.randbytes(cartridge.RAM_SIZE))
-        if sample % 3 == 0:
-            ram = bytearray(b"\xff" * cartridge.RAM_SIZE)
-        ram[MODE] = NOISE_MODES[sample % len(NOISE_MODES)]
-        ram[FLOOR] = sample % (BELFRY_FLOOR + 3)
-        reading = info(ram)
-        reading.progress()
-        reading.position()
-        reading.describe()
-        reading.dynamics()
-        reading.level()
 
 
 def test_the_full_route_wins_from_power_on_without_a_drain() -> None:

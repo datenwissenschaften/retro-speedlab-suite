@@ -1,5 +1,3 @@
-import random
-
 from retrospeedlab.games.fusehop import cartridge
 from retrospeedlab.games.fusehop.codes import CLEAR, COLLAPSE, FINALE, INTRO, LANDING, LIFT, LOST, PLAY, SPIKES
 from retrospeedlab.games.fusehop.grid import kind
@@ -24,9 +22,13 @@ from tests.games.fusehop.helpers import arena, full_run, playing, press
 
 NINE_BUTTONS = 9
 MINE_NAMES = ["Ochre Drift", "Saltpan Gallery", "Cinder Shaft", "Glowmoss Seam", "Brine Works", "Borer's Deep"]
-NOISE_SAMPLES = 600
-NOISE_SEED = 20
-NOISE_MODES = (INTRO, PLAY, CLEAR, LOST)
+NOISE_FIELDS = {
+    MODE: (INTRO, PLAY, CLEAR, LOST),
+    MINE: range(LAST_MINE + 3),
+    CHAMBER: range(5),
+    HERO_X: range(240),
+    HERO_Y: range(208),
+}
 BODY_REACH = 6
 STANDING = LANDING | {SPIKES}
 BURN_FRAMES = 40
@@ -107,25 +109,6 @@ def test_only_a_fall_counts_as_a_lost_life() -> None:
     caved[MODE] = COLLAPSE
 
     assert not lost and info(caved).failed()
-
-
-def test_any_memory_reads_without_crashing() -> None:
-    noise = random.Random(NOISE_SEED)
-    for sample in range(NOISE_SAMPLES):
-        ram = bytearray(noise.randbytes(cartridge.RAM_SIZE))
-        if sample % 3 == 0:
-            ram = bytearray(b"\xff" * cartridge.RAM_SIZE)
-        ram[MODE] = NOISE_MODES[sample % len(NOISE_MODES)]
-        ram[MINE] = sample % (LAST_MINE + 3)
-        ram[CHAMBER] = sample % 5
-        if sample % 2:
-            ram[HERO_X], ram[HERO_Y] = noise.randrange(240), noise.randrange(208)
-        reading = info(ram)
-        reading.progress()
-        reading.position()
-        reading.describe()
-        reading.dynamics()
-        reading.remaining_lives()
 
 
 def test_the_full_route_wins_from_power_on_without_a_fall() -> None:

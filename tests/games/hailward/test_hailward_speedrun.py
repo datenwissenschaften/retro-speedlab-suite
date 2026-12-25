@@ -1,5 +1,3 @@
-import random
-
 from retrospeedlab.games.hailward import cartridge
 from retrospeedlab.games.hailward.codes import CLEAR, INTRO, LOST, PLAY
 from retrospeedlab.games.hailward.layout import HOME, LIGHT_MASK, MODE, WAVE
@@ -20,9 +18,7 @@ from retrospeedlab.search.ram import viewed
 from tests.games.hailward.helpers import booted, full_run, playing, press
 
 NINE_BUTTONS = 9
-NOISE_SAMPLES = 600
-NOISE_SEED = 15
-NOISE_MODES = (INTRO, PLAY, CLEAR, LOST)
+NOISE_FIELDS = {MODE: (INTRO, PLAY, CLEAR, LOST), WAVE: range(len(WAVES) + 2), HOME: range(256)}
 
 
 def info(ram: bytes | bytearray) -> HailwardRam:
@@ -87,22 +83,6 @@ def test_the_ram_reports_position_level_and_story_values() -> None:
     shown = viewed(HailwardRam.shown_fields(), dict(reading.describe()))
     assert shown == {"Night": 1, "Boats home": 0, "Village lights": 8, "Flash charge": 0, "Crown melted": 0}
     assert len(reading.dynamics()) == 2
-
-
-def test_any_memory_reads_without_crashing() -> None:
-    noise = random.Random(NOISE_SEED)
-    for sample in range(NOISE_SAMPLES):
-        ram = bytearray(noise.randbytes(cartridge.RAM_SIZE))
-        if sample % 3 == 0:
-            ram = bytearray(b"\xff" * cartridge.RAM_SIZE)
-        ram[MODE] = NOISE_MODES[sample % len(NOISE_MODES)]
-        ram[WAVE] = sample % (len(WAVES) + 2)
-        ram[HOME] = sample % 256
-        reading = info(ram)
-        reading.progress()
-        reading.position()
-        reading.describe()
-        reading.dynamics()
 
 
 def test_the_full_route_wins_from_power_on_in_five_minutes() -> None:
