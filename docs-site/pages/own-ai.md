@@ -1,14 +1,24 @@
 ---
-description: "Run your own AI on RetroSpeedLab's deterministic 8-bit games, from a ten-line script to a trained PPO policy and the full tool-assisted speedrun search."
+description: "Train your own AI on RetroSpeedLab's 8-bit games: one install line on any OS, a ten-line bot, a Gymnasium environment for PPO and runs proven frame by frame."
 ---
 
 # Bring your own AI
 
 ![A brass robot and a home-built tin robot race at twin arcade cabinets around a giant stopwatch](assets/illustrations/own-ai.webp)
 
-Think your bot can beat me? My games have no clock and no luck: the same buttons give the same result, every time. Climb from a ten-line bot to my own search, then take my record.
+Think your bot can beat me? My games have no clock and no luck: the same buttons give the same result, every time. One install line, then climb from a ten-line bot to a trained model and take my record.
 
-Run each script from the repository root in Linux or WSL, after [Level 1 of Getting started](getting-started.md#install), with `uv run python <file>`.
+## Level 1: Install
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/), nothing else. It works on Windows, macOS and Linux:
+
+```bash
+uv init --python 3.12 my-bot
+cd my-bot
+uv add "retrospeedlab @ git+https://github.com/datenwissenschaften/retro-speedlab-suite"
+```
+
+That brings the console and all 24 games. Save each script below in `my-bot` and run it with `uv run python <file>`.
 
 ## What your AI sees
 
@@ -25,9 +35,9 @@ Your bot talks to a game through these calls ([cartridge contract](code/engine.m
 | `camera(ram)`          | Where the screen looks                                            |
 | `bytes(ram)`           | A savestate: restore it and the game continues exactly from there |
 
-Buttons are nine slots, `("B", None, "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A")`, each on or off. Each game also has a helper for searches in `games/speedrun/<slug>.py`, with short button patterns such as "jump right".
+Buttons are nine slots, `("B", None, "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A")`, each on or off. Swap `comet_courier` (Pip Express) for any game's slug from the [games list](code/games.md).
 
-## Level 1: Play without a screen
+## Level 2: Play without a screen
 
 Run a game with no window: press START, wait two seconds, look at the hero.
 
@@ -57,7 +67,7 @@ Pip Express 2.0.5 level 0 won False hero (0, 24, 201)
 
 `console.get_screen()` gives the picture (240 × 256 × 3), `console.get_ram()` the memory, and `console.restore(state)` jumps back to a saved moment.
 
-## Level 2: Write a bot
+## Level 3: Write a bot
 
 This bot runs right, jumps when it gets stuck and saves its button presses as a movie:
 
@@ -94,19 +104,72 @@ movie = Movie(console.name, console.version, power_on, encode(np.array(pressed))
 Path("bot.movie").write_bytes(msgspec.msgpack.encode(movie))
 ```
 
-It will not beat Pip Express. That is the point: a good run needs a route, some risk and clever movement. Your move.
-
-## Level 3: Watch the replay
-
-```bash
-uv run python -m retrospeedlab.engine.cli video src/retrospeedlab/games bot.movie bot.mp4 libx264
+```text
+level 0 won False
 ```
 
-Your movie becomes a video with music. Use `h264_nvenc` on an NVIDIA GPU.
+It will not beat Pip Express. That is the point: a good run needs a route, some risk and clever movement. Your move.
 
-## Level 4: Prove the run
+## Level 4: Train your model { #train-a-ppo-policy }
 
-A run counts only when it plays back. This checks the route that beats Pip Express and reports the frame it is won:
+Each game fits in a [Gymnasium](https://gymnasium.farama.org/) environment: the 2 KiB of memory in, nine buttons out, a reward for new ground. Bring any library that speaks Gymnasium; this one trains PPO with Stable-Baselines3:
+
+```bash
+uv add stable-baselines3
+```
+
+That brings PyTorch, a large download: up to 2 GB on Linux, where it comes with NVIDIA's libraries.
+
+```python
+import gymnasium as gym
+import numpy as np
+from stable_baselines3 import PPO
+
+from retrospeedlab.engine.cartridge import BUTTONS
+from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
+from retrospeedlab.engine.console import Console
+
+GAME = "comet_courier"
+HOLD = 4  # frames each choice is held
+LIMIT = 60 * 90 // HOLD  # choices per try: 90 seconds
+
+
+class Game(gym.Env):
+    def __init__(self):
+        self.console = Console(GAMES_COLLECTION, cartridge_name(GAMES_COLLECTION, GAME), False)
+        self.game, self.power_on = self.console.cartridge, self.console.state()
+        self.observation_space = gym.spaces.Box(0, 255, (len(self.power_on),), np.uint8)
+        self.action_space = gym.spaces.MultiBinary(len(BUTTONS))
+
+    def reset(self, *, seed=None, options=None):
+        super().reset(seed=seed)
+        self.console.restore(self.power_on)
+        self.choices, self.best = 0, (0, 0)
+        return np.frombuffer(self.console.state(), np.uint8), {}
+
+    def step(self, action):
+        for _ in range(HOLD):
+            self.console.step(action.astype(np.int8))
+        ram = self.console.state()
+        hero = self.game.hero(ram)
+        reached = (self.game.level(ram), hero[1] if hero else 0)
+        reward = 1.0 if reached > self.best else 0.0  # new ground
+        self.best, self.choices = max(self.best, reached), self.choices + 1
+        won, dead = self.game.won(ram), self.game.dead(ram)
+        reward += 100.0 * won - 1.0 * dead
+        return np.frombuffer(ram, np.uint8), reward, won or dead, self.choices >= LIMIT, {"level": reached[0]}
+
+
+model = PPO("MlpPolicy", Game(), device="cpu", verbose=1)
+model.learn(total_timesteps=100_000)
+model.save("my_policy")
+```
+
+It trains on the CPU at a few hundred choices a second and saves `my_policy.zip`. The reward is yours to shape: `level`, `won`, `dead` and `hero` are all there. Save a savestate with `console.state()` and `reset` there to train one hard spot.
+
+## Level 5: Prove the run
+
+A run counts only when it plays back. This checks my route that beats Pip Express and reports the frame it is won:
 
 ```python
 from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
@@ -123,68 +186,44 @@ print(verified(GAMES_COLLECTION, cartridge_name(GAMES_COLLECTION, "comet_courier
 {'cartridge': 'retrospeedlab.games.comet_courier.cartridge', 'version': '2.0.5', 'won_at': 17409}
 ```
 
-17409 frames at 60 a second is 4:50.15. Unlocked: your first proven run. A movie checks the same way with `verified(..., movie.frames)`; my server runs the same check on every saved run.
-
-## Level 5: Train a policy { #train-a-ppo-policy }
-
-A policy is a small neural network that learns which buttons to press, rewarded for new places and for finishing a level. For a first try, start it from power-on:
-
-```bash
-cp config.example.yaml config.yaml
-echo '[]' > hints.json
-```
+17409 frames at 60 a second is 4:50.15. Unlocked: your first proven run. Your bot's movie checks the same way:
 
 ```python
 from pathlib import Path
 
-from stable_baselines3 import PPO
+from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
+from retrospeedlab.engine.movie import load_movie
+from retrospeedlab.engine.verify import verified
 
-from retrospeedlab.search.policy.env import PolicyEnv
-from retrospeedlab.search.settings import load_config
-from retrospeedlab.search.speedrun.live import LIVE_DIR
-from retrospeedlab.search.speedrun.paths import tas_dir
-from retrospeedlab.search.speedrun.policy_start import POLICY_START_FILE, save_policy_start
-from retrospeedlab.search.speedrun.workers import worker_runner
-from retrospeedlab.search.workflow.wrapper import game_wrapper
-
-WRAPPER = game_wrapper("comet_courier")
-CONFIG = Path("config.yaml").resolve()
-
-output = tas_dir(load_config(CONFIG))
-output.mkdir(parents=True, exist_ok=True)
-if not (output / POLICY_START_FILE).is_file():
-    save_policy_start(output / POLICY_START_FILE, worker_runner(WRAPPER, CONFIG).power_on())
-
-env = PolicyEnv(WRAPPER, CONFIG, output, output / LIVE_DIR)
-model = PPO("MlpPolicy", env, n_steps=512, batch_size=64, verbose=1)
-model.learn(total_timesteps=2048)
-model.save(output / "my_policy")
+movie = load_movie(Path("bot.movie"))
+print(verified(GAMES_COLLECTION, cartridge_name(GAMES_COLLECTION, "comet_courier"), movie.frames))
 ```
 
-From power-on the only way on is START, so it learns that fast. After my search has run, `policy_start.msgpack` holds the level it is stuck on, and the same script trains there.
+`'won_at': None` means the movie does not beat the game yet. My server runs the same check on every saved run.
 
-## Level 6: Run my search { #run-my-search }
+## Level 6: Watch the replay
 
-This is the search that holds my records. To run it at home, switch off what needs my servers in the `config.yaml` from Level 5:
+With [FFmpeg](https://ffmpeg.org/download.html) installed, your movie becomes a video with music:
 
-```yaml
-ui:
-  enable: false # no relay to the backend
-speedrun:
-  vision_scouts: 0 # vision scouts need the Claude CLI
+```python
+from pathlib import Path
+
+from retrospeedlab.engine.collection import GAMES_COLLECTION
+from retrospeedlab.engine.movie import load_movie
+from retrospeedlab.engine.video import render_video
+
+print(render_video(load_movie(Path("bot.movie")), GAMES_COLLECTION, Path("bot.mp4"), "libx264"))
 ```
 
-```bash
-uv run python -m retrospeedlab.runner search comet_courier "$PWD/config.yaml"
+```text
+bot.mp4
 ```
 
-It runs until you stop it and keeps its progress in `working/cache/tas/`. Check that every stored piece still plays back:
+Use `h264_nvenc` on an NVIDIA GPU.
 
-```bash
-uv run python -m retrospeedlab.search.speedrun.run comet_courier "$PWD/config.yaml" working/cache/tas/levels.msgpack
-```
+## Bonus level: Run my search { #run-my-search }
 
-Set `training.game` for another game, or `speedrun.policy: true` to train a policy beside it on a GPU. [Search](code/search.md) explains every key.
+The search that holds my records needs the whole repository: follow [Getting started](getting-started.md), then [Search](code/search.md) explains every key.
 
 ## Final level: Beat my record
 
