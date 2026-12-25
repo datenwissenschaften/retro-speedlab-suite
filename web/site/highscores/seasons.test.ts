@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { challengeLeader, seasonLabel, winnerLine } from './seasons'
+import { challengeLeader, championLine, seasonLabel, winnerLine } from './seasons'
 import type { Board, BoardEntry, Challenge } from '@shared/highscores'
 
 const entry = (place: number, name: string, seconds: number, ai: boolean): BoardEntry => ({
@@ -42,5 +42,11 @@ describe('seasons', () => {
       '2026-W48: Speedy won Pip Express in 0:55.00, faster than the AI.',
     )
     expect(winnerLine({ ...winner, ai_seconds: null })).toBe('2026-W48: Speedy won Pip Express in 0:55.00.')
+  })
+
+  it('credits the season champion with the boards they won', () => {
+    expect(championLine({ name: 'Speedy', won: 2, boards: 24 })).toBe(
+      '🏆 Season champion: Speedy, fastest human on 2 of 24 boards.',
+    )
   })
 })

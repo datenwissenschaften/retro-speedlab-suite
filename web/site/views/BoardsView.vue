@@ -7,12 +7,12 @@ import PageHeader from '@/components/PageHeader.vue'
 import WeeklyChallenge from '@/components/WeeklyChallenge.vue'
 import { useRequest } from '@/composables/useRequest'
 import { ALL_TIME, boardsOf } from '@/highscores/boards'
-import { seasonLabel } from '@/highscores/seasons'
+import { championLine, seasonLabel } from '@/highscores/seasons'
 import { speedlabApi } from '@/services/speedlab'
 import { track } from '@/tracking/analytics'
 
 const period = ref(ALL_TIME)
-const { data: boards, loading, error } = useRequest(period, boardsOf)
+const { data: shown, loading, error } = useRequest(period, boardsOf)
 const { data: speedrun } = useRequest(null, speedlabApi.getSpeedrun)
 const { data: challenge } = useRequest(null, speedlabApi.getChallenge)
 const { data: seasons } = useRequest(null, speedlabApi.getSeasons)
@@ -44,9 +44,10 @@ const shared = (game: string) => track('share-click', { game })
       <p v-if="period !== ALL_TIME" class="text-sm text-text-secondary">
         A new season starts on the 1st of each month at 00:00 UTC.
       </p>
+      <p v-if="shown?.champion" class="font-mono text-sm text-text-primary">{{ championLine(shown.champion) }}</p>
       <LoadingState v-if="loading" label="the boards" />
       <BasePageState v-else-if="error" :message="error" />
-      <HighscoreBoards v-else-if="boards" :boards="boards" :live-game="liveGame" @play="played" @share="shared" />
+      <HighscoreBoards v-else-if="shown" :boards="shown.boards" :live-game="liveGame" @play="played" @share="shared" />
     </section>
   </div>
 </template>
