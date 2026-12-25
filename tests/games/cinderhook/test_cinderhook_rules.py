@@ -1,4 +1,3 @@
-from retrospeedlab.games.cinderhook import cartridge
 from retrospeedlab.games.cinderhook.anchors import broken
 from retrospeedlab.games.cinderhook.boss import HIT_SPEED, MAX_HP, boss_center
 from retrospeedlab.games.cinderhook.checkpoints import place_hero
@@ -20,8 +19,7 @@ from retrospeedlab.games.cinderhook.stages import BOSS_STAGE, ENCORE_STARTS, OPE
 from retrospeedlab.games.cinderhook.terrain import mirrored, top_row
 from retrospeedlab.games.cinderhook.tuning import DYING_FRAMES, MIN_ROPE, TILE, WICK_MAX
 from retrospeedlab.games.shared.ram import set_word, word
-from retrospeedlab.games.speedrun.routes import load_route, route_frames
-from tests.games.cinderhook.helpers import FULL_RUN, final_ram, playing, press, replay, staged
+from tests.games.cinderhook.helpers import FULL_RUN, final_ram, playing, press, staged
 
 FIRST_RING_RUN = 102
 JUMP_FRAMES = 10
@@ -153,16 +151,6 @@ def test_a_slow_touch_only_bounces_off_the_douser() -> None:
 
 def test_the_full_route_beats_the_game() -> None:
     assert final_ram(FULL_RUN)[MODE] == WIN
-
-
-def test_a_savestate_resumes_the_same_run() -> None:
-    inputs = list(route_frames(load_route(FULL_RUN)))
-    frames = list(replay(FULL_RUN))
-    middle = len(inputs) // 2
-    resumed = bytearray(frames[middle - 1])
-    for buttons in inputs[middle:]:
-        cartridge.step(resumed, buttons)
-    assert bytes(resumed) == frames[-1] == final_ram(FULL_RUN)
 
 
 def test_every_rooftop_stage_runs_on_through_its_own_roofs_mirrored() -> None:

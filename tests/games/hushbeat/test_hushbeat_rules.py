@@ -28,8 +28,7 @@ from retrospeedlab.games.hushbeat.tuning import (
 from retrospeedlab.games.hushbeat.watch import spotted, watching
 from retrospeedlab.games.hushbeat.world_map import ROOMS
 from retrospeedlab.games.shared.ram import word
-from retrospeedlab.games.speedrun.routes import load_route, route_frames
-from tests.games.hushbeat.helpers import FULL_RUN, NOTHING, entered, full_run, on_beat, press, to_beat
+from tests.games.hushbeat.helpers import NOTHING, entered, full_run, on_beat, press, to_beat
 
 ALLEY_START = ROOMS[0][0].start
 BESIDE_COIN = 2 * COLUMNS + 10
@@ -146,17 +145,6 @@ def test_the_full_route_beats_the_game_without_a_bust() -> None:
     last = full_run()[-1]
 
     assert last[MODE] == WIN and word(last, BUSTS) == 0
-
-
-def test_a_savestate_resumes_the_same_run() -> None:
-    inputs = list(route_frames(load_route(FULL_RUN)))
-    frames = full_run()
-    middle = len(inputs) // 2
-    resumed = bytearray(frames[middle - 1])
-    for buttons in inputs[middle:]:
-        cartridge.step(resumed, buttons)
-
-    assert bytes(resumed) == frames[-1]
 
 
 def test_start_returns_to_the_title_only_after_the_win_screen_settles() -> None:

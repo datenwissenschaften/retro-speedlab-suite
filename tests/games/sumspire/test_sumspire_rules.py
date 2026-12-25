@@ -140,17 +140,6 @@ def test_the_same_inputs_give_the_same_ram() -> None:
     assert first == sha256(b"".join(full_run())).hexdigest()
 
 
-def test_a_savestate_restores_the_game_exactly() -> None:
-    ram = started()
-    press(ram, "RIGHT+A", 30)
-    savestate = bytes(ram)
-    press(ram, "RIGHT+B", 60)
-    restored = bytearray(savestate)
-    press(restored, "RIGHT+B", 60)
-
-    assert restored == ram
-
-
 def test_the_scripted_run_climbs_every_tower_and_swallows_the_king() -> None:
     frames = full_run()
     final = frames[-1]

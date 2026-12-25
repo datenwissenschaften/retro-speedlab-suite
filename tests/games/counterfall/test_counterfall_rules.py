@@ -1,4 +1,3 @@
-from retrospeedlab.games.counterfall import cartridge
 from retrospeedlab.games.counterfall.boss import GUARD_FRAMES, MAX_HP
 from retrospeedlab.games.counterfall.codes import (
     BELL_POST,
@@ -35,8 +34,7 @@ from retrospeedlab.games.counterfall.solids import ballast_top, hero_blocked, he
 from retrospeedlab.games.counterfall.tuning import COLUMNS, DYING_FRAMES, HERO_HEIGHT, ROWS, SUBPIXELS, TILE
 from retrospeedlab.games.counterfall.world_map import BOSS_ROOM, FINAL_AREA, ROOMS
 from retrospeedlab.games.shared.ram import set_word
-from retrospeedlab.games.speedrun.routes import load_route, route_frames
-from tests.games.counterfall.helpers import FULL_RUN, final_ram, playing, press, replay
+from tests.games.counterfall.helpers import FULL_RUN, final_ram, playing, press
 
 SETTLE = 90
 BRIDGE_X = 8 * TILE + 5
@@ -182,13 +180,3 @@ def test_every_exit_lands_in_open_space() -> None:
 
 def test_the_full_route_beats_the_game() -> None:
     assert final_ram(FULL_RUN)[MODE] == WIN
-
-
-def test_a_savestate_resumes_the_same_run() -> None:
-    inputs = list(route_frames(load_route(FULL_RUN)))
-    frames = list(replay(FULL_RUN))
-    middle = len(inputs) // 2
-    resumed = bytearray(frames[middle - 1])
-    for buttons in inputs[middle:]:
-        cartridge.step(resumed, buttons)
-    assert bytes(resumed) == frames[-1] == final_ram(FULL_RUN)

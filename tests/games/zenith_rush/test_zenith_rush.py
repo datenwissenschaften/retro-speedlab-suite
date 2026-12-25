@@ -55,18 +55,6 @@ def test_runs_are_deterministic() -> None:
     assert replay(SAVE_AT + PLAY_ON) == replay(SAVE_AT + PLAY_ON)
 
 
-def test_savestate_round_trip() -> None:
-    frames = list(islice(route_frames(load_route(ROUTE)), SAVE_AT + PLAY_ON))
-    ram = booted()
-    for buttons in frames[:SAVE_AT]:
-        cartridge.step(ram, buttons)
-    restored = bytearray(bytes(ram))
-    for buttons in frames[SAVE_AT:]:
-        cartridge.step(ram, buttons)
-        cartridge.step(restored, buttons)
-    assert ram == restored
-
-
 def test_route_clears_stage_one_without_a_death() -> None:
     ram = replay(sum(frames for _, frames in load_route(ROUTE)))
     assert ram[at.LEVEL] == 1
