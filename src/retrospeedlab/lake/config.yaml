@@ -50,6 +50,7 @@ engagement:
     home_games: {family: beta, metric: click_rate, holdout: true, catalog: true}
     home_sections: {family: beta, metric: click_rate, holdout: true, catalog: false}
     games_cards: {family: beta, metric: click_rate, holdout: true, catalog: true}
+    games_cards_plays: {family: beta, metric: started_rate, holdout: true, catalog: true}
     stream_scenes: {family: gamma, metric: chat_per_minute, holdout: true, catalog: false}
     stream_clips: {family: gamma, metric: chat_per_minute, holdout: true, catalog: true}
     stream_games: {family: gamma, metric: chat_per_minute, holdout: false, catalog: true}

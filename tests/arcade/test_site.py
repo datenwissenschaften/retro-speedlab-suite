@@ -56,6 +56,7 @@ globalThis.sessionStorage = {
   items: new Map(),
   getItem(key) { return this.items.get(key) ?? null },
   setItem(key, value) { this.items.set(key, String(value)) },
+  removeItem(key) { this.items.delete(key) },
 };
 const fiveMinutesOfInputs = 'A'.repeat(24000);"""
 FIVE_MINUTES_OF_INPUTS = "A" * 24000

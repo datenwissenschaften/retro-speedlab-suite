@@ -10,7 +10,7 @@ from retrospeedlab.lake.sources.umami import signed_in
 
 UMAMI = "umami"
 CELLS = "engagement"
-EVENTS = ("rank-view", "rank-click", "variant-view", "variant-goal")
+EVENTS = ("rank-view", "rank-click", "rank-start", "variant-view", "variant-goal")
 CELL = "cell"
 HOUR = timedelta(hours=1)
 MILLISECONDS = 1000

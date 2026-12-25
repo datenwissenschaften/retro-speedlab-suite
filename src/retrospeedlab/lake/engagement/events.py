@@ -13,6 +13,9 @@ from retrospeedlab.lake.stream.rows import field, newest
 ARMS = ("fixed", "adaptive", "holdout")
 RANK_VIEW = "rank-view"
 RANK_CLICK = "rank-click"
+RANK_START = "rank-start"
+# the games site's ranked surfaces, where a game started after a card's click scores the card's plays
+STARTED_SURFACES = ("games_cards",)
 STREAM_GAMES = "stream_games"
 PROMOTION = "promotion"
 PROMOTION_DRAFTS = topics.PROMOTION_DRAFTS
@@ -51,17 +54,30 @@ def umami_cells(records: DataFrame) -> DataFrame:
 
 
 def umami_events(records: DataFrame) -> DataFrame:
-    cells = umami_cells(records).where(F.col("event").isin(RANK_VIEW, RANK_CLICK) & (F.size("parts") == 3))
+    events = (RANK_VIEW, RANK_CLICK, RANK_START)
+    cells = umami_cells(records).where(F.col("event").isin(*events) & (F.size("parts") == 3))
     tallied = cells.select(
         F.col("parts")[0].alias("surface"),
         F.col("parts")[1].alias("arm"),
         F.col("parts")[2].alias("item"),
         "hour",
-        F.when(F.col("event") == RANK_VIEW, F.col("total")).otherwise(0).alias("views"),
-        F.when(F.col("event") == RANK_CLICK, F.col("total")).otherwise(0).alias("clicks"),
+        *(F.when(F.col("event") == event, F.col("total")).otherwise(0).alias(event) for event in events),
     ).where(F.col("arm").isin(*ARMS))
-    totals = tallied.groupBy("surface", "item", "arm", "hour").agg(
-        F.sum("views").cast("double").alias("views"), F.sum("clicks").cast("double").alias("outcomes")
+    played = tallied.where(F.col("surface").isin(*STARTED_SURFACES)).select(
+        F.concat(F.col("surface"), F.lit(f"_{PLAYS}")).alias("surface"),
+        "arm",
+        "item",
+        "hour",
+        F.col(RANK_VIEW).alias("views"),
+        F.col(RANK_START).alias("outcomes"),
+    )
+    clicked = tallied.select(
+        "surface", "arm", "item", "hour", F.col(RANK_VIEW).alias("views"), F.col(RANK_CLICK).alias("outcomes")
+    )
+    totals = (
+        clicked.unionByName(played)
+        .groupBy("surface", "item", "arm", "hour")
+        .agg(F.sum("views").cast("double").alias("views"), F.sum("outcomes").cast("double").alias("outcomes"))
     )
     return totals.withColumn("exposures", F.greatest("views", "outcomes")).select(*COLUMNS)
 
