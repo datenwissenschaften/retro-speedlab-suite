@@ -2,8 +2,12 @@ import type { AxiosResponse } from 'axios'
 import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
 import { fetchLive } from './liveApi'
 import type { Attempts } from './mosaic'
+import type { Search } from '@shared/types'
 
 const REFRESH_MS = 1000
+
+// A silent search keeps its last state in the snapshot, but its mosaic is gone, so asking for it only fails.
+export const wantsAttempts = (search: Search | null, silent: boolean) => search !== null && !silent
 
 const decoded = (source: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {

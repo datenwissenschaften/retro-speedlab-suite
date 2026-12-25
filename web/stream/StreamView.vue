@@ -23,7 +23,7 @@ import ReleaseBanner from './ReleaseBanner.vue'
 import OracleOnStream from './OracleOnStream.vue'
 import { moodOf } from './mood'
 import { useFreshItem } from './freshItem'
-import { useAttempts } from './attempts'
+import { useAttempts, wantsAttempts } from './attempts'
 import { direct, firstDirection, sceneLabel, searchCamDuration } from './director'
 import { useExposures } from './exposure'
 import { onAirVideo, useHeartbeat } from './heartbeat'
@@ -114,7 +114,6 @@ const workers = computed(() => speedrun.value?.search?.workers ?? [])
 const pick = computed(() => snapshot.value.metadata?.pick ?? null)
 const status = computed(() => (speedrun.value ? statusLine(speedrun.value, labRun.value !== null, now.value) : null))
 const reel = computed(() => playlist(speedrun.value))
-const attempts = useAttempts(() => Boolean(speedrun.value?.search))
 const sceneRanking = useRanking('stream_scenes')
 const clipRanking = useRanking('stream_clips')
 const variants = useStreamVariants()
@@ -128,6 +127,7 @@ const raceHour = useRaceHour()
 const racing = computed(() => racingGame(raceHour.value))
 const {
   active: searchSilent,
+  searchSilent: searchQuiet,
   replay,
   video: replayVideo,
   reel: replayReel,
@@ -140,6 +140,7 @@ const {
   () => bestRuns.value,
   () => racing.value,
 )
+const attempts = useAttempts(() => wantsAttempts(speedrun.value?.search ?? null, searchQuiet.value))
 const inIntermission = computed(() => scene.value === 'intermission')
 const shownRun = computed(() => (inIntermission.value ? (replay.value?.run ?? null) : speedrun.value))
 const shownGame = computed(() => (inIntermission.value ? (replay.value?.game ?? '') : game.value))
