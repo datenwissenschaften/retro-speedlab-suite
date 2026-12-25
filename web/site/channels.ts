@@ -1,7 +1,7 @@
 export const TWITCH_CHANNEL = 'retrospeedlab'
 export const TWITCH_URL = `https://www.twitch.tv/${TWITCH_CHANNEL}`
 export const GITHUB_URL = 'https://github.com/datenwissenschaften/retro-speedlab-suite'
-export const DISCORD_URL = 'https://discord.gg/hUgbGhh4w'
+export const DISCORD_URL = 'https://discord.gg/TBUnsMm5d4'
 export const GAMES_URL = 'https://games.retrospeedlab.com'
 export const DOCS_URL = 'https://docs.retrospeedlab.com'
 export const CONTACT_EMAIL = 'martin.franke@datenwissenschaften.com'

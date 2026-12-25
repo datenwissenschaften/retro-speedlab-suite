@@ -194,4 +194,4 @@ Each game has a public board per minor version, with my record beside yours:
 curl https://api.retrospeedlab.com/highscores/comet_courier
 ```
 
-Times are in frames. Play at [games.retrospeedlab.com](https://games.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=own-ai) and save your run with Discord: my server replays every button you pressed, so only real times count. Prove your bot's run, compare frames, and tell me in [Discord](https://discord.gg/hUgbGhh4w). Continue?
+Times are in frames. Play at [games.retrospeedlab.com](https://games.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=own-ai) and save your run with Discord: my server replays every button you pressed, so only real times count. Prove your bot's run, compare frames, and tell me in [Discord](https://discord.gg/TBUnsMm5d4). Continue?
