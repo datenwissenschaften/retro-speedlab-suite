@@ -69,6 +69,7 @@ REACH: dict[str, Any] = {
         "/usr/bin/du",
         "/usr/bin/journalctl",
         "/usr/bin/sha256sum",
+        "/usr/bin/systemctl",
     ],
     "apps": {
         "list": ["/usr/bin/dokku", "apps:list"],

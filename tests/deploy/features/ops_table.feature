@@ -42,3 +42,15 @@ Feature: The ops gate trims young build cache when a deploy wave fills Main's di
     Given the ops verb table of the suite
     Then sudo lets the app verbs reach retro-speedlab-backend, retro-speedlab-lakehouse, bugs, tracking and uptime
     And sudo keeps the app verbs from shop-api, blog-redirect, website and retro-speedlab
+
+  Scenario: start-unit starts a stopped core unit, and systemctl does nothing else
+    Given the ops verb table of the suite
+    When the maintainer runs "start-unit nginx" on main
+    Then the gate runs systemctl start nginx under sudo
+    And it counts as one repair
+    And sudo lets systemctl only start nginx, docker, containerd, cron, dokku-event-listener and systemd-resolved
+    And the journal verb reads every unit start-unit starts
+
+  Scenario: start-unit refuses any unit outside the core
+    Given the ops verb table of the suite
+    Then "start-unit ssh" is refused as not a valid core_unit

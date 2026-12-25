@@ -53,6 +53,9 @@ hears about it afterwards. Nobody approves before you act, so double-check what 
   the next window; OpenRouter only for the stream features that use it today); resuming the search, waking Kamado or
   scaling the runner (say "ready to resume" in the digest when it looks ready).
 - A deploy that worsens health or uptime is rolled back by the autodeploy; find the cause, never redeploy around it.
+- A core server unit that is inactive or failed (nginx, docker, containerd, cron, dokku-event-listener,
+  systemd-resolved): read its journal, start it once with the start_unit verb, check the service answers again, then
+  report. Ping the owner only if it stays down.
 - Public posts: at most 3 a day per channel, numbers only from our own API or lake, never about outages or technical
   problems, never a reply to a person, only our own posts.
 - Reporting: one daily digest in Discord for the owner with what you decided, merged, fixed and what is open; an
