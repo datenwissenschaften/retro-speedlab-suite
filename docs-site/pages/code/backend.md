@@ -57,7 +57,7 @@ A failed run is never stored. A run saved while signed out waits 30 minutes for 
 
 All times are UTC.
 
-- **Seasons.** Each calendar month; the finished month's boards are archived.
+- **Seasons.** Each calendar month; the finished month's boards are archived. The player who won the most of its boards (the earliest first win breaks a tie) is its champion: announced in Discord and given the 🏆 Season champion role, which the bot creates if the server lacks it.
 - **Weekly challenge.** From Monday 00:00 to Sunday 23:59 each week features the next game; the fastest verified run wins, announced in Discord.
 - **Race hour.** Daily 19:00–20:00, everyone races my record in the next game; Discord gets the winner.
 - **Daily game.** A numbered daily game each day, never yesterday's and never the week's challenge.

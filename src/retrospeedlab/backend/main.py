@@ -274,7 +274,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     runs += _redemption_runs(chat)
     runs += [*_promotion_runs(), ship_regularly(_owner_told())]
     alerts = AlertWatch(ALERTS.rules, Gatherer(ALERTS, store, overlay, TWITCH, utc_now()), bugsink_alerts)
-    runs += [watch_alerts(alerts, ALERTS.check_seconds), releases.watch(), watch_seasons(DISCORD)]
+    runs += [watch_alerts(alerts, ALERTS.check_seconds), releases.watch(), watch_seasons(DISCORD, BADGES.guild)]
     runs += _silence_runs()
     runs += (
         [
