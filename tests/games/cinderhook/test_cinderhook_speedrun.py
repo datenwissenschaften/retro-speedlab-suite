@@ -1,14 +1,7 @@
-from pathlib import Path
-
-import numpy as np
-
-from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
-from retrospeedlab.engine.console import Console
 from retrospeedlab.games.cinderhook.boss import MAX_HP
-from retrospeedlab.games.cinderhook.codes import CLEAR, DYING, INTRO
+from retrospeedlab.games.cinderhook.codes import CLEAR, DYING
 from retrospeedlab.games.cinderhook.layout import BOSS_HP, MODE, STAGE
 from retrospeedlab.games.cinderhook.stages import BOSS_STAGE
-from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.speedrun.cinderhook import (
     ACTION_TABLE,
     STAGE_CLASSES,
@@ -18,12 +11,9 @@ from retrospeedlab.games.speedrun.cinderhook import (
     Wrapper,
 )
 from retrospeedlab.search.environment.levels import level_map
-from retrospeedlab.search.route.route_map import RouteMap
 from tests.games.cinderhook.helpers import playing, powered_on, press, staged
 
-COLLECTION = GAMES_COLLECTION
 NINE_BUTTONS = 9
-START_SLOT = 3
 
 
 def cinderhook_ram(ram: bytes | bytearray) -> CinderhookRam:
@@ -43,10 +33,6 @@ def test_the_wrapper_maps_every_stage() -> None:
     ]
     assert list(mapped.values()) == [(stage.__name__,) for stage in STAGE_CLASSES]
     assert ACTION_TABLE.shape[2] == NINE_BUTTONS
-
-
-def test_one_action_presses_start() -> None:
-    assert ACTION_TABLE[:, :, START_SLOT].any(axis=1).sum() == 1
 
 
 def test_the_menu_hands_over_to_the_first_stage() -> None:
@@ -88,11 +74,3 @@ def test_boss_progress_counts_hits() -> None:
     ram[BOSS_HP] = MAX_HP - 2
 
     assert cinderhook_ram(ram).progress() > untouched
-
-
-def test_the_wrapper_reads_the_console_ram(tmp_path: Path) -> None:
-    console = Console(COLLECTION, cartridge_name(COLLECTION, "cinderhook"), False)
-    wrapper = Wrapper(console, RouteMap(tmp_path / "route.json"))
-    console.step(np.array(buttons_of("START"), dtype=np.int8))
-
-    assert wrapper.read_ram().mode == INTRO

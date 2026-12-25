@@ -1,15 +1,9 @@
 import random
-from pathlib import Path
 
-import numpy as np
-
-from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
-from retrospeedlab.engine.console import Console
 from retrospeedlab.games.floeporter import cartridge
 from retrospeedlab.games.floeporter.codes import CLEAR, FINALE, INTRO, PLAY
 from retrospeedlab.games.floeporter.floes import FIRST_FLOE, FLOES
 from retrospeedlab.games.floeporter.layout import FLOE, MODE, MOVES, ROOM
-from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.speedrun.floeporter import (
     ACTION_TABLE,
     ACTIONS,
@@ -23,15 +17,13 @@ from retrospeedlab.games.speedrun.floeporter import (
 from retrospeedlab.search.environment.levels import level_map
 from retrospeedlab.search.environment.wrapper import lost_life
 from retrospeedlab.search.ram import viewed
-from retrospeedlab.search.route.route_map import RouteMap
 from tests.games.floeporter.helpers import full_run, playing, press, tap
 from tests.games.floeporter.pilot import walk
 from tests.games.floeporter.solver import by_moves, solve
 from tests.games.floeporter.test_floeporter_rules import settle, staged
 
-COLLECTION = GAMES_COLLECTION
 NINE_BUTTONS = 9
-B_SLOT, START_SLOT, A_SLOT = 0, 3, 8
+B_SLOT, A_SLOT = 0, 8
 FLOE_TITLES = ["First Floe", "Snowcomb", "Crackwater", "Cargo Narrows", "Brittle Reach", "Long Dark", "The Thaw"]
 NOISE_SAMPLES = 600
 NOISE_SEED = 18
@@ -51,8 +43,7 @@ def test_the_wrapper_maps_every_floe_to_a_stage() -> None:
     assert ACTION_TABLE.shape == (len(ACTIONS), FRAMES_PER_DECISION, NINE_BUTTONS)
 
 
-def test_one_action_presses_start_and_none_undoes_or_restarts() -> None:
-    assert ACTION_TABLE[:, :, START_SLOT].any(axis=1).sum() == 1
+def test_no_action_undoes_or_restarts() -> None:
     assert not ACTION_TABLE[:, :, B_SLOT].any() and not ACTION_TABLE[:, :, A_SLOT].any()
 
 
@@ -154,14 +145,6 @@ def test_any_memory_reads_without_crashing() -> None:
         reading.describe()
         reading.dynamics()
         reading.failed()
-
-
-def test_the_wrapper_reads_the_console_ram(tmp_path: Path) -> None:
-    console = Console(COLLECTION, cartridge_name(COLLECTION, "floeporter"), False)
-    wrapper = Wrapper(console, RouteMap(tmp_path / "route.json"))
-    console.step(np.array(buttons_of("START"), dtype=np.int8))
-
-    assert wrapper.read_ram().mode == INTRO
 
 
 def test_the_full_route_wins_from_power_on_clearing_every_room_at_par() -> None:

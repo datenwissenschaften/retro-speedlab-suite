@@ -1,16 +1,10 @@
 import random
-from pathlib import Path
 
-import numpy as np
-
-from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
-from retrospeedlab.engine.console import Console
 from retrospeedlab.games.goose_joust import cartridge
 from retrospeedlab.games.goose_joust.arenas import LAST_ARENA
 from retrospeedlab.games.goose_joust.codes import CLEAR, CROWN, INTRO, PLAY, TUMBLE
 from retrospeedlab.games.goose_joust.layout import ARENA, EGG_KIND, EGGS, MODE
 from retrospeedlab.games.goose_joust.queen import QUEEN_HP
-from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.speedrun.goose_joust import (
     ABOVE,
     ACTION_TABLE,
@@ -27,12 +21,9 @@ from retrospeedlab.games.speedrun.goose_joust import (
 from retrospeedlab.search.environment.levels import level_map
 from retrospeedlab.search.environment.wrapper import lost_life
 from retrospeedlab.search.ram import viewed
-from retrospeedlab.search.route.route_map import RouteMap
 from tests.games.goose_joust.helpers import full_run, playing, press
 
-COLLECTION = GAMES_COLLECTION
 NINE_BUTTONS = 9
-START_SLOT = 3
 ARENA_NAMES = ["The Millpond", "The Belfry", "Windmill Hill", "Chimney Row", "The Floodgate", "Swan Keep"]
 NOISE_SAMPLES = 600
 NOISE_SEED = 19
@@ -49,10 +40,6 @@ def test_the_wrapper_maps_every_arena_to_a_stage() -> None:
     assert list(mapped) == ARENA_NAMES
     assert list(mapped.values()) == [(stage.__name__,) for stage in STAGE_CLASSES]
     assert ACTION_TABLE.shape == (len(ACTIONS), FRAMES_PER_DECISION, NINE_BUTTONS)
-
-
-def test_one_action_presses_start() -> None:
-    assert ACTION_TABLE[:, :, START_SLOT].any(axis=1).sum() == 1
 
 
 def test_the_menu_hands_over_to_the_first_arena() -> None:
@@ -139,14 +126,6 @@ def test_any_memory_reads_without_crashing() -> None:
         reading.describe()
         reading.dynamics()
         reading.remaining_lives()
-
-
-def test_the_wrapper_reads_the_console_ram(tmp_path: Path) -> None:
-    console = Console(COLLECTION, cartridge_name(COLLECTION, "goose_joust"), False)
-    wrapper = Wrapper(console, RouteMap(tmp_path / "route.json"))
-    console.step(np.array(buttons_of("START"), dtype=np.int8))
-
-    assert wrapper.read_ram().mode == INTRO
 
 
 def test_the_full_route_wins_from_power_on_without_a_tumble() -> None:

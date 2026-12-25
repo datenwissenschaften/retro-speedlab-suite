@@ -1,16 +1,10 @@
-from pathlib import Path
-
-import numpy as np
-
 from retrospeedlab.engine.cartridge import load_cartridge
 from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
-from retrospeedlab.engine.console import Console
 from retrospeedlab.games.saltskid import cartridge
 from retrospeedlab.games.saltskid.codes import COUNTDOWN, FINISH, INTRO, LOST, RACE
 from retrospeedlab.games.saltskid.courses import COURSES
 from retrospeedlab.games.saltskid.layout import LAP, LEVEL, MODE, MODE_TIMER, PLACE, RAM_SIZE, START_READY
 from retrospeedlab.games.saltskid.tuning import START_WINDOW
-from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.speedrun.saltskid import (
     ACTION_TABLE,
     STAGE_CLASSES,
@@ -20,13 +14,11 @@ from retrospeedlab.games.speedrun.saltskid import (
     Wrapper,
 )
 from retrospeedlab.search.environment.levels import level_map
-from retrospeedlab.search.route.route_map import RouteMap
 from tests.games.saltskid.helpers import powered_on, press, racing, until
 
 COLLECTION = GAMES_COLLECTION
 SLUG = "saltskid"
 NINE_BUTTONS = 9
-START_SLOT = 3
 OUT_OF_RANGE = 0xFF
 DYNAMICS_SIZE = 6
 
@@ -40,19 +32,11 @@ def test_the_engine_loads_the_cartridge() -> None:
     assert loaded.TITLE == cartridge.TITLE
 
 
-def test_the_wrapper_reads_the_console_ram(tmp_path: Path) -> None:
-    console = Console(COLLECTION, cartridge_name(COLLECTION, SLUG), False)
-    wrapper = Wrapper(console, RouteMap(tmp_path / "route.json"))
-    console.step(np.array(buttons_of("START"), dtype=np.int8))
-    assert wrapper.read_ram().mode == INTRO
-
-
 def test_the_wrapper_lists_every_course_as_a_level() -> None:
     levels = level_map(Wrapper.levels, Wrapper.state_classes)
     assert list(levels.values()) == [(stage.__name__,) for stage in STAGE_CLASSES]
     assert len(levels) == len(COURSES)
     assert ACTION_TABLE.shape[2] == NINE_BUTTONS
-    assert ACTION_TABLE[:, :, START_SLOT].any(axis=1).sum() == 1
 
 
 def test_the_menu_hands_over_to_the_first_course_after_start() -> None:

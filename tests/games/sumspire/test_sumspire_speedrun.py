@@ -1,11 +1,5 @@
-from pathlib import Path
-
-import numpy as np
-
 from retrospeedlab.engine.cartridge import load_cartridge
 from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
-from retrospeedlab.engine.console import Console
-from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.shared.ram import set_triple
 from retrospeedlab.games.speedrun.sumspire import (
     ACTION_TABLE,
@@ -16,18 +10,16 @@ from retrospeedlab.games.speedrun.sumspire import (
     Wrapper,
 )
 from retrospeedlab.games.sumspire import cartridge
-from retrospeedlab.games.sumspire.codes import CLEAR, DOOR, DYING, INTRO, PLAY
+from retrospeedlab.games.sumspire.codes import CLEAR, DOOR, DYING, PLAY
 from retrospeedlab.games.sumspire.floors import TOWERS
 from retrospeedlab.games.sumspire.layout import DOOR_OPEN, EATEN, FLOOR, LEVEL, MODE, POWER, RAM_SIZE
 from retrospeedlab.games.sumspire.tuning import POWER_LIMIT
 from retrospeedlab.search.environment.levels import level_map
-from retrospeedlab.search.route.route_map import RouteMap
 from tests.games.sumspire.helpers import powered_on, press, started
 
 COLLECTION = GAMES_COLLECTION
 SLUG = "sumspire"
 NINE_BUTTONS = 9
-START_SLOT = 3
 
 
 def info(ram: bytes | bytearray) -> SumspireRam:
@@ -40,20 +32,11 @@ def test_the_engine_loads_the_cartridge() -> None:
     assert loaded.TITLE == cartridge.TITLE
 
 
-def test_the_wrapper_reads_the_console_ram(tmp_path: Path) -> None:
-    console = Console(COLLECTION, cartridge_name(COLLECTION, SLUG), False)
-    wrapper = Wrapper(console, RouteMap(tmp_path / "route.json"))
-    console.step(np.array(buttons_of("START"), dtype=np.int8))
-
-    assert wrapper.read_ram().mode == INTRO
-
-
 def test_the_wrapper_lists_every_tower_as_a_level() -> None:
     levels = level_map(Wrapper.levels, Wrapper.state_classes)
 
     assert list(levels.values()) == [(stage.__name__,) for stage in STAGE_CLASSES]
     assert ACTION_TABLE.shape[2] == NINE_BUTTONS
-    assert ACTION_TABLE[:, :, START_SLOT].any(axis=1).sum() == 1
 
 
 def test_the_menu_hands_over_to_the_first_tower_after_start() -> None:

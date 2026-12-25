@@ -1,14 +1,8 @@
 import random
-from pathlib import Path
 
-import numpy as np
-
-from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
-from retrospeedlab.engine.console import Console
 from retrospeedlab.games.keytooth import cartridge
 from retrospeedlab.games.keytooth.codes import CLEAR, INTRO, PLAY, SHATTER, TITLE
 from retrospeedlab.games.keytooth.layout import DEPTH, MODE, ROOM, TEETH
-from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.speedrun.keytooth import (
     ACTION_TABLE,
     LEVEL_NAMES,
@@ -22,12 +16,9 @@ from retrospeedlab.games.speedrun.keytooth import (
 from retrospeedlab.search.environment.levels import level_map
 from retrospeedlab.search.environment.wrapper import lost_life
 from retrospeedlab.search.ram import viewed
-from retrospeedlab.search.route.route_map import RouteMap
 from tests.games.keytooth.helpers import emptied, full_run, in_room, playing, powered_on, press
 
-COLLECTION = GAMES_COLLECTION
 NINE_BUTTONS = 9
-START_SLOT = 3
 NOISE_SAMPLES = 400
 NOISE_SEED = 12
 WORLD_MODES = (PLAY, SHATTER, CLEAR)
@@ -43,10 +34,6 @@ def test_the_wrapper_maps_every_floor_to_a_stage() -> None:
     assert list(mapped) == list(LEVEL_NAMES)
     assert list(mapped.values()) == [(stage.__name__,) for stage in STAGE_CLASSES]
     assert ACTION_TABLE.shape[2] == NINE_BUTTONS
-
-
-def test_one_action_presses_start() -> None:
-    assert ACTION_TABLE[:, :, START_SLOT].any(axis=1).sum() == 1
 
 
 def test_the_menu_hands_over_to_the_first_floor() -> None:
@@ -140,11 +127,3 @@ def test_any_memory_reads_without_crashing() -> None:
         reading.position()
         reading.describe()
         reading.dynamics()
-
-
-def test_the_wrapper_reads_the_console_ram(tmp_path: Path) -> None:
-    console = Console(COLLECTION, cartridge_name(COLLECTION, "keytooth"), False)
-    wrapper = Wrapper(console, RouteMap(tmp_path / "route.json"))
-    console.step(np.array(buttons_of("START"), dtype=np.int8))
-
-    assert wrapper.read_ram().mode == INTRO

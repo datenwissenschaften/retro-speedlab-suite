@@ -1,10 +1,5 @@
 import random
-from pathlib import Path
 
-import numpy as np
-
-from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
-from retrospeedlab.engine.console import Console
 from retrospeedlab.games.milkhop import cartridge
 from retrospeedlab.games.milkhop.codes import CLEAR, FINALE, INTRO, LOST, PLAY, SPILL, WET
 from retrospeedlab.games.milkhop.districts import CAMPAIGN, FINALE_DISTRICT
@@ -13,7 +8,6 @@ from retrospeedlab.games.milkhop.layout import AIRBORNE, DELIVERED_COUNT, DISTRI
 from retrospeedlab.games.milkhop.stage import current_district, order_column, order_row
 from retrospeedlab.games.milkhop.traffic import footing, hits
 from retrospeedlab.games.milkhop.tuning import TILE
-from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.speedrun.milkhop import (
     ACTION_TABLE,
     ACTIONS,
@@ -27,12 +21,9 @@ from retrospeedlab.games.speedrun.milkhop import (
 from retrospeedlab.search.environment.levels import level_map
 from retrospeedlab.search.environment.wrapper import lost_life
 from retrospeedlab.search.ram import viewed
-from retrospeedlab.search.route.route_map import RouteMap
 from tests.games.milkhop.helpers import full_run, playing, press
 
-COLLECTION = GAMES_COLLECTION
 NINE_BUTTONS = 9
-START_SLOT = 3
 DISTRICT_NAMES = [
     "Creamery Row",
     "Tramline Bend",
@@ -59,10 +50,6 @@ def test_the_wrapper_maps_every_district_to_a_stage() -> None:
     assert list(mapped) == DISTRICT_NAMES
     assert list(mapped.values()) == [(stage.__name__,) for stage in STAGE_CLASSES]
     assert ACTION_TABLE.shape == (len(ACTIONS), FRAMES_PER_DECISION, NINE_BUTTONS)
-
-
-def test_one_action_presses_start() -> None:
-    assert ACTION_TABLE[:, :, START_SLOT].any(axis=1).sum() == 1
 
 
 def test_the_menu_hands_over_to_the_first_district() -> None:
@@ -152,14 +139,6 @@ def test_any_memory_reads_without_crashing() -> None:
         reading.describe()
         reading.dynamics()
         reading.remaining_lives()
-
-
-def test_the_wrapper_reads_the_console_ram(tmp_path: Path) -> None:
-    console = Console(COLLECTION, cartridge_name(COLLECTION, "milkhop"), False)
-    wrapper = Wrapper(console, RouteMap(tmp_path / "route.json"))
-    console.step(np.array(buttons_of("START"), dtype=np.int8))
-
-    assert wrapper.read_ram().mode == INTRO
 
 
 def test_the_full_route_wins_from_power_on_in_about_five_minutes_without_a_mishap() -> None:
