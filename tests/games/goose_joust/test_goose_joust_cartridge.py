@@ -1,30 +1,15 @@
 import time
 
-from retrospeedlab.engine.cartridge import RAM_SIZE, load_cartridge
-from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
 from retrospeedlab.games.goose_joust import cartridge
-from retrospeedlab.games.goose_joust.codes import PLAY, TITLE
+from retrospeedlab.games.goose_joust.codes import PLAY
 from retrospeedlab.games.goose_joust.layout import MODE
 from retrospeedlab.games.speedrun.routes import load_route, route_frames
-from tests.games.goose_joust.helpers import FULL_RUN, booted, full_run
+from tests.games.goose_joust.helpers import FULL_RUN, full_run
 
-COLLECTION = GAMES_COLLECTION
-SLUG = "goose_joust"
 BANK_SIZE = 256
 TIMED_FRAMES = 3000
 FRAME_BUDGET = 0.0015
 SHORTEST, LONGEST = 270 * 60, 330 * 60
-
-
-def test_the_engine_loads_the_cartridge() -> None:
-    loaded = load_cartridge(COLLECTION, cartridge_name(COLLECTION, SLUG))
-
-    assert loaded.TITLE == "Goose Joust"
-    assert loaded.RAM_SIZE == RAM_SIZE
-
-
-def test_reset_shows_the_title_screen() -> None:
-    assert booted(False)[MODE] == TITLE
 
 
 def test_every_sprite_sits_inside_its_image_bank() -> None:

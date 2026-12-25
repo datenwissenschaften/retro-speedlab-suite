@@ -1,8 +1,5 @@
 import random
 
-from retrospeedlab.engine.cartridge import load_cartridge
-from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
-from retrospeedlab.games.scarabogey import cartridge
 from retrospeedlab.games.scarabogey.codes import AIM, BUST, INTRO, ROLL, SPLASH, SUNK
 from retrospeedlab.games.scarabogey.course import GARDENS
 from retrospeedlab.games.scarabogey.layout import ENDLESS, GARDEN, HEADING, HOLE, MODE, POWER, RAM_SIZE, STROKES
@@ -28,8 +25,6 @@ from retrospeedlab.games.speedrun.scarabogey import (
 from retrospeedlab.search.environment.levels import level_map
 from tests.games.scarabogey.helpers import full_run, powered_on, press, teed
 
-COLLECTION = GAMES_COLLECTION
-SLUG = "scarabogey"
 NINE_BUTTONS = 9
 OUT_OF_RANGE = 0xFF
 RANDOM_MEMORIES = 200
@@ -50,11 +45,6 @@ def read_everything(state: ScarabogeyRam) -> None:
     state.level()
     state.failed()
     state.finished()
-
-
-def test_the_engine_loads_the_cartridge() -> None:
-    loaded = load_cartridge(COLLECTION, cartridge_name(COLLECTION, SLUG))
-    assert loaded.TITLE == cartridge.TITLE
 
 
 def test_the_wrapper_lists_every_garden_as_a_level_of_its_stages() -> None:

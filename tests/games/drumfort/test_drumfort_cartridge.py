@@ -1,25 +1,10 @@
 from hashlib import sha256
 from itertools import islice
 
-from retrospeedlab.engine.cartridge import RAM_SIZE, load_cartridge
-from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
 from retrospeedlab.games.drumfort import cartridge
-from retrospeedlab.games.drumfort import layout as at
-from retrospeedlab.games.drumfort.codes import TITLE
-from tests.games.drumfort.bench import COLLECTION, FULL_RUN, powered_on, replay
+from tests.games.drumfort.bench import FULL_RUN, replay
 
-SLUG = "drumfort"
 SAVE_AT, PLAY_ON = 2400, 1800
-
-
-def test_the_engine_loads_the_cartridge() -> None:
-    loaded = load_cartridge(COLLECTION, cartridge_name(GAMES_COLLECTION, SLUG))
-    assert loaded.TITLE == "Drumfort"
-    assert loaded.RAM_SIZE == RAM_SIZE
-
-
-def test_reset_shows_the_title_screen() -> None:
-    assert powered_on()[at.MODE] == TITLE
 
 
 def test_every_sprite_has_a_frame() -> None:

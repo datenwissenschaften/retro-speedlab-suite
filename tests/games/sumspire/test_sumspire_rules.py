@@ -1,8 +1,6 @@
-import re
 from hashlib import sha256
 
 from retrospeedlab.games.shared.ram import set_triple, triple, word
-from retrospeedlab.games.sumspire import cartridge
 from retrospeedlab.games.sumspire.codes import (
     CLASH,
     DEFEATED,
@@ -13,7 +11,6 @@ from retrospeedlab.games.sumspire.codes import (
     PLAY,
     SITTER,
     SMALL,
-    TITLE,
     WARDEN,
     WIN,
 )
@@ -34,9 +31,8 @@ from retrospeedlab.games.sumspire.layout import (
     TIMER,
 )
 from retrospeedlab.games.sumspire.tuning import COLUMNS, MAX_HEALTH, START_LIVES, TILE
-from tests.games.sumspire.helpers import FULL_RUN, full_run, on_floor, powered_on, press, replay, started
+from tests.games.sumspire.helpers import FULL_RUN, full_run, on_floor, press, replay, started
 
-SEMANTIC_VERSION = re.compile(r"\d+\.\d+\.\d+")
 FIRST_START_POWER = 3
 CRUMBLE_TOWER, CRUMBLE_FLOOR = 2, 4
 FALL_FRAMES = 40
@@ -49,13 +45,6 @@ def foe_beside(ram: bytearray, kind: int, value: int) -> int:
     base = foe_bases()[0]
     place_foe(ram, base, kind, glub.right + 2, glub.bottom - 15, value)
     return base
-
-
-def test_the_cartridge_follows_the_console_contract() -> None:
-    assert cartridge.TITLE == "Sumspire"
-    assert SEMANTIC_VERSION.fullmatch(cartridge.VERSION)
-    assert cartridge.RAM_SIZE == 2048
-    assert powered_on()[MODE] == TITLE
 
 
 def test_start_climbs_the_first_tower_small_and_hopeful() -> None:

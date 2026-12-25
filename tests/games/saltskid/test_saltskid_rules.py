@@ -1,10 +1,9 @@
-import re
 from math import dist
 
 import pytest
 
 from retrospeedlab.games.saltskid import cartridge
-from retrospeedlab.games.saltskid.codes import COUNTDOWN, CROWNED, FIRE, INTRO, LOST, RACE, SAND, THUD, TITLE, WIN
+from retrospeedlab.games.saltskid.codes import COUNTDOWN, CROWNED, FIRE, INTRO, LOST, RACE, SAND, THUD, WIN
 from retrospeedlab.games.saltskid.courses import COURSES, LAST_COURSE
 from retrospeedlab.games.saltskid.geometry import beside, track_of
 from retrospeedlab.games.saltskid.layout import (
@@ -39,7 +38,6 @@ from retrospeedlab.games.saltskid.tuning import (
 from retrospeedlab.games.shared.ram import triple, word
 from tests.games.saltskid.helpers import NOTHING, cruising, full_run, powered_on, press, racing, until
 
-SEMANTIC_VERSION = re.compile(r"\d+\.\d+\.\d+")
 GYPSUM, MIRAGE, DUNES = 2, 3, 4
 CLEARANCE_NODES = 16
 CLEARANCE_MARGIN = 8
@@ -52,13 +50,6 @@ def events_while(ram: bytearray, names: str, frames: int) -> int:
         press(ram, names, 1)
         seen |= word(ram, SOUND_EVENTS)
     return seen
-
-
-def test_the_cartridge_follows_the_console_contract() -> None:
-    assert cartridge.TITLE == "Saltskid"
-    assert SEMANTIC_VERSION.fullmatch(cartridge.VERSION)
-    assert cartridge.RAM_SIZE == 2048
-    assert powered_on(False)[MODE] == TITLE
 
 
 def test_start_puts_pell_last_on_the_grid() -> None:

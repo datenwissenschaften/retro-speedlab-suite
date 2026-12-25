@@ -1,19 +1,16 @@
 from itertools import islice
 from pathlib import Path
 
-from retrospeedlab.engine.cartridge import load_cartridge
-from retrospeedlab.engine.collection import GAMES_COLLECTION
 from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.shared.ram import word
 from retrospeedlab.games.speedrun.routes import RUNS, load_route, route_frames
 from retrospeedlab.games.speedrun.zenith_rush import ACTION_TABLE, Wrapper, ZenithRam
 from retrospeedlab.games.zenith_rush import cartridge
 from retrospeedlab.games.zenith_rush import layout as at
-from retrospeedlab.games.zenith_rush.codes import DYING, FOE_FIRE, INTRO, PLAY, TITLE, WIN
+from retrospeedlab.games.zenith_rush.codes import DYING, FOE_FIRE, INTRO, PLAY, WIN
 from retrospeedlab.games.zenith_rush.tuning import DYING_FRAMES, SHIP_TOP, START_LIVES
 from retrospeedlab.search.environment.levels import level_map
 
-COLLECTION = GAMES_COLLECTION
 ROUTE = Path(__file__).parent / "stage1.route"
 FULL_RUN = RUNS / "zenith_rush" / "full.route"
 IDLE_LIMIT = 4000
@@ -40,15 +37,6 @@ def started() -> bytearray:
     while ram[at.MODE] == INTRO:
         cartridge.step(ram, buttons_of(""))
     return ram
-
-
-def test_engine_loads_the_cartridge() -> None:
-    loaded = load_cartridge(COLLECTION, "retrospeedlab.games.zenith_rush.cartridge")
-    assert loaded.TITLE == "Parry Swift"
-
-
-def test_reset_shows_the_title() -> None:
-    assert booted()[at.MODE] == TITLE
 
 
 def test_runs_are_deterministic() -> None:

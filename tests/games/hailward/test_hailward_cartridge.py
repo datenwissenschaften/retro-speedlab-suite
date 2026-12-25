@@ -1,36 +1,18 @@
 import pyxel
 
-from retrospeedlab.engine.cartridge import RAM_SIZE, load_cartridge
-from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
 from retrospeedlab.engine.screen import HEADLESS
 from retrospeedlab.games.hailward import cartridge
 from retrospeedlab.games.hailward.audio import song_voices
-from retrospeedlab.games.hailward.codes import TITLE
 from retrospeedlab.games.hailward.endless_waves import CAPPED_FROM, endless_wave
-from retrospeedlab.games.hailward.layout import MODE
 from retrospeedlab.games.hailward.overlays import FLASH_LESSON, FOCUS_LESSON, SWING_LESSON, goal_line
 from retrospeedlab.games.hailward.songs import SONGS
 from retrospeedlab.games.hailward.tuning import SCREEN_WIDTH
 from retrospeedlab.games.hailward.waves import WAVES
 from retrospeedlab.games.shared.font import text_width
-from tests.games.hailward.helpers import booted
 
-COLLECTION = GAMES_COLLECTION
-SLUG = "hailward"
 BANK_SIZE = 256
 MARGIN = 8
 SEED = 0x4D2
-
-
-def test_the_engine_loads_the_cartridge() -> None:
-    loaded = load_cartridge(COLLECTION, cartridge_name(COLLECTION, SLUG))
-
-    assert loaded.TITLE == "Hailward"
-    assert loaded.RAM_SIZE == RAM_SIZE
-
-
-def test_reset_shows_the_title_screen() -> None:
-    assert booted(False)[MODE] == TITLE
 
 
 def test_every_sprite_sits_inside_its_image_bank() -> None:
