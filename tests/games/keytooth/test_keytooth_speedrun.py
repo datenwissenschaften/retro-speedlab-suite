@@ -1,6 +1,3 @@
-import random
-
-from retrospeedlab.games.keytooth import cartridge
 from retrospeedlab.games.keytooth.codes import CLEAR, INTRO, PLAY, SHATTER, TITLE
 from retrospeedlab.games.keytooth.layout import DEPTH, MODE, ROOM, TEETH
 from retrospeedlab.games.speedrun.keytooth import (
@@ -19,9 +16,7 @@ from retrospeedlab.search.ram import viewed
 from tests.games.keytooth.helpers import emptied, full_run, in_room, playing, powered_on, press
 
 NINE_BUTTONS = 9
-NOISE_SAMPLES = 400
-NOISE_SEED = 12
-WORLD_MODES = (PLAY, SHATTER, CLEAR)
+NOISE_FIELDS = {MODE: (PLAY, SHATTER, CLEAR), DEPTH: range(8)}
 
 
 def info(ram: bytes | bytearray) -> KeytoothRam:
@@ -114,16 +109,3 @@ def test_spending_a_tooth_on_a_door_is_not_a_lost_life() -> None:
 
     assert ram[TEETH] == 2
     assert not lost_life(before.remaining_lives(), info(ram)) and not info(ram).failed()
-
-
-def test_any_memory_reads_without_crashing() -> None:
-    noise = random.Random(NOISE_SEED)
-    for sample in range(NOISE_SAMPLES):
-        ram = bytearray(noise.randbytes(cartridge.RAM_SIZE))
-        ram[MODE] = WORLD_MODES[sample % len(WORLD_MODES)]
-        ram[DEPTH] = sample % 8
-        reading = info(ram)
-        reading.progress()
-        reading.position()
-        reading.describe()
-        reading.dynamics()

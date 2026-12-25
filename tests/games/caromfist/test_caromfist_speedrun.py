@@ -1,5 +1,3 @@
-import random
-
 from retrospeedlab.games.caromfist import cartridge
 from retrospeedlab.games.caromfist.codes import CLEAR, DOWN, INTRO, PLAY, WRECKED
 from retrospeedlab.games.caromfist.districts import BOSS_LOCK, DISTRICTS, LAST_DISTRICT
@@ -34,9 +32,7 @@ from tests.games.caromfist.helpers import full_run, playing, press
 
 NINE_BUTTONS = 9
 DISTRICT_NAMES = ["Netloft Row", "Ropewalk", "Brine Market", "Rivet Drydock", "Lamp Quay", "Harbor Office"]
-NOISE_SAMPLES = 600
-NOISE_SEED = 17
-NOISE_MODES = (INTRO, PLAY, CLEAR, DOWN)
+NOISE_FIELDS = {MODE: (INTRO, PLAY, CLEAR, DOWN), DISTRICT: range(LAST_DISTRICT + 3)}
 BOSS_SPOT = 100
 BOSS_LANE = 80
 
@@ -143,22 +139,6 @@ def test_only_a_real_life_counts_as_a_lost_life() -> None:
     wrecked[MODE] = WRECKED
 
     assert not lost and info(wrecked).failed()
-
-
-def test_any_memory_reads_without_crashing() -> None:
-    noise = random.Random(NOISE_SEED)
-    for sample in range(NOISE_SAMPLES):
-        ram = bytearray(noise.randbytes(cartridge.RAM_SIZE))
-        if sample % 3 == 0:
-            ram = bytearray(b"\xff" * cartridge.RAM_SIZE)
-        ram[MODE] = NOISE_MODES[sample % len(NOISE_MODES)]
-        ram[DISTRICT] = sample % (LAST_DISTRICT + 3)
-        reading = info(ram)
-        reading.progress()
-        reading.position()
-        reading.describe()
-        reading.dynamics()
-        reading.remaining_lives()
 
 
 def test_the_full_route_wins_from_power_on_without_losing_a_life() -> None:

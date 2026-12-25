@@ -1,5 +1,3 @@
-import random
-
 from retrospeedlab.games.goose_joust import cartridge
 from retrospeedlab.games.goose_joust.arenas import LAST_ARENA
 from retrospeedlab.games.goose_joust.codes import CLEAR, CROWN, INTRO, PLAY, TUMBLE
@@ -25,9 +23,7 @@ from tests.games.goose_joust.helpers import full_run, playing, press
 
 NINE_BUTTONS = 9
 ARENA_NAMES = ["The Millpond", "The Belfry", "Windmill Hill", "Chimney Row", "The Floodgate", "Swan Keep"]
-NOISE_SAMPLES = 600
-NOISE_SEED = 19
-NOISE_MODES = (INTRO, PLAY, CLEAR, TUMBLE, CROWN)
+NOISE_FIELDS = {MODE: (INTRO, PLAY, CLEAR, TUMBLE, CROWN), ARENA: range(LAST_ARENA + 3)}
 
 
 def info(ram: bytes | bytearray) -> GooseJoustRam:
@@ -110,22 +106,6 @@ def test_only_a_real_life_counts_as_a_lost_life() -> None:
     tumbled[MODE] = TUMBLE
 
     assert not lost and info(tumbled).failed()
-
-
-def test_any_memory_reads_without_crashing() -> None:
-    noise = random.Random(NOISE_SEED)
-    for sample in range(NOISE_SAMPLES):
-        ram = bytearray(noise.randbytes(cartridge.RAM_SIZE))
-        if sample % 3 == 0:
-            ram = bytearray(b"\xff" * cartridge.RAM_SIZE)
-        ram[MODE] = NOISE_MODES[sample % len(NOISE_MODES)]
-        ram[ARENA] = sample % (LAST_ARENA + 3)
-        reading = info(ram)
-        reading.progress()
-        reading.position()
-        reading.describe()
-        reading.dynamics()
-        reading.remaining_lives()
 
 
 def test_the_full_route_wins_from_power_on_without_a_tumble() -> None:

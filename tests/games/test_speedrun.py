@@ -1,3 +1,4 @@
+import random
 from importlib import import_module
 from pathlib import Path
 from types import ModuleType
@@ -14,6 +15,24 @@ SLUGS = [game.slug for game in load_collection(GAMES_COLLECTION).games]
 # Tiltknight drops its ball straight from the title, every other game opens with an intro.
 FIRST_MODES = {slug: "INTRO" for slug in SLUGS} | {"tiltknight": "PLUNGE"}
 START_SLOT = BUTTON_NAMES.index("START")
+# Each of these games' speedrun test modules holds NOISE_FIELDS: the RAM addresses its readings branch on,
+# with the values a run can hold there.
+NOISY_SLUGS = [
+    "caromfist",
+    "duskstep",
+    "embercairn",
+    "floeporter",
+    "fusehop",
+    "goose_joust",
+    "hailward",
+    "keytooth",
+    "milkhop",
+    "quilt_night",
+    "tiltknight",
+    "windrung",
+]
+NOISE_SAMPLES = 600
+FILLS = (0x00, 0xFF)
 
 
 def speedrun(slug: str) -> ModuleType:
@@ -33,3 +52,24 @@ def test_the_wrapper_reads_the_console_ram(slug: str, tmp_path: Path) -> None:
 @pytest.mark.parametrize("slug", SLUGS, ids=SLUGS)
 def test_one_action_presses_start(slug: str) -> None:
     assert speedrun(slug).ACTION_TABLE[:, :, START_SLOT].any(axis=1).sum() == 1
+
+
+@pytest.mark.parametrize("slug", NOISY_SLUGS, ids=NOISY_SLUGS)
+def test_any_memory_reads_without_crashing(slug: str) -> None:
+    fields = import_module(f"tests.games.{slug}.test_{slug}_speedrun").NOISE_FIELDS
+    size = import_module(f"retrospeedlab.games.{slug}.cartridge").RAM_SIZE
+    ram_info = speedrun(slug).Wrapper.ram_info_cls
+    noise = random.Random(slug)
+    for sample in range(NOISE_SAMPLES):
+        fill = FILLS[sample // 3 % len(FILLS)]
+        ram = bytearray([fill]) * size if sample % 3 == 0 else bytearray(noise.randbytes(size))
+        for address, values in fields.items():
+            ram[address] = values[sample % len(values)]
+        reading = ram_info.from_ram(ram)
+        reading.progress()
+        reading.position()
+        reading.describe()
+        reading.dynamics()
+        reading.remaining_lives()
+        reading.level()
+        reading.failed()

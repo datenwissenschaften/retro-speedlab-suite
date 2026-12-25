@@ -1,5 +1,3 @@
-import random
-
 from retrospeedlab.games.floeporter import cartridge
 from retrospeedlab.games.floeporter.codes import CLEAR, FINALE, INTRO, PLAY
 from retrospeedlab.games.floeporter.floes import FIRST_FLOE, FLOES
@@ -25,9 +23,7 @@ from tests.games.floeporter.test_floeporter_rules import settle, staged
 NINE_BUTTONS = 9
 B_SLOT, A_SLOT = 0, 8
 FLOE_TITLES = ["First Floe", "Snowcomb", "Crackwater", "Cargo Narrows", "Brittle Reach", "Long Dark", "The Thaw"]
-NOISE_SAMPLES = 600
-NOISE_SEED = 18
-NOISE_MODES = (INTRO, PLAY, CLEAR)
+NOISE_FIELDS = {MODE: (INTRO, PLAY, CLEAR), FLOE: range(len(FLOES) + 2), ROOM: range(5)}
 SAMPLES = 50
 
 
@@ -128,23 +124,6 @@ def test_moves_and_undos_never_count_as_a_lost_life() -> None:
     ]
 
     assert not lost and all(info(ram).remaining_lives() is None for ram in frames[:: len(frames) // SAMPLES])
-
-
-def test_any_memory_reads_without_crashing() -> None:
-    noise = random.Random(NOISE_SEED)
-    for sample in range(NOISE_SAMPLES):
-        ram = bytearray(noise.randbytes(cartridge.RAM_SIZE))
-        if sample % 3 == 0:
-            ram = bytearray(b"\xff" * cartridge.RAM_SIZE)
-        ram[MODE] = NOISE_MODES[sample % len(NOISE_MODES)]
-        ram[FLOE] = sample % (len(FLOES) + 2)
-        ram[ROOM] = sample % 5
-        reading = info(ram)
-        reading.progress()
-        reading.position()
-        reading.describe()
-        reading.dynamics()
-        reading.failed()
 
 
 def test_the_full_route_wins_from_power_on_clearing_every_room_at_par() -> None:
