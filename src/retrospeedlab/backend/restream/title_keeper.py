@@ -1,3 +1,4 @@
+import asyncio
 import math
 import time
 
@@ -42,7 +43,7 @@ class TitleKeeper:
         self.rotation = 0
 
     async def observe(self, previous: Moment | None, current: Moment, kind: str | None) -> None:
-        style = stream_variant(self.engagement, TITLE_STYLE, utc_now())
+        style = await asyncio.to_thread(stream_variant, self.engagement, TITLE_STYLE, utc_now())
         if kind is not None:
             self.pending = (previous, kind)
         elif style != self.style and self.pending is None:

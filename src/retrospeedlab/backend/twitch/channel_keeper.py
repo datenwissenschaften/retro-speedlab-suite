@@ -1,3 +1,4 @@
+import asyncio
 import math
 import time
 from dataclasses import dataclass
@@ -46,7 +47,9 @@ class ChannelKeeper:
             return
         self.tried_at = time.monotonic()
         now = utc_now()
-        pick = featured(self.engagement, TWITCH_CHANNEL, list(CHANNEL_ARMS), period_of(now), now)
+        pick = await asyncio.to_thread(
+            featured, self.engagement, TWITCH_CHANNEL, list(CHANNEL_ARMS), period_of(now), now
+        )
         try:
             await self._apply(current, pick, self.applied is not None)
         except httpx.HTTPStatusError as error:

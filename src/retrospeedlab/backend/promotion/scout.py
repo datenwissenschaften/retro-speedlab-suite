@@ -108,6 +108,7 @@ class PromotionScout:
             await asyncio.sleep((at - utc_now()).total_seconds())
             try:
                 week = f"{at.isocalendar().year}-W{at.isocalendar().week:02d}"
-                self.desk.submit(weekly_event(week, rows(GAME_SUMMARY), rows(GAME_PLAYS), f"{GAMES_URL}/"))
+                summary, plays = await asyncio.to_thread(lambda: (rows(GAME_SUMMARY), rows(GAME_PLAYS)))
+                self.desk.submit(weekly_event(week, summary, plays, f"{GAMES_URL}/"))
             except LAKE_ERRORS as error:
                 lake_missed("the weekly recap facts", error)
