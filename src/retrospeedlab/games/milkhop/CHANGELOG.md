@@ -2,7 +2,7 @@
 
 ## 2.0.0
 
-- Mila's story: Dad broke his leg, so she pogos the milk round alone, in an intro and an outro.
+- Mila's story: Dad broke his leg, so she pogos the milk round alone.
 - The intro plays after START or A: five to six in Room 21 of my lab, Dad on the sofa in plaster, the dairy's market stall at stake, the bottles that clink a tune when she hops, the trams and swans, and the drawbridge, the only way into the market. A fresh START or A skips it at once.
 - The outro plays after the last crate: over the drawbridge, the market gets its milk, Dad waits at 6:05, the empty bottles clink his tune up the stairs, and he gives Mila his cap. The last shot is my lab with window 21 lit, on a fanfare of her motif. A fresh press jumps to the time.
 - A on the title now starts the game too. Every input after START shifts by the skip press, so 1.x runs no longer replay and the board starts fresh.
