@@ -22,7 +22,6 @@ BAD = "b" * 40
 NEWER = "c" * 40
 SESSION_SECONDS = 1.0
 RUNNER = "retro-speedlab-runner"
-KAMADO = "kamado"
 BACKEND = "retro-speedlab-backend"
 WWW = "retro-speedlab-frontend"
 STREAM = "retro-speedlab-stream"
@@ -78,8 +77,7 @@ def host(tmp_path: Path) -> Host:
         folder.mkdir(parents=True)
     (workspace / LOCK_FILE).touch()
     script = AUTODEPLOY.read_text(encoding="utf-8")
-    for name, value in {"RUNNER_WORKING_DIR": working, "RUNNER_SIGNALS_DIR": signals, "RUNNER_SERVER": KAMADO}.items():
-        script = script.replace(f"{{{{{name}}}}}", str(value))
+    script = script.replace("{{RUNNER_SIGNALS_DIR}}", str(signals))
     (home / AUTODEPLOY.name).write_text(script, encoding="utf-8")
     shutil.copy(REPORT, home / REPORT.name)
     return Host(home, workspace, working, signals, temporary)
@@ -243,12 +241,24 @@ BULKY_FILES = {
     "comet_courier/agent/workspace/notes.md",
     "reports/summary.md",
 }
-LOCAL_RSYNC = 'rsync() { command rsync "${@/#${RUNNER_SERVER}:/}"; }'
+# Kamado's Dokku runs the command in the runner's container, whose working directory holds the working folder
+LOCAL_DOKKU = """
+ssh() {
+    shift 4
+    case "$2" in
+    ps:report) echo "${RUNNING}" ;;
+    enter) echo "enter $3 $4" >>"${CALLS}"; shift 4; (cd "${CONTAINER}" && "$@") ;;
+    run) echo "run $3" >>"${CALLS}"; shift 3; (cd "${CONTAINER}" && "$@") ;;
+    esac || return
+    return "${STATUS}"
+}
+"""
 NEEDS_RSYNC = pytest.mark.skipif(shutil.which("rsync") is None, reason="mirror_signals needs rsync")
 
 
-def mirrored(host: Host) -> set[str]:
-    host.run(f"{LOCAL_RSYNC}\nmirror_signals", {})
+def mirrored(host: Host, running: str, status: int) -> set[str]:
+    environment = {"RUNNING": running, "CONTAINER": str(host.working.parent), "STATUS": str(status)}
+    host.run(f"{LOCAL_DOKKU}\nmirror_signals || true", environment)
     return {path.relative_to(host.signals).as_posix() for path in host.signals.rglob("*") if path.is_file()}
 
 
@@ -257,9 +267,43 @@ def test_kura_mirrors_only_the_runner_s_signal_files_and_drops_what_the_runner_r
     for path in SIGNAL_FILES | BULKY_FILES:
         (host.working / path).parent.mkdir(parents=True, exist_ok=True)
         (host.working / path).write_text(path, encoding="utf-8")
-    assert mirrored(host) == SIGNAL_FILES
+    assert mirrored(host, "true", 0) == SIGNAL_FILES
     (host.working / "comet_courier" / ".lab-run").unlink()
-    assert mirrored(host) == SIGNAL_FILES - {"comet_courier/.lab-run"}
+    assert mirrored(host, "true", 0) == SIGNAL_FILES - {"comet_courier/.lab-run"}
+    assert host.calls() == [f"enter {RUNNER} web"] * 2
+
+
+@NEEDS_RSYNC
+def test_a_stopped_runner_s_signal_files_come_through_a_one_off_container(host: Host) -> None:
+    (host.working / "comet_courier").mkdir()
+    (host.working / "comet_courier" / "hints.json").write_text("[]", encoding="utf-8")
+    assert mirrored(host, "false", 0) == {"comet_courier/hints.json"}
+    assert host.calls() == [f"run {RUNNER}"]
+
+
+@NEEDS_RSYNC
+def test_a_runner_without_signal_files_leaves_none_on_kura(host: Host) -> None:
+    (host.signals / "comet_courier").mkdir()
+    (host.signals / "comet_courier" / "hints.json").write_text("[]", encoding="utf-8")
+    assert mirrored(host, "true", 0) == set()
+
+
+@NEEDS_RSYNC
+def test_a_search_log_that_grows_while_tar_reads_it_still_mirrors(host: Host) -> None:
+    (host.working / "comet_courier" / "cache" / "tas").mkdir(parents=True)
+    (host.working / "comet_courier" / "cache" / "tas" / "search.log").write_text("turn", encoding="utf-8")
+    assert mirrored(host, "true", 1) == {"comet_courier/cache/tas/search.log"}
+
+
+@NEEDS_RSYNC
+@pytest.mark.parametrize(("status", "files"), [(255, {"comet_courier/hints.json"}), (1, set[str]())])
+def test_a_failed_read_keeps_kura_s_copy(host: Host, status: int, files: set[str]) -> None:
+    (host.signals / "comet_courier").mkdir()
+    (host.signals / "comet_courier" / "knowledge.yaml").write_text("old", encoding="utf-8")
+    for path in files:
+        (host.working / path).parent.mkdir(parents=True, exist_ok=True)
+        (host.working / path).write_text("new", encoding="utf-8")
+    assert mirrored(host, "true", status) == {"comet_courier/knowledge.yaml"}
 
 
 def test_without_any_passed_ci_run_on_main_nothing_deploys(host: Host) -> None:

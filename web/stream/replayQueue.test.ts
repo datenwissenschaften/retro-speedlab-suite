@@ -13,6 +13,7 @@ const run = (won: boolean, seconds: number, cleared: number): GameEntry['run'] =
 const game = (slug: string, played: GameEntry['run']): GameEntry => ({
   slug,
   title: slug.toUpperCase(),
+  version: '2.0.0',
   pitch: `${slug} pitch`,
   released: '2026-11-14',
   live: false,

@@ -1,9 +1,11 @@
 import pyxel
 
 from retrospeedlab.games.deepset import layout as at
+from retrospeedlab.games.deepset import story
 from retrospeedlab.games.deepset.actors import draw_foes, draw_particles, draw_shots, draw_tam, draw_trail
 from retrospeedlab.games.deepset.bossview import draw_queen, draw_queen_bar
 from retrospeedlab.games.deepset.camera import camera_top
+from retrospeedlab.games.deepset.cast import blit
 from retrospeedlab.games.deepset.codes import CLEAR, ENDED, INTRO, TITLE, WIN
 from retrospeedlab.games.deepset.endless_screens import draw_endless_over
 from retrospeedlab.games.deepset.hud import draw_banner, draw_gauge, draw_hud, draw_lesson, draw_popups
@@ -12,6 +14,7 @@ from retrospeedlab.games.deepset.scenery import draw_depth
 from retrospeedlab.games.deepset.screens import draw_clear, draw_intro, draw_title, draw_win
 from retrospeedlab.games.deepset.sheet import install_sheet
 from retrospeedlab.games.deepset.tuning import PLAYFIELD_TOP, SCREEN_WIDTH, VIEW_HEIGHT
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 
 SHAKE_STEP = 2
@@ -50,7 +53,9 @@ def draw_world(ram: bytes) -> None:
 
 def draw(ram: bytes) -> None:
     mode = ram[at.MODE]
-    if mode == TITLE:
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], blit, story.CAPTION_INK)
+    elif mode == TITLE:
         draw_title(ram)
     elif mode == INTRO:
         draw_intro(ram)

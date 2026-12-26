@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import ClassVar
 
 from retrospeedlab.games.deepset.boss import MAX_HP
-from retrospeedlab.games.deepset.codes import DYING, TITLE, WON, WORLD
+from retrospeedlab.games.deepset.codes import DYING, STORY, TITLE, WON, WORLD
 from retrospeedlab.games.deepset.layout import (
     AMMO,
     BOSS_HP,
@@ -110,7 +110,7 @@ class DeepsetRam(CartridgeRam):
         return self.grounded, self.diving, self.ammo // AMMO_BUCKET
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def in_world(self) -> bool:
         return self.mode in WORLD

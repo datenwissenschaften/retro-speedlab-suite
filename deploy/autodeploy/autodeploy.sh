@@ -6,7 +6,6 @@ readonly HOME_DIR
 readonly DOKKU="{{DOKKU}}"
 readonly DOKKU_SSH="ssh -o BatchMode=yes"
 declare -rx DATA_DOKKU="{{DATA_DOKKU}}"
-declare -rx RUNNER_SERVER="{{RUNNER_SERVER}}"
 declare -rx RUNNER_DOKKU="{{RUNNER_DOKKU}}"
 declare -rx WHEELHOUSE_DIR="{{WHEELHOUSE_DIR}}"
 readonly SPEEDLAB_DIR="${HOME_DIR%/*}"
@@ -34,16 +33,13 @@ readonly DOCS_APP="retro-speedlab-docs"
 readonly DOCS_NUMBERS_STAMP="${HOME_DIR}/.${DOCS_APP}.numbers"
 readonly DOCS_NUMBERS_MINUTES=60
 readonly RUNNER_APP="retro-speedlab-runner"
-readonly RUNNER_WORKING="{{RUNNER_WORKING_DIR}}"
 readonly RUNNER_SIGNALS="{{RUNNER_SIGNALS_DIR}}"
 readonly LAB_MARKERS="${RUNNER_SIGNALS}/*/.lab-run"
 readonly SIGNALS_LOG="${HOME_DIR}/runner-signals.log"
-# what the lakehouse and the maintainer read of the runner's working folder, without its archives and videos
-readonly SIGNAL_FILES=(--include='*/' --include='/*/.lab-run' --include='/*/cache/tas/record.msgpack'
-    --include='/*/cache/tas/search.log' --include='/*/cache/tas/stuck.json' --include='/*/cache/tas/journal.json'
-    --include='/*/cache/tas/levels.msgpack' --include='/*/cache/tas/progress.msgpack' --include='/*/agent/reports/***'
-    --include='/*/lab/***' --include='/*/hints.json' --include='/*/knowledge.yaml' --exclude='*')
-readonly RUNNER_SSH="ssh -o BatchMode=yes -o ConnectTimeout=10"
+# what the lakehouse and the maintainer read of the runner's working folder, without its archives and videos;
+# Dokku splits the command on spaces and drops backslashes, hence [.]
+readonly SIGNAL_FILES='working/[^/]+/([.]lab-run|hints[.]json|knowledge[.]yaml|cache/tas/(record|levels|progress)[.]msgpack|cache/tas/(search[.]log|stuck[.]json|journal[.]json)|agent/reports/.+|lab/.+)'
+readonly RUNNER_SSH=(ssh -o BatchMode=yes -o ConnectTimeout=10)
 readonly RUNNER_STAMP="${HOME_DIR}/.runner-deployed"
 readonly RUNNER_EVERY_MINUTES=180
 readonly RUNNER_CONFIG="src/retrospeedlab/runner/config.yaml"
@@ -347,7 +343,7 @@ turn_ends_soon() {
 }
 
 runner_stopped() {
-    [[ "$(ssh -o BatchMode=yes "${RUNNER_DOKKU}" ps:report "${RUNNER_APP}" --running 2>/dev/null)" == false ]]
+    [[ "$("${RUNNER_SSH[@]}" "${RUNNER_DOKKU}" ps:report "${RUNNER_APP}" --running 2>/dev/null)" == false ]]
 }
 
 deploy_runner() {
@@ -426,9 +422,23 @@ deploy_maintainer() {
     exec {session}<&-
 }
 
+# Kura has only Dokku on Kamado: the files stream out of the runner's container, or a one-off one while it is stopped
 mirror_signals() {
-    rsync --archive --delete --prune-empty-dirs --timeout 60 --chmod=D755,F644 --rsh "${RUNNER_SSH}" \
-        "${SIGNAL_FILES[@]}" "${RUNNER_SERVER}:${RUNNER_WORKING}/" "${RUNNER_SIGNALS}/"
+    local container=(enter "${RUNNER_APP}" web) copy status=0
+    ! runner_stopped || container=(run "${RUNNER_APP}")
+    copy="$(mktemp -d)"
+    "${RUNNER_SSH[@]}" "${RUNNER_DOKKU}" "${container[@]}" find working -regextype posix-extended -regex "${SIGNAL_FILES}" \
+        -type f -exec tar --create --file=- --ignore-failed-read --warning=no-file-changed '{}' + >"${copy}/signals.tar" \
+        || status=$?
+    # tar exits 1 when a file grew while it was read, as the search log does; only an archive tells that from a failure
+    if ((status == 0)) || { ((status == 1)) && [[ -s "${copy}/signals.tar" ]]; }; then
+        status=0
+        { [[ ! -s "${copy}/signals.tar" ]] || tar --extract --ignore-zeros --file="${copy}/signals.tar" -C "${copy}"; } \
+            && mkdir -p "${copy}/working" \
+            && rsync --archive --delete --chmod=D755,F644 "${copy}/working/" "${RUNNER_SIGNALS}/" || status=$?
+    fi
+    rm -rf "${copy}"
+    return "${status}"
 }
 
 deploy_suite() {

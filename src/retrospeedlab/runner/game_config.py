@@ -7,12 +7,11 @@ import yaml
 from retrospeedlab.engine.atomic import OWNER_ONLY
 from retrospeedlab.runner.settings import RunnerSettings
 from retrospeedlab.search.settings import SearchTurn
-from retrospeedlab.search.speedrun.hints import hints_path
+from retrospeedlab.search.speedrun.hints import NO_HINTS, hints_path
 
 GAME_CONFIG = "config.yaml"
 LAB_CONFIG = "lab.yaml"
 GAME_PATHS = {"models": "models", "cache": "cache", "lab_run": ".lab-run"}
-NO_HINTS = "[]"
 
 
 @dataclass(slots=True, frozen=True)

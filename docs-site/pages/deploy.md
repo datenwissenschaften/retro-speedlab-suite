@@ -33,6 +33,15 @@ deploy/hosts/setup.sh <ssh-alias> <label>   # one server's status report, every 
 deploy/hardening/setup.sh <server>          # firewall and ban rules
 ```
 
+## The GPU server { #kamado }
+
+The search runs on Kamado, my GPU server, which gives the data server Dokku and nothing else, over WireGuard:
+
+- The autodeploy reads the runner's signal files out of its container with `dokku enter`, or a one-off `dokku run` while it is stopped.
+- `deploy/runner/deploy.sh` serves the wheelhouse on the data server's WireGuard address while the runner builds, and gives the runner `KAFKA_BOOTSTRAP` (port 9094) and `TEMPO_OTLP` (port 4318) on that address.
+- `deploy/lake/dokku/wireguard-setup.sh` lets only `wg0` and the data server itself reach that address; run it before `kafka-setup.sh` and `grafana-setup.sh`.
+- One step stays with the owner, on Kamado: the working folder that `deploy/runner/setup.sh` names.
+
 ## Secrets { #secrets }
 
 Every secret lives in Vaultwarden, in the organisation **RetroSpeedLab**. `deploy/autodeploy/secrets.yaml` lists each secret and the apps that get it; the autodeploy copies them to the apps every 15 minutes. A new secret goes into the vault and that file, never into the code.

@@ -19,6 +19,7 @@ export interface RunSummary {
 export interface GameEntry {
   slug: string
   title: string
+  version: string
   pitch: string
   released: string
   live: boolean
@@ -103,19 +104,15 @@ export const bestRunsLine = (title: string | null, kind: ReplayKind | null) => {
   return 'Replays of verified records'
 }
 
-export const bestRunsReel = (ranking: Ranking, games: readonly GameEntry[]) =>
-  rankedOrder(
-    ranking,
-    games.flatMap((entry) => (entry.run !== null ? [entry.slug] : [])),
-  )
+const replayable = (games: readonly GameEntry[]) => games.flatMap((entry) => (entry.run !== null ? [entry.slug] : []))
 
-export const clipOrder = (ranking: Ranking, shown: string, games: readonly GameEntry[]) =>
-  ranking.mode === 'fixed'
-    ? [shown]
-    : rankedOrder(ranking, [
-        shown,
-        ...games.flatMap((entry) => (entry.run !== null && entry.slug !== shown ? [entry.slug] : [])),
-      ])
+export const bestRunsReel = (ranking: Ranking, games: readonly GameEntry[]) => rankedOrder(ranking, replayable(games))
+
+export const clipOrder = (ranking: Ranking, shown: string, games: readonly GameEntry[]) => {
+  const reel = replayable(games)
+  if (!reel.includes(shown)) return rankedOrder(ranking, reel)
+  return ranking.mode === 'fixed' ? [shown] : rankedOrder(ranking, [shown, ...reel.filter((slug) => slug !== shown)])
+}
 
 export const rotated = (reel: readonly string[], start: number) => [...reel.slice(start), ...reel.slice(0, start)]
 
@@ -141,7 +138,7 @@ export const useIntermission = (
   const replay = ref<Replay | null>(null)
   const reel = ref<string[]>([])
   const searchSilent = computed(() => silent(heardAt.value, now().getTime()))
-  const active = computed(() => racing() !== null || bestRuns() || searchSilent.value)
+  const active = computed(() => racing() !== null || bestRuns() || speedrun() === null || searchSilent.value)
   let turn = 0
   let timer: number | undefined
 
@@ -149,7 +146,7 @@ export const useIntermission = (
     const race = racing()
     if (race !== null) return [race]
     if (bestRuns()) return bestRunsReel(ranking(), await fetchGames())
-    const games = game.value === null || ranking().mode !== 'fixed' ? await fetchGames() : []
+    const games = await fetchGames()
     const shown = game.value === null ? lastSearchedGame(games) : game.value
     return shown === null ? [] : clipOrder(ranking(), shown, games)
   }
