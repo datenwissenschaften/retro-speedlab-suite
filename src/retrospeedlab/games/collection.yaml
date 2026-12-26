@@ -145,7 +145,7 @@ games:
   - number: 10
     slug: sluicewell
     title: Lockkeeper Wren
-    version: 2.0.4
+    version: 3.0.0
     released: 2026-11-16
     genre: Falling-block puzzle
     pitch: Wren stacks stone into a canal lock as the water climbs; stone that lands wet sinks slow, and three rows at once open the sluice.
@@ -154,10 +154,10 @@ games:
     hook: Dot's barge is her home, and the flood is rising. Stack six locks faster than I did.
     controls:
       PAD: LEFT and RIGHT shift the stone, DOWN drops it faster, UP plunges it
-      A: turn the stone clockwise
+      A: turn the stone clockwise; starts the game and skips the story
       B: turn the stone counter-clockwise
       SELECT: endless mode from the title, once you have won
-      START: start; after a win, back to the title
+      START: start, skip the story; after a win, back to the title
   - number: 11
     slug: saltskid
     title: Saltskid
