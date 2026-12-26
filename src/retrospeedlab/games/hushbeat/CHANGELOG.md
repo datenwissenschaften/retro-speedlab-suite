@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.0
+
+- Juno's story: she steals the city's songs back so baby Leo can sleep.
+- The intro plays after START or A: Juno mends a tin bird in Room 9 of my lab for baby Leo next door, the Maestro steals every song, the bird falls silent, Leo cries for three nights, and Juno promises his song back. The songs hide in five shops and vaults, Leo's in the Maestro's crown, and every song she takes speeds his beat. A fresh START or A skips it at once.
+- The outro plays after the crown: the songs fly home, Mrs Amaro rocks Leo with no song left, Juno winds the tin bird and it sings her tune, Leo sleeps, and his mum presses a warm pie on Juno. The last shot is my lab with window 9 lit, on a fanfare of her motif. A fresh press jumps to the time.
+- A on the title now starts the game too. Every input after START shifts by the skip press, so 2.x runs no longer replay and the board starts fresh.
+
 ## 2.0.3
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.

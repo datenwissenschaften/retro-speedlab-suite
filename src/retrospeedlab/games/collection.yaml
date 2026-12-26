@@ -130,7 +130,7 @@ games:
   - number: 9
     slug: hushbeat
     title: Hushbeat
-    version: 2.0.3
+    version: 3.0.0
     released: 2026-11-14
     genre: Rhythm-stealth heist
     pitch: Juno robs a city that moves to one song. Each thing she steals makes the song faster, guards and spotlights too.
@@ -139,9 +139,9 @@ games:
     hook: Juno steals the city's songs back so baby Leo can sleep. Keep the beat faster than me.
     controls:
       PAD: step one tile, on the beat
-      A: hold while stepping to dash two tiles
+      A: hold while stepping to dash two tiles; starts the game and skips the story
       SELECT: endless mode from the title, once you have won
-      START: start
+      START: start, skip the story; after a win, back to the title
   - number: 10
     slug: sluicewell
     title: Lockkeeper Wren

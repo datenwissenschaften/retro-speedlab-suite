@@ -30,6 +30,7 @@ def press(ram: bytearray, names: str, frames: int) -> None:
 def playing() -> bytearray:
     ram = powered_on()
     press(ram, "START", 1)
+    press(ram, "A", 1)
     for _ in range(START_LIMIT):
         if ram[MODE] == PLAY:
             return ram
