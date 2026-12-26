@@ -2,11 +2,11 @@
 set -euo pipefail
 
 readonly TEMPO=retro-speedlab-tempo
-readonly TEMPO_IMAGE=grafana/tempo:2.10.10@sha256:12b0820f13ffa10ce956b6e9acc3b03f3cffded99109be6cc09d106fe56e5d38
+readonly TEMPO_IMAGE=grafana/tempo:2.10.11@sha256:e9b87299373f864bcab2ec24e7c65a02569128587f7db375fd2f6d7a0cd2a745
 readonly POSTGRES=retro-speedlab-experiments-postgres
-readonly POSTGRES_IMAGE=postgres:16.15-alpine@sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139
+readonly POSTGRES_IMAGE=postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
 readonly GRAFANA=retro-speedlab-grafana
-readonly GRAFANA_IMAGE=grafana/grafana:13.3.0@sha256:488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205
+readonly GRAFANA_IMAGE=grafana/grafana:13.3.4@sha256:c6919b5b2ffb5faddc76c9080460a7048ae24b88978458248756841e510121b5
 readonly GRAFANA_DOMAIN=grafana.retrospeedlab.com
 readonly GRAFANA_URL="https://${GRAFANA_DOMAIN}/"
 readonly FASTDATA="${FASTDATA_DIR:?set FASTDATA_DIR, the data disk of Kura}"

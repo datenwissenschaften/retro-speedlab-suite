@@ -3,8 +3,10 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
+from typing import cast
 
 import pytest
+from pytest_bdd import given, parsers, scenario, then, when
 
 SCRIPT = Path(__file__).parents[2] / "deploy" / "hosts" / "apps-report.sh"
 KEY_FILE = "/etc/apps-report/upload-key"
@@ -43,7 +45,7 @@ case "$*" in
         echo ' {"unit": "fresh.timer", "activates": "fresh.service", "last": 0},'
         echo ' {"unit": "orphan.timer", "activates": null, "last": null}]' ;;
     "show --property=Id,Result certs.service fresh.service")
-        printf 'Id=certs.service\\nResult=exit-code\\n\\nId=fresh.service\\nResult=success\\n' ;;
+        printf 'Id=certs.service\\nResult=%s\\n\\nId=fresh.service\\nResult=success\\n' "${CERTS_RESULT}" ;;
     *) exit 1 ;;
 esac
 """
@@ -122,13 +124,18 @@ def server(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def report(server: Path, failing: str) -> subprocess.CompletedProcess[str]:
+def report(server: Path, failing: str, certs: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         ["bash", str(server / "apps-report.sh"), "mado"],
         capture_output=True,
         text=True,
         check=False,
-        env={"PATH": f"{server / 'bin'}:{os.environ['PATH']}", "CALLS": str(server / "calls"), "DOKKU_FAILS": failing},
+        env={
+            "PATH": f"{server / 'bin'}:{os.environ['PATH']}",
+            "CALLS": str(server / "calls"),
+            "DOKKU_FAILS": failing,
+            "CERTS_RESULT": certs,
+        },
     )
 
 
@@ -138,7 +145,7 @@ def sent(server: Path, path: str) -> object:
 
 @NEEDS_JQ
 def test_the_report_puts_every_dokku_app_with_its_processes_usage_and_domains(server: Path) -> None:
-    done = report(server, "")
+    done = report(server, "", "exit-code")
     assert done.returncode == 0, done.stderr
     calls = server / "calls"
     assert (calls / "headers").read_text(encoding="utf-8") == "X-API-Key: upload-key\n" * 2
@@ -163,7 +170,7 @@ def test_the_report_puts_every_dokku_app_with_its_processes_usage_and_domains(se
 
 @NEEDS_JQ
 def test_the_system_report_puts_databases_units_timers_and_cron_jobs_without_their_arguments(server: Path) -> None:
-    done = report(server, "")
+    done = report(server, "", "exit-code")
     assert done.returncode == 0, done.stderr
     system = sent(server, "system")
     assert isinstance(system, dict)
@@ -212,7 +219,7 @@ def test_the_system_report_puts_databases_units_timers_and_cron_jobs_without_the
 @NEEDS_JQ
 def test_a_server_without_dokku_reports_no_apps_and_its_system(server: Path) -> None:
     (server / "bin" / "dokku").unlink()
-    done = report(server, "")
+    done = report(server, "", "exit-code")
     assert done.returncode == 0, done.stderr
     assert sent(server, "apps") == {"apps": []}
     system = sent(server, "system")
@@ -221,7 +228,32 @@ def test_a_server_without_dokku_reports_no_apps_and_its_system(server: Path) -> 
 
 
 def test_a_failing_dokku_sends_no_report(server: Path) -> None:
-    done = report(server, "yes")
+    done = report(server, "yes", "exit-code")
     assert done.returncode != 0
     assert not (server / "calls" / "apps").exists()
     assert not (server / "calls" / "system").exists()
+
+
+@NEEDS_JQ
+@scenario("features/apps_report.feature", "A timer whose last run ended with <result> is reported as <reported>")
+def test_a_timer_run_is_reported_with_its_result() -> None:
+    pass
+
+
+@given(parsers.parse("a timer whose service last ended with {result}"), target_fixture="result")
+def ended_with(result: str) -> str:
+    return result
+
+
+@when("the server sends its system report", target_fixture="timers")
+def sends_report(server: Path, result: str) -> list[dict[str, object]]:
+    done = report(server, "", result)
+    assert done.returncode == 0, done.stderr
+    system = sent(server, "system")
+    assert isinstance(system, dict)
+    return cast(list[dict[str, object]], system["timers"])
+
+
+@then(parsers.parse("the timer is reported as {reported}"))
+def reported_as(timers: list[dict[str, object]], reported: str) -> None:
+    assert timers[0] == {"name": "certs", "last_run": "2026-12-13T22:13:20Z", "result": reported}
