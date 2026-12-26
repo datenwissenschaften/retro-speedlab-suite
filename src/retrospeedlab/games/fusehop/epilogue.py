@@ -11,6 +11,7 @@ from retrospeedlab.games.shared.lab import FRONT_DOOR_WIDTH, FRONT_DOOR_X, FRONT
 LIGHT_ON, FRONT_DOOR_OPENS = 109, 84
 HOME_MOVES = (
     Move(("Ottie sooty", "Ottie walk"), 6, (-8, QUAY_Y), (128, QUAY_Y), 0, FRONT_DOOR_OPENS, 0, False, SMALL),
+    Move(("Ottie sooty",), 6, (128, QUAY_Y), (128, QUAY_Y), FRONT_DOOR_OPENS, LIGHT_ON, 0, False, SMALL),
 )
 
 
