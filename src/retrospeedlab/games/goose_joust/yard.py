@@ -19,7 +19,6 @@ from retrospeedlab.games.shared.cutscene import Move
 from retrospeedlab.games.shared.lab import draw_bricks
 
 GROUND_Y, WALL_TOP = 150, 70
-BATH_LEFT, BATH_TOP, BATH_WIDTH = 64, 158, 128
 LAP = 44
 HONKS = (30, 45, 60)
 LINED = (178, 204, 230)
