@@ -2,11 +2,11 @@ import pyxel
 
 from retrospeedlab.games.shared.cutscene import Move, Shot
 from retrospeedlab.games.shared.lab import FRONT_DOOR_WIDTH, FRONT_DOOR_X, FRONT_DOOR_Y, QUAY_Y, draw_lab_front
-from retrospeedlab.games.windrung.aloft import EYE, spiral
 from retrospeedlab.games.windrung.cast import HERO, LAB_INK, PROP, WALK, act, balloon, blit
 from retrospeedlab.games.windrung.palette import GOLD, INK, NIGHT, PALE, PEACH, WHITE
 from retrospeedlab.games.windrung.prologue import ROOM
 from retrospeedlab.games.windrung.station import outpost, sea
+from retrospeedlab.games.windrung.stormfront import EYE, spiral
 
 SPIRAL_IN, CALMS = 120, 70
 WIDEST = 84

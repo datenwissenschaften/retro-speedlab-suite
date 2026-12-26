@@ -1,13 +1,13 @@
 from retrospeedlab.games.shared.cutscene import CAPTIONS_ABOVE, CAPTIONS_BELOW, CaptionInk, Cutscene, Shot
 from retrospeedlab.games.windrung import codes
-from retrospeedlab.games.windrung.aloft import rise, storm, winds
-from retrospeedlab.games.windrung.dusk import DUSK_SHOT
+from retrospeedlab.games.windrung.aloft import rise, winds
 from retrospeedlab.games.windrung.epilogue import HOMECOMING, into_eye
 from retrospeedlab.games.windrung.palette import GOLD, INK, NIGHT, STEEL, WHITE
 from retrospeedlab.games.windrung.prologue import handover, room
 from retrospeedlab.games.windrung.reply import HARP_SHOT, alone, reply
 from retrospeedlab.games.windrung.school import hall_then_station, stage
 from retrospeedlab.games.windrung.sheet import FONT
+from retrospeedlab.games.windrung.stormfront import DUSK_SHOT, storm
 
 CAPTION_INK = CaptionInk(FONT, WHITE, NIGHT, INK, GOLD, STEEL)
 INTRO = Cutscene(
@@ -48,13 +48,6 @@ INTRO = Cutscene(
             "T160 Q60 @0 V96 @ENV1{127,24,24} O5 L16 C E G A G E C8",
         ),
         Shot(
-            170,
-            winds,
-            (),
-            ("SO SHE READS THE WIND.", "EACH HEIGHT BLOWS ITS OWN WAY."),
-            "T200 Q100 @3 V48 O5 @GLI1{-600,30} L8 C4",
-        ),
-        Shot(
             190,
             storm,
             (),
@@ -62,6 +55,13 @@ INTRO = Cutscene(
             "T120 Q100 @3 V120 O1 @ENV1{127,40,0} L8 C2",
         ),
         DUSK_SHOT,
+        Shot(
+            170,
+            winds,
+            (),
+            ("ON THE WAY: THE WHOLE TOWN'S POST.", "EVERY MAILBOX, THEN THE EYE."),
+            "T200 Q100 @3 V48 O5 @GLI1{-600,30} L8 C4",
+        ),
     ),
     CAPTIONS_BELOW,
 )

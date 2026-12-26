@@ -1,9 +1,8 @@
 import pyxel
 
 from retrospeedlab.games.shared.lab import draw_bricks, draw_steam
-from retrospeedlab.games.windrung.cast import HERO, LAB_INK, PROP, balloon, blit, notes, rain
-from retrospeedlab.games.windrung.palette import GOLD, MIST, NIGHT, PALE, PEACH, SKY, SLATE, STEEL, WHITE
-from retrospeedlab.games.windrung.station import outpost, sea
+from retrospeedlab.games.windrung.cast import HERO, LAB_INK, PROP, balloon, blit, notes
+from retrospeedlab.games.windrung.palette import GOLD, PALE, SKY, SLATE, WHITE
 
 ROOF_Y = 164
 LIFT_OFF, RISE_RATE, HIGHEST = 40, 3, 96
@@ -13,8 +12,8 @@ WINDS = (1, -2, 2, -1, 1)
 STREAKS = 7
 PATH = ((40, 196), (40, 116), (176, 116), (176, 156), (96, 156), (96, 76), (220, 76))
 LEGS = (36, 36, 18, 28, 30, 22)
-EYE = (128, 112)
-ARMS, PUFFS = 3, 34
+POSTS = ((198, 112, 72), (76, 152, 118), (238, 72, 156))
+SENT_RISE = 24
 
 
 def sky(top_color: int, bottom_color: int) -> None:
@@ -63,32 +62,11 @@ def winds(clock: int) -> None:
         pyxel.tri(tip, top + BAND // 2, 16 - tip, top + BAND // 2 - 5, 16 - tip, top + BAND // 2 + 5, GOLD)
     gull = "Gull right" if clock // 6 % 2 else "Gull flap right"
     blit(gull, (clock * 2) % 300 - 20, 2 * BAND + 26, False, PROP)
+    for x, y, reached in POSTS:
+        blit("Mailbox", x, y, False, HERO)
+        if clock >= reached:
+            blit("Flag", x + 9, y - 14, False, HERO)
+            if clock - reached < SENT_RISE:
+                blit("Letter sent", x, y - 30 - (clock - reached), False, PROP)
     x, y = waypoint(clock)
     balloon(x, y, HERO, clock, clock // 20 % 3 == 0)
-
-
-def spiral(clock: int, calm: int) -> None:
-    for arm in range(ARMS):
-        for puff in range(PUFFS):
-            reach = calm + puff * 4
-            turn = arm * 120 + puff * 11 + clock * 2
-            x = EYE[0] + pyxel.cos(turn) * reach * 1.7
-            y = EYE[1] + pyxel.sin(turn) * reach * 0.6
-            pyxel.circ(x, y, 5 + puff // 3, STEEL if puff % 5 == 0 else SLATE)
-            if puff % 5 == 0:
-                pyxel.circ(x - 2, y - 2, 2 + puff // 8, MIST)
-
-
-def storm(clock: int) -> None:
-    pyxel.cls(NIGHT)
-    pyxel.circ(EYE[0], EYE[1], 22, PEACH)
-    spiral(clock, 18)
-    sea(160, clock)
-    outpost(EYE[0], 160, 1, True, clock)
-    if clock % 44 < 3:
-        pyxel.line(60, 20, 48, 60, WHITE)
-        pyxel.line(48, 60, 58, 70, WHITE)
-        pyxel.line(58, 70, 44, 110, GOLD)
-    bob = round(pyxel.sin(clock * 5) * 3)
-    balloon(26 + clock // 4, 150 + bob, PROP, clock, clock % 30 < 10)
-    rain(clock, 0, 200)
