@@ -7,7 +7,7 @@ Feature: Every story intro becomes a clip for the stream and the Shorts
   The backend plays each game's intro from power-on and renders it into the game's story video.
 
   Scenario: Only a game with a story module has an intro
-    Then Pip Express has an intro and Blinkwisp has none yet
+    Then Pip Express has an intro and a game without a story module has none
 
   Scenario: The intro clip opens on the title, presses START once and plays the whole intro
     When the backend plays the intro of Pip Express
