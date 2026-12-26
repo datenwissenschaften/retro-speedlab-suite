@@ -10,7 +10,7 @@ from retrospeedlab.games.fusehop.stage import cleared, in_endless
 from retrospeedlab.games.shared.pad import pad_bits
 
 TITLE = "Kickback"
-VERSION = "1.0.5"
+VERSION = "2.0.0"
 RAM_SIZE = LAYOUT_RAM_SIZE
 SPRITES = SHEET_SPRITES
 SHOWN = WORLD - {FINALE}

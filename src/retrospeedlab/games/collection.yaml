@@ -304,7 +304,7 @@ games:
   - number: 20
     slug: fusehop
     title: Kickback
-    version: 1.0.5
+    version: 2.0.0
     released: 2026-11-17
     genre: Top-down bomb maze
     pitch: Drop a clay fuse jar, stand next to it, and the blast throws Ottie over pits and crawlers instead of hurting her.
