@@ -1,8 +1,10 @@
 from collections.abc import Callable
 
+from retrospeedlab.games.shared.cutscene import Cutscene, next_shot
 from retrospeedlab.games.shared.endless import ENDLESS_BUTTON, level_seed
-from retrospeedlab.games.shared.pad import START
+from retrospeedlab.games.shared.pad import BEGIN, START
 from retrospeedlab.games.shared.ram import set_triple, set_word, triple, word
+from retrospeedlab.games.tiltknight import story
 from retrospeedlab.games.tiltknight.codes import (
     CONFETTI,
     DROP,
@@ -11,9 +13,11 @@ from retrospeedlab.games.tiltknight.codes import (
     INTRO,
     LIFT,
     MUSIC,
+    OUTRO,
     OVER,
     PLAY,
     PLUNGE,
+    STORY,
     TIMED,
     TITLE,
     WIN,
@@ -37,6 +41,7 @@ from retrospeedlab.games.tiltknight.layout import (
     MODE_TIMER,
     NUDGES,
     RUN_SEED,
+    SHOT,
     SHOTS,
     SOUND_EVENTS,
     SPLIT_SIZE,
@@ -71,15 +76,28 @@ FIREWORK_HEIGHT = 90
 COUNTERS = (DROPS, NUDGES, BUMPS, SHOTS)
 
 
-def new_game(ram: bytearray) -> None:
+def new_run(ram: bytearray) -> None:
     ram[FLOOR], ram[TOP_FLOOR], ram[LIT], ram[BALLS] = 0, 0, 0, ENDLESS_BALLS
     for counter in COUNTERS:
         set_word(ram, counter, 0)
     set_triple(ram, TIMER, 0)
     ram[FLOOR_LIT : FLOOR_LIT + FLOOR_SLOTS] = bytes(FLOOR_SLOTS)
     ram[FLOOR_SPLITS : FLOOR_SPLITS + len(TABLES) * SPLIT_SIZE] = bytes(len(TABLES) * SPLIT_SIZE)
+
+
+def first_floor(ram: bytearray) -> None:
     begin_floor(ram)
     seat(ram, INTRO_FRAMES)
+
+
+def new_game(ram: bytearray) -> None:
+    new_run(ram)
+    first_floor(ram)
+
+
+# No music cue here, so the title theme plays on under the intro.
+def roll(ram: bytearray, mode: int, cutscene: Cutscene) -> None:
+    ram[MODE], ram[MODE_TIMER], ram[SHOT] = mode, cutscene.shots[0].frames, 0
 
 
 def open_endless(ram: bytearray) -> None:
@@ -92,11 +110,17 @@ def title(ram: bytearray, held: int, pressed: int) -> None:
     set_word(ram, TITLE_CLOCK, (word(ram, TITLE_CLOCK) + 1) & WORD_MASK)
     if word(ram, TITLE_CLOCK) == TITLE_CUE:
         signal(ram, MUSIC)
-    if pressed & START:
-        new_game(ram)
+    if pressed & BEGIN:
+        new_run(ram)
+        roll(ram, STORY, story.INTRO)
     elif ram[UNLOCKED] and pressed & ENDLESS_BUTTON:
         open_endless(ram)
         new_game(ram)
+
+
+def telling(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.INTRO):
+        first_floor(ram)
 
 
 def lift(ram: bytearray, held: int, pressed: int) -> None:
@@ -125,7 +149,13 @@ def finale(ram: bytearray, held: int, pressed: int) -> None:
         burst(ram, spot, CONFETTI, 10, 3)
         burst(ram, spot, FEATHER, 4, 2)
     if not ram[MODE_TIMER]:
-        switch(ram, WIN, WIN_HOLD_FRAMES)
+        roll(ram, OUTRO, story.OUTRO)
+        signal(ram, MUSIC)
+
+
+def ending(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.OUTRO):
+        cue(ram, WIN, WIN_HOLD_FRAMES)
 
 
 def finished(ram: bytearray, held: int, pressed: int) -> None:
@@ -142,12 +172,14 @@ def endless_over(ram: bytearray, held: int, pressed: int) -> None:
 
 HANDLERS: dict[int, Callable[[bytearray, int, int], None]] = {
     TITLE: title,
+    STORY: telling,
     INTRO: update_intro,
     PLUNGE: update_plunge,
     PLAY: update_play,
     LIFT: lift,
     DROP: drop,
     FINALE: finale,
+    OUTRO: ending,
     WIN: finished,
     OVER: endless_over,
 }

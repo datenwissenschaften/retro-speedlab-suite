@@ -43,6 +43,13 @@ VICTORY = (
     "T120 Q95 @0 V100 O2 L4 CGEG FCAC CGEG C2C2",
     "T120 Q50 @3 V30 L8 [O2CO6CO4CO6C]8",
 )
+# The rests wait for the first strum; it is Sir Tatu's title motif, slowed down for the baker.
+LULLABY = "T96 Q80 @2 V96 @ENV1{127,24,24} O4 L8 R4 D4. F A4 >D4 C4. <B- A4 G4 F4. E D2"
+OUTRO_FANFARE = (
+    "T144 Q90 @1 V80 O4 L8 D4. F+ A4 >D4 C+4 <A4 >D2",
+    "T144 Q95 @0 V100 O2 L4 D A D A A E D2",
+    "T144 Q40 @3 V40 L8 [O2CO6CO4CO6C]3 O2C4 R4",
+)
 SONGS = (
     TOWER_CALL,
     BARREL_ROLL,

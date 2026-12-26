@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0
+
+- Sir Tatu's story: an intro on why he climbs, and an outro where the baker finally sleeps.
+- The intro plays after START or A: the Bell Tyrant bongs all night, Mrs Puddick nods off in her dough, and Sir Tatu promises her one quiet night. A fresh START or A skips it at once.
+- The outro plays once the bell is down: a lullaby on his tiny lute, a loaf his size on the sill, and window 22 of my lab lights up. A fresh press jumps to your time.
+- A now starts the campaign too. Every input after START shifts, so 1.x runs no longer replay and the board starts fresh.
+
 ## 1.0.4
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.

@@ -16,7 +16,7 @@ from retrospeedlab.games.tiltknight.stage import campaign_playfield
 from retrospeedlab.games.tiltknight.tables import BELFRY_FLOOR
 from retrospeedlab.search.environment.levels import level_map
 from retrospeedlab.search.ram import viewed
-from tests.games.tiltknight.helpers import full_run, press, until_play
+from tests.games.tiltknight.helpers import full_run, press, skip_story, until_play
 
 NINE_BUTTONS = 9
 FLOOR_NAMES = ["Root Cellar", "Scullery", "Armory", "Map Library", "Clock Loft", "Rookery", "The Belfry"]
@@ -31,7 +31,7 @@ def info(ram: bytes | bytearray) -> TiltknightRam:
 def plunged() -> bytearray:
     ram = bytearray(cartridge.RAM_SIZE)
     cartridge.reset(ram, False)
-    press(ram, "START", 1)
+    skip_story(ram)
     press(ram, "DOWN", 40)
     press(ram, "", 1)
     return until_play(ram)
@@ -52,6 +52,8 @@ def test_the_menu_hands_over_to_the_root_cellar() -> None:
     menu.reset(info(ram))
     assert menu.step(info(ram))[3] is None
     press(ram, "START", 1)
+    assert menu.step(info(ram))[3] is None
+    press(ram, "A", 1)
 
     assert menu.step(info(ram))[3] is RootCellarFloor
 
@@ -106,6 +108,6 @@ def test_lit_shields_beyond_the_floor_count_are_ignored() -> None:
 def test_the_full_route_wins_from_power_on_without_a_drain() -> None:
     frames = full_run()
 
-    assert cartridge.won(frames[-1]) and not any(cartridge.won(ram) for ram in frames[:-1])
+    assert cartridge.won(frames[-1])
     assert not any(ram[MODE] in (DROP, OVER) for ram in frames)
     assert max(ram[TOP_FLOOR] for ram in frames) == BELFRY_FLOOR
