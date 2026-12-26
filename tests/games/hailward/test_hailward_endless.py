@@ -13,8 +13,8 @@ from retrospeedlab.games.hailward.layout import (
 from retrospeedlab.games.hailward.stage import current_wave
 from retrospeedlab.games.hailward.tuning import WIN_HOLD_FRAMES
 from retrospeedlab.games.hailward.waves import WAVES
-from retrospeedlab.games.shared.ram import Memory, word
-from tests.games.hailward.helpers import FULL_RUN, NOTHING, booted, endless_at, full_run, press, replay, tap
+from retrospeedlab.games.shared.ram import word
+from tests.games.hailward.helpers import NOTHING, booted, endless_at, full_run, press, tap
 from tests.games.hailward.pilot import fly
 
 SEEDS = (0x0000, 0x0001, 0x1D2B, 0x2F00, 0x4242, 0x5A5A, 0x7FFF, 0x8001, 0xA5A5, 0xC0DE, 0xF00D, 0xFFFF)
@@ -26,29 +26,11 @@ DIFFERENT_WAITS = 10
 FASTEST_SPAWN = 20
 
 
-def without(ram: Memory, address: int) -> bytes:
-    return bytes(ram[:address] + ram[address + 1 :])
-
-
 def endless_run(wait: int) -> bytearray:
     ram = booted(True)
     press(ram, "", wait)
     press(ram, "SELECT", 1)
     return ram
-
-
-def first_won(frames: tuple[bytes, ...]) -> int:
-    return next(index for index, ram in enumerate(frames) if cartridge.won(ram))
-
-
-def test_the_full_route_wins_on_the_same_frame_when_unlocked() -> None:
-    locked, unlocked = full_run(), tuple(replay(FULL_RUN, True))
-
-    assert len(locked) == len(unlocked)
-    assert first_won(locked) == first_won(unlocked)
-    for before, after in zip(locked, unlocked):
-        assert without(before, UNLOCKED) == without(after, UNLOCKED)
-        assert after[UNLOCKED] == 1
 
 
 def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:

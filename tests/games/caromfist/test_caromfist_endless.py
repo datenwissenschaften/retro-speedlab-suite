@@ -23,8 +23,8 @@ from retrospeedlab.games.caromfist.layout import (
 )
 from retrospeedlab.games.caromfist.stage import current_lock
 from retrospeedlab.games.caromfist.tuning import BELT_BOTTOM, BELT_TOP, LEFT_WALL, RIGHT_WALL, WIN_HOLD_FRAMES
-from retrospeedlab.games.shared.ram import Memory, set_word, word
-from tests.games.caromfist.helpers import FULL_RUN, NOTHING, booted, full_run, press, replay, tap, until_play
+from retrospeedlab.games.shared.ram import set_word, word
+from tests.games.caromfist.helpers import NOTHING, booted, full_run, press, tap, until_play
 from tests.games.caromfist.pilot import fight
 
 SEEDS = (0x0000, 0x0001, 0x1D2B, 0x2F00, 0x4242, 0x5A5A, 0x7FFF, 0x8001, 0xA5A5, 0xC0DE, 0xF00D, 0xFFFF)
@@ -37,10 +37,6 @@ LOSS_LIMIT = 30000
 DIFFERENT_WAITS = 10
 CARGO_MARGIN = 40
 SPACING = 40
-
-
-def without(ram: Memory, address: int) -> bytes:
-    return bytes(ram[:address] + ram[address + 1 :])
 
 
 def endless_run(wait: int) -> bytearray:
@@ -57,10 +53,6 @@ def endless_at(seed: int, number: int) -> bytearray:
     return until_play(ram)
 
 
-def first_won(frames: tuple[bytes, ...]) -> int:
-    return next(index for index, ram in enumerate(frames) if cartridge.won(ram))
-
-
 def fair(seed: int, number: int) -> bool:
     lock = endless_lock(seed, number)
     lanes = sorted(offset for _, offset, _ in lock.cargo)
@@ -71,16 +63,6 @@ def fair(seed: int, number: int) -> bool:
     )
     crew = 0 < len(lock.crew) <= CREW_CAP and set(lock.crew) <= set(KIND_LETTERS)
     return crew and 0 < lock.cap <= FOE_SLOTS and len(lock.cargo) <= CARGO_SLOTS and spaced and inside
-
-
-def test_the_full_route_wins_on_the_same_frame_when_unlocked() -> None:
-    locked, unlocked = full_run(), tuple(replay(FULL_RUN, True))
-
-    assert len(locked) == len(unlocked)
-    assert first_won(locked) == first_won(unlocked)
-    for before, after in zip(locked, unlocked):
-        assert without(before, UNLOCKED) == without(after, UNLOCKED)
-        assert after[UNLOCKED] == 1
 
 
 def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:

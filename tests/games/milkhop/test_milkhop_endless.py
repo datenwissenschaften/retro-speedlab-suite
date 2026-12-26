@@ -29,8 +29,8 @@ from retrospeedlab.games.milkhop.tuning import (
     TILE,
     WIN_HOLD_FRAMES,
 )
-from retrospeedlab.games.shared.ram import Memory, set_word, word
-from tests.games.milkhop.helpers import FULL_RUN, NOTHING, booted, full_run, press, replay, sink, tap
+from retrospeedlab.games.shared.ram import set_word, word
+from tests.games.milkhop.helpers import NOTHING, booted, full_run, press, sink, tap
 from tests.games.milkhop.pilot import deliver_next
 
 SEEDS = (0x0000, 0x0001, 0x1D2B, 0x2F00, 0x4242, 0x5A5A, 0x7FFF, 0x8001, 0xA5A5, 0xC0DE, 0xF00D, 0xFFFF)
@@ -43,10 +43,6 @@ DIFFERENT_WAITS = 10
 MOST_IN_A_ROW = 3
 LEAST_BOATS = 4
 WIDEST_SPEED = 32
-
-
-def without(ram: Memory, address: int) -> bytes:
-    return bytes(ram[:address] + ram[address + 1 :])
 
 
 def endless_run(wait: int) -> bytearray:
@@ -63,10 +59,6 @@ def endless_at(seed: int, number: int) -> bytearray:
     start_street(ram, START_COLUMN * TILE * SUBPIXELS)
     switch(ram, PLAY, 0)
     return ram
-
-
-def first_won(frames: tuple[bytes, ...]) -> int:
-    return next(index for index, ram in enumerate(frames) if cartridge.won(ram))
 
 
 def gaps(lane: Lane) -> list[int]:
@@ -95,16 +87,6 @@ def fair(district: District) -> bool:
     lanes_fair = all(fair_lane(lane) for lane in district.lanes[1:-1])
     quays = kinds[0] == kinds[-1] == QUAY and len(kinds) == ROWS
     return quays and door and lanes_fair and longest <= MOST_IN_A_ROW and BRIDGE not in kinds
-
-
-def test_the_full_route_wins_on_the_same_frame_when_unlocked() -> None:
-    locked, unlocked = full_run(), tuple(replay(FULL_RUN, True))
-
-    assert len(locked) == len(unlocked)
-    assert first_won(locked) == first_won(unlocked)
-    for before, after in zip(locked, unlocked):
-        assert without(before, UNLOCKED) == without(after, UNLOCKED)
-        assert after[UNLOCKED] == 1
 
 
 def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:

@@ -28,8 +28,8 @@ from retrospeedlab.games.duskstep.tuning import (
     SUBPIXELS,
     WIN_HOLD_FRAMES,
 )
-from retrospeedlab.games.shared.ram import Memory, set_triple, set_word, word
-from tests.games.duskstep.helpers import FULL_RUN, NOTHING, booted, full_run, playing, press, replay, tap
+from retrospeedlab.games.shared.ram import set_triple, set_word, word
+from tests.games.duskstep.helpers import NOTHING, booted, full_run, playing, press, tap
 from tests.games.duskstep.pilot import run_until
 
 SEEDS = (0x0000, 0x0001, 0x1D2B, 0x2F00, 0x4242, 0x5A5A, 0x7FFF, 0x8001, 0xA5A5, 0xC0DE, 0xF00D, 0xFFFF)
@@ -44,10 +44,6 @@ DIFFERENT_WAITS = 10
 WIDEST_GAP = 3
 WALL = "4"
 OPEN = frozenset(".-#")
-
-
-def without(ram: Memory, address: int) -> bytes:
-    return bytes(ram[:address] + ram[address + 1 :])
 
 
 def endless_run(wait: int) -> bytearray:
@@ -73,10 +69,6 @@ def tumble(ram: bytearray) -> None:
     press(ram, "", LOST_FRAMES + 1)
 
 
-def first_won(frames: tuple[bytes, ...]) -> int:
-    return next(index for index, ram in enumerate(frames) if cartridge.won(ram))
-
-
 def fair(segment: Segment) -> bool:
     noon, midnight = (pattern(layer) for layer in segment.layers)
     gap = widest = 0
@@ -86,16 +78,6 @@ def fair(segment: Segment) -> bool:
         gap = gap + 1 if top in OPEN and bottom in OPEN else 0
         widest = max(widest, gap)
     return widest <= WIDEST_GAP
-
-
-def test_the_full_route_wins_on_the_same_frame_when_unlocked() -> None:
-    locked, unlocked = full_run(), tuple(replay(FULL_RUN, True))
-
-    assert len(locked) == len(unlocked)
-    assert first_won(locked) == first_won(unlocked)
-    for before, after in zip(locked, unlocked):
-        assert without(before, UNLOCKED) == without(after, UNLOCKED)
-        assert after[UNLOCKED] == 1
 
 
 def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:

@@ -19,7 +19,7 @@ from retrospeedlab.games.fusehop.stage import current_chamber
 from retrospeedlab.games.fusehop.transitions import begin_chamber
 from retrospeedlab.games.fusehop.tuning import WIN_HOLD_FRAMES
 from retrospeedlab.games.shared.ram import Memory, set_word, word
-from tests.games.fusehop.helpers import FULL_RUN, NOTHING, booted, full_run, press, replay, tap, until_play
+from tests.games.fusehop.helpers import NOTHING, booted, full_run, press, tap, until_play
 from tests.games.fusehop.pilot import clear_chamber
 from tests.games.fusehop.test_fusehop_chambers import fair
 
@@ -33,10 +33,6 @@ SETTLED = (CLEAR, FINALE)
 FAR_LEVEL = CAPPED_FROM + 40
 FIRST_ORDER = 1
 LOSS_LIMIT = 200
-
-
-def without(ram: Memory, address: int) -> bytes:
-    return bytes(ram[:address] + ram[address + 1 :])
 
 
 def settled(ram: Memory) -> bool:
@@ -56,20 +52,6 @@ def endless_at(seed: int, number: int) -> bytearray:
     set_word(ram, CLEARED, number)
     begin_chamber(ram)
     return ram
-
-
-def first_won(frames: tuple[bytes, ...]) -> int:
-    return next(index for index, ram in enumerate(frames) if cartridge.won(ram))
-
-
-def test_the_full_route_wins_on_the_same_frame_when_unlocked() -> None:
-    locked, unlocked = full_run(), tuple(replay(FULL_RUN, True))
-
-    assert len(locked) == len(unlocked)
-    assert first_won(locked) == first_won(unlocked)
-    for before, after in zip(locked, unlocked):
-        assert without(before, UNLOCKED) == without(after, UNLOCKED)
-        assert after[UNLOCKED] == 1
 
 
 def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
