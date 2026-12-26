@@ -3,12 +3,10 @@ set -euo pipefail
 
 readonly SERVER="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
 readonly DATA_DOKKU="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of the dokku on Kura}"
-readonly RUNNER_SERVER="${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of Kamado, the GPU server, as Kura knows it}"
 readonly RUNNER_DOKKU="${RUNNER_DOKKU:?set RUNNER_DOKKU, the ssh alias of the dokku on Kamado, as Kura knows it}"
 readonly SPEEDLAB_DIR="${SPEEDLAB_DIR:?set SPEEDLAB_DIR, the folder on Kura of the autodeploy, the clones and the maintainer}"
-readonly RUNNER_WORKING_DIR="${RUNNER_WORKING_DIR:?set RUNNER_WORKING_DIR, the working folder of the runner on Kamado}"
 readonly RUNNER_SIGNALS_DIR="${RUNNER_SIGNALS_DIR:?set RUNNER_SIGNALS_DIR, the copy of the runner signal files on Kura}"
-readonly WHEELHOUSE_DIR="${WHEELHOUSE_DIR:?set WHEELHOUSE_DIR, the wheelhouse folder on Kura and Kamado}"
+readonly WHEELHOUSE_DIR="${WHEELHOUSE_DIR:?set WHEELHOUSE_DIR, the wheelhouse folder on Kura}"
 readonly HOME_DIR="${SPEEDLAB_DIR}/autodeploy"
 readonly SUITE_REPOSITORY=datenwissenschaften/retro-speedlab-suite
 readonly MIRROR="${HOME_DIR}/retro-speedlab-suite.git"
@@ -64,8 +62,8 @@ install_script() {
 
 install_script report.sh <"${HERE}/report.sh"
 templated "${HERE}/autodeploy.sh" DOKKU="${dokku_target}" DATA_DOKKU="${DATA_DOKKU}" \
-    RUNNER_SERVER="${RUNNER_SERVER}" RUNNER_DOKKU="${RUNNER_DOKKU}" RUNNER_WORKING_DIR="${RUNNER_WORKING_DIR}" \
-    RUNNER_SIGNALS_DIR="${RUNNER_SIGNALS_DIR}" WHEELHOUSE_DIR="${WHEELHOUSE_DIR}" | install_script autodeploy.sh
+    RUNNER_DOKKU="${RUNNER_DOKKU}" RUNNER_SIGNALS_DIR="${RUNNER_SIGNALS_DIR}" WHEELHOUSE_DIR="${WHEELHOUSE_DIR}" \
+    | install_script autodeploy.sh
 install_script secrets.py <"${HERE}/secrets.py"
 install_script secrets.yaml <"${HERE}/secrets.yaml"
 install_script coverage/Dockerfile <"${HERE}/../coverage/Dockerfile"
