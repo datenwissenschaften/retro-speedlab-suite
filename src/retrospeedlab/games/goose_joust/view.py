@@ -1,11 +1,13 @@
 import pyxel
 
+from retrospeedlab.games.goose_joust import story
 from retrospeedlab.games.goose_joust.actorsview import draw_eggs, draw_hero, draw_rivals
+from retrospeedlab.games.goose_joust.cast import blit
 from retrospeedlab.games.goose_joust.codes import CLEAR, CROWN, INTRO, KEEP, OVER, TITLE, WIN
 from retrospeedlab.games.goose_joust.endless_screens import draw_endless_intro, draw_endless_over
 from retrospeedlab.games.goose_joust.fxview import draw_particles, draw_popups
 from retrospeedlab.games.goose_joust.hud import draw_banner, draw_hud, draw_lesson
-from retrospeedlab.games.goose_joust.layout import FRAME, MODE, MODE_TIMER, SHAKE
+from retrospeedlab.games.goose_joust.layout import FRAME, MODE, MODE_TIMER, SHAKE, SHOT
 from retrospeedlab.games.goose_joust.looks import LOOKS
 from retrospeedlab.games.goose_joust.palette import INK, PALETTE
 from retrospeedlab.games.goose_joust.pieces import clock
@@ -16,6 +18,7 @@ from retrospeedlab.games.goose_joust.sheet import install_sheet
 from retrospeedlab.games.goose_joust.stage import current_arena, in_endless
 from retrospeedlab.games.goose_joust.title import draw_title
 from retrospeedlab.games.goose_joust.tuning import ARENA_HEIGHT, ARENA_TOP, ARENA_WIDTH
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import Memory
 
@@ -66,6 +69,9 @@ def draw_screen(ram: Memory, mode: int) -> None:
 
 def draw(ram: bytes) -> None:
     mode = ram[MODE]
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[SHOT], ram[MODE_TIMER], blit, story.CAPTION_INK)
+        return
     if mode in (TITLE, INTRO, WIN, OVER):
         draw_screen(ram, mode)
         return

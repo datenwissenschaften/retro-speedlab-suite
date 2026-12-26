@@ -45,6 +45,8 @@ def test_the_menu_hands_over_to_the_first_arena() -> None:
     menu.reset(info(ram))
     assert menu.step(info(ram))[3] is None
     press(ram, "START", 1)
+    assert menu.step(info(ram))[3] is None
+    press(ram, "A", 1)
 
     assert menu.step(info(ram))[3] is TheMillpond
 
@@ -111,5 +113,6 @@ def test_only_a_real_life_counts_as_a_lost_life() -> None:
 def test_the_full_route_wins_from_power_on_without_a_tumble() -> None:
     frames = full_run()
 
-    assert cartridge.won(frames[-1]) and not any(cartridge.won(ram) for ram in frames[:-1])
+    won = [cartridge.won(ram) for ram in frames]
+    assert won[-1] and won == sorted(won)
     assert not any(ram[MODE] == TUMBLE for ram in frames)

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0
+
+- Mabel has a story now: she wins back the millpond so little Wonk can learn to swim.
+- The intro opens in Room 19 of my lab, the yard pond: a tin bath, three goslings, and a Swan Queen who says NO GEESE. The outro waits with the goslings at dusk until Mabel's three-note honk calls them to the pond, and Wonk brings her a lily pad. It ends on the lab front with her window lit, to a fanfare on her honk.
+- A fresh START or A skips the intro at once, and in the outro jumps straight to your time.
+- The intro shifts every input after START by one frame, so this is a fresh board and older runs no longer replay.
+
 ## 1.0.2
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.
