@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1
+
+- The intro now says why there are stops: the magpie drops letters, and Vesper posts them.
+- A new shot shows letters fluttering down to her, and the noon and midnight shot says how the streets work. Each stop now banners LETTER POSTED!, and in the outro the button is the magpie's postage.
+- Gameplay is unchanged and START or A still skips at once, so every 2.0.0 run replays frame for frame.
+
 ## 2.0.0
 
 - Vesper's story: a magpie steals the lab's post on her first night, and she runs in socks.
