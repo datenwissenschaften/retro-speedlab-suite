@@ -40,6 +40,8 @@ def rows: split("\n") | map(select(. != "") | split("\t"));
 def blocks: split("\n\n") | map(split("\n") | map(select(. != "") | capture("^(?<key>[^=]+)=(?<value>.*)$"))
     | from_entries) | map(select(.Id != null));
 def moment: if . == 0 then null else floor | todate end;
+# systemd names a run that its start condition skipped on purpose exec-condition, which is no failure
+def outcome: if . == "exec-condition" then "skipped" else . end;
 ($units | blocks) as $units
 | ($results | blocks | map({key: .Id, value: .Result}) | from_entries) as $results
 | ($containers | rows | map(select(.[1] == "running") | .[0])) as $running
@@ -50,7 +52,8 @@ def moment: if . == 0 then null else floor | todate end;
     units: [$units[] | select(.LoadState != "not-found") | {
         name: (.Id | rtrimstr(".service")), state: .ActiveState, enabled: (.UnitFileState | startswith("enabled"))}],
     timers: [$timers | fromjson[] | select(.activates != null) | {
-        name: (.unit | rtrimstr(".timer")), last_run: ((.last // 0) / 1e6 | moment), result: $results[.activates]}],
+        name: (.unit | rtrimstr(".timer")), last_run: ((.last // 0) / 1e6 | moment),
+        result: ($results[.activates] | outcome)}],
     jobs: [$jobs | rows[] | {
         name: .[1], schedule: .[0], last_run: (if .[2] == "" then null else .[2] | tonumber | moment end),
         failed: (if .[3] == "" then null else .[3] == "true" end)}]
