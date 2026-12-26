@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.1
+
+- In the outro Kessa hands Gran her kazoo back, and Gran plays her tune in tune.
+- The garden bugs clap, and the last shot reads GRAN'S PHOTO. KESSA'S CUP.
+- Gameplay is unchanged and START or A still skips at once, so every 3.0.0 run replays frame for frame.
+
 ## 3.0.0
 
 - Kessa has a story now: she rides for Gran, whose golden cup nobody believes any more.
