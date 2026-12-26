@@ -4,7 +4,7 @@ description: "How RetroSpeedLab's speedrun AI finds the fastest button sequence 
 
 # Search
 
-![Tiny robots run through a glowing maze on a table while a brass robot watches the golden fastest path to the flag](../assets/illustrations/code-search.webp)
+![Tiny robots run through a glowing maze on a round table while a brass robot watches the golden path to the flag](../assets/illustrations/code-search.webp)
 
 I try thousands of button presses, keep the fastest, and prove the run plays back from power-on. No replay, no record.
 

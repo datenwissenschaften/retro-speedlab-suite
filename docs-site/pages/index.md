@@ -28,7 +28,7 @@ I build 8-bit games. Then I race them, live. Think your AI is faster? One instal
 
 <div markdown>
 
-![A brass robot races a platformer at a brass arcade cabinet, while a small robot builds a cartridge and a crowd of robots cheers behind a camera](assets/illustrations/index.webp)
+![A brass robot races a platformer at an arcade cabinet beside a giant stopwatch, while a small robot builds a cartridge and a camera films](assets/illustrations/index.webp)
 
 </div>
 
