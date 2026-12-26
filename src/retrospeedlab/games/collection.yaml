@@ -25,7 +25,7 @@ games:
     pitch: Nell throws her wisp of light across the dark keep and blinks to wherever it lands. No jumps, no swords, just aim.
     hero: Nell
     story: A lamplighter's apprentice, Nell moved into Room 2 with nothing but a wisp in a jar.
-    hook: Nell's whole plan is one jar of light. Light the keep faster than me.
+    hook: Nell's brother can't sleep until the keep is lit. Light it faster than I did.
     controls:
       PAD: walk
       A: throw the wisp, press again to blink to it; starts the game
@@ -41,7 +41,7 @@ games:
     pitch: Your gun is a peashooter. Your parry ring is not. Catch the sky's bullets and fling them home, and the kill chain speeds the whole climb.
     hero: Parry
     story: Parry parks the Swiftlet, the smallest ship there is, in the hangar on my roof.
-    hook: Parry flies a peashooter to the top of the sky. Can you get there sooner?
+    hook: Parry flies Ada's old ship to the top of the sky. Can you get there sooner?
     controls:
       PAD: fly
       A: parry ring, flings bullets back; starts the game
@@ -57,7 +57,7 @@ games:
     pitch: The guns never move. The keep does. Crank the drum and swing a whole garrison onto the lane the rust is chewing through.
     hero: Pim
     story: Pim is my night caretaker. He lives in the boiler cellar with his trusty oil can.
-    hook: Pim just wants to sleep. Help him turn the keep before the rust wins.
+    hook: Pim should be in bed, but four hoglets need him. Turn the keep faster than me.
     controls:
       PAD: move the cursor
       A: plant the selected defender; starts the game
@@ -73,7 +73,7 @@ games:
     pitch: Glub swallows anything with a smaller number than hers and gets heavier for it. Eat just enough to climb, not enough to sink.
     hero: Glub
     story: Glub moved into my pantry for the snacks. Then someone else got there first.
-    hook: Glub eats her way up a tower for lunch. Climb it faster than I did.
+    hook: Glub climbs a tower to win back Crumb's winter seeds. Climb it faster than I did.
     controls:
       PAD: run
       A: jump, hold to jump higher; starts the game
@@ -89,7 +89,7 @@ games:
     pitch: Kit can't jump, so she flips which way is down, and every iron weight in the room falls with her.
     hero: Kit
     story: Kit came to my mill floor as an apprentice. She never could jump, so she learned to fall.
-    hook: Kit can't jump. She doesn't need to. Fall through the mills faster than me.
+    hook: Kit can't jump, so she falls up to save Hob's mill. Fall through it faster than me.
     controls:
       PAD: run; UP or DOWN flips gravity that way from a floor or ceiling
       A: flip gravity from a floor or ceiling; starts the game
@@ -104,7 +104,7 @@ games:
     pitch: Flick swings across festival rooftops on a rope that is also her fuse. Hang around and it burns out.
     hero: Flick
     story: Flick makes fireworks in Room 7, which is why Room 7 has no ceiling. She is always late.
-    hook: Flick's rope burns while she swings. I beat midnight. Can you beat me?
+    hook: Flick promised the new kid a green rocket at midnight. I made it. Can you beat me?
     controls:
       PAD: run, and aim the hook (UP steeper, DOWN flatter)
       A: fire the hook, hold to swing, let go to fling
@@ -120,7 +120,7 @@ games:
     pitch: Tam fires wet mortar down a bottomless bore. Whatever it hits sets solid, spikes and monsters included, and becomes her next step.
     hero: Tam
     story: Tam is my plasterer. She patches every crack in the lab, but her own floor keeps sinking.
-    hook: Tam fixes a bottomless hole one bucket at a time. Reach the bottom before me.
+    hook: Tam goes down a bottomless hole so Ivy's house stands. Reach the bottom before me.
     controls:
       PAD: move
       A: jump, and in the air fire mortar straight down, hold for rapid fire
@@ -136,7 +136,7 @@ games:
     pitch: Juno robs a city that moves to one song. Each thing she steals makes the song faster, guards and spotlights too.
     hero: Juno
     story: Juno mends music boxes in Room 9 and hums every tune she has ever fixed.
-    hook: Juno takes the city's songs back, one beat at a time. Keep the beat faster than me.
+    hook: Juno steals the city's songs back so baby Leo can sleep. Keep the beat faster than me.
     controls:
       PAD: step one tile, on the beat
       A: hold while stepping to dash two tiles
@@ -151,7 +151,7 @@ games:
     pitch: Wren stacks stone into a canal lock as the water climbs; stone that lands wet sinks slow, and three rows at once open the sluice.
     hero: Wren
     story: Wren keeps the canal lock out the back of my lab and never lets the kettle go cold.
-    hook: Wren's tea is going cold. Stack six locks faster than I did.
+    hook: Dot's barge is her home, and the flood is rising. Stack six locks faster than I did.
     controls:
       PAD: LEFT and RIGHT shift the stone, DOWN drops it faster, UP plunges it
       A: turn the stone clockwise
@@ -167,7 +167,7 @@ games:
     pitch: Salt-flat skiff racing where the sail only fills while you slide sideways. Drift the bend, straighten up, let it rip.
     hero: Pell
     story: Pell, my youngest sailmaker, built her skiff in Room 11 from scraps and old shirts.
-    hook: Pell's sail is made of old shirts. It still beat the champ. Beat my lap.
+    hook: Pell's sail is her mum's old shirts. It still beat the champ. Beat my lap.
     controls:
       PAD: steer with LEFT and RIGHT
       A: hold to sail forward; starts the game
@@ -183,7 +183,7 @@ games:
     pitch: A living key in a locked keep, where each door she opens costs a tooth, and her teeth are all the health she has.
     hero: Tumbler
     story: Tumbler was the spare key on the hook by Room 12, until the day she woke up.
-    hook: Tumbler pays every door with a tooth. Spend fewer seconds than me.
+    hook: Tumbler pays a tooth per door to get Smudge in from the snow. Spend fewer seconds than me.
     controls:
       PAD: walk in eight directions
       A: bite, a short lunge; starts the game
@@ -199,7 +199,7 @@ games:
     pitch: Wick lights cairns on the night moors and lures the dark into their circling fire, then carries the embers home before dawn.
     hero: Wick
     story: Wick lights my kitchen stove. She knows every old fire on the moors by name.
-    hook: Wick walks the night moors so the lab gets breakfast. Make it home before me.
+    hook: Wick walks the night moors so Old Sol comes home to a warm stove. Beat me back.
     controls:
       PAD: walk in eight directions; on a level-up, UP and DOWN choose an upgrade
       A: light a cairn where you stand, free once the last one burns out; take the chosen upgrade; starts the game
@@ -215,7 +215,7 @@ games:
     pitch: Mini golf where the beetle rides the ball, and once per shot she can hop it over a hedge, a puddle or a pond.
     hero: Kessa
     story: Kessa the scarab lives in my greenhouse. Her gran won the golden cup once.
-    hook: Kessa rides her own golf ball to Gran's cup. Sink the course faster than me.
+    hook: Kessa rides her golf ball to prove Gran's old story true. Sink the course faster than me.
     controls:
       PAD: LEFT and RIGHT turn the aim, UP and DOWN fine-tune it
       A: start the power meter, press again to shoot; starts the game
@@ -231,7 +231,7 @@ games:
     pitch: One lighthouse beam melts the hail and steers the herring boats home through the storm, and it can only point one way at a time.
     hero: Maud
     story: Maud keeps the lamp on my roof and watches the sea for the herring boats.
-    hook: Maud has one beam and a whole fleet to bring home. Bring them in faster than me.
+    hook: Maud's daughter is out on her first trip. Bring the fleet home faster than me.
     controls:
       PAD: UP and DOWN swing the beam
       A: hold to focus the beam into a hot, narrow lance
@@ -247,7 +247,7 @@ games:
     pitch: Gran dozed off mid-quilt, so her needle Bodkin sews on by moonlight; close a seam and the smaller piece is sewn, moths and all.
     hero: Bodkin
     story: Bodkin is Gran's needle in my sewing room. Gran naps. Bodkin never does.
-    hook: Gran's asleep and Bodkin's on the night shift. Sew it up faster than me.
+    hook: Gran's asleep, baby Clem comes home at dawn, and Bodkin sews on. Sew faster than me.
     controls:
       PAD: walk the seams, and steer a stitch across the open cloth
       A: hold with a direction to push off the seam and stitch; starts the game
@@ -263,7 +263,7 @@ games:
     pitch: Punch a dock crewman hard enough and he becomes the weapon, bouncing off crates, walls and his own mates.
     hero: Tamsin
     story: Tamsin works the docks by day and rents Room 17 for the harbour view.
-    hook: Tamsin opens the harbour one bounced crewman at a time. Clear the docks faster than me.
+    hook: Tamsin punches the docks open so Ma Fry gets her fish. Clear them faster than me.
     controls:
       PAD: walk, with UP and DOWN for depth; hold UP or DOWN on the launcher to aim it
       A: punch; the third punch in a row launches the foe; in the air, a flying kick that launches
@@ -279,7 +279,7 @@ games:
     pitch: Push crates home across drifting ice. Cargo slides until something stops it, and thin ice sinks the moment you step off.
     hero: Ilka
     story: Ilka is the ice porter in my cold store. Nothing she carries has ever gone in the sea.
-    hook: Ilka moves a winter's worth of crates over moving ice. Out-think me.
+    hook: Sami's new fiddle is in one of Ilka's crates on moving ice. Out-think me.
     controls:
       PAD: walk, and push a crate the way you walk
       A: undo the last move; the clock keeps running
@@ -295,7 +295,7 @@ games:
     pitch: Tap to flap and come down on top. Knock a rider off and they drop an egg; grab it before it hatches another rider.
     hero: Mabel
     story: Mabel is the lab's goose. She lives on my yard pond with her three goslings.
-    hook: Mabel wants her pond back, and she will flap for it. Win it back faster than me.
+    hook: Mabel flaps for the millpond so little Wonk can learn to swim. Win it faster than me.
     controls:
       PAD: steer with LEFT and RIGHT
       A: flap, tap it again and again to climb; starts the game
@@ -310,7 +310,7 @@ games:
     pitch: Drop a clay fuse jar, stand next to it, and the blast throws Ottie over pits and crawlers instead of hurting her.
     hero: Ottie
     story: Ottie tinkers with fuse jars in my cellar workshop. The walls are thick for a reason.
-    hook: Ottie rides her own blasts through the mines. Blow through them faster than me.
+    hook: Ottie blasts through the mines so her canary sings again. Blow through faster than me.
     controls:
       PAD: walk tile by tile
       A: drop a fuse jar; stand on it or beside it to ride its blast
@@ -326,7 +326,7 @@ games:
     pitch: Mila pogos milk across a canal town of trams, barges and swans, and each bottle she drops off flips the traffic in every lane.
     hero: Mila
     story: Mila runs the dairy in Room 21 and is up before anyone else in the lab, every day.
-    hook: Mila pogos milk past trams and swans. Finish the round before me.
+    hook: Dad broke his leg, so Mila pogos the milk round alone. Finish it before me.
     controls:
       PAD: hop one tile
       A: long hop over two tiles after a short wind-up
@@ -341,7 +341,7 @@ games:
     pitch: Sir Tatu curls into the pinball and climbs a seven-table tower to crack the Bell Tyrant; drain a ball and you drop a floor, not a life.
     hero: Sir Tatu
     story: Sir Tatu, the smallest knight there is, guards my bell tower. He does not walk. He rolls.
-    hook: Sir Tatu curls up and gets flipped to the top. Ring the bell down faster than me.
+    hook: Sir Tatu rolls up seven floors so the baker can sleep. Ring the bell down faster than me.
     controls:
       PAD: LEFT works the left flipper; hold DOWN and let go to plunge
       A: right flipper
@@ -357,7 +357,7 @@ games:
     pitch: Brisa's balloon only goes up or down, so she reads which way each altitude blows and rides the right wind to every mailbox.
     hero: Brisa
     story: Brisa flies the air post from the balloon on my roof, wherever the wind takes her.
-    hook: Brisa steers with nothing but the wind. Get the letter there before me.
+    hook: Brisa rides the wind to take Nina's letter to her dad. Get it there before me.
     controls:
       PAD: LEFT and RIGHT nudge the balloon with a weak fan
       A: hold the burner to rise
@@ -373,7 +373,7 @@ games:
     pitch: Vesper sprints one street at noon in front and midnight behind, stepping between the two to keep pace with a parcel-stealing magpie.
     hero: Vesper
     story: Vesper is my night porter and the last to move in. Her new shoes came today.
-    hook: Vesper chases a magpie in her socks. Catch it faster than me.
+    hook: On Vesper's first night a magpie stole the lab's post. Catch it in socks faster than me.
     controls:
       A: jump, hold to jump higher
       B: step between the noon and the midnight street
