@@ -30,8 +30,8 @@ from retrospeedlab.games.embercairn.tuning import (
     START_WARMTH,
     WALK_SPEED,
 )
-from retrospeedlab.games.shared.ram import Memory, word
-from tests.games.embercairn.helpers import FULL_RUN, full_run, powered_on, press, replay, until
+from retrospeedlab.games.shared.ram import word
+from tests.games.embercairn.helpers import full_run, powered_on, press, until
 from tests.games.embercairn.pilot import Pilot
 
 SEEDS = (0x0000, 0x0001, 0x1D2B, 0x2F00, 0x4242, 0x5A5A, 0x7FFF, 0x8001, 0xA5A5, 0xBEA7, 0xC0DE, 0xFFFF)
@@ -45,10 +45,6 @@ DEN_MARGIN = 12
 DEN_DISTANCE = 80
 FASTEST_SPAWN = 30
 BUSIEST_QUOTA = 40
-
-
-def without(ram: Memory, address: int) -> bytes:
-    return bytes(ram[:address] + ram[address + 1 :])
 
 
 def endless_run(wait: int) -> bytearray:
@@ -67,10 +63,6 @@ def fly(ram: bytearray, done: Callable[[bytearray], bool], limit: int) -> list[s
     raise AssertionError(f"The pilot did not get there in {limit} frames")
 
 
-def first_won(frames: tuple[bytes, ...]) -> int:
-    return next(index for index, ram in enumerate(frames) if cartridge.won(ram))
-
-
 def fairness_problems(plan: NightPlan) -> list[str]:
     problems: list[str] = []
     for x, y in plan.dens:
@@ -85,16 +77,6 @@ def fairness_problems(plan: NightPlan) -> list[str]:
     if not 0 < plan.quota <= BUSIEST_QUOTA or plan.boss is not None or plan.hearth != HEARTH:
         problems.append("an unfair quota")
     return problems
-
-
-def test_the_full_route_wins_on_the_same_frame_when_unlocked() -> None:
-    locked, unlocked = full_run(), tuple(replay(FULL_RUN, True))
-
-    assert len(locked) == len(unlocked)
-    assert first_won(locked) == first_won(unlocked)
-    for before, after in zip(locked, unlocked, strict=True):
-        assert without(before, UNLOCKED) == without(after, UNLOCKED)
-        assert after[UNLOCKED] == 1
 
 
 def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:

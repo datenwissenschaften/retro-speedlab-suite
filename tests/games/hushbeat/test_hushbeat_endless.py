@@ -21,10 +21,9 @@ from retrospeedlab.games.hushbeat.layout import (
 from retrospeedlab.games.hushbeat.mirror import FLIPS, mirrored
 from retrospeedlab.games.hushbeat.stage import current_room
 from retrospeedlab.games.hushbeat.world_map import BOSS_ROOM, FINAL_HEIST, ROOMS
-from retrospeedlab.games.shared.ram import Memory, word
-from retrospeedlab.games.speedrun.routes import load_route, route_frames
+from retrospeedlab.games.shared.ram import word
 from tests.games.hushbeat.endless_pilot import booted, endless_run, fly, planned, press, reckless
-from tests.games.hushbeat.helpers import FULL_RUN, full_run
+from tests.games.hushbeat.helpers import full_run
 from tests.games.hushbeat.solver import escapes, mirrored_plan
 
 SEEDS = (0x0000, 0x0001, 0x1D2B, 0x2F00, 0x4242, 0x5A5A, 0x7FFF, 0x8001, 0xA5A5, 0xBEA7, 0xC0DE, 0xFFFF)
@@ -39,33 +38,6 @@ SOURCES = {
     for flips in range(FLIPS)
     if (heist, index) != (FINAL_HEIST, BOSS_ROOM)
 }
-
-
-def without(ram: Memory, address: int) -> bytes:
-    return bytes(ram[:address] + ram[address + 1 :])
-
-
-def unlocked_full_run() -> list[bytes]:
-    ram = booted(True)
-    frames: list[bytes] = []
-    for buttons in route_frames(load_route(FULL_RUN)):
-        cartridge.step(ram, buttons)
-        frames.append(bytes(ram))
-    return frames
-
-
-def first_won(frames: list[bytes] | tuple[bytes, ...]) -> int:
-    return next(index for index, ram in enumerate(frames) if cartridge.won(bytes(ram)))
-
-
-def test_the_full_route_wins_on_the_same_frame_when_unlocked() -> None:
-    locked, unlocked = full_run(), unlocked_full_run()
-
-    assert len(locked) == len(unlocked)
-    assert first_won(locked) == first_won(unlocked)
-    for before, after in zip(locked, unlocked):
-        assert without(before, UNLOCKED) == without(after, UNLOCKED)
-        assert after[UNLOCKED] == 1
 
 
 def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:

@@ -13,8 +13,8 @@ from retrospeedlab.games.goose_joust.layout import (
 )
 from retrospeedlab.games.goose_joust.stage import current_arena
 from retrospeedlab.games.goose_joust.tuning import WIN_RETURN_FRAMES
-from retrospeedlab.games.shared.ram import Memory, set_word, word
-from tests.games.goose_joust.helpers import FULL_RUN, booted, full_run, press, replay, tap, until, until_play
+from retrospeedlab.games.shared.ram import set_word, word
+from tests.games.goose_joust.helpers import booted, full_run, press, tap, until, until_play
 from tests.games.goose_joust.pilot import Pilot
 
 SEEDS = (0x0000, 0x0001, 0x1D2B, 0x4242, 0x7FFF, 0xA5A5, 0xC0DE, 0xFFFF)
@@ -24,29 +24,11 @@ PLAYED = ((0x1D2B, 0), (0xC0DE, DIFFICULTY_CAP + 2))
 PILOT_LIMIT = 12_000
 
 
-def without(ram: Memory, address: int) -> bytes:
-    return bytes(ram[:address] + ram[address + 1 :])
-
-
 def endless_run(wait: int) -> bytearray:
     ram = booted(True)
     press(ram, "", wait)
     press(ram, "SELECT", 1)
     return ram
-
-
-def first_won(frames: tuple[bytes, ...]) -> int:
-    return next(index for index, ram in enumerate(frames) if cartridge.won(ram))
-
-
-def test_the_full_route_wins_on_the_same_frame_when_unlocked() -> None:
-    locked, unlocked = full_run(), tuple(replay(FULL_RUN, True))
-
-    assert len(locked) == len(unlocked)
-    assert first_won(locked) == first_won(unlocked)
-    for before, after in zip(locked, unlocked):
-        assert without(before, UNLOCKED) == without(after, UNLOCKED)
-        assert after[UNLOCKED] == 1
 
 
 def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:

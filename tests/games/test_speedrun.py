@@ -8,7 +8,7 @@ import pytest
 
 from retrospeedlab.arcade.console import cartridge as cartridge_of
 from retrospeedlab.arcade.console import frames
-from retrospeedlab.engine.cartridge import Sound
+from retrospeedlab.engine.cartridge import Cartridge, Sound
 from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name, load_collection
 from retrospeedlab.engine.console import Console
 from retrospeedlab.engine.screen import HEADLESS
@@ -104,3 +104,26 @@ def test_play_sound_handles_every_frame_of_the_run(slug: str) -> None:
     HEADLESS.stage(slug, cartridge)
     for ram in frames(cartridge, False, route_frames(load_route(RUNS / slug / "full.route"))):
         cartridge.play_sound(ram)
+
+
+def first_won(cartridge: Cartridge, run: list[bytes]) -> int:
+    return next(index for index, ram in enumerate(run) if cartridge.won(ram))
+
+
+def without(ram: bytes, address: int) -> bytes:
+    return ram[:address] + ram[address + 1 :]
+
+
+@pytest.mark.parametrize("slug", SLUGS, ids=SLUGS)
+def test_the_full_route_wins_on_the_same_frame_when_unlocked(slug: str) -> None:
+    cartridge = cartridge_of(slug)
+    route = load_route(RUNS / slug / "full.route")
+    locked = list(frames(cartridge, False, route_frames(route)))
+    unlocked = list(frames(cartridge, True, route_frames(route)))
+    unlock = next(address for address, (off, on) in enumerate(zip(locked[0], unlocked[0])) if off != on)
+
+    assert len(locked) == len(unlocked)
+    assert first_won(cartridge, locked) == first_won(cartridge, unlocked)
+    for before, after in zip(locked, unlocked, strict=True):
+        assert without(before, unlock) == without(after, unlock)
+        assert (before[unlock], after[unlock]) == (0, 1)

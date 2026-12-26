@@ -10,8 +10,8 @@ from retrospeedlab.games.keytooth.layout import ENDLESS_SEED, MODE, MODE_TIMER, 
 from retrospeedlab.games.keytooth.plans import FloorPlan
 from retrospeedlab.games.keytooth.stage import floor_plan
 from retrospeedlab.games.keytooth.tuning import FLOOR_BONUS, MAX_TEETH, OVER_RETURN_FRAMES, START_TEETH
-from retrospeedlab.games.shared.ram import Memory, word
-from tests.games.keytooth.helpers import FULL_RUN, full_run, powered_on, press, replay, until
+from retrospeedlab.games.shared.ram import word
+from tests.games.keytooth.helpers import full_run, powered_on, press, until
 from tests.games.keytooth.maps import locks_on_cheapest_route, map_problems
 from tests.games.keytooth.pilot import Pilot
 
@@ -22,10 +22,6 @@ FLOOR_LIMIT = 9000
 PILOT_SEEDS = (0x1D2B, 0xC0DE)
 PILOT_FLOORS = 3
 WIN_LIMIT = 2000
-
-
-def without(ram: Memory, address: int) -> bytes:
-    return bytes(ram[:address] + ram[address + 1 :])
 
 
 def endless_run(wait: int) -> bytearray:
@@ -42,20 +38,6 @@ def fly(ram: bytearray, done: Callable[[bytearray], bool], limit: int) -> list[s
             return pilot.presses
         pilot.fly(ram)
     raise AssertionError(f"The pilot did not get there in {limit} frames")
-
-
-def first_won(frames: list[bytes] | tuple[bytes, ...]) -> int:
-    return next(index for index, ram in enumerate(frames) if cartridge.won(ram))
-
-
-def test_the_full_route_wins_on_the_same_frame_when_unlocked() -> None:
-    locked, unlocked = full_run(), tuple(replay(FULL_RUN, True))
-
-    assert len(locked) == len(unlocked)
-    assert first_won(locked) == first_won(unlocked)
-    for before, after in zip(locked, unlocked, strict=True):
-        assert without(before, UNLOCKED) == without(after, UNLOCKED)
-        assert after[UNLOCKED] == 1
 
 
 def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
