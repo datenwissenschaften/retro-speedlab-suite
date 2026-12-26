@@ -61,6 +61,8 @@ def replay(path: Path, unlocked: bool) -> Iterator[bytes]:
         yield bytes(ram)
 
 
+# The route runs on into the outro; the campaign run ends on the frame it is won.
 @cache
 def full_run() -> tuple[bytes, ...]:
-    return tuple(replay(FULL_RUN, False))
+    frames = tuple(replay(FULL_RUN, False))
+    return frames[: next(index for index, ram in enumerate(frames) if cartridge.won(ram)) + 1]

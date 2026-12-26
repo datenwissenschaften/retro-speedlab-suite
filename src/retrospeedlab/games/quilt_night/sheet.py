@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from retrospeedlab.games.quilt_night import art
+from retrospeedlab.games.quilt_night import art, art_story
 from retrospeedlab.games.quilt_night.palette import LEGEND
 from retrospeedlab.games.shared.font import FontSheet, install_font
 from retrospeedlab.games.shared.sprites import stamp
@@ -39,6 +39,13 @@ ARTS = (
     ("Pin", art.PIN),
     ("Thimble", art.THIMBLE),
     ("Spool", art.SPOOL),
+    ("Gran asleep", art_story.GRAN_ASLEEP),
+    ("Gran frown", art_story.GRAN_FROWN),
+    ("Gran awake", art_story.GRAN_AWAKE),
+    ("Gran laugh", art_story.GRAN_LAUGH),
+    ("Bodkin", art_story.BODKIN),
+    ("Clem", art_story.CLEM),
+    ("Cuckoo", art_story.CUCKOO),
 )
 
 

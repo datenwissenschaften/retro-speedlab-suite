@@ -13,12 +13,24 @@ from retrospeedlab.games.quilt_night.cloth import (
     on_seam,
     stepped,
 )
-from retrospeedlab.games.quilt_night.codes import DIRECTIONS, DOWN, LEFT, LOST, OVER, PLAY, RIGHT, UNRAVEL, UP
+from retrospeedlab.games.quilt_night.codes import (
+    DIRECTIONS,
+    DOWN,
+    LEFT,
+    LOST,
+    OVER,
+    PLAY,
+    RIGHT,
+    STORY,
+    TITLE,
+    UNRAVEL,
+    UP,
+)
 from retrospeedlab.games.quilt_night.layout import MODE, SEWN, STITCHES
 from retrospeedlab.games.quilt_night.needle import aligned, needle_point
 from retrospeedlab.games.quilt_night.pins import pinned
 from retrospeedlab.games.quilt_night.stage import current_quilt
-from retrospeedlab.games.quilt_night.tuning import CELLS, SEAM_SPEED, STITCH_SPEED
+from retrospeedlab.games.quilt_night.tuning import CELLS, SEAM_SPEED, STITCH_REST_EVERY, STITCH_SPEED
 from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.shared.ram import Memory, word
 
@@ -27,6 +39,8 @@ CROSS = {UP: (LEFT, RIGHT), DOWN: (LEFT, RIGHT), LEFT: (UP, DOWN), RIGHT: (UP, D
 REVERSE = {UP: DOWN, DOWN: UP, LEFT: RIGHT, RIGHT: LEFT}
 PIXELS_PER_STEP = 4
 SAFETY_FRAMES = 12
+# The skip lands on a whole stitch rest beat, so the needle keeps the rhythm of an unskipped start.
+SKIP = [""] * (STITCH_REST_EVERY - 1) + ["A"]
 FRAME_SLACK = 40
 DODGE_STEPS = 6
 WAIT_FRAMES = 4
@@ -198,4 +212,6 @@ def next_presses(ram: Memory, settings: Settings) -> list[str]:
 def driver_presses(ram: Memory, settings: Settings) -> list[str]:
     if ram[MODE] == PLAY:
         return next_presses(ram, settings)
-    return ["START" if ram[MODE] == 0 else ""]
+    if ram[MODE] == STORY:
+        return SKIP
+    return ["START" if ram[MODE] == TITLE else ""]
