@@ -46,6 +46,13 @@ VICTORY = (
     "T120 Q95 @0 V100 O2 L4 CGCG CGCG FCGD C1",
     "T120 Q50 @3 V30 L8 [O2CO6CO4CO6C]8",
 )
+# Mila's title motif, clinked by the empty bottles on the stairs: one note per step, a quarter is 24 frames.
+MOTIF = "T150 Q70 @0 V100 @ENV1{127,8,30} O6 L8 R4 G4 E G C4 E G A4 G F E2"
+HOMECOMING_FANFARE = (
+    "T120 Q90 @1 V80 O5 L8 G4 E G C4 E G A4 G F E4 G4 O6 C2",
+    "T120 Q95 @0 V100 O2 L4 C G C G F C G G C2",
+    "T120 Q50 @3 V30 L8 [O2 C O6 C O4 C O6 C]5",
+)
 SONGS = (
     MORNING_ROUND,
     CREAMERY_ROW,

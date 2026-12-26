@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from string import capwords
 from typing import ClassVar
 
-from retrospeedlab.games.milkhop.codes import CLEAR, INTRO, LOST, PLAY, SPILL, TITLE, WON
+from retrospeedlab.games.milkhop.codes import CLEAR, INTRO, LOST, PLAY, SPILL, STORY, TITLE, WON
 from retrospeedlab.games.milkhop.districts import CAMPAIGN, DISTRICT_NAMES, FINALE_DISTRICT
 from retrospeedlab.games.milkhop.layout import (
     AIRBORNE,
@@ -120,7 +120,7 @@ class MilkhopRam(CartridgeRam):
         return (self.counted(),)
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode in (LOST, SPILL)

@@ -320,18 +320,18 @@ games:
   - number: 21
     slug: milkhop
     title: Milkhop
-    version: 1.0.4
+    version: 2.0.0
     released: 2026-11-17
     genre: Lane-crossing hopper
     pitch: Mila pogos milk across a canal town of trams, barges and swans, and each bottle she drops off flips the traffic in every lane.
     hero: Mila
-    story: Mila runs the dairy in Room 21 and is up before anyone else in the lab, every day.
+    story: Mila helps her dad run the dairy in Room 21 and is up before anyone else in the lab.
     hook: Dad broke his leg, so Mila pogos the milk round alone. Finish it before me.
     controls:
       PAD: hop one tile
-      A: long hop over two tiles after a short wind-up
+      A: long hop over two tiles after a short wind-up; starts the game and skips the story
       SELECT: endless mode from the title, once you have won
-      START: start; after a win, back to the title
+      START: start, skip the story; after a win, back to the title
   - number: 22
     slug: tiltknight
     title: Tiltknight
