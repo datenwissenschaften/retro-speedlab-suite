@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.0
+
+- Nell has a story now: she lights the keep so her little brother Fen can sleep.
+- The intro opens in Room 2 of my lab: Nell hums Fen the lamp song and promises him no dark, then the Gloam Moth drinks the keep's light. The outro lights it again, Fen hums back and flashes his torch, and the last shot is the lab front with her window lit, to a fanfare on her theme.
+- START or A skips the intro at once, and a fresh START or A in the outro jumps straight to your time.
+- The clock starts with the intro, so every input after START moves: 3.x runs no longer replay, and a fresh board opens.
+
 ## 3.0.3
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.

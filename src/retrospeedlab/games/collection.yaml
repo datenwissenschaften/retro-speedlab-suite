@@ -19,7 +19,7 @@ games:
   - number: 2
     slug: blinkwisp
     title: Blinkwisp
-    version: 3.0.3
+    version: 4.0.0
     released: 2026-11-14
     genre: Top-down action puzzle
     pitch: Nell throws her wisp of light across the dark keep and blinks to wherever it lands. No jumps, no swords, just aim.
@@ -28,10 +28,10 @@ games:
     hook: Nell's brother can't sleep until the keep is lit. Light it faster than I did.
     controls:
       PAD: walk
-      A: throw the wisp, press again to blink to it; starts the game
+      A: throw the wisp, press again to blink to it; starts the game and skips the story
       B: hold to aim in place, press to recall the wisp
       SELECT: endless mode from the title, once you have won
-      START: start; after a win, back to the title
+      START: start, skip the story; after a win, back to the title
   - number: 3
     slug: zenith_rush
     title: Parry Swift
