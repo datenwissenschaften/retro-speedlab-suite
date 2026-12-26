@@ -34,11 +34,3 @@ def test_draw_paints_a_busy_play_screen(console: None) -> None:
 
     assert screen.shape == (240, 256, 3)
     assert len(np.unique(screen.reshape(-1, 3), axis=0)) >= BUSY_SCREEN_COLORS
-
-
-def test_the_title_screen_draws(console: None) -> None:
-    ram = bytearray(cartridge.RAM_SIZE)
-    cartridge.reset(ram, False)
-    cartridge.draw(bytes(ram))
-
-    assert HEADLESS.screen().any()

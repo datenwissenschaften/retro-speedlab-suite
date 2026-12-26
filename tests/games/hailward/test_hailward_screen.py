@@ -7,7 +7,7 @@ from retrospeedlab.engine.screen import HEADLESS
 from retrospeedlab.games.hailward import cartridge
 from retrospeedlab.games.hailward.codes import OVER
 from retrospeedlab.games.hailward.layout import LIGHT_MASK, MODE
-from tests.games.hailward.helpers import booted, endless_at, press
+from tests.games.hailward.helpers import endless_at, press
 
 BUSY_SCREEN_COLORS = 8
 
@@ -22,11 +22,6 @@ def busy(ram: bytes) -> bool:
 def console() -> Iterator[None]:
     HEADLESS.stage(cartridge.__name__, cartridge)
     yield
-
-
-def test_the_title_screen_draws_locked_and_unlocked(console: None) -> None:
-    for unlocked in (False, True):
-        assert busy(bytes(booted(unlocked)))
 
 
 def test_endless_and_its_dark_ending_draw(console: None) -> None:

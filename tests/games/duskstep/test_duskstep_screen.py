@@ -30,11 +30,6 @@ def console() -> Iterator[None]:
     yield
 
 
-def test_the_title_screen_draws_locked_and_unlocked(console: None) -> None:
-    for unlocked in (False, True):
-        assert busy(bytes(booted(unlocked)))
-
-
 def test_the_finale_and_the_win_screen_draw(console: None) -> None:
     ram = bytearray(full_run()[-1])
     while ram[MODE] != WIN:

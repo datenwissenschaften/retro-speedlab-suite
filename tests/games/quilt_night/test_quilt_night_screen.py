@@ -8,7 +8,7 @@ from retrospeedlab.games.quilt_night import cartridge
 from retrospeedlab.games.quilt_night.codes import FRAYED, LOST, OVER, SNIPPED, UNPICKED, UNRAVEL, WIN
 from retrospeedlab.games.quilt_night.layout import DEATH, LIVES, MODE, MODE_TIMER
 from retrospeedlab.games.quilt_night.tuning import LOST_FRAMES
-from tests.games.quilt_night.helpers import NOTHING, booted, endless_quilt_at, full_run, press
+from tests.games.quilt_night.helpers import NOTHING, endless_quilt_at, full_run, press
 
 BUSY_SCREEN_COLORS = 8
 MISHAP_FRAME = 900
@@ -25,11 +25,6 @@ def busy(ram: bytes) -> bool:
 def console() -> Iterator[None]:
     HEADLESS.stage(cartridge.__name__, cartridge)
     yield
-
-
-def test_the_title_screen_draws_locked_and_unlocked(console: None) -> None:
-    for unlocked in (False, True):
-        assert busy(bytes(booted(unlocked)))
 
 
 def test_the_finale_and_the_win_screen_draw(console: None) -> None:

@@ -117,19 +117,31 @@ def test_play_sound_handles_every_frame_of_the_run(slug: str) -> None:
         cartridge.play_sound(ram)
 
 
+def colors_drawn(cartridge: Cartridge, ram: bytes) -> int:
+    cartridge.draw(ram)
+    screen = HEADLESS.screen().astype(np.uint32)
+    assert screen.shape == (240, 256, 3)
+    return len(np.unique(screen[..., 0] << 16 | screen[..., 1] << 8 | screen[..., 2]))
+
+
+@pytest.mark.parametrize("slug", SLUGS, ids=SLUGS)
+def test_the_title_screen_draws_locked_and_unlocked(slug: str) -> None:
+    cartridge = cartridge_of(slug)
+    HEADLESS.stage(slug, cartridge)
+    for unlocked in (False, True):
+        ram = bytearray(cartridge.RAM_SIZE)
+        cartridge.reset(ram, unlocked)
+        assert colors_drawn(cartridge, bytes(ram)) >= BUSY_SCREEN_COLORS[slug], unlocked
+
+
 @pytest.mark.parametrize("slug", SLUGS, ids=SLUGS)
 def test_every_moment_of_the_run_draws_a_busy_screen(slug: str) -> None:
     cartridge = cartridge_of(slug)
     HEADLESS.stage(slug, cartridge)
     run = frames(cartridge, False, route_frames(load_route(RUNS / slug / "full.route")))
     for index, ram in enumerate(run):
-        if index % DRAW_EVERY:
-            continue
-        cartridge.draw(ram)
-        screen = HEADLESS.screen().astype(np.uint32)
-        assert screen.shape == (240, 256, 3)
-        colors = screen[..., 0] << 16 | screen[..., 1] << 8 | screen[..., 2]
-        assert len(np.unique(colors)) >= BUSY_SCREEN_COLORS[slug], index
+        if index % DRAW_EVERY == 0:
+            assert colors_drawn(cartridge, ram) >= BUSY_SCREEN_COLORS[slug], index
 
 
 def first_won(cartridge: Cartridge, run: list[bytes]) -> int:
