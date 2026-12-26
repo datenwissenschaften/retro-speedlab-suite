@@ -3,6 +3,8 @@ from collections.abc import Callable
 import pyxel
 
 from retrospeedlab.games.floeporter import layout as at
+from retrospeedlab.games.floeporter import story
+from retrospeedlab.games.floeporter.cast import blit
 from retrospeedlab.games.floeporter.codes import CLEAR, FINALE, INTRO, MELT, OVER, TITLE, WIN
 from retrospeedlab.games.floeporter.draw import sea
 from retrospeedlab.games.floeporter.hud import draw_hud
@@ -11,6 +13,7 @@ from retrospeedlab.games.floeporter.palette import PALETTE
 from retrospeedlab.games.floeporter.roomview import draw_room
 from retrospeedlab.games.floeporter.screens import draw_over, draw_title, draw_win
 from retrospeedlab.games.floeporter.sheet import install_sheet
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import Memory
 
@@ -42,6 +45,9 @@ def draw(ram: bytes) -> None:
     mode = ram[at.MODE]
     if mode in SCREENS:
         SCREENS[mode](ram)
+        return
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], blit, story.CAPTION_INK)
         return
     draw_world(ram)
     if mode in OVERLAYS:

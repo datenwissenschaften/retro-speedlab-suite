@@ -41,6 +41,7 @@ def until_play(ram: bytearray) -> bytearray:
 def playing() -> bytearray:
     ram = booted(False)
     press(ram, "START", 1)
+    press(ram, "A", 1)
     return until_play(ram)
 
 

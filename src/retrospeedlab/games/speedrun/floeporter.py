@@ -4,7 +4,7 @@ from string import capwords
 from typing import ClassVar
 
 from retrospeedlab.games.floeporter.board import DIRECTIONS, distance, push_end, solved, stuck
-from retrospeedlab.games.floeporter.codes import CLEAR, CRATE, DOCK, INTRO, KIND_MASK, PLAY, TITLE, WATER, WON
+from retrospeedlab.games.floeporter.codes import CLEAR, CRATE, DOCK, INTRO, KIND_MASK, PLAY, STORY, TITLE, WATER, WON
 from retrospeedlab.games.floeporter.floes import FLOE_NAMES, FLOES
 from retrospeedlab.games.floeporter.layout import ENDLESS, FLOE, GRID, MODE, MOVES, PAR, PORTER, ROOM
 from retrospeedlab.games.floeporter.tuning import CELLS, COLUMNS, STEP_FRAMES, TILE
@@ -132,7 +132,7 @@ class FloeporterRam(CartridgeRam):
         return *self.crates(), self.cracked()
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         if not self.campaign() or self.mode != PLAY:
