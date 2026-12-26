@@ -18,7 +18,8 @@ app = typer.Typer()
 def pilot() -> list[str]:
     ram = booted(False)
     press(ram, "START", 1)
-    presses = ["START", *fly(ram, lambda now: cartridge.won(bytes(now)), FRAME_LIMIT)]
+    press(ram, "A", 1)
+    presses = ["START", "A", *fly(ram, lambda now: cartridge.won(bytes(now)), FRAME_LIMIT)]
     if not cartridge.won(bytes(ram)) or ram[RETRIES]:
         raise RuntimeError("The pilot never melted the Hailcrown without a dark village")
     logger.info(f"Won in {triple(ram, TIMER)} frames")

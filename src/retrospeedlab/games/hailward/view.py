@@ -3,6 +3,7 @@ from collections.abc import Callable
 import pyxel
 
 from retrospeedlab.games.hailward import layout as at
+from retrospeedlab.games.hailward import story
 from retrospeedlab.games.hailward.actorsview import (
     draw_floes,
     draw_hail,
@@ -12,6 +13,7 @@ from retrospeedlab.games.hailward.actorsview import (
     draw_thunderhead,
 )
 from retrospeedlab.games.hailward.beam import aim, beam_of
+from retrospeedlab.games.hailward.cast import blit
 from retrospeedlab.games.hailward.codes import CLEAR, FINALE, INTRO, LOST, OVER, TITLE, WIN
 from retrospeedlab.games.hailward.crownview import draw_crown
 from retrospeedlab.games.hailward.hud import draw_hud
@@ -25,6 +27,7 @@ from retrospeedlab.games.hailward.sky import draw_bolt, flash_sky
 from retrospeedlab.games.hailward.stage import current_wave
 from retrospeedlab.games.hailward.storm import thunder_x
 from retrospeedlab.games.hailward.tuning import FINALE_FRAMES
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import Memory, signed_byte, word
 
@@ -84,6 +87,9 @@ def draw_world(ram: bytes) -> None:
 
 def draw(ram: bytes) -> None:
     mode = ram[at.MODE]
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], blit, story.CAPTION_INK)
+        return
     if mode in SCREENS:
         SCREENS[mode](ram)
         return

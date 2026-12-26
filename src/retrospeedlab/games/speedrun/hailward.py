@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from string import capwords
 from typing import ClassVar
 
-from retrospeedlab.games.hailward.codes import CLEAR, INTRO, LOST, PLAY, TITLE, WON
+from retrospeedlab.games.hailward.codes import CLEAR, INTRO, LOST, PLAY, STORY, TITLE, WON
 from retrospeedlab.games.hailward.crown import PHASE_WORTH
 from retrospeedlab.games.hailward.layout import (
     AIM,
@@ -69,7 +69,7 @@ def signed_pair(values: list[int]) -> int:
 @dataclass(frozen=True)
 class HailwardRam(CartridgeRam):
     shown: ClassVar[dict[str, Shown]] = {
-        "wave": Shown("Night", True),
+        "wave": Shown("Squall", True),
         "home": Shown("Boats home", False),
         "lights": Shown("Village lights", False),
         "charge": Shown("Flash charge", False),
@@ -155,7 +155,7 @@ class HailwardRam(CartridgeRam):
         return self.wave
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode == LOST
