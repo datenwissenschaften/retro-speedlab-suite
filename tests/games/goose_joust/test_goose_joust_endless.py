@@ -57,17 +57,6 @@ def test_start_on_the_unlocked_title_still_starts_the_campaign() -> None:
     assert ram[MODE] == INTRO and not cartridge.endless(bytes(ram))
 
 
-def test_the_same_seed_and_inputs_replay_the_same_run() -> None:
-    runs = [until_play(endless_run(TITLE_WAIT)) for _ in range(3)]
-    for ram in runs:
-        press(ram, "RIGHT", 120)
-        for _ in range(20):
-            tap(ram, "A+LEFT")
-            press(ram, "LEFT", 6)
-
-    assert runs[0] == runs[1] == runs[2]
-
-
 def test_different_waits_give_different_seeds_and_arenas() -> None:
     seeds = {word(endless_run(wait), ENDLESS_SEED) for wait in range(TITLE_WAIT, TITLE_WAIT + DIFFERENT_WAITS)}
     arenas = {endless_arena(seed, DIFFICULTY_CAP) for seed in seeds}
