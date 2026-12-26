@@ -30,8 +30,8 @@ def console() -> Iterator[None]:
     yield
 
 
-def test_the_finale_and_the_win_screen_draw(console: None) -> None:
-    ram = bytearray(full_run()[-1])
+def test_the_finale_the_outro_and_the_win_screen_draw(console: None) -> None:
+    ram = bytearray(next(ram for ram in full_run() if cartridge.won(ram)))
     while ram[MODE] != WIN:
         assert busy(bytes(ram))
         cartridge.step(ram, NOTHING)

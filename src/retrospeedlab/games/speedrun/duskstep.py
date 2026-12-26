@@ -3,7 +3,7 @@ from string import capwords
 from typing import ClassVar
 
 from retrospeedlab.games.duskstep.campaign import CAMPAIGN, FINALE_ROUTE, ROUTE_NAMES
-from retrospeedlab.games.duskstep.codes import CLEAR, DROP, INTRO, LOST, PLAY, TITLE, WON
+from retrospeedlab.games.duskstep.codes import CLEAR, DROP, INTRO, LOST, PLAY, STORY, TITLE, WON
 from retrospeedlab.games.duskstep.layout import (
     CHECKPOINT_SEGMENT,
     COMBO,
@@ -112,7 +112,7 @@ class DuskstepRam(CartridgeRam):
         return self.layer % 2, self.pace()
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode in (LOST, DROP)

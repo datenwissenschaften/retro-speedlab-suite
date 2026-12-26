@@ -38,9 +38,14 @@ def until_play(ram: bytearray) -> bytearray:
     raise RuntimeError("The route never started")
 
 
+def skip_story(ram: bytearray) -> None:
+    press(ram, "START", 1)
+    press(ram, "A", 1)
+
+
 def playing() -> bytearray:
     ram = booted(False)
-    press(ram, "START", 1)
+    skip_story(ram)
     return until_play(ram)
 
 
