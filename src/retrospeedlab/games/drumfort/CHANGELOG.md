@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0
+
+- Pim has a story now: four hoglets need him, so bedtime waits until the rust is beaten.
+- The intro opens in Room 4 of my lab: Pim oils the last pipe, plays his harmonica for Mrs Bristle the hedgehog and her four hoglets, and the rust comes over the orchard wall with Ferrox behind it.
+- The outro waits with Pim by an empty nest at dawn, then his harmonica tune brings the hoglets home, and it ends on the lab front with window 4 lit, to a fanfare on his theme.
+- START or A skips the intro at once, and a fresh START or A in the outro jumps straight to your time. SELECT for endless skips the story.
+- The clock starts with the intro, so every input after START moves: 2.x runs no longer replay, and a fresh board opens.
+
 ## 2.0.5
 
 - Felling Ferrox with a zap or blast that also hits its crew no longer crashes the game. Gameplay is otherwise unchanged, so every 2.0.4 run replays frame for frame.
