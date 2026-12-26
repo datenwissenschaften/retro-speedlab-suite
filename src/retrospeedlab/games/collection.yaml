@@ -209,7 +209,7 @@ games:
   - number: 14
     slug: scarabogey
     title: Scarabogey
-    version: 2.0.4
+    version: 3.0.0
     released: 2026-11-16
     genre: Top-down mini golf
     pitch: Mini golf where the beetle rides the ball, and once per shot she can hop it over a hedge, a puddle or a pond.

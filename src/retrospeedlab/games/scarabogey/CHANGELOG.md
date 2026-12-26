@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.0
+
+- Kessa has a story now: she rides for Gran, whose golden cup nobody believes any more.
+- The intro opens in Room 14 of my lab, the greenhouse: Gran's old photo, the garden bugs laughing, her victory kazoo shut in a drawer, and Kessa's promise. The outro brings the cup home, plays Gran's old tune on that kazoo and ends on the lab front with window 14 lit, to a fanfare on Kessa's theme.
+- START or A skips the intro at once, and a fresh START or A in the outro jumps straight to your time.
+- The clock starts with the intro, so every input after START moves: 2.x runs no longer replay, and a fresh board opens.
+
 ## 2.0.4
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.
