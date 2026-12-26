@@ -3,7 +3,6 @@ import pyxel
 from retrospeedlab.games.shared.cutscene import Move
 from retrospeedlab.games.shared.lab import LabInk
 from retrospeedlab.games.zenith_rush.palette import (
-    CRIMSON,
     DUSK,
     NAVY,
     ORANGE,
@@ -19,7 +18,6 @@ CLOSE, HERO, PROP = 3, 2, 1
 STRIDE = 8
 NOTE_RISE, NOTE_SWAY = 70, 6
 LAB_INK = LabInk(FONT, VOID, DUSK, NAVY, YELLOW, ORANGE, WHITE, SILVER, NAVY, YELLOW, VIOLET)
-HOT_INK = LabInk(FONT, VOID, VIOLET, DUSK, YELLOW, CRIMSON, WHITE, SILVER, NAVY, YELLOW, DUSK)
 
 
 def blit(name: str, x: int, y: int, flip: bool, scale: int) -> None:
@@ -37,10 +35,6 @@ def act(move: Move, clock: int) -> None:
 
 def pose(names: tuple[str, ...], spot_at: tuple[int, int], span: tuple[int, int], scale: int) -> Move:
     return Move(names, STRIDE, spot_at, spot_at, span[0], span[1], 0, False, scale)
-
-
-def glide(name: str, start: tuple[int, int], end: tuple[int, int], span: tuple[int, int], hop: int) -> Move:
-    return Move((name,), STRIDE, start, end, span[0], span[1], hop, False, PROP)
 
 
 def notes(x: int, y: int, since: int, every: int) -> None:
