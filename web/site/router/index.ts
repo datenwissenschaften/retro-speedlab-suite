@@ -66,7 +66,7 @@ const router = createRouter({
       path: '/me',
       name: 'me',
       component: () => import('../views/MyRunsView.vue'),
-      meta: { title: 'My runs' },
+      meta: { title: 'Your runs' },
     },
     {
       path: '/press',

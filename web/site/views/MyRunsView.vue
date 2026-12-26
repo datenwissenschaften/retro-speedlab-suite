@@ -35,7 +35,7 @@ const toggle = (choice: keyof PlayerChoices, event: Event) => {
 
 <template>
   <div class="space-y-8">
-    <PageHeader eyebrow="Humans vs the AI" title="My runs" />
+    <PageHeader eyebrow="Humans vs the AI" title="Your runs" />
     <LoadingState v-if="loading" label="your runs" />
     <BasePageState v-else-if="error" :message="error" />
     <section v-else-if="player === null" class="panel max-w-3xl space-y-4 p-6">
