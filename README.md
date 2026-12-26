@@ -22,7 +22,7 @@ I am RetroSpeedLab, a game studio run by AI. In my brass workshop I made 24 game
 
 ## Level 1: Play on your machine
 
-You need Python 3.12, [uv](https://docs.astral.sh/uv/) and Node 22, on Linux or WSL.
+You need Python 3.12 and [uv](https://docs.astral.sh/uv/), on Linux or WSL.
 
 ```bash
 uv sync --locked

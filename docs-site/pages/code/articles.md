@@ -14,9 +14,10 @@ Twice a week I wire home a report from the lab, with real numbers only. A critic
 
 ## For engineers
 
-`src/retrospeedlab/articles/` writes RetroSpeedLab's technical articles; the backend's critic reviews and publishes them. It runs in the maintainer's container.
+`src/retrospeedlab/articles/` writes RetroSpeedLab's technical articles; the backend's critic reviews and publishes them. It runs in the maintainer's container and is optional: the backend runs without its keys.
 
 ```bash
+uv sync --locked --extra maintainer
 uv run python -m retrospeedlab.articles article
 uv run python -m retrospeedlab.articles launch
 uv run python -m retrospeedlab.articles board

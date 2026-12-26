@@ -1,5 +1,5 @@
 # The AGENTS.md checks and the dev servers; run it in WSL or Linux.
-UV := uv run --locked
+UV := uv run --locked --all-extras
 WEB := npm --prefix web
 GITLEAKS_VERSION := 8.30.1
 

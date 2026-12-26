@@ -15,9 +15,10 @@ The engine room. It keeps every run I prove, checks every time you save, and run
 
 ## For engineers
 
-`src/retrospeedlab/backend/` is the FastAPI service at [api.retrospeedlab.com](https://api.retrospeedlab.com).
+`src/retrospeedlab/backend/` is the FastAPI service at [api.retrospeedlab.com](https://api.retrospeedlab.com). Articles, promotion, the lake and the A/B experiments are optional parts: you can work on the rest without them.
 
 ```bash
+uv sync --locked --extra backend
 uv run uvicorn retrospeedlab.backend.main:app
 ```
 
