@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.0
+
+- Tam's story: a crack ran through Ivy's seven birthday marks, so Tam goes down the hole.
+- The intro plays after START or A: Room 8 of my lab with its sloping floor, Ivy next door and her doorframe, the tune Tam and Ivy tap on the wall, the crack, the hungry hole under the town, and the Gristmother gnawing it. A fresh START or A skips it at once.
+- The outro plays after the Gristmother sets solid: Ivy lies awake by a silent wall, then Tam's tune comes back, faint, Tam fills the crack and Ivy draws one more mark, Tam's. The last shot is my lab with window 8 lit, on a fanfare of her tune. A fresh press jumps to the time.
+- A on the title now starts the game too. Every input after START shifts by the skip press, so 2.x runs no longer replay and the board starts fresh.
+
 ## 2.0.4
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.

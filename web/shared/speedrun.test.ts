@@ -148,7 +148,7 @@ test('a level names the time the search saved since its first clear, in whole fr
 
 test('an own game run without category, timing, search, practice or records still fills the splits', () => {
   const bare = run(100, false, [LEVEL_1], {
-    game: { id: 'pixel-pilgrim', title: 'Pixel Pilgrim', collection: 'RetroSpeedLab24' },
+    game: { id: 'pixel-pilgrim', title: 'Pixel Pilgrim', version: '1.0.0', collection: 'RetroSpeedLab24' },
   })
   assert.equal(levelsBeaten(bare), '1 of 3')
   assert.equal(levelRows(bare, 'Level2').length, 3)

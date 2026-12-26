@@ -187,6 +187,8 @@ def wait_for_start(output: Path) -> bool:
 
 
 def stopped(number: int, frame: FrameType | None) -> None:
+    # the runner's group stop and the search's terminate both send SIGTERM; a second one would break the shutdown
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
     raise SystemExit(SIGNAL_EXIT + number)
 
 

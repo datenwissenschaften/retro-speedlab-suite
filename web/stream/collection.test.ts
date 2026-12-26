@@ -6,6 +6,7 @@ import type { GameEntry } from './intermission'
 const game = (slug: string, won: boolean | null): GameEntry => ({
   slug,
   title: slug,
+  version: '2.0.0',
   pitch: '',
   released: '2026-11-14',
   live: false,
