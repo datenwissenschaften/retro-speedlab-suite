@@ -25,13 +25,6 @@ OTTIE_BODY: Rows = (
 )
 OTTIE_FEET: Rows = ("....dbbddbbd....", "....dbbddbbd....", ".....dd..dd.....")
 OTTIE_STEP_FEET: Rows = ("....dbbd.dbbd...", "...dbbd...dbbd..", "....dd.....dd...")
-OTTIE_CHEER_BODY: Rows = (
-    "..wdeeeeeedw....",
-    "..deeemmeeed....",
-    "...deemmeed.....",
-    "....deeeeeed....",
-    "....deeddeed....",
-)
 OTTIE: Rows = (*OTTIE_HEAD, *OTTIE_BODY, *OTTIE_FEET)
 OTTIE_STEP: Rows = (*OTTIE_HEAD, *OTTIE_BODY, *OTTIE_STEP_FEET)
 OTTIE_SOOT: Rows = (*OTTIE_SOOT_HEAD, *OTTIE_BODY, *OTTIE_FEET)
