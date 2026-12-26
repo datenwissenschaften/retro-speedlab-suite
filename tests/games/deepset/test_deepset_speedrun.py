@@ -56,6 +56,8 @@ def test_the_menu_hands_over_to_the_first_depth() -> None:
     menu.reset(deepset_ram(ram))
     assert menu.step(deepset_ram(ram))[3] is None
     press(ram, "START", 1)
+    assert menu.step(deepset_ram(ram))[3] is None
+    press(ram, "A", 1)
 
     assert menu.step(deepset_ram(ram))[3] is RootcellarStage
 
@@ -134,6 +136,7 @@ def test_viewers_see_story_values_with_the_depth_counted_from_one() -> None:
 def test_the_intro_reports_no_position_and_no_progress_from_the_depth_before() -> None:
     ram = powered_on(False)
     press(ram, "START", 1)
+    press(ram, "A", 1)
     info = deepset_ram(ram)
 
     assert info.mode == INTRO and info.position() is None and info.progress() == 0
