@@ -18,7 +18,8 @@ app = typer.Typer()
 def pilot() -> list[str]:
     ram = booted(False)
     press(ram, "START", 1)
-    presses = ["START"]
+    press(ram, "A", 1)
+    presses = ["START", "A"]
     while not cartridge.won(bytes(ram)):
         if not ready(ram):
             cartridge.step(ram, NOTHING)

@@ -20,6 +20,7 @@ from retrospeedlab.games.milkhop.art import (
     TRAM,
     Rows,
 )
+from retrospeedlab.games.milkhop.folk import STORY_ARTS
 from retrospeedlab.games.milkhop.palette import LEGEND
 from retrospeedlab.games.shared.font import FontSheet, install_font
 from retrospeedlab.games.shared.sprites import stamp
@@ -64,6 +65,7 @@ ARTS = (
     ("Cheese cart", CART),
     ("Punt", PUNT),
     ("Barge", BARGE),
+    *STORY_ARTS,
 )
 
 

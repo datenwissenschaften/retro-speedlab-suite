@@ -55,6 +55,8 @@ def test_the_menu_hands_over_to_the_first_district() -> None:
     menu.reset(info(ram))
     assert menu.step(info(ram))[3] is None
     press(ram, "START", 1)
+    assert menu.step(info(ram))[3] is None
+    press(ram, "A", 1)
 
     assert menu.step(info(ram))[3] is CreameryRow
 
@@ -122,10 +124,11 @@ def test_only_a_mishap_counts_as_a_lost_life() -> None:
 
 def test_the_full_route_wins_from_power_on_in_about_five_minutes_without_a_mishap() -> None:
     frames = full_run()
+    won_at = next(index for index, ram in enumerate(frames) if cartridge.won(ram))
 
-    assert cartridge.won(frames[-1]) and not any(cartridge.won(ram) for ram in frames[:-1])
+    assert all(cartridge.won(ram) for ram in frames[won_at:])
     assert not any(ram[MODE] in (LOST, SPILL) for ram in frames)
-    assert SHORTEST_RUN <= len(frames) <= LONGEST_RUN
+    assert SHORTEST_RUN <= won_at + 1 <= LONGEST_RUN
 
 
 def test_the_full_route_stands_only_on_safe_ground_and_delivers_only_at_the_door() -> None:

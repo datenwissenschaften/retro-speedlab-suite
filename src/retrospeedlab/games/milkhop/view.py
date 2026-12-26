@@ -3,7 +3,9 @@ from collections.abc import Callable
 import pyxel
 
 from retrospeedlab.games.milkhop import layout as at
+from retrospeedlab.games.milkhop import story
 from retrospeedlab.games.milkhop.actorsview import draw_mila, draw_particles, draw_reversal, reversal_jolt
+from retrospeedlab.games.milkhop.cast import blit
 from retrospeedlab.games.milkhop.codes import CLEAR, FINALE, INTRO, LOST, OVER, SPILL, TITLE, WIN
 from retrospeedlab.games.milkhop.fieldview import Street, draw_street
 from retrospeedlab.games.milkhop.hud import draw_hud
@@ -14,6 +16,7 @@ from retrospeedlab.games.milkhop.sheet import install_sheet
 from retrospeedlab.games.milkhop.stage import cleared, current_district, generated, in_endless, order_column, order_row
 from retrospeedlab.games.milkhop.traffic import offset
 from retrospeedlab.games.milkhop.tuning import ENDLESS_CLEAR_FRAMES, FIELD_TOP, NORTH_QUAY, ROWS, SCREEN_WIDTH, TILE
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import Memory, word
 
@@ -77,6 +80,9 @@ def draw_world(ram: Memory) -> None:
 
 def draw(ram: Memory) -> None:
     mode = ram[at.MODE]
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], blit, story.CAPTION_INK)
+        return
     if mode in SCREENS:
         SCREENS[mode](ram)
         return
