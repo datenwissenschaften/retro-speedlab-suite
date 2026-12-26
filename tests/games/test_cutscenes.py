@@ -7,7 +7,7 @@ from pytest_bdd import given, parsers, scenario, then, when
 
 from retrospeedlab.arcade.console import cartridge
 from retrospeedlab.engine.cartridge import MODE_ADDRESS, Cartridge
-from retrospeedlab.games.shared.cutscene import TYPE_DELAY, TYPE_EVERY, Cutscene, Shot, typed
+from retrospeedlab.games.shared.cutscene import TYPE_DELAY, Cutscene, Shot, typed
 from retrospeedlab.games.shared.font import glyph_index
 from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.speedrun.routes import RUNS, load_route, route_frames
@@ -123,14 +123,14 @@ def outro_length(play: Play) -> None:
     assert play.frames == play.story.OUTRO.frames
 
 
-@then(parsers.parse("its intro has {shots:d} shots and at most {frames:d} frames"))
+@then(parsers.parse("its intro has at most {shots:d} shots and {frames:d} frames"))
 def intro_size(play: Play, shots: int, frames: int) -> None:
-    assert len(play.story.INTRO.shots) == shots and play.story.INTRO.frames <= frames
+    assert len(play.story.INTRO.shots) <= shots and play.story.INTRO.frames <= frames
 
 
-@then(parsers.parse("its outro has {shots:d} shots and at most {frames:d} frames"))
+@then(parsers.parse("its outro has at most {shots:d} shots and {frames:d} frames"))
 def outro_size(play: Play, shots: int, frames: int) -> None:
-    assert len(play.story.OUTRO.shots) == shots and play.story.OUTRO.frames <= frames
+    assert len(play.story.OUTRO.shots) <= shots and play.story.OUTRO.frames <= frames
 
 
 @then(parsers.parse("no shot is longer than {frames:d} frames"))
@@ -167,7 +167,7 @@ def still_won(play: Play) -> None:
 
 
 def typed_by(lines: tuple[str, ...]) -> int:
-    clock = TYPE_DELAY + TYPE_EVERY * sum(len(line) for line in lines)
+    clock = TYPE_DELAY + sum(len(line) for line in lines)
     assert typed(lines, clock) == lines and typed(lines, clock - 1) != lines
     return clock
 

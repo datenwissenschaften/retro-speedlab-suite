@@ -12,6 +12,7 @@ from retrospeedlab.games.comet_courier.actors import (
     draw_sparks,
 )
 from retrospeedlab.games.comet_courier.backdrop import draw_backdrop, install_backdrop
+from retrospeedlab.games.comet_courier.cast import blit
 from retrospeedlab.games.comet_courier.codes import CLEAR, DEFEATED, GAME_OVER, INTRO, TITLE, WIN
 from retrospeedlab.games.comet_courier.hero import draw_pip
 from retrospeedlab.games.comet_courier.hud import draw_banners, draw_hud
@@ -69,7 +70,7 @@ def draw(ram: bytes) -> None:
     if mode == TITLE:
         draw_title(ram)
     elif mode in story.CUTSCENES:
-        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], story.blit, story.CAPTION_INK)
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], blit, story.CAPTION_INK)
     elif mode == INTRO:
         draw_intro(ram, stage_of(ram))
     elif mode == WIN:

@@ -3,7 +3,7 @@ games:
   - number: 1
     slug: comet_courier
     title: Pip Express
-    version: 3.0.0
+    version: 3.0.1
     released: 2026-11-14
     genre: Momentum platformer
     pitch: Pip runs parcels over the rooftops with no brakes; run hot enough and her comet tail smashes through rock, bots and the furnace boss.

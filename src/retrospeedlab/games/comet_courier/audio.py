@@ -3,16 +3,16 @@ from dataclasses import dataclass
 import pyxel
 
 from retrospeedlab.games.comet_courier import codes, story
+from retrospeedlab.games.comet_courier.epilogue import HOMECOMING, KNOCK
 from retrospeedlab.games.comet_courier.layout import MODE, MODE_TIMER, SHOT, SOUND_EVENTS
 from retrospeedlab.games.comet_courier.maps import DUSK
 from retrospeedlab.games.comet_courier.takes import EXPRESS_LANE
 from retrospeedlab.games.comet_courier.world import stage_of
-from retrospeedlab.games.shared.cutscene import opens
+from retrospeedlab.games.shared.cutscene import Shot, opens
 from retrospeedlab.games.shared.ram import word
 
 EFFECT_CHANNEL = 3
 MUSIC_CHANNELS = (0, 1, 2)
-FIRST_TRACK_SOUND = 24
 
 
 @dataclass(slots=True, frozen=True)
@@ -45,6 +45,13 @@ OVER_JINGLE = "T100 Q90 @1 V96 O4 L8 GFED C4<G4 C2"
 JINGLE_SOUND = len(EFFECTS)
 OVER_SOUND = JINGLE_SOUND + 1
 FIRST_CUE = {codes.STORY: OVER_SOUND + 1, codes.OUTRO: OVER_SOUND + 1 + len(story.INTRO.shots)}
+MUSIC_BOX_SOUND = FIRST_CUE[codes.OUTRO] + len(story.OUTRO.shots)
+FIRST_TRACK_SOUND = MUSIC_BOX_SOUND + 1
+# The rests hold the tune back until the parcel opens; it is Pip's title motif, played by the music box.
+MUSIC_BOX = (
+    "T165 Q80 @0 V112 @ENV1{127,24,24} R1 R8 R32 L8 O5 C4 E8 G8 O6 C4. O5 B8 A4 G8 E8 G2 "
+    "F4 A8 O6 C8 F4. E8 D4 C8 O5 B8 O6 C2"
+)
 
 KICK, HAT, SNARE = "O1 C", "O6 C", "O3 C"
 DRIVE = f"[{KICK}8 {HAT}8 {SNARE}8 {HAT}8 {KICK}8 {KICK}8 {SNARE}8 {HAT}8]8"
@@ -129,10 +136,10 @@ TRACKS = (
     ),
 )
 FANFARE = Track(
-    104,
-    "O5 C8 E8 G8 O6 C4. O5 B8 A8 G8 F4 A8 O6 C8 D4. C8 O5 B8 O6 C2 R4",
-    "O2 C4 G4 O3 C4 O2 G4 F4 O3 C4 O2 G4 B4 O3 C2 O2 C4 R4",
-    f"[{KICK}4 {SNARE}4]4 [{SNARE}16]8 {KICK}2",
+    132,
+    "O5 C4 E8 G8 O6 C4. O5 B8 O6 C2",
+    "O2 C4 G4 O3 C4 O2 G4 O3 C2",
+    f"{KICK}4 {HAT}4 {SNARE}4 {HAT}4 {KICK}2",
 )
 TITLE_TRACK = 0
 WIN_TRACK = len(TRACKS) - 1
@@ -170,6 +177,7 @@ def load_sounds() -> None:
     for mode, cutscene in story.CUTSCENES.items():
         for offset, shot in enumerate(cutscene.shots):
             pyxel.sounds[FIRST_CUE[mode] + offset].mml(shot.cue)
+    pyxel.sounds[MUSIC_BOX_SOUND].mml(MUSIC_BOX)
     for offset, voice in enumerate(track_voices(FANFARE)):
         pyxel.sounds[FANFARE_SOUND + offset].mml(voice)
     for number, track in enumerate(TRACKS):
@@ -185,13 +193,18 @@ def cue_music(mode: int, theme: int) -> None:
         pyxel.playm(STAGE_TRACKS[theme], loop=True)
     elif mode == codes.WIN:
         pyxel.playm(WIN_TRACK, loop=True)
-    elif mode == codes.OUTRO:
-        for channel in MUSIC_CHANNELS:
-            pyxel.play(channel, FANFARE_SOUND + channel)
     elif mode == codes.CLEAR:
         pyxel.play(EFFECT_CHANNEL, JINGLE_SOUND)
     elif mode == codes.GAME_OVER:
         pyxel.play(EFFECT_CHANNEL, OVER_SOUND)
+
+
+def score(shot: Shot) -> None:
+    if shot == KNOCK:
+        pyxel.play(MUSIC_CHANNELS[0], MUSIC_BOX_SOUND)
+    elif shot == HOMECOMING:
+        for channel in MUSIC_CHANNELS:
+            pyxel.play(channel, FANFARE_SOUND + channel)
 
 
 def play_sound(ram: bytes) -> None:
@@ -201,6 +214,7 @@ def play_sound(ram: bytes) -> None:
     mode = ram[MODE]
     if mode in story.CUTSCENES and opens(story.CUTSCENES[mode], ram[SHOT], ram[MODE_TIMER]):
         pyxel.play(EFFECT_CHANNEL, FIRST_CUE[mode] + ram[SHOT])
+        score(story.CUTSCENES[mode].shots[ram[SHOT]])
     for slot, (event, _) in enumerate(EFFECTS):
         if events & event:
             pyxel.play(EFFECT_CHANNEL, slot)

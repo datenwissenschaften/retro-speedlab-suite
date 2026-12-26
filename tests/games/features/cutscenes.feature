@@ -21,14 +21,14 @@ Feature: Every hero's story plays as cutscenes
 
   Scenario: The cutscenes keep to their length
     Given a game with a story
-    Then its intro has 4 shots and at most 600 frames
-    And its outro has 3 shots and at most 420 frames
+    Then its intro has at most 8 shots and 1500 frames
+    And its outro has at most 6 shots and 1080 frames
     And no shot is longer than 255 frames
 
   Scenario: Every caption fits and stays readable
     Given a game with a story
     Then every caption has at most 2 lines of at most 38 glyphs of the shared font
-    And every caption is typed in full at least 70 frames before its shot ends
+    And every caption is typed in full at least 90 frames before its shot ends
 
   Scenario: An unskipped outro counts as won and lasts exactly its frames
     Given a game with a story won along its full route

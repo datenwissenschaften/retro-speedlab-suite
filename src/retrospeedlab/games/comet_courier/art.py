@@ -26,6 +26,12 @@ TORSO_STREAMING = (
     "cknnnkbbbbbbkk..",
     ".kkkkkbbbbbbk...",
 )
+TORSO_PROMISE = (
+    "cknnnkcccccbk...",
+    "cknynkbbwssbk...",
+    ".knnnkbbbssbk...",
+    ".kkkkkbbbbbbk...",
+)
 LEGS_STAND = (
     ".....kbbkkbbk...",
     ".....kbk..kbk...",
@@ -432,21 +438,112 @@ ALARM_FRAMES = (
         "................",
     ),
 )
-CAKE_BODY = (
-    ".......w........",
-    ".......c........",
-    ".......c........",
+LETTER = ("........", "kkkkkkkk", "kwwwwwwk", "kgwwwwgk", "kwgwwgwk", "kwwggwwk", "kkkkkkkk", "........")
+PIP_PROMISE = HEAD + TORSO_PROMISE + LEGS_STAND
+ODD_HAIR = (
+    "....kkk.........",
+    "...kwwgk.kkkk...",
+    "...kwggkkwwwwk..",
+    "....kkwwwwwwwwk.",
+    "...kwwwwwgsssssk",
+    "...kwwwwgssggggk",
+)
+ODD_EYES = "...kwwwgssgkwgsk"
+ODD_EYES_DOWN = "...kwwwgssgkkgsk"
+ODD_EYES_GLAD = "...kwwwgssgsskgk"
+ODD_FACE = (
+    "...kwwgssggggpkk",
+    "....kwgssskksk..",
+    ".....kkgsssssk..",
+)
+ODD_FACE_SAD = (
+    "...kwwgssggggskk",
+    "....kwgssskssk..",
+    ".....kkgsssssk..",
+)
+ODD_FACE_GLAD = (
+    "...kwwgssggggppk",
+    "....kwgskssksk..",
+    ".....kkgsssssk..",
+)
+ODD_BODY = (
+    ".....kpwwwwpk...",
+    "....kppvwwvppk..",
+    "...kpppppppsssk.",
+    "....knnnnnnnnk..",
+    "...knnnnnnnnnnk.",
+    "....kkk...kkk...",
+)
+ODD_REACH = (
+    ".....kpwwwwpk...",
+    "....kppvwwvppkss",
+    "...kppppppppppkk",
+    "....knnnnnnnnk..",
+    "...knnnnnnnnnnk.",
+    "....kkk...kkk...",
+)
+ODD_FRAMES = (
+    ODD_HAIR + (ODD_EYES,) + ODD_FACE + ODD_BODY,
+    ODD_HAIR + (ODD_EYES_DOWN,) + ODD_FACE_SAD + ODD_BODY,
+    ODD_HAIR + (ODD_EYES_GLAD,) + ODD_FACE_GLAD + ODD_BODY,
+    ODD_HAIR + (ODD_EYES,) + ODD_FACE + ODD_REACH,
+)
+BOX_LID = (
     "..kkkkkkkkkkkk..",
-    ".kwwwwwwwwwwwwk.",
-    ".kwpwwwpwwwpwwk.",
-    ".kppppppppppppk.",
-    ".knnnnnnnnnnnnk.",
+    "..knnnnnnnnnnk..",
+    "..knrrrryrrrnk..",
+    "..knrrryyyrrnk..",
+)
+BOX_BODY = (
+    "..knrrryryrrnk..",
+    "..knrrrrrrrrnk..",
+    "..kkkkkkgkkkkk..",
     ".kyyyyyyyyyyyyk.",
     ".knnnnnnnnnnnnk.",
-    "kkkkkkkkkkkkkkkk",
+    ".knnnyyyyyynnnkk",
+    ".knnnyykyyynnnky",
+    ".knnnyyyyyynnnkk",
+    ".knnnnnnnnnnnnk.",
+    ".kyyyyyyyyyyyyk.",
+    ".kkkkkkkkkkkkkk.",
 )
-CAKE_FRAMES = (
-    ("................", "................", ".......y........", "......yoy.......", "......yoy.......") + CAKE_BODY,
-    ("................", "......y.........", "......yy........", "......oyy.......", ".......oy.......") + CAKE_BODY,
+MUSIC_BOX_FRAMES = (
+    BOX_LID + ("..knrccyyyyrnk..",) + BOX_BODY,
+    BOX_LID + ("..knrryyyyccnk..",) + BOX_BODY,
 )
-LETTER = ("........", "kkkkkkkk", "kwwwwwwk", "kgwwwwgk", "kwgwwgwk", "kwwggwwk", "kkkkkkkk", "........")
+NOTE_FRAMES = (
+    ("...kk...", "...kyk..", "...kyyk.", "...ky.k.", ".kkky...", "kyyyk...", "kyyk....", ".kk....."),
+    ("..kkkkk.", "..kyyyyk", "..ky..yk", "..ky..yk", "kkky.kyk", "kyyykyyk", "kyykyyk.", ".kk..k.."),
+)
+TEACUP = ("........", "........", "kkkkkk..", "kwwwwkkk", "kwppwk.k", "kwwwwkkk", ".kwwk...", "kkkkkkk.")
+CARD = ("........", ".kkkkkk.", ".kwwwwk.", ".kprpwk.", ".kwpwwk.", ".kwwwwk.", ".kkkkkk.", "........")
+TEAPOT = (
+    "................",
+    "................",
+    "................",
+    "......kkk.......",
+    ".....kyyyk......",
+    "....kkkkkkk.....",
+    "...kwwwwwwwk....",
+    "..kwwppwwppwk.kk",
+    "kkkwppppppppwkwk",
+    "k.kwwppwwppwwkwk",
+    "k.kwwwwwwwwwwkk.",
+    "kkkwwwwwwwwwwk..",
+    "...kwwwwwwwwk...",
+    "....kkkkkkkk....",
+    "................",
+    "................",
+)
+NINETY = (
+    "..kkkk...kkkk...",
+    ".krrrrk.krrrrk..",
+    "krrkkrrkrrkkrrk.",
+    "krk..krkrk..krk.",
+    "krrkkrrkrk..krk.",
+    ".krrrrrkrk..krk.",
+    "..kkkrrkrk..krk.",
+    ".kk.krrkrrkkrrk.",
+    ".krrrrk.krrrrk..",
+    "..kkkk...kkkk...",
+)

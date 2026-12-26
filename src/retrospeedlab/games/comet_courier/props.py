@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pyxel
 
 from retrospeedlab.games.comet_courier.palette import (
@@ -26,10 +28,11 @@ from retrospeedlab.games.shared.lab import FLOOR_Y, LabInk, draw_bricks, draw_pi
 
 LAB_INK = LabInk(FONT, BLACK, BROWN, NIGHT, GOLD, EMBER, WHITE, STEEL, NIGHT, GOLD, DUSK)
 FORGE_INK = LabInk(FONT, BLACK, BROWN, BLACK, GOLD, RED, WHITE, SLATE, NIGHT, GOLD, DUSK)
+DAWN_INK = replace(LAB_INK, sky=DUSK)
 SOOT_INK = LabInk(FONT, BLACK, DUSK, BLACK, GOLD, RED, WHITE, SLATE, NIGHT, GOLD, DUSK)
 HOUSE_INK = LabInk(FONT, BLACK, ROSE, DUSK, GOLD, VIOLET, WHITE, STEEL, NIGHT, GOLD, BROWN)
 STREET_Y = 168
-STOOL_X, STOOL_TOP = 104, 150
+NIGHTSTAND_X, NIGHTSTAND_TOP, NIGHTSTAND_WIDTH = 100, 146, 46
 RAIL_START, RAIL_END = (0, 48), (204, 148)
 STEPS = 10
 RACK_X, RACK_Y = 200, 64
@@ -37,9 +40,11 @@ FURNACE_X, FURNACE_TOP, FURNACE_RIGHT = 128, 64, 252
 MOUTH_X, MOUTH_Y, MOUTH_WIDTH, MOUTH_HEIGHT = 150, 104, 84, 64
 HOUSE_LEFT, HOUSE_TOP = 112, 64
 HOUSE_DOOR_X, HOUSE_DOOR_Y, HOUSE_DOOR_WIDTH = 172, 112, 32
-TABLE_X, TABLE_Y = 176, 150
 SILHOUETTE = tuple(range(16))
 EYES = (RED, GOLD, WHITE)
+HOT_RINGS, COLD_RINGS = (RED, EMBER, GOLD), (DUSK, SLATE, DUSK)
+HALF = 0.5
+FLAME_XS = (160, 174, 188, 202, 216)
 
 
 def bed() -> None:
@@ -61,11 +66,15 @@ def blanket() -> None:
     pyxel.line(38, 155, 89, 155, NIGHT)
 
 
-def stool() -> None:
-    pyxel.rect(STOOL_X, STOOL_TOP, 20, 4, BROWN)
-    pyxel.line(STOOL_X, STOOL_TOP, STOOL_X + 19, STOOL_TOP, GOLD)
-    for leg in (STOOL_X + 2, STOOL_X + 16):
-        pyxel.rect(leg, STOOL_TOP + 4, 2, FLOOR_Y - STOOL_TOP - 4, BROWN)
+def nightstand() -> None:
+    right = NIGHTSTAND_X + NIGHTSTAND_WIDTH
+    pyxel.rect(NIGHTSTAND_X, NIGHTSTAND_TOP, NIGHTSTAND_WIDTH, 4, BROWN)
+    pyxel.line(NIGHTSTAND_X, NIGHTSTAND_TOP, right - 1, NIGHTSTAND_TOP, GOLD)
+    pyxel.rect(NIGHTSTAND_X + 3, NIGHTSTAND_TOP + 4, NIGHTSTAND_WIDTH - 6, 9, BROWN)
+    pyxel.rectb(NIGHTSTAND_X + 3, NIGHTSTAND_TOP + 4, NIGHTSTAND_WIDTH - 6, 9, BLACK)
+    pyxel.rect(NIGHTSTAND_X + NIGHTSTAND_WIDTH // 2 - 2, NIGHTSTAND_TOP + 7, 4, 2, GOLD)
+    for leg in (NIGHTSTAND_X + 4, right - 6):
+        pyxel.rect(leg, NIGHTSTAND_TOP + 13, 2, FLOOR_Y - NIGHTSTAND_TOP - 13, BROWN)
 
 
 def asleep(clock: int) -> None:
@@ -137,22 +146,35 @@ def clock_tower(x: int) -> None:
     pyxel.line(x + 12, 90, x + 9, 94, BLACK)
 
 
-def furnace(hot: bool, clock: int) -> None:
+def furnace(heat: float, clock: int) -> None:
     pyxel.circ(FURNACE_X + 62, FURNACE_TOP + 20, 60, BROWN)
     pyxel.circb(FURNACE_X + 62, FURNACE_TOP + 20, 60, BLACK)
-    pyxel.circb(FURNACE_X + 62, FURNACE_TOP + 20, 52, RED if hot else DUSK)
+    pyxel.circb(FURNACE_X + 62, FURNACE_TOP + 20, 52, RED if heat > HALF else DUSK)
     draw_bricks(FORGE_INK, FURNACE_X, FURNACE_TOP + 20, FURNACE_RIGHT, FLOOR_Y)
     for band in (FURNACE_TOP + 24, FURNACE_TOP + 70):
         draw_pipe(FORGE_INK, FURNACE_X, band, FURNACE_RIGHT - FURNACE_X, 5)
     draw_pipe(FORGE_INK, FURNACE_X + 54, 0, 16, FURNACE_TOP - 30)
     pyxel.elli(MOUTH_X, MOUTH_Y, MOUTH_WIDTH, MOUTH_HEIGHT, BLACK)
     pyxel.rect(MOUTH_X, MOUTH_Y + MOUTH_HEIGHT // 2, MOUTH_WIDTH, FLOOR_Y - MOUTH_Y - MOUTH_HEIGHT // 2, BLACK)
-    inner = (RED, EMBER, GOLD) if hot else (DUSK, SLATE, DUSK)
-    for ring, color in enumerate(inner):
-        flicker = (clock // 4 + ring) % 3 if hot else 0
-        inset = 6 + ring * 10 + flicker
-        pyxel.elli(MOUTH_X + inset, MOUTH_Y + inset, MOUTH_WIDTH - 2 * inset, MOUTH_HEIGHT * 2 - 2 * inset, color)
+    for ring, (hot, cold) in enumerate(zip(HOT_RINGS, COLD_RINGS, strict=True)):
+        inset = 6 + ring * 10 + ((clock // 4 + ring) % 3 if heat else 0)
+        box = (MOUTH_X + inset, MOUTH_Y + inset, MOUTH_WIDTH - 2 * inset, MOUTH_HEIGHT * 2 - 2 * inset)
+        pyxel.elli(*box, cold)
+        pyxel.dither(heat)
+        pyxel.elli(*box, hot)
+        pyxel.dither(1.0)
     pyxel.rect(MOUTH_X - 4, FLOOR_Y - 4, MOUTH_WIDTH + 8, 4, SLATE)
+
+
+def flames(heat: float, clock: int) -> None:
+    middle = (len(FLAME_XS) - 1) / 2
+    for index, x in enumerate(FLAME_XS):
+        if abs(index - middle) >= heat * (middle + 1):
+            continue
+        lick = (clock // 3 + index * 5) % 6
+        name = "Flame" if (clock // 5 + index) % 3 else "Ember"
+        placement = spot(name)
+        pyxel.blt(x, FLOOR_Y - 12 - lick, placement.bank, placement.x, placement.y, 8, 8, CLEAR_KEY, scale=2)
 
 
 def silhouette(eyes_open: bool, x: int, y: int) -> None:
@@ -178,8 +200,6 @@ def house(opened: bool, clock: int) -> None:
         pyxel.rect(HOUSE_DOOR_X + 4, HOUSE_DOOR_Y + 4, HOUSE_DOOR_WIDTH - 8, door_height - 4, GOLD)
         pyxel.dither(1.0)
         pyxel.rect(HOUSE_DOOR_X, HOUSE_DOOR_Y, 6, door_height, GREEN)
-        pyxel.rect(TABLE_X, TABLE_Y, 24, 3, BROWN)
-        pyxel.rect(TABLE_X + 10, TABLE_Y + 3, 4, STREET_Y - TABLE_Y - 3, BROWN)
     else:
         pyxel.rect(HOUSE_DOOR_X, HOUSE_DOOR_Y, HOUSE_DOOR_WIDTH, door_height, GREEN)
         pyxel.rectb(HOUSE_DOOR_X + 4, HOUSE_DOOR_Y + 4, HOUSE_DOOR_WIDTH - 8, 18, BLACK)
@@ -192,3 +212,11 @@ def street() -> None:
     pyxel.line(0, STREET_Y, pyxel.width, STREET_Y, STEEL)
     for x in range(0, pyxel.width, 24):
         pyxel.line(x, STREET_Y + 1, x + 8, STREET_Y + 12, DUSK)
+
+
+def forge_room(heat: float, clock: int) -> None:
+    pyxel.cls(BLACK)
+    draw_bricks(SOOT_INK, 0, 0, pyxel.width, FLOOR_Y)
+    furnace(heat, clock)
+    pyxel.rect(0, FLOOR_Y, pyxel.width, pyxel.height - FLOOR_Y, BLACK)
+    pyxel.line(0, FLOOR_Y, pyxel.width, FLOOR_Y, SLATE)

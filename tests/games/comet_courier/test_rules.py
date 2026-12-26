@@ -1,7 +1,7 @@
 from hashlib import sha256
 
 from retrospeedlab.games.comet_courier import cartridge
-from retrospeedlab.games.comet_courier.codes import CLEAR, DEFEATED, DYING, INTRO, PLAY, WIN
+from retrospeedlab.games.comet_courier.codes import CLEAR, DYING, INTRO, PLAY, WON
 from retrospeedlab.games.comet_courier.layout import HEALTH, LEVEL, LIVES, MODE, TIMER
 from retrospeedlab.games.comet_courier.pip import load_pip
 from retrospeedlab.games.comet_courier.stages import BOSS_LEVEL, STAGES
@@ -50,7 +50,7 @@ def test_the_scripted_run_beats_every_stage_and_the_boss() -> None:
 
     assert seen == set(range(len(STAGES)))
     assert final[LEVEL] == BOSS_LEVEL
-    assert final[MODE] in (DEFEATED, WIN)
+    assert final[MODE] in WON
     assert triple(final, TIMER) > 0
 
 
