@@ -190,6 +190,7 @@ interface Sprite {
 export interface GameSpeedrun extends Speedrun {
   run_video: string | null
   movie_video: string | null
+  story_video: string | null
 }
 
 type Outcome = 'deployed' | 'notes' | 'rejected'

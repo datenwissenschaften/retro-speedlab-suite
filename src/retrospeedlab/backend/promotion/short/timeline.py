@@ -109,6 +109,16 @@ def cues(copy: ShortCopy, variant: ShortVariant, cut: Cut, beat: Beat | None) ->
     return [Cue(0.0, on_beat(beat, HOOK_SECONDS), variant.hook, HOOK), *captions(copy, cut, beat)]
 
 
+def story_cues(title: str, hook: str, ending: str, body: float) -> list[Cue]:
+    total = body + HOLD_SECONDS
+    return [
+        Cue(0.0, total, title, TITLE),
+        Cue(0.0, HOOK_SECONDS, hook, HOOK),
+        Cue(0.0, body, SITE_NAME, SITE),
+        Cue(body, total, f"{ending}{LINE_BREAK}{SITE_NAME}", END_CARD),
+    ]
+
+
 def marks(footage: Footage, cut: Cut, ending: str) -> list[Cue]:
     shown = [
         Cue(0.0, cut.total, footage.title, TITLE),

@@ -40,7 +40,8 @@ def usage_payload(event: PromotionEvent, channels: list[str], spent: list[Spent]
 
 
 def record_usage(event: PromotionEvent, channels: list[str], spent: list[Spent]) -> None:
-    if not spent:
+    # a Short written without the model, like a story Short, still counts at no cost, so the lake compares it
+    if not spent and not channels:
         return
     with Session(engine) as session:
         publish(session, USAGE_TOPIC, event.key, usage_payload(event, channels, spent))

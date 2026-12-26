@@ -48,6 +48,8 @@ def choices(has_video: bool) -> dict[str, tuple[str, ...]]:
 
 
 SHORT_CHOICES = {HOOK: tuple(HOOKS), ENDING: tuple(ENDINGS)}
+# a story Short's hook is the game's own line, so only its end card is tested
+STORY_CHOICES = {ENDING: tuple(ENDINGS)}
 
 
 def instructions(dimensions: dict[str, str]) -> str:

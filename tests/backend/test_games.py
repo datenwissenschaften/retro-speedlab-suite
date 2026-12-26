@@ -315,6 +315,18 @@ def test_the_full_run_and_the_movie_a_game_holds_are_named_by_its_run() -> None:
     assert client.get("/games/zenith_rush/run.mp4").content == MOVIE[::-1]
 
 
+def test_a_rendered_story_intro_is_served_and_named_by_the_run() -> None:
+    report_run("zenith_rush", 74.76, datetime.now(UTC))
+    assert client.get("/games/zenith_rush/story.mp4").status_code == 404
+    assert client.get("/games/zenith_rush/speedrun").json()["story_video"] is None
+
+    game = next(entry for entry in client.get("/games").json() if entry["slug"] == "zenith_rush")
+    videos_module.game_videos("zenith_rush", game["version"]).story.save_part(0, MOVIE, True)
+
+    assert client.get("/games/zenith_rush/story.mp4").content == MOVIE
+    assert client.get("/games/zenith_rush/speedrun").json()["story_video"] == version(MOVIE)
+
+
 def test_the_stream_plays_the_videos_of_the_game_on_stream() -> None:
     level = {"version": "abc123", "every": 6, "keys": ["lives", "x"], "samples": [[3, None], [3, 120]]}
     report_run("comet_courier", 74.76, datetime.now(UTC))

@@ -17,6 +17,7 @@ from .collection import collection, major
 
 GAMES_DIRECTORY = "games"
 LEVELS_DIRECTORY = "levels"
+STORY_VIDEO = "story.mp4"
 PRUNE_SECONDS = 3600
 MAX_LEVELS = 32
 PART_MAX_BYTES = 16 * 1024 * 1024
@@ -45,6 +46,7 @@ class GameVideos:
         self.levels = {
             number: VideoFile(directory / LEVELS_DIRECTORY, f"{number}.mp4") for number in range(1, MAX_LEVELS + 1)
         }
+        self.story = VideoFile(directory, STORY_VIDEO)
         self.memory = MovieMemory(directory)
 
 
@@ -94,6 +96,10 @@ async def prune_regularly() -> None:
 
 def screen_response(videos: GameVideos, screen: Screen) -> FileResponse:
     return video_response(videos.screens[screen], MISSING[screen])
+
+
+def story_response(videos: GameVideos) -> FileResponse:
+    return video_response(videos.story, "No story intro yet")
 
 
 def level_response(videos: GameVideos, number: int) -> FileResponse:

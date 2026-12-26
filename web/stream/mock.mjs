@@ -755,6 +755,7 @@ const storedRun = (media, slug) => ({
   reel: [],
   run_video: media ? hashOf(media.movies[0]) : null,
   movie_video: null,
+  story_video: null,
 })
 
 const storedVideo = (response, media) =>

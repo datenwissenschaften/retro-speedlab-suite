@@ -26,7 +26,16 @@ from ..upload_key import require_upload_key
 from .collection import KnownGame, collection, major
 from .model import GameEntry, GameSpeedrun, run_summary
 from .runs import remember_run, stored_knowledge, stored_run, stored_runs
-from .videos import LevelNumber, PartIndex, Screen, game_videos, level_response, save_part, screen_response
+from .videos import (
+    LevelNumber,
+    PartIndex,
+    Screen,
+    game_videos,
+    level_response,
+    save_part,
+    screen_response,
+    story_response,
+)
 
 SEARCHING_WITHIN = timedelta(minutes=10)
 
@@ -70,9 +79,12 @@ def read_game_speedrun(game: KnownGame, session: SessionDependency) -> GameSpeed
     speedrun = stored_run(session, game)
     if speedrun is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"{game.title} has not been run yet")
-    screens = game_videos(game.slug, game.version).screens
+    videos = game_videos(game.slug, game.version)
     return GameSpeedrun(
-        **speedrun.model_dump(), run_video=screens[Screen.RUN].version, movie_video=screens[Screen.MOVIE].version
+        **speedrun.model_dump(),
+        run_video=videos.screens[Screen.RUN].version,
+        movie_video=videos.screens[Screen.MOVIE].version,
+        story_video=videos.story.version,
     )
 
 
@@ -98,6 +110,11 @@ async def read_game_insight(game: KnownGame, session: SessionDependency) -> Insi
 @router.get("/{slug}/reports")
 def read_game_reports(game: KnownGame) -> list[ReportResponse]:
     return lake_reports(game.slug)
+
+
+@router.api_route("/{slug}/story.mp4", methods=["GET", "HEAD"])
+def read_game_story(game: KnownGame) -> FileResponse:
+    return story_response(game_videos(game.slug, game.version))
 
 
 @router.api_route("/{slug}/{screen}.mp4", methods=["GET", "HEAD"])
