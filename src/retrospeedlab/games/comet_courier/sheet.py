@@ -86,14 +86,27 @@ BOSS_ROW = strip(
 )
 STORY_ROW = (
     *strip(
-        ("Parcel", "Alarm clock", "Alarm clock ring", "Cake", "Cake flicker"),
-        (art.PARCEL, *art.ALARM_FRAMES, *art.CAKE_FRAMES),
+        ("Parcel", "Alarm clock", "Alarm clock ring", "Music box", "Music box turn"),
+        (art.PARCEL, *art.ALARM_FRAMES, *art.MUSIC_BOX_FRAMES),
         SPRITE_BANK,
         0,
         6 * CELL,
         CELL,
     ),
-    Placement("Letter", SPRITE_BANK, 5 * CELL, 6 * CELL, art.LETTER),
+    *strip(
+        ("Letter", "Note", "Notes", "Teacup", "Card"),
+        (art.LETTER, *art.NOTE_FRAMES, art.TEACUP, art.CARD),
+        SPRITE_BANK,
+        5 * CELL,
+        6 * CELL,
+        SMALL,
+    ),
+    Placement("Ninety", SPRITE_BANK, 5 * CELL, 6 * CELL + SMALL, art.NINETY),
+)
+CAST_ROW = (
+    *strip(("Mrs Odd", "Mrs Odd sad", "Mrs Odd glad", "Mrs Odd reach"), art.ODD_FRAMES, SPRITE_BANK, 0, 7 * CELL, CELL),
+    Placement("Pip promise", SPRITE_BANK, 4 * CELL, 7 * CELL, art.PIP_PROMISE),
+    Placement("Teapot", SPRITE_BANK, 6 * CELL, 7 * CELL, art.TEAPOT),
 )
 TILE_ROW = strip(
     ("Rooftop", "Wall", "Crate", "Girder", "Spikes", "Spring", "Comet rock", "Lit window"),
@@ -111,6 +124,7 @@ PLACEMENTS = (
     *SPARK_ROW,
     *BOSS_ROW,
     *STORY_ROW,
+    *CAST_ROW,
     *TILE_ROW,
 )
 BY_NAME = {placement.name: placement for placement in PLACEMENTS}

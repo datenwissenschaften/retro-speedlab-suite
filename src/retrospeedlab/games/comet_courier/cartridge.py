@@ -10,7 +10,7 @@ from retrospeedlab.games.shared.pad import pad_bits
 from retrospeedlab.games.shared.ram import word
 
 TITLE = "Pip Express"
-VERSION = "3.0.0"
+VERSION = "3.0.1"
 RAM_SIZE = LAYOUT_RAM_SIZE
 SPRITES = SHEET_SPRITES
 TAKES = audio.TAKES

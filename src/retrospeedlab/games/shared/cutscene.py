@@ -6,7 +6,6 @@ import pyxel
 from retrospeedlab.games.shared.font import ADVANCE, GLYPH_HEIGHT, FontSheet, text_width, write, write_shadowed
 
 TYPE_DELAY = 8
-TYPE_EVERY = 2
 FADE_FRAMES = 10
 SKIP_HINT = "START: SKIP"
 BAND_HEIGHT = 40
@@ -93,7 +92,7 @@ def opens(cutscene: Cutscene, shot: int, timer: int) -> bool:
 
 
 def typed(lines: tuple[str, ...], clock: int) -> tuple[str, ...]:
-    left = max(0, (clock - TYPE_DELAY) // TYPE_EVERY)
+    left = max(0, clock - TYPE_DELAY)
     shown: list[str] = []
     for line in lines:
         shown.append(line[:left])

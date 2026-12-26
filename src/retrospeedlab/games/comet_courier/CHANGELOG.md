@@ -1,5 +1,12 @@
 # Pip Express changelog
 
+## 3.0.1
+
+- Pip's story is longer and more moving: a promise to Mrs Odd, kept at 7:00 sharp.
+- The intro shows why: her grandson could not come home, so Pip promised to bring his parcel to her door before tea.
+- The outro waits with Mrs Odd at her table, then the parcel opens into a music box that plays Pip's theme.
+- Captions type faster. START or A still skips at once, so every 3.0.0 run that skips replays frame for frame.
+
 ## 3.0.0
 
 - Pip has a story now: an intro shows why she runs, and an outro shows the parcel arrive.
