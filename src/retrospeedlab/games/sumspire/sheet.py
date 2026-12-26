@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from retrospeedlab.games.shared.font import FontSheet, install_font
 from retrospeedlab.games.shared.sprites import stamp
-from retrospeedlab.games.sumspire import art, tiles
+from retrospeedlab.games.sumspire import art, story_art, tiles
 from retrospeedlab.games.sumspire.blob import Rows
 from retrospeedlab.games.sumspire.palette import LEGEND
 from retrospeedlab.games.sumspire.tuning import BODY_SIZES
@@ -13,7 +13,7 @@ CELL = 16
 SMALL = 8
 GLUB_ROWS = (0, 16, 35)
 SIZE_NAMES = ("small", "medium", "large")
-FOE_ROW, WARDEN_ROW, KING_ROW, ITEM_ROW = 60, 76, 100, 140
+FOE_ROW, WARDEN_ROW, KING_ROW, ITEM_ROW, STORY_ROW = 60, 76, 100, 140, 148
 WARDEN_SIZE = 24
 KING_WIDTH = 48
 
@@ -69,6 +69,19 @@ TILE_NAMES = ("Block", "Crumbling block", "Ledge", "Spikes", "Spring pad", "Back
 TILE_ART = (tiles.BLOCK, tiles.CRUMBLE, tiles.LEDGE, tiles.SPIKES, tiles.SPRING, tiles.BACKDROP)
 DOOR_NAMES = ("Open door", "Locked door", "Window")
 DOOR_ART = (tiles.OPEN_DOOR, tiles.LOCKED_DOOR, tiles.WINDOW)
+STORY_PLACEMENTS = (
+    *strip(("Mouse", "Mouse step"), story_art.MOUSE_SIDE, SPRITE_BANK, 0, STORY_ROW, CELL),
+    *strip(("Mouse up", "Mouse ring", "Mouse sad"), story_art.MOUSE_UP, SPRITE_BANK, 2 * CELL, STORY_ROW, CELL),
+    *strip(
+        ("Thimble", "Seed", "Raisin"),
+        (story_art.THIMBLE, story_art.SEED, story_art.RAISIN),
+        SPRITE_BANK,
+        5 * CELL,
+        STORY_ROW,
+        SMALL,
+    ),
+    Placement("Sack", SPRITE_BANK, 5 * CELL + 3 * SMALL, STORY_ROW, story_art.SACK),
+)
 PLACEMENTS = (
     *glub_row(0),
     *glub_row(1),
@@ -80,6 +93,7 @@ PLACEMENTS = (
     *strip(SPARK_NAMES, art.SPARKS, SPRITE_BANK, 2 * SMALL, ITEM_ROW, SMALL),
     *strip(TILE_NAMES, TILE_ART, TILE_BANK, 0, 0, CELL),
     *strip(DOOR_NAMES, DOOR_ART, TILE_BANK, len(TILE_NAMES) * CELL, 0, CELL),
+    *STORY_PLACEMENTS,
 )
 BY_NAME = {placement.name: placement for placement in PLACEMENTS}
 SPRITES = {

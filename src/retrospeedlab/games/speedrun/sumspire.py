@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import ClassVar
 
 from retrospeedlab.games.speedrun.common import CartridgeRam, Menu, Stage, action_table, held, repressed, tapped
-from retrospeedlab.games.sumspire.codes import DOOR, DYING, GAME_OVER, TITLE, WARDEN, WON, WORLD
+from retrospeedlab.games.sumspire.codes import DOOR, DYING, GAME_OVER, STORY, TITLE, WARDEN, WON, WORLD
 from retrospeedlab.games.sumspire.floors import TOWERS, Floor
 from retrospeedlab.games.sumspire.layout import (
     DOOR_OPEN,
@@ -142,7 +142,7 @@ class SumspireRam(CartridgeRam):
         return self.size, self.lunge_ready, self.door_open, self.eaten
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode in (DYING, GAME_OVER)
