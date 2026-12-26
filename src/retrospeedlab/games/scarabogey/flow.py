@@ -1,5 +1,6 @@
 from collections.abc import Callable
 
+from retrospeedlab.games.scarabogey import story
 from retrospeedlab.games.scarabogey.codes import (
     AIM,
     BUST,
@@ -8,8 +9,10 @@ from retrospeedlab.games.scarabogey.codes import (
     INTRO,
     METER,
     MUSIC,
+    OUTRO,
     ROLL,
     SPLASH,
+    STORY,
     SUNK,
     TIMED,
     TITLE,
@@ -32,6 +35,7 @@ from retrospeedlab.games.scarabogey.layout import (
     MODE_TIMER,
     PARTICLES,
     RNG,
+    SHOT,
     SOUND_EVENTS,
     SPLIT,
     SPLIT_SIZE,
@@ -44,6 +48,7 @@ from retrospeedlab.games.scarabogey.play import back_to_lie, rolling, tee_up
 from retrospeedlab.games.scarabogey.shot import aiming, metering
 from retrospeedlab.games.scarabogey.stage import LAST_GARDEN, card_index, hole_of, last_hole_of_garden
 from retrospeedlab.games.scarabogey.tuning import CROWNED_FRAMES, INTRO_FRAMES, WIN_RETURN_FRAMES
+from retrospeedlab.games.shared.cutscene import Cutscene, next_shot
 from retrospeedlab.games.shared.endless import ENDLESS_BUTTON
 from retrospeedlab.games.shared.lcg import next_random
 from retrospeedlab.games.shared.pad import BEGIN, START
@@ -66,10 +71,19 @@ def begin_garden(ram: bytearray) -> None:
     switch(ram, INTRO, INTRO_FRAMES)
 
 
-def new_game(ram: bytearray) -> None:
+# No music cue here, so the title theme plays on under the intro.
+def roll_story(ram: bytearray, mode: int, cutscene: Cutscene) -> None:
+    ram[MODE], ram[MODE_TIMER], ram[SHOT] = mode, cutscene.shots[0].frames, 0
+
+
+def new_run(ram: bytearray) -> None:
     ram[GARDEN] = 0
     ram[TIMER:PARTICLES] = bytes(PARTICLES - TIMER)
     ram[SPLITS : CARD + CARD_SLOTS] = bytes(CARD + CARD_SLOTS - SPLITS)
+
+
+def new_game(ram: bytearray) -> None:
+    new_run(ram)
     begin_garden(ram)
 
 
@@ -77,12 +91,18 @@ def title(ram: bytearray, held: int, pressed: int) -> None:
     if ram[MODE_TIMER] == TITLE_CUE:
         signal(ram, MUSIC)
     if pressed & BEGIN:
-        new_game(ram)
+        new_run(ram)
+        roll_story(ram, STORY, story.INTRO)
     elif ram[UNLOCKED] and pressed & ENDLESS_BUTTON:
         ram[ENDLESS] = 1
         set_word(ram, ENDLESS_SEED, word(ram, RNG))
         set_word(ram, ENDLESS_CLEARED, 0)
         new_game(ram)
+
+
+def telling(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.INTRO):
+        begin_garden(ram)
 
 
 def intro(ram: bytearray, held: int, pressed: int) -> None:
@@ -138,6 +158,12 @@ def busted(ram: bytearray, held: int, pressed: int) -> None:
 
 def crowned(ram: bytearray, held: int, pressed: int) -> None:
     if not ram[MODE_TIMER]:
+        roll_story(ram, OUTRO, story.OUTRO)
+        signal(ram, MUSIC)
+
+
+def ending(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.OUTRO):
         switch(ram, WIN, WIN_RETURN_FRAMES)
 
 
@@ -154,6 +180,7 @@ def endless_over(ram: bytearray, held: int, pressed: int) -> None:
 
 HANDLERS: dict[int, Callable[[bytearray, int, int], None]] = {
     TITLE: title,
+    STORY: telling,
     INTRO: intro,
     AIM: aiming,
     METER: metering,
@@ -162,6 +189,7 @@ HANDLERS: dict[int, Callable[[bytearray, int, int], None]] = {
     SUNK: sunk,
     BUST: busted,
     CROWNED: crowned,
+    OUTRO: ending,
     WIN: victory,
     ENDLESS_OVER: endless_over,
 }

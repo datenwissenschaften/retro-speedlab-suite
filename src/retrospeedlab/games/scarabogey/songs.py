@@ -82,3 +82,14 @@ HEAP = Song(
 )
 SONGS = (PARTY, MOSS, ROSES, LILIES, HERBS, GRAVEL, GROTTO, HEAP)
 TITLE_SONG = 0
+# Gran's victory tune is the title motif; the wobble and the sour B are the fifty years on.
+KAZOO_TUNE = (
+    "T140 Q85 @2 V104 @VIB1{0,5,45} R8 L8 O4 F8 A8 O5 C8 O4 A8 B4 G4 A8 G8 F8 G8 A4 C4 "
+    "F8 A8 O5 C8 F8 E4 D4 C8 O4 B8 A8 G8 F2"
+)
+FANFARE = Song(
+    132,
+    "O5 F8 A8 O6 C8 O5 A8 B-4 G4 A8 B-8 O6 C4 O5 F2",
+    "O2 F4 O3 C4 O2 B-4 G4 O3 C4 O2 C4 F2",
+    f"{KICK}4 {HAT}4 {SNARE}4 {HAT}4 {KICK}4 {SNARE}8 {SNARE}8 {KICK}2",
+)

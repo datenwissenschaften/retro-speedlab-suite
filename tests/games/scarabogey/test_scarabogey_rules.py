@@ -11,6 +11,7 @@ from retrospeedlab.games.scarabogey.codes import (
     SAND,
     SOLID,
     SPLASH,
+    STORY,
     SUNK,
     WIN,
 )
@@ -73,7 +74,9 @@ def rolled(
 def test_start_tees_up_the_first_hole_aimed_at_the_cup() -> None:
     ram = powered_on(False)
     press(ram, "START", 1)
-    assert ram[MODE] == INTRO and cartridge.level(bytes(ram)) == 0
+    assert ram[MODE] == STORY and cartridge.level(bytes(ram)) == 0
+    press(ram, "A", 1)
+    assert ram[MODE] == INTRO
     until(ram, AIM)
     hole = GARDENS[0].holes[0]
     assert (triple(ram, BALL_X), triple(ram, BALL_Y)) == hole.centre(hole.tee)
