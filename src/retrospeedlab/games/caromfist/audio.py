@@ -1,6 +1,8 @@
 import pyxel
 
 from retrospeedlab.games.caromfist import layout as at
+from retrospeedlab.games.caromfist import story
+from retrospeedlab.games.caromfist.chippy import FEAST
 from retrospeedlab.games.caromfist.codes import (
     BOSS_HIT,
     CAROM,
@@ -16,20 +18,27 @@ from retrospeedlab.games.caromfist.codes import (
     LOCKED,
     MUNCH,
     MUSIC,
+    OUTRO,
     PLAY,
     SMASH,
+    STORY,
     TITLE,
     UPPER,
     WHIFF,
 )
-from retrospeedlab.games.caromfist.songs import EFFECTS, SONGS, VICTORY
+from retrospeedlab.games.caromfist.epilogue import HOMECOMING
+from retrospeedlab.games.caromfist.songs import ACCORDION, EFFECTS, HOMECOMING_FANFARE, SONGS, VICTORY
 from retrospeedlab.games.caromfist.stage import at_boss, theme
+from retrospeedlab.games.shared.cutscene import Shot, opens
 from retrospeedlab.games.shared.ram import Memory, word
 
 EFFECT_CHANNEL = 3
 VOICES = 3
 SONG_BASE = 16
 VICTORY_BASE = SONG_BASE + len(SONGS) * VOICES
+FIRST_CUE = {STORY: VICTORY_BASE + VOICES, OUTRO: VICTORY_BASE + VOICES + len(story.INTRO.shots)}
+ACCORDION_SOUND = FIRST_CUE[OUTRO] + len(story.OUTRO.shots)
+FANFARE_BASE = ACCORDION_SOUND + 1
 TITLE_SONG = 0
 BOSS_SONG = len(SONGS) - 1
 EFFECT_ORDER = (JAB, UPPER, CAROM, KNOCKOUT, HIT, JUMP, LOCKED, GO, CHARGE, FELL, SMASH, MUNCH, BOSS_HIT, WHIFF)
@@ -47,6 +56,12 @@ def load_sounds() -> None:
         pyxel.musics[number].set(*([first + offset] for offset in range(VOICES)))
     for offset, code in enumerate(VICTORY):
         pyxel.sounds[VICTORY_BASE + offset].mml(code)
+    for mode, cutscene in story.CUTSCENES.items():
+        for offset, shot in enumerate(cutscene.shots):
+            pyxel.sounds[FIRST_CUE[mode] + offset].mml(shot.cue)
+    pyxel.sounds[ACCORDION_SOUND].mml(ACCORDION)
+    for offset, code in enumerate(HOMECOMING_FANFARE):
+        pyxel.sounds[FANFARE_BASE + offset].mml(code)
 
 
 def play_victory() -> None:
@@ -66,6 +81,14 @@ def change_music(ram: Memory) -> None:
         pyxel.stop()
 
 
+def score(shot: Shot) -> None:
+    if shot == FEAST:
+        pyxel.play(0, ACCORDION_SOUND)
+    elif shot == HOMECOMING:
+        for channel in range(VOICES):
+            pyxel.play(channel, FANFARE_BASE + channel)
+
+
 def play_sound(ram: bytes) -> None:
     events = word(ram, at.SOUND_EVENTS)
     if events & FANFARE:
@@ -73,6 +96,10 @@ def play_sound(ram: bytes) -> None:
         play_victory()
     if events & MUSIC:
         change_music(ram)
+    mode = ram[at.MODE]
+    if mode in story.CUTSCENES and opens(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER]):
+        pyxel.play(EFFECT_CHANNEL, FIRST_CUE[mode] + ram[at.SHOT])
+        score(story.CUTSCENES[mode].shots[ram[at.SHOT]])
     for event in PRIORITY:
         if events & event:
             pyxel.play(EFFECT_CHANNEL, EFFECT_SLOTS[event])

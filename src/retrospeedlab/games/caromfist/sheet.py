@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from retrospeedlab.games.caromfist import art
+from retrospeedlab.games.caromfist import art, art_story
 from retrospeedlab.games.caromfist.art import Rows, frame
 from retrospeedlab.games.caromfist.palette import LEGEND
 from retrospeedlab.games.shared.font import FontSheet, install_font
@@ -93,6 +93,8 @@ PLACEMENTS = (
     Placement("Bruiser", 0, BOSS_TOP, frame(art.BRUISER_HEAD, art.BRUISER_ARMS_DOWN, art.BRUISER_LEGS)),
     Placement("Bruiser windup", 28, BOSS_TOP, frame(art.BRUISER_RAISED_HEAD, art.BRUISER_ARMS_UP, art.BRUISER_LEGS)),
     Placement("Crabhulk", 56, BOSS_TOP, art.CRABHULK),
+    Placement("Ma Fry", 112, SMALL_TOP, art_story.MA_FRY),
+    Placement("Ma plays", 132, SMALL_TOP, art_story.MA_PLAYS),
 )
 BY_NAME = {placement.name: placement for placement in PLACEMENTS}
 SPRITES = {

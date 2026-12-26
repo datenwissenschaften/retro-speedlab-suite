@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0
+
+- Tamsin's story: why Ma Fry's chip shop needs the harbour open, and her Friday tune.
+- The intro opens in Room 17 of my lab, the harbour view, where Tamsin tapes her knuckles. Ma Fry fed her for free when she was small; now the Harbormaster has chained the gate, the fish ship cannot land and Ma has put her accordion away. His crews and bosses hold the docks.
+- The outro throws the Harbormaster off the pier, waits with Ma in her dark shop in near silence, then Tamsin bangs in with the first crate of fish. The fryer sizzles, Ma plays Tamsin's tune on the accordion, and window 17 lights up on my lab to a fanfare on the same tune.
+- START or A starts the campaign and A skips the intro at once; a fresh START or A in the outro jumps straight to your time. Endless mode (SELECT) skips both.
+- Inputs after START shift by two frames, so 2.x runs no longer replay and a fresh board opens.
+
 ## 2.0.4
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.

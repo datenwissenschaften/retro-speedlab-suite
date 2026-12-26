@@ -3,7 +3,9 @@ from collections.abc import Callable
 import pyxel
 
 from retrospeedlab.games.caromfist import layout as at
+from retrospeedlab.games.caromfist import story
 from retrospeedlab.games.caromfist.actorsview import draw_actors
+from retrospeedlab.games.caromfist.cast import blit
 from retrospeedlab.games.caromfist.codes import CLEAR, DOWN, FINALE, INTRO, OVER, TITLE, WIN, WRECKED
 from retrospeedlab.games.caromfist.hud import draw_hud
 from retrospeedlab.games.caromfist.overlays import (
@@ -22,6 +24,7 @@ from retrospeedlab.games.caromfist.scenery import gates, street_scene
 from retrospeedlab.games.caromfist.screens import draw_over, draw_title, draw_win
 from retrospeedlab.games.caromfist.sheet import install_sheet
 from retrospeedlab.games.caromfist.stage import theme
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import Memory, word
 
@@ -57,6 +60,9 @@ def draw_world(ram: bytes) -> None:
 
 def draw(ram: bytes) -> None:
     mode = ram[at.MODE]
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], blit, story.CAPTION_INK)
+        return
     if mode in SCREENS:
         SCREENS[mode](ram)
         return

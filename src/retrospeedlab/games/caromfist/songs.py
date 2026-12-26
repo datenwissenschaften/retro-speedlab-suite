@@ -46,6 +46,14 @@ VICTORY = (
     "T124 Q95 @0 V100 O2 L4 GDBD CGEG DAF+A D2G2 G1",
     "T124 Q50 @3 V30 L8 [O2CO6CO4CO6C]10",
 )
+# Ma Fry's Friday tune: the harbour bell theme's first phrase, Tamsin's motif, on the accordion.
+ACCORDION = "T100 Q80 @2 V70 @VIB1{10,6,20} O4 L8 E4GB>C4<BG A4>C<AE2"
+# The motif again, but it climbs on to the high E instead of falling back.
+HOMECOMING_FANFARE = (
+    "T124 Q90 @1 V70 O4 L8 E4GB>C4<BG >C4E2. R4",
+    "T124 Q95 @0 V100 O2 L4 AEAE FCFC A2. R4",
+    "T124 Q50 @3 V30 L8 [O2CO6CO4CO6C]3 O2C2. R4",
+)
 SONGS = (HARBOR_BELL, NETLOFT, ROPEWALK, BRINE, RIVET, LAMP_QUAY, HARBOR_OFFICE, BOSS)
 
 EFFECTS = (
