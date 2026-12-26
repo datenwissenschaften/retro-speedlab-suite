@@ -84,6 +84,17 @@ SPARK_ROW = strip(
 BOSS_ROW = strip(
     ("Ironmaw stomp 1", "Ironmaw stomp 2", "Ironmaw stunned"), art.IRONMAW_FRAMES, SPRITE_BANK, 0, 4 * CELL, BOSS_CELL
 )
+STORY_ROW = (
+    *strip(
+        ("Parcel", "Alarm clock", "Alarm clock ring", "Cake", "Cake flicker"),
+        (art.PARCEL, *art.ALARM_FRAMES, *art.CAKE_FRAMES),
+        SPRITE_BANK,
+        0,
+        6 * CELL,
+        CELL,
+    ),
+    Placement("Letter", SPRITE_BANK, 5 * CELL, 6 * CELL, art.LETTER),
+)
 TILE_ROW = strip(
     ("Rooftop", "Wall", "Crate", "Girder", "Spikes", "Spring", "Comet rock", "Lit window"),
     (tiles.ROOF, tiles.FILL, tiles.CRATE, tiles.GIRDER, tiles.SPIKES, tiles.SPRING, tiles.ROCK, tiles.WINDOW),
@@ -99,6 +110,7 @@ PLACEMENTS = (
     *SMALL_ROW,
     *SPARK_ROW,
     *BOSS_ROW,
+    *STORY_ROW,
     *TILE_ROW,
 )
 BY_NAME = {placement.name: placement for placement in PLACEMENTS}

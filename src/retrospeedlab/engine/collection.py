@@ -1,5 +1,6 @@
 from datetime import date
 from pathlib import Path
+from typing import Annotated
 
 import msgspec
 import yaml
@@ -10,6 +11,8 @@ from retrospeedlab.engine.sources import collection_package
 COLLECTION_FILE = "collection.yaml"
 DEMO_COLLECTION = Path(__file__).parent / "demo"
 GAMES_COLLECTION = Path(__file__).parents[1] / "games"
+STORY_LIMIT = 90
+StoryLine = Annotated[str, msgspec.Meta(min_length=1, max_length=STORY_LIMIT)]
 
 
 class CollectionGame(msgspec.Struct, frozen=True):
@@ -20,6 +23,9 @@ class CollectionGame(msgspec.Struct, frozen=True):
     released: date
     genre: str
     pitch: str
+    hero: str
+    story: StoryLine
+    hook: StoryLine
     controls: dict[str, str]
 
 

@@ -22,7 +22,7 @@ Twenty-four games, built by me, about five minutes each. I race the campaign. Be
 
 ### The collection
 
-`collection.yaml` is the one list: number, slug, title, version, release date, genre, pitch and button actions. Everything else reads it.
+`collection.yaml` is the one list: number, slug, title, version, release date, genre, pitch, hero, story, hook and button actions. Everything else reads it.
 
 {{ games_table() }}
 
@@ -32,7 +32,8 @@ Twenty-four games, built by me, about five minutes each. I race the campaign. Be
 games/
   collection.yaml          the list, titles and versions
   <slug>/                  one self-contained cartridge with its CHANGELOG.md
-  shared/                  code every game may import: pad, RAM words, seeded PRNG, title, endless hints
+  shared/                  code every game may import: pad, RAM words, seeded PRNG, title, endless hints,
+                           cutscenes and my lab
   speedrun/<slug>.py       the game's RAM map, states and Wrapper for the search
   speedrun/runs/<slug>/    scripted routes, one "BUTTONS FRAMES" step per line
 ```

@@ -1,13 +1,15 @@
 import random
 from importlib import import_module
+from typing import Any
 
+import msgspec
 import pytest
 
 from retrospeedlab.backend.releases.changelog import headline, read_notes
 from retrospeedlab.engine.cartridge import MODE_ADDRESS, Cartridge, load_cartridge, on_title
 from retrospeedlab.engine.collection import GAMES_COLLECTION, CollectionGame, cartridge_name, load_collection
 from retrospeedlab.games.shared.pad import buttons_of
-from tests.games.test_speedrun import FIRST_MODES
+from tests.games.test_speedrun import FIRST_MODES, opening_mode
 
 GAMES = load_collection(GAMES_COLLECTION).games
 IMAGE_BANKS, BANK_SIZE = 3, 256
@@ -65,8 +67,8 @@ def test_select_on_the_unlocked_title_starts_endless(game: CollectionGame) -> No
 
     assert loaded.endless(endless) and not loaded.won(endless) and loaded.level(endless) == 0
     codes = import_module(f"retrospeedlab.games.{game.slug}.codes")
-    assert campaign[MODE_ADDRESS] == getattr(codes, FIRST_MODES[game.slug]) and not loaded.endless(campaign)
-    assert endless[MODE_ADDRESS] == campaign[MODE_ADDRESS]
+    assert campaign[MODE_ADDRESS] == getattr(codes, opening_mode(game.slug)) and not loaded.endless(campaign)
+    assert endless[MODE_ADDRESS] == getattr(codes, FIRST_MODES[game.slug])
 
 
 def mashed(seed: str, frames: int) -> list[str]:
@@ -85,6 +87,12 @@ def test_the_same_seed_and_inputs_replay_the_same_run(game: CollectionGame) -> N
 
     assert runs[0] == runs[1] == runs[2]
     assert all(loaded.endless(ram) for ram in runs[0][TITLE_WAIT:])
+
+
+def test_a_story_longer_than_ninety_characters_is_refused() -> None:
+    long: dict[str, Any] = {**msgspec.structs.asdict(GAMES[0]), "story": "Pip " * 23}
+    with pytest.raises(msgspec.ValidationError, match="story"):
+        msgspec.convert(long, CollectionGame)
 
 
 def test_the_collection_numbers_its_games_in_order() -> None:

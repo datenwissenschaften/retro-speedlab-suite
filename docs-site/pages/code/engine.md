@@ -31,7 +31,7 @@ A cartridge is the `cartridge` module of its game package. `load_cartridge` chec
 
 | Name                               | Meaning                                                              |
 | ---------------------------------- | -------------------------------------------------------------------- |
-| `TITLE`, `VERSION`                 | The title and a semantic version like `2.0.5`                        |
+| `TITLE`, `VERSION`                 | The title and a semantic version like `3.0.0`                        |
 | `RAM_SIZE = 2048`                  | All state lives in RAM, so `bytes(ram)` is a savestate               |
 | `SPRITES`                          | `name: (bank, x, y, width, height)` for the site and knowledge pages |
 | `reset(ram, unlocked)`             | Powers on; `unlocked` offers endless mode after a first win          |
@@ -68,7 +68,7 @@ The **verifier** replays raw inputs, one byte per frame, from power-on and repor
 ```bash
 cd src
 python -m retrospeedlab.engine.verify retrospeedlab.games.comet_courier.cartridge < run.inputs
-# {"cartridge": "retrospeedlab.games.comet_courier.cartridge", "version": "2.0.5", "won_at": <winning frame>}
+# {"cartridge": "retrospeedlab.games.comet_courier.cartridge", "version": "3.0.0", "won_at": <winning frame>}
 ```
 
 ### Videos and browser builds

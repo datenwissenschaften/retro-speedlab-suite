@@ -1,6 +1,7 @@
 import pyxel
 
 from retrospeedlab.games.comet_courier import layout as at
+from retrospeedlab.games.comet_courier import story
 from retrospeedlab.games.comet_courier.actors import (
     draw_boss,
     draw_foes,
@@ -29,6 +30,7 @@ from retrospeedlab.games.comet_courier.screens import (
 from retrospeedlab.games.comet_courier.sheet import install_sheet
 from retrospeedlab.games.comet_courier.themes import THEMES
 from retrospeedlab.games.comet_courier.world import stage_of
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import word
 
@@ -66,6 +68,8 @@ def draw(ram: bytes) -> None:
     mode = ram[at.MODE]
     if mode == TITLE:
         draw_title(ram)
+    elif mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], story.blit, story.CAPTION_INK)
     elif mode == INTRO:
         draw_intro(ram, stage_of(ram))
     elif mode == WIN:

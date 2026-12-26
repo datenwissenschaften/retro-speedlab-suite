@@ -21,7 +21,7 @@ Every RetroSpeedLab24 hero gets a story: who they are, why they are in the game,
 
 ## Steps
 
-1. **Pilot: Pip Express.** The shared cutscene and lab code, `test_cutscenes.py`, Pip's intro and outro (3.0.0, new `full.route` with the skip press), the hero fields for all 24 games, the cast page and the skill section. Next action: render the pilot with `tools.preview` and show the owner.
+1. **Pilot: Pip Express.** Built: the shared cutscene and lab code, `test_cutscenes.py`, Pip's intro and outro (3.0.0, new `full.route` with the skip press), the hero fields for all 24 games and the skill section. Open: the cast page and the www game pages. Next action: the owner judges the rendered pilot; then the cast page.
 2. **The other 23 games**, a few per pull request, each a major with its new `full.route`, from the sheets below. Next action: after the owner approves the pilot.
 3. (owner) **Re-runs:** the owner turns the search server on; each re-shipped game gets its record again.
 4. **Experiment `game_story`:** the www game page leads with the hero ("Room 7 · Flick", the hook, the story) against the pitch; metric games started per view. Next action: once the cast page and the hero fields are live.

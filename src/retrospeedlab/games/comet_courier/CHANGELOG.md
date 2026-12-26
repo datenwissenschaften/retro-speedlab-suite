@@ -1,5 +1,12 @@
 # Pip Express changelog
 
+## 3.0.0
+
+- Pip has a story now: an intro shows why she runs, and an outro shows the parcel arrive.
+- The intro opens in Room 1 of my lab: Pip overslept, the birthday parcel goes at 7:00, and something in the forge eats the post. The outro delivers it and ends on the lab front with her window lit, to a fanfare on her theme.
+- START or A skips the intro at once, and a fresh START or A in the outro jumps straight to your time.
+- The clock starts with the intro, so every input after START moves: 2.x runs no longer replay, and a fresh board opens.
+
 ## 2.0.5
 
 - A new music take, Express Lane, is in the A/B test. It is a power-pop take on the Rooftop Run theme, and the take players keep the music on for becomes the theme. Gameplay is unchanged, so every 2.0.4 run replays frame for frame.

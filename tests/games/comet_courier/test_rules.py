@@ -7,7 +7,7 @@ from retrospeedlab.games.comet_courier.pip import load_pip
 from retrospeedlab.games.comet_courier.stages import BOSS_LEVEL, STAGES
 from retrospeedlab.games.comet_courier.tuning import INTRO_FRAMES, MAX_HEALTH, START_LIVES
 from retrospeedlab.games.shared.ram import triple
-from tests.games.comet_courier.helpers import FULL_RUN, NOTHING, STAGE_ONE_RUN, powered_on, press, replay
+from tests.games.comet_courier.helpers import FULL_RUN, NOTHING, STAGE_ONE_RUN, powered_on, press, replay, skip_story
 
 DEATH_SEARCH_FRAMES = 3000
 HOP_EVERY = 40
@@ -16,8 +16,8 @@ HOP_FRAMES = 4
 
 def started() -> bytearray:
     ram = powered_on()
-    press(ram, "START", 1)
-    press(ram, "", INTRO_FRAMES + 1)
+    skip_story(ram)
+    press(ram, "", INTRO_FRAMES)
     return ram
 
 
