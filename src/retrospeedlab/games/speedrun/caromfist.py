@@ -10,6 +10,7 @@ from retrospeedlab.games.caromfist.codes import (
     INTRO,
     NONE,
     PLAY,
+    STORY,
     TITLE,
     WINDUP,
     WON,
@@ -243,7 +244,7 @@ class CaromfistRam(CartridgeRam):
         return self.hero_state, self.combo, self.foes_left(), self.boss_left()
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode in (DOWN, WRECKED)

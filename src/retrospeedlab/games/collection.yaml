@@ -257,7 +257,7 @@ games:
   - number: 17
     slug: caromfist
     title: Caromfist
-    version: 2.0.4
+    version: 3.0.0
     released: 2026-11-17
     genre: Side-scrolling beat 'em up
     pitch: Punch a dock crewman hard enough and he becomes the weapon, bouncing off crates, walls and his own mates.
