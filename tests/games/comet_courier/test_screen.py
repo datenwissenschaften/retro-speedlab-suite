@@ -59,7 +59,9 @@ def outro_music() -> dict[int, set[tuple[int, ...]]]:
 
 
 def test_the_outro_falls_quiet_until_the_music_box_plays_pips_theme(console: None) -> None:
-    opens = {shot: sum(each.frames for each in OUTRO_SCENES.shots[:index]) for index, shot in enumerate(OUTRO_SCENES.shots)}
+    opens = {
+        shot: sum(each.frames for each in OUTRO_SCENES.shots[:index]) for index, shot in enumerate(OUTRO_SCENES.shots)
+    }
     played = outro_music()
 
     assert played[opens[KNOCK]] == {(MUSIC_CHANNELS[0], MUSIC_BOX_SOUND)}
