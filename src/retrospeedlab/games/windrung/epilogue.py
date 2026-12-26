@@ -30,9 +30,7 @@ def into_eye(clock: int) -> None:
         for ray in range(RAYS):
             turn = ray * 360 / RAYS + clock
             reach = calm(clock) // 2
-            pyxel.line(
-                SUN[0], SUN[1], SUN[0] + pyxel.cos(turn) * reach, SUN[1] + pyxel.sin(turn) * reach, PEACH
-            )
+            pyxel.line(SUN[0], SUN[1], SUN[0] + pyxel.cos(turn) * reach, SUN[1] + pyxel.sin(turn) * reach, PEACH)
         pyxel.circ(*SUN, 8, GOLD)
     spiral(clock if clock < CALMS else CALMS + (clock - CALMS) // 4, 18 + calm(clock))
     sea(170, clock if clock < CALMS else CALMS)
