@@ -98,7 +98,7 @@ games:
   - number: 7
     slug: cinderhook
     title: Cinderhook
-    version: 3.0.0
+    version: 2.0.4
     released: 2026-11-14
     genre: Grappling-hook swing platformer
     pitch: Flick swings across festival rooftops on a rope that is also her fuse. Hang around and it burns out.
@@ -114,7 +114,7 @@ games:
   - number: 8
     slug: deepset
     title: Deepset
-    version: 2.0.4
+    version: 3.0.0
     released: 2026-11-14
     genre: Descent shooter
     pitch: Tam fires wet mortar down a bottomless bore. Whatever it hits sets solid, spikes and monsters included, and becomes her next step.
