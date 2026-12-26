@@ -7,7 +7,7 @@ from pytest_bdd import given, parsers, scenario, then, when
 
 from retrospeedlab.arcade.console import cartridge
 from retrospeedlab.engine.cartridge import MODE_ADDRESS, Cartridge
-from retrospeedlab.games.shared.cutscene import Cutscene, Shot, typed_by
+from retrospeedlab.games.shared.cutscene import TYPE_DELAY, TYPE_EVERY, Cutscene, Shot, typed
 from retrospeedlab.games.shared.font import glyph_index
 from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.speedrun.routes import RUNS, load_route, route_frames
@@ -164,6 +164,12 @@ def outro_skipped(play: Play) -> None:
 @then("the game is still won")
 def still_won(play: Play) -> None:
     assert play.module.won(bytes(play.ram))
+
+
+def typed_by(lines: tuple[str, ...]) -> int:
+    clock = TYPE_DELAY + TYPE_EVERY * sum(len(line) for line in lines)
+    assert typed(lines, clock) == lines and typed(lines, clock - 1) != lines
+    return clock
 
 
 @storied

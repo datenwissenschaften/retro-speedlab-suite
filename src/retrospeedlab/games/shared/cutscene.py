@@ -92,10 +92,6 @@ def opens(cutscene: Cutscene, shot: int, timer: int) -> bool:
     return shot < len(cutscene.shots) and timer == cutscene.shots[shot].frames
 
 
-def typed_by(lines: tuple[str, ...]) -> int:
-    return TYPE_DELAY + TYPE_EVERY * sum(len(line) for line in lines)
-
-
 def typed(lines: tuple[str, ...], clock: int) -> tuple[str, ...]:
     left = max(0, (clock - TYPE_DELAY) // TYPE_EVERY)
     shown: list[str] = []
