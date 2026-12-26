@@ -157,6 +157,7 @@ source_numbers
 srm_ok
 start_seconds
 stream_experiments
+story_video
 stuck_states
 subscriber
 temperature_celsius

@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.0.1
+
+- The story shows why Kit must beat the Mawsprocket: it hides Hob's crown gear.
+- The intro shows the gear gone from its shaft and the Mawsprocket hiding it; the outro rolls the gear free once the iron falls, and the last line says Bread Day is on. Gameplay is unchanged, so every 3.0.0 run replays frame for frame.
+
+## 3.0.0
+
+- Kit has a story now: an intro shows why she runs, and an outro shows the mill sing again.
+- The intro opens in Room 6 of my lab: Kit never could jump, Miller Hob took her in, and the Mawsprocket chewed his crown gear loose the night before Harvest Bread Day. The outro drops the iron, waits with Hob by the still wheel, then the chimes ring Kit's theme and he gives her his cap. It ends on the lab front with her window lit, to a fanfare on her theme.
+- START or A skips the intro at once, and a fresh START or A in the outro jumps straight to your time.
+- The clock starts with the intro, so every input after START moves: 2.x runs no longer replay, and a fresh board opens.
+
 ## 2.0.4
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.

@@ -17,6 +17,7 @@ class RunSummary(BaseModel):
 class GameSpeedrun(Speedrun):
     run_video: str | None
     movie_video: str | None
+    story_video: str | None
 
 
 class GameEntry(CollectionGame):

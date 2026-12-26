@@ -17,6 +17,7 @@ from retrospeedlab.games.fusehop.codes import (
     PLAY,
     SPIKES,
     STEPS,
+    STORY,
     TITLE,
     WON,
 )
@@ -248,7 +249,7 @@ class FusehopRam(CartridgeRam):
         return self.pins(), self.capacity, self.fuse, min(self.borer_hp, BORER_LIFE), len(self.lit())
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode in (LOST, COLLAPSE)

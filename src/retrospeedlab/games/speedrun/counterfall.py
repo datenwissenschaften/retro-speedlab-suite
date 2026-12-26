@@ -3,7 +3,7 @@ from typing import ClassVar
 
 from retrospeedlab.games.counterfall.areas import AREAS
 from retrospeedlab.games.counterfall.boss import MAX_HP
-from retrospeedlab.games.counterfall.codes import DYING, TITLE, WON
+from retrospeedlab.games.counterfall.codes import DYING, STORY, TITLE, WON
 from retrospeedlab.games.counterfall.layout import (
     AREA,
     BELLS_RUNG,
@@ -117,7 +117,7 @@ class CounterfallRam(CartridgeRam):
         return self.gravity, self.grounded, self.plates, self.gate
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode == DYING

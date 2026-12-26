@@ -1,7 +1,7 @@
 from collections.abc import Iterator
 
 from retrospeedlab.games.scarabogey import cartridge
-from retrospeedlab.games.scarabogey.codes import AIM, BUST, ENDLESS_OVER, INTRO, SUNK, TITLE
+from retrospeedlab.games.scarabogey.codes import AIM, BUST, ENDLESS_OVER, STORY, SUNK, TITLE
 from retrospeedlab.games.scarabogey.endless_holes import endless_hole
 from retrospeedlab.games.scarabogey.flow import begin_garden
 from retrospeedlab.games.scarabogey.layout import (
@@ -112,7 +112,7 @@ def test_select_on_an_unlocked_title_starts_endless() -> None:
     assert hole_of(ram) is endless_hole(word(ram, ENDLESS_SEED), 0)
     campaign = powered_on(True)
     press(campaign, "START", 1)
-    assert campaign[MODE] == INTRO and not cartridge.endless(bytes(campaign))
+    assert campaign[MODE] == STORY and not cartridge.endless(bytes(campaign))
 
 
 def test_endless_runs_are_deterministic_and_seeded_by_the_title() -> None:

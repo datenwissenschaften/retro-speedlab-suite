@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import pyxel
 
 from retrospeedlab.games.drumfort import layout as at
+from retrospeedlab.games.drumfort import story
 from retrospeedlab.games.drumfort.assault import stage_of
 from retrospeedlab.games.drumfort.codes import (
     BOOMED,
@@ -19,11 +20,13 @@ from retrospeedlab.games.drumfort.codes import (
     GAME_OVER,
     HORN,
     MUSIC,
+    OUTRO,
     PICKED,
     PLANTED,
     POPPED,
     SPUN,
     STOMPED,
+    STORY,
     STRUCK,
     TITLE,
     TURNED,
@@ -31,7 +34,9 @@ from retrospeedlab.games.drumfort.codes import (
     WIN,
     ZAPPED,
 )
-from retrospeedlab.games.drumfort.songs import JINGLES, SONGS, bass_mml, drum_mml, lead_mml
+from retrospeedlab.games.drumfort.finale import HOMECOMING, TUNE
+from retrospeedlab.games.drumfort.songs import FANFARE, HARMONICA, JINGLES, SONGS, bass_mml, drum_mml, lead_mml
+from retrospeedlab.games.shared.cutscene import Shot, opens
 from retrospeedlab.games.shared.ram import triple
 
 CHANNELS = 3
@@ -42,6 +47,10 @@ TITLE_TRACK = 0
 CLEAR_JINGLE, WIN_JINGLE, OVER_JINGLE = 100, 101, 102
 FRAMES_PER_SECOND = 60
 NO_TRACK = -1
+CUE_BASE = 64
+FIRST_CUE = {STORY: CUE_BASE, OUTRO: CUE_BASE + len(story.INTRO.shots)}
+HARMONICA_SOUND = FIRST_CUE[OUTRO] + len(story.OUTRO.shots)
+FANFARE_SOUND = HARMONICA_SOUND + 1
 
 EFFECTS = (
     (BREACHED, "T150 Q100 @3 V127 O2 @ENV1{127,40,0} C2"),
@@ -86,13 +95,23 @@ def load_sounds() -> None:
             pyxel.sounds[JINGLE_BASE + index * CHANNELS + channel].mml(code)
     for index, (_, code) in enumerate(EFFECTS):
         pyxel.sounds[SFX_BASE + index].mml(code)
+    while len(pyxel.sounds) < FANFARE_SOUND + CHANNELS:
+        pyxel.sounds.append(pyxel.Sound())
+    for mode, cutscene in story.CUTSCENES.items():
+        for offset, shot in enumerate(cutscene.shots):
+            pyxel.sounds[FIRST_CUE[mode] + offset].mml(shot.cue)
+    pyxel.sounds[HARMONICA_SOUND].mml(HARMONICA)
+    for channel, code in enumerate(FANFARE):
+        pyxel.sounds[FANFARE_SOUND + channel].mml(code)
     JUKEBOX.track, JUKEBOX.priority, JUKEBOX.remaining = NO_TRACK, 0, 0
 
 
 def wanted_track(ram: bytes) -> int:
     mode = ram[at.MODE]
-    if mode in (TITLE, WIN):
+    if mode in (TITLE, STORY, WIN):
         return TITLE_TRACK
+    if mode == OUTRO:
+        return NO_TRACK
     if mode == CLEAR:
         return CLEAR_JINGLE
     if mode == DEFEATED:
@@ -107,6 +126,10 @@ def change_music(ram: bytes) -> None:
     if track == JUKEBOX.track:
         return
     JUKEBOX.track = track
+    if track == NO_TRACK:
+        for channel in range(CHANNELS):
+            pyxel.stop(channel)
+        return
     if track >= CLEAR_JINGLE:
         first = JINGLE_BASE + (track - CLEAR_JINGLE) * CHANNELS
         for channel in range(CHANNELS):
@@ -133,8 +156,24 @@ def play_effect(events: int) -> None:
         return
 
 
+def score(shot: Shot) -> None:
+    if shot == TUNE:
+        pyxel.play(0, HARMONICA_SOUND)
+    elif shot == HOMECOMING:
+        for channel in range(CHANNELS):
+            pyxel.play(channel, FANFARE_SOUND + channel)
+
+
+def play_cue(ram: bytes) -> None:
+    mode = ram[at.MODE]
+    if mode in story.CUTSCENES and opens(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER]):
+        pyxel.play(SFX_CHANNEL, FIRST_CUE[mode] + ram[at.SHOT])
+        score(story.CUTSCENES[mode].shots[ram[at.SHOT]])
+
+
 def play_sound(ram: bytes) -> None:
     events = triple(ram, at.SOUND_EVENTS)
     if events & MUSIC:
         change_music(ram)
+    play_cue(ram)
     play_effect(events)

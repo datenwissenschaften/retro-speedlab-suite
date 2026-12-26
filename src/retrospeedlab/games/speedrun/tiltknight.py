@@ -4,7 +4,7 @@ from typing import ClassVar
 
 from retrospeedlab.games.speedrun.common import CartridgeRam, Menu, Press, Stage, action_table, held, tapped
 from retrospeedlab.games.tiltknight.board import Box
-from retrospeedlab.games.tiltknight.codes import DROP, INTRO, LIFT, OVER, PLAY, PLUNGE, TITLE, WON
+from retrospeedlab.games.tiltknight.codes import DROP, INTRO, LIFT, OVER, PLAY, PLUNGE, STORY, TITLE, WON
 from retrospeedlab.games.tiltknight.layout import (
     BALL_VY,
     BALL_X,
@@ -167,7 +167,7 @@ class TiltknightRam(CartridgeRam):
         return int(bool(self.ball_vy[1] & SIGN_BIT)), lane, self.plunger // CHARGE_STEP
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode in (DROP, OVER)

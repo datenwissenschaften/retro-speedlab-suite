@@ -7,6 +7,7 @@ from retrospeedlab.arcade import preview
 from retrospeedlab.engine.collection import GAMES_COLLECTION
 from retrospeedlab.engine.route import Route
 from retrospeedlab.games.drumfort.stages import STAGES
+from retrospeedlab.games.drumfort.story import OUTRO
 from retrospeedlab.games.speedrun.routes import RUNS, format_route
 from tests.games.drumfort.pilot import stage_route
 
@@ -15,7 +16,8 @@ COLLECTION = GAMES_COLLECTION
 FULL_ROUTE = RUNS / SLUG / "full.route"
 RENDERS = Path("renders") / SLUG
 FRAME_LIMIT = 60000
-VICTORY_FRAMES = 480
+WIN_SCREEN_FRAMES = 480
+VICTORY_FRAMES = OUTRO.frames + WIN_SCREEN_FRAMES
 STILL_EVERY = 600
 WHOLE_RUN = 100000
 

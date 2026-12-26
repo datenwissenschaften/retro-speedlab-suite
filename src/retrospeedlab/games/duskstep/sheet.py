@@ -18,7 +18,19 @@ from retrospeedlab.games.duskstep.art import (
     WINDOW,
     Rows,
 )
+from retrospeedlab.games.duskstep.keepsake_art import BUTTON, CARD, LETTER, NOTE, POST_BAG, SHOE, SHOEBOX
 from retrospeedlab.games.duskstep.palette import LEGEND
+from retrospeedlab.games.duskstep.story_art import (
+    MAGPIE_PERCH,
+    MAGPIE_SING,
+    SHOE_RUN,
+    SHOE_STRIDE,
+    SOCK_JUMP,
+    SOCK_RUN,
+    SOCK_STRIDE,
+    VESPER_SIGH,
+    VESPER_SIT,
+)
 from retrospeedlab.games.shared.font import FontSheet, install_font
 from retrospeedlab.games.shared.sprites import stamp
 
@@ -60,6 +72,22 @@ ARTS = (
     ("Magpie wings down", MAGPIE_DOWN),
     ("Heart", HEART),
     ("Parcel", PARCEL),
+    ("Vesper socks running", SOCK_RUN),
+    ("Vesper socks striding", SOCK_STRIDE),
+    ("Vesper socks jumping", SOCK_JUMP),
+    ("Vesper shoes running", SHOE_RUN),
+    ("Vesper shoes striding", SHOE_STRIDE),
+    ("Vesper sitting", VESPER_SIT),
+    ("Vesper sighing", VESPER_SIGH),
+    ("Magpie perched", MAGPIE_PERCH),
+    ("Magpie singing", MAGPIE_SING),
+    ("Shoebox", SHOEBOX),
+    ("Shoe", SHOE),
+    ("Post bag", POST_BAG),
+    ("Letter", LETTER),
+    ("Card", CARD),
+    ("Button", BUTTON),
+    ("Note", NOTE),
 )
 
 

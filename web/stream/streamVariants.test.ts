@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
 import { ENGAGEMENT_REFRESH_MS } from './ranking'
-import { emphasizesHighscore, parseStreamVariants, refetchDelay } from './streamVariants'
+import { emphasizesHighscore, parseStreamVariants, refetchDelay, showsStory } from './streamVariants'
 
 const UNTIL = '2026-11-16T20:30:00Z'
 
@@ -26,4 +26,10 @@ test('only the highscore variant emphasizes the highscore, an absent experiment 
   assert.equal(emphasizesHighscore({ overlay_emphasis: 'highscore' }), true)
   assert.equal(emphasizesHighscore({ overlay_emphasis: 'balanced' }), false)
   assert.equal(emphasizesHighscore({ title_style: 'challenge' }), false)
+})
+
+test('only the on variant of story_intro plays the story, an absent experiment goes straight to the run', () => {
+  assert.equal(showsStory({ story_intro: 'on' }), true)
+  assert.equal(showsStory({ story_intro: 'off' }), false)
+  assert.equal(showsStory({ overlay_emphasis: 'highscore' }), false)
 })

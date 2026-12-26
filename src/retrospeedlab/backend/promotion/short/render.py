@@ -8,10 +8,22 @@ import imageio_ffmpeg
 from ..copy import ShortCopy, ShortVariant
 from ..event import Footage, Soundtrack
 from .clock import clocks, write_clocks
-from .hud import GAME_HEIGHT, GAME_WIDTH, Hud, masks
+from .hud import GAME_HEIGHT, GAME_WIDTH, NATIVE, Hud, masks
 from .layout import FONTS, HEIGHT, WIDTH
 from .subtitles import subtitles
-from .timeline import FLASH_SECONDS, FRAME_RATE, HOLD_SECONDS, Beat, Cut, beat_of, cues, cut_of, marks, music_shift
+from .timeline import (
+    FLASH_SECONDS,
+    FRAME_RATE,
+    HOLD_SECONDS,
+    Beat,
+    Cut,
+    beat_of,
+    cues,
+    cut_of,
+    marks,
+    music_shift,
+    story_cues,
+)
 
 SAMPLE_RATE = 48000
 LOUDNESS_TARGET = -14.0
@@ -180,5 +192,36 @@ def render_short(
     leveled(mixed, video)
     mixed.unlink()
     grab = ["-v", "error", "-y", "-ss", f"{cut.still_at:.3f}", *ONE_THREAD, "-i", str(video), "-frames:v", "1"]
+    run([*grab, *ONE_THREAD, str(still)], directory)
+    return Rendered(video, still)
+
+
+def story_graph(body: float, captions: Path) -> str:
+    total = body + HOLD_SECONDS
+    held = f"tpad=stop_mode=clone:stop_duration={HOLD_SECONDS}"
+    text = f"ass='{captions.name}':fontsdir='{FONTS.as_posix()}'"
+    loud = f"loudnorm=I={LOUDNESS_TARGET}:TP=-1.5:LRA=11"
+    return ";".join(
+        [
+            f"[0:v]{GAME_PICTURE},{NATIVE},{held},{backdrop(None)},{text}[video]",
+            f"[0:{MIX_STREAM}]{AUDIO},apad=whole_dur={total:.3f},{loud},aresample={SAMPLE_RATE}[audio]",
+        ]
+    )
+
+
+def render_story(source: Path, title: str, variant: ShortVariant, ending: str, directory: Path) -> Rendered:
+    directory.mkdir(parents=True, exist_ok=True)
+    body, captions = seconds_of(source), directory / "captions.ass"
+    mixed, video, still = directory / "mixed.mp4", directory / "short.mp4", directory / "still.png"
+    captions.write_text(subtitles(story_cues(title, variant.hook, ending, body)), encoding="utf-8")
+    graph = ["-filter_complex", story_graph(body, captions), "-map", "[video]", "-map", "[audio]"]
+    total = ["-t", f"{body + HOLD_SECONDS:.3f}"]
+    run(
+        ["-v", "error", "-y", *ONE_THREAD, "-i", str(source), *graph, *VIDEO_CODEC, *AUDIO_CODEC, *total, str(mixed)],
+        directory,
+    )
+    leveled(mixed, video)
+    mixed.unlink()
+    grab = ["-v", "error", "-y", "-ss", f"{body / 2:.3f}", *ONE_THREAD, "-i", str(video), "-frames:v", "1"]
     run([*grab, *ONE_THREAD, str(still)], directory)
     return Rendered(video, still)

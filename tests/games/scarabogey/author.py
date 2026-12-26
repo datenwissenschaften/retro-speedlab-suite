@@ -27,8 +27,9 @@ def next_presses(ram: bytearray) -> list[str]:
 def pilot_run() -> list[str]:
     ram = bytearray(cartridge.RAM_SIZE)
     cartridge.reset(ram, False)
-    presses = ["START"]
-    cartridge.step(ram, buttons_of("START"))
+    presses = ["START", "A"]
+    for names in presses:
+        cartridge.step(ram, buttons_of(names))
     while ram[MODE] != WIN:
         if len(presses) >= FRAME_LIMIT:
             raise RuntimeError("The pilot never reached the win screen")

@@ -1,9 +1,11 @@
 import pyxel
 
-from retrospeedlab.games.goose_joust import codes
-from retrospeedlab.games.goose_joust.layout import MODE, SOUND_EVENTS
-from retrospeedlab.games.goose_joust.songs import SONGS, TITLE_SONG, Song
+from retrospeedlab.games.goose_joust import codes, story
+from retrospeedlab.games.goose_joust.epilogue import HOMECOMING, HONK
+from retrospeedlab.games.goose_joust.layout import MODE, MODE_TIMER, SHOT, SOUND_EVENTS
+from retrospeedlab.games.goose_joust.songs import HONK_MOTIF, REPRISE, SONGS, TITLE_SONG, Song
 from retrospeedlab.games.goose_joust.stage import current_arena
+from retrospeedlab.games.shared.cutscene import Shot, opens
 from retrospeedlab.games.shared.ram import Memory, word
 
 EFFECT_CHANNEL = 3
@@ -35,6 +37,10 @@ JINGLES = {
 }
 JINGLE_SLOTS = {mode: len(EFFECTS) + index for index, mode in enumerate(JINGLES)}
 SONG_MODES = frozenset({codes.PLAY, codes.INTRO})
+FIRST_CUE = {codes.STORY: FIRST_SONG_SOUND + len(SONGS) * len(VOICES)}
+FIRST_CUE[codes.OUTRO] = FIRST_CUE[codes.STORY] + len(story.INTRO.shots)
+HONK_SOUND = FIRST_CUE[codes.OUTRO] + len(story.OUTRO.shots)
+REPRISE_SOUND = HONK_SOUND + 1
 
 
 def load_song(number: int, song: Song) -> None:
@@ -51,6 +57,12 @@ def load_sounds() -> None:
         pyxel.sounds[JINGLE_SLOTS[mode]].mml(code)
     for number, song in enumerate(SONGS):
         load_song(number, song)
+    for mode, cutscene in story.CUTSCENES.items():
+        for offset, shot in enumerate(cutscene.shots):
+            pyxel.sounds[FIRST_CUE[mode] + offset].mml(shot.cue)
+    pyxel.sounds[HONK_SOUND].mml(HONK_MOTIF)
+    for offset, code in enumerate(REPRISE):
+        pyxel.sounds[REPRISE_SOUND + offset].mml(code)
 
 
 def cue_music(ram: Memory) -> None:
@@ -65,10 +77,22 @@ def cue_music(ram: Memory) -> None:
         pyxel.play(EFFECT_CHANNEL, JINGLE_SLOTS[mode])
 
 
+def score(shot: Shot) -> None:
+    if shot == HONK:
+        pyxel.play(MUSIC_CHANNELS[0], HONK_SOUND)
+    elif shot == HOMECOMING:
+        for channel in MUSIC_CHANNELS:
+            pyxel.play(channel, REPRISE_SOUND + channel)
+
+
 def play_sound(ram: bytes) -> None:
     events = word(ram, SOUND_EVENTS)
     if events & codes.MUSIC:
         cue_music(ram)
+    mode = ram[MODE]
+    if mode in story.CUTSCENES and opens(story.CUTSCENES[mode], ram[SHOT], ram[MODE_TIMER]):
+        pyxel.play(EFFECT_CHANNEL, FIRST_CUE[mode] + ram[SHOT])
+        score(story.CUTSCENES[mode].shots[ram[SHOT]])
     for slot, (event, _) in enumerate(EFFECTS):
         if events & event:
             pyxel.play(EFFECT_CHANNEL, slot)

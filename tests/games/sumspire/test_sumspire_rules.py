@@ -3,7 +3,6 @@ from hashlib import sha256
 from retrospeedlab.games.shared.ram import set_triple, triple, word
 from retrospeedlab.games.sumspire.codes import (
     CLASH,
-    DEFEATED,
     DYING,
     HURT,
     LARGE,
@@ -12,7 +11,7 @@ from retrospeedlab.games.sumspire.codes import (
     SITTER,
     SMALL,
     WARDEN,
-    WIN,
+    WON,
 )
 from retrospeedlab.games.sumspire.feast import power_of
 from retrospeedlab.games.sumspire.floors import TOWERS
@@ -134,6 +133,6 @@ def test_the_scripted_run_climbs_every_tower_and_swallows_the_king() -> None:
     final = frames[-1]
 
     assert {ram[LEVEL] for ram in frames} == set(range(len(TOWERS)))
-    assert final[MODE] in (DEFEATED, WIN)
+    assert final[MODE] in WON
     assert final[LIVES] == START_LIVES
     assert triple(final, TIMER) > 0

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0
+
+- Brisa's story: why Nina's letter must reach her dad by dark, and the reply he sends back.
+- After START or A, an intro shows Brisa in Room 23 of my lab, Nina as the moon in the school play, her dad's empty seat, the letter, the wind harp and the storm. A fresh START or A skips it at once.
+- After the last letter, an outro rides into the calm eye, where the harp plays Brisa's title motif at the storm station window. Dad reads, laughs and writes back, and window 23 lights up on my lab. A fresh press jumps to the time.
+- Endless mode (SELECT) skips both cutscenes.
+- Inputs after START shift, so old runs no longer replay and the board starts fresh.
+
 ## 1.0.4
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.0
+
+- Ilka has a story now: a promise to carry Sami's new fiddle across the breaking ice.
+- The intro opens in Room 18 of my lab, the cold store: Sami saved a year for a fiddle, it sits in crate 12, and the ice bridge is gone. The outro brings the crate to his door, and his first squeaky tune is Ilka's waltz. It ends on the lab front with her window lit.
+- START or A on the title starts the run. A fresh START or A skips the intro at once, and in the outro jumps straight to your time.
+- The intro shifts every input after START by one frame, so this is a fresh board and older runs no longer replay.
+
 ## 2.0.3
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.

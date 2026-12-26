@@ -45,6 +45,13 @@ VICTORY = (
     "T120 Q95 @0 V100 O2 L4 CGCG E-B-E-B- FA-GB- C1",
     "T120 Q50 @2 V28 O5 L16 [CE-GE-]4 [E-GB-G]4 [FA->C<A-]2 [GB->D<B-]2 [CE-GE-]4",
 )
+# The mill wheel's chimes ring my title motif; the fanfare turns it to a major key.
+CHIMES = "T120 Q100 @0 V110 @ENV1{127,30,0} R4 O6 L8 C4 E- G >C4 <B- G A-4 G F G2"
+FANFARE = (
+    "T150 Q90 @1 V90 O5 L8 C4 E G >C4 <B G A B >C2",
+    "T150 Q95 @0 V100 O2 L8 C4 G4 >C4 <G4 F G >C2",
+    "T150 Q60 @3 V60 @ENV1{127,4,0} L8 O1 C4 O6 C4 O3 C4 O6 C4 O3 C C O1 C2",
+)
 SONGS = (TITLE_THEME, SUMP_CELLARS, BALLAST_YARD, BELT_MILLS, GRINDER_HALLS, GLASS_FLUES, THE_CROWN, MAWSPROCKET)
 
 EFFECTS = (

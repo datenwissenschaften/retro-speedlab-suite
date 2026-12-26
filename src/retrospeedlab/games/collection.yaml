@@ -35,7 +35,7 @@ games:
   - number: 3
     slug: zenith_rush
     title: Parry Swift
-    version: 1.2.6
+    version: 2.0.0
     released: 2026-11-14
     genre: Vertical shooter
     pitch: Your gun is a peashooter. Your parry ring is not. Catch the sky's bullets and fling them home, and the kill chain speeds the whole climb.
@@ -51,7 +51,7 @@ games:
   - number: 4
     slug: drumfort
     title: Drumfort
-    version: 2.0.5
+    version: 3.0.0
     released: 2026-11-14
     genre: Lane defense
     pitch: The guns never move. The keep does. Crank the drum and swing a whole garrison onto the lane the rust is chewing through.
@@ -67,7 +67,7 @@ games:
   - number: 5
     slug: sumspire
     title: Sumspire
-    version: 2.0.4
+    version: 3.0.1
     released: 2026-11-14
     genre: Power-climb platformer
     pitch: Glub swallows anything with a smaller number than hers and gets heavier for it. Eat just enough to climb, not enough to sink.
@@ -76,14 +76,14 @@ games:
     hook: Glub climbs a tower to win back Crumb's winter seeds. Climb it faster than I did.
     controls:
       PAD: run
-      A: jump, hold to jump higher; starts the game
+      A: jump, hold to jump higher; starts the game and skips the story
       B: lunge the way you face
       SELECT: endless mode from the title, once you have won
-      START: start; after a win, back to the title
+      START: start, skip the story; after a win, back to the title
   - number: 6
     slug: counterfall
     title: Counterfall
-    version: 2.0.4
+    version: 3.0.1
     released: 2026-11-14
     genre: Gravity-flip platformer
     pitch: Kit can't jump, so she flips which way is down, and every iron weight in the room falls with her.
@@ -209,7 +209,7 @@ games:
   - number: 14
     slug: scarabogey
     title: Scarabogey
-    version: 2.0.4
+    version: 3.0.0
     released: 2026-11-16
     genre: Top-down mini golf
     pitch: Mini golf where the beetle rides the ball, and once per shot she can hop it over a hedge, a puddle or a pond.
@@ -273,7 +273,7 @@ games:
   - number: 18
     slug: floeporter
     title: Floeporter
-    version: 2.0.3
+    version: 3.0.0
     released: 2026-11-16
     genre: Push-block puzzle
     pitch: Push crates home across drifting ice. Cargo slides until something stops it, and thin ice sinks the moment you step off.
@@ -289,7 +289,7 @@ games:
   - number: 19
     slug: goose_joust
     title: Goose Joust
-    version: 1.0.2
+    version: 2.0.0
     released: 2026-11-19
     genre: Single-screen flap arena
     pitch: Tap to flap and come down on top. Knock a rider off and they drop an egg; grab it before it hatches another rider.
@@ -304,7 +304,7 @@ games:
   - number: 20
     slug: fusehop
     title: Kickback
-    version: 1.0.5
+    version: 2.0.0
     released: 2026-11-17
     genre: Top-down bomb maze
     pitch: Drop a clay fuse jar, stand next to it, and the blast throws Ottie over pits and crawlers instead of hurting her.
@@ -335,7 +335,7 @@ games:
   - number: 22
     slug: tiltknight
     title: Tiltknight
-    version: 1.0.4
+    version: 2.0.0
     released: 2026-11-17
     genre: Pinball adventure
     pitch: Sir Tatu curls into the pinball and climbs a seven-table tower to crack the Bell Tyrant; drain a ball and you drop a floor, not a life.
@@ -351,7 +351,7 @@ games:
   - number: 23
     slug: windrung
     title: Windrung
-    version: 1.0.4
+    version: 2.0.0
     released: 2026-11-17
     genre: Physics flyer
     pitch: Brisa's balloon only goes up or down, so she reads which way each altitude blows and rides the right wind to every mailbox.
@@ -367,7 +367,7 @@ games:
   - number: 24
     slug: duskstep
     title: Duskstep
-    version: 1.0.3
+    version: 2.0.0
     released: 2026-11-17
     genre: Auto-runner
     pitch: Vesper sprints one street at noon in front and midnight behind, stepping between the two to keep pace with a parcel-stealing magpie.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0
+
+- Ottie has a story now: she blasts down to the Tunnel Borer so her canary sings again.
+- The intro opens in Room 20 of my lab, the cellar workshop: teacups rattle, Sunny stopped singing, and Ottie packs her fuse jars. The outro waits by one candle until sunrise, when Sunny sings Ottie's tune and hops onto her finger. It ends on the lab front with her window lit, to a fanfare on that tune.
+- START or A on the title starts the run. A fresh START or A skips the intro at once, and in the outro jumps straight to your time.
+- The intro shifts every input after START by one frame, so this is a fresh board and older runs no longer replay.
+
 ## 1.0.5
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.

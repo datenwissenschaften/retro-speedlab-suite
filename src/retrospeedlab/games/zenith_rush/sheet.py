@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from retrospeedlab.games.shared.font import FontSheet, install_font
 from retrospeedlab.games.shared.sprites import stamp
-from retrospeedlab.games.zenith_rush import art_bosses, art_foes, art_scenery, art_ship
+from retrospeedlab.games.zenith_rush import art_bosses, art_foes, art_scenery, art_ship, art_story
 from retrospeedlab.games.zenith_rush.bosses import BOSSES
 from retrospeedlab.games.zenith_rush.palette import LEGEND
 from retrospeedlab.games.zenith_rush.pixels import Rows
@@ -14,6 +14,7 @@ SMALL = 8
 BOSS_WIDTH, BOSS_HEIGHT = 48, 32
 BOSSES_PER_ROW = 2
 SCENERY_TOP = 96
+STORY_TOP = 48
 
 
 @dataclass(slots=True, frozen=True)
@@ -96,7 +97,22 @@ SCENERY_ROW = strip(
     SCENERY_TOP,
     art_scenery.PIECE_WIDTH,
 )
-PLACEMENTS = (*SHIP_ROW, *FOE_ROW, *BLAST_ROW, *BOSS_ROW, *SCENERY_ROW)
+STORY_ROW = (
+    *strip(("Parry idle", "Parry polish", "Parry salute"), art_story.PARRY_FRAMES, SPRITE_BANK, 0, STORY_TOP, CELL),
+    *strip(
+        ("Ada sit", "Ada look", "Ada give", "Ada stand", "Ada salute"),
+        art_story.ADA_FRAMES,
+        SPRITE_BANK,
+        3 * CELL,
+        STORY_TOP,
+        CELL,
+    ),
+    Placement("Ada young", SPRITE_BANK, 8 * CELL, STORY_TOP, art_story.YOUNG_ADA),
+    *strip(("Radio", "Radio on"), art_story.RADIO_FRAMES, SPRITE_BANK, 9 * CELL, STORY_TOP, CELL),
+    Placement("Whistle", SPRITE_BANK, 11 * CELL, STORY_TOP, art_story.WHISTLE),
+    *strip(("Note", "Notes"), art_story.NOTE_FRAMES, SPRITE_BANK, 11 * CELL + SMALL, STORY_TOP, SMALL),
+)
+PLACEMENTS = (*SHIP_ROW, *FOE_ROW, *BLAST_ROW, *BOSS_ROW, *SCENERY_ROW, *STORY_ROW)
 BY_NAME = {placement.name: placement for placement in PLACEMENTS}
 SPRITES = {
     placement.name: (placement.bank, placement.x, placement.y, placement.width, placement.height)

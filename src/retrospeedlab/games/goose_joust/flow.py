@@ -1,5 +1,6 @@
 from collections.abc import Callable
 
+from retrospeedlab.games.goose_joust import story
 from retrospeedlab.games.goose_joust.arenas import ARENAS
 from retrospeedlab.games.goose_joust.codes import (
     ARENA_BANNER,
@@ -8,11 +9,13 @@ from retrospeedlab.games.goose_joust.codes import (
     INTRO,
     KEEP,
     MUSIC,
+    OUTRO,
     OVER,
     PLAY,
     QUEEN_BANNER,
     SPLIT_MODES,
     STAR,
+    STORY,
     TIMED,
     TITLE,
     TUMBLE,
@@ -42,6 +45,7 @@ from retrospeedlab.games.goose_joust.layout import (
     RNG,
     SCORE,
     SETTLED,
+    SHOT,
     SOUND_EVENTS,
     SPAWN_TIMER,
     SPAWNED,
@@ -65,6 +69,7 @@ from retrospeedlab.games.goose_joust.tuning import (
     TIMER_LIMIT,
     WIN_RETURN_FRAMES,
 )
+from retrospeedlab.games.shared.cutscene import Cutscene, next_shot
 from retrospeedlab.games.shared.endless import ENDLESS_BUTTON
 from retrospeedlab.games.shared.lcg import next_random
 from retrospeedlab.games.shared.pad import BEGIN, START
@@ -72,6 +77,8 @@ from retrospeedlab.games.shared.ram import set_triple, set_word, triple, word
 
 TITLE_SEED = 0x60A5
 CAMPAIGN_SEED = 0x1B07
+# Rivals flap on frame cadences, so every run starts on the same frame however long the intro played.
+CAMPAIGN_FRAME = 1
 TITLE_CUE = 1
 FIRST_SPAWN = 70
 BYTE = 0xFF
@@ -92,8 +99,17 @@ def new_run(ram: bytearray) -> None:
     set_word(ram, TOTAL_UNSEATED, 0)
     set_word(ram, TOTAL_EGGS, 0)
     ram[ARENA_SPLITS : ARENA_SPLITS + SPLIT_BYTES] = bytes(SPLIT_BYTES)
+
+
+def launch(ram: bytearray) -> None:
     set_word(ram, RNG, word(ram, ENDLESS_SEED) if in_endless(ram) else CAMPAIGN_SEED)
+    ram[FRAME] = CAMPAIGN_FRAME
     cue(ram, INTRO, INTRO_FRAMES)
+
+
+# No music cue here, so the title theme plays on under the intro.
+def roll(ram: bytearray, mode: int, cutscene: Cutscene) -> None:
+    ram[MODE], ram[MODE_TIMER], ram[SHOT] = mode, cutscene.shots[0].frames, 0
 
 
 def wipe_field(ram: bytearray) -> None:
@@ -126,9 +142,16 @@ def title(ram: bytearray, held: int, pressed: int) -> None:
         signal(ram, MUSIC)
     if pressed & BEGIN:
         new_run(ram)
+        roll(ram, STORY, story.INTRO)
     elif pressed & ENDLESS_BUTTON and ram[UNLOCKED]:
         open_endless(ram)
         new_run(ram)
+        launch(ram)
+
+
+def telling(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.INTRO):
+        launch(ram)
 
 
 def intro(ram: bytearray, held: int, pressed: int) -> None:
@@ -166,6 +189,12 @@ def crown(ram: bytearray, held: int, pressed: int) -> None:
         x, y = FIREWORK_SPOTS[ram[MODE_TIMER] // FIREWORK_EVERY % len(FIREWORK_SPOTS)]
         particle(ram, x, y, STAR, ram[MODE_TIMER])
     if not ram[MODE_TIMER]:
+        roll(ram, OUTRO, story.OUTRO)
+        signal(ram, MUSIC)
+
+
+def ending(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.OUTRO):
         cue(ram, WIN, WIN_RETURN_FRAMES)
 
 
@@ -183,11 +212,13 @@ def over(ram: bytearray, held: int, pressed: int) -> None:
 
 HANDLERS: dict[int, Callable[[bytearray, int, int], None]] = {
     TITLE: title,
+    STORY: telling,
     INTRO: intro,
     PLAY: update_play,
     TUMBLE: tumbling,
     CLEAR: clear,
     CROWN: crown,
+    OUTRO: ending,
     WIN: finished,
     OVER: over,
 }

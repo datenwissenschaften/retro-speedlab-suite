@@ -34,6 +34,8 @@ def test_the_menu_hands_over_to_the_first_tower_after_start() -> None:
     menu.reset(info(ram))
     assert menu.step(info(ram))[3] is None
     press(ram, "START", 1)
+    assert menu.step(info(ram))[3] is None
+    press(ram, "A", 1)
 
     assert menu.step(info(ram))[3] is MossSteps
 

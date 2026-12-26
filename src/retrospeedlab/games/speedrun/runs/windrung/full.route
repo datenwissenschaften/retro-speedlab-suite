@@ -1,4 +1,5 @@
 START 1
+A 1
 - 45
 A+RIGHT 18
 A 6
@@ -758,3 +759,4 @@ A 24
 LEFT 24
 B+LEFT 12
 LEFT 55
+- 250

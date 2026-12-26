@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from retrospeedlab.games.goose_joust import cartridge
 from retrospeedlab.games.goose_joust.bell import bell_center
 from retrospeedlab.games.goose_joust.body import spot, velocity, wrapped
-from retrospeedlab.games.goose_joust.codes import BELL, CHIMNEY, DAZED, PLAY, TITLE
+from retrospeedlab.games.goose_joust.codes import BELL, CHIMNEY, DAZED, PLAY, STORY, TITLE
 from retrospeedlab.games.goose_joust.eggs import FRESH_FRAMES, laid
 from retrospeedlab.games.goose_joust.forge import ember_spot, live_embers
 from retrospeedlab.games.goose_joust.layout import BOSS_FLASH, EGG_LIFE, HERO, MODE, RIVAL_STATE
@@ -123,7 +123,7 @@ class Pilot:
         return names
 
     def decide(self, ram: bytearray) -> str:
-        if ram[MODE] == TITLE:
+        if ram[MODE] in (TITLE, STORY):
             return "" if self.previous == "START" else "START"
         if ram[MODE] != PLAY:
             return ""

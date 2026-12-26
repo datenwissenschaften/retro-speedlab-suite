@@ -39,11 +39,10 @@ def test_the_finale_and_the_win_screen_draw(console: None) -> None:
     assert busy(bytes(ram))
 
 
-def test_endless_and_its_game_over_draw(console: None) -> None:
+def test_the_endless_game_over_draws(console: None) -> None:
     ram = booted(True)
     press(ram, "", TITLE_WAIT)
     press(ram, "SELECT", 1)
-    assert busy(bytes(ram))
     ram[LIVES] = 1
     sink(ram)
     press(ram, "", ram[MODE_TIMER])

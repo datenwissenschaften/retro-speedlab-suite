@@ -47,6 +47,14 @@ VICTORY = (
     "T116 Q95 @0 V100 O2 L4 GDGD CGCG GDCD G2D2 G1",
     "T116 Q50 @3 V26 L8 [O2CO6CO4CO6C]10",
 )
+# Brisa's motif from the title theme, plucked by the wind harp once her balloon reaches the window.
+HARP = "T110 Q70 @0 V112 @ENV1{127,24,24} R4 R8 L8 O5 C4EGA4G E4DCD2 E4GA>C4<A G4EGA2"
+# The motif again, but it climbs home to the high C instead of settling.
+HOMECOMING_FANFARE = (
+    "T132 Q90 @1 V80 O5 L8 C4 E G A4 G A >C2. R4",
+    "T132 Q95 @0 V100 O2 L4 C G F G C2. R4",
+    "T132 Q60 @3 V60 L4 O1C O6C O3C O6C O1C2. R4",
+)
 SONGS = (TITLE_SONG, MEADOW_SONG, CHIMNEY_SONG, COAST_SONG, THUNDER_SONG, PEAKS_SONG, STORM_SONG, EYE_SONG)
 
 EFFECTS = (

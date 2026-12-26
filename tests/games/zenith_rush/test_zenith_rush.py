@@ -34,6 +34,7 @@ def replay(frames: int) -> bytearray:
 def started() -> bytearray:
     ram = booted()
     cartridge.step(ram, buttons_of("START"))
+    cartridge.step(ram, buttons_of("A"))
     while ram[at.MODE] == INTRO:
         cartridge.step(ram, buttons_of(""))
     return ram
