@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import ClassVar
 
 from retrospeedlab.games.cinderhook.boss import MAX_HP
-from retrospeedlab.games.cinderhook.codes import DYING, TITLE, WON
+from retrospeedlab.games.cinderhook.codes import DYING, STORY, TITLE, WON
 from retrospeedlab.games.cinderhook.layout import (
     BOSS_HP,
     DEATHS,
@@ -105,7 +105,7 @@ class CinderhookRam(CartridgeRam):
         return self.rope, self.grounded, (self.wick[0] | self.wick[1] << 8) // WICK_BUCKET
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode == DYING

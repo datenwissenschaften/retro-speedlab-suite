@@ -1,7 +1,9 @@
 import pyxel
 
 from retrospeedlab.games.hushbeat import layout as at
+from retrospeedlab.games.hushbeat import story
 from retrospeedlab.games.hushbeat.actors import draw_cameras, draw_guards, draw_hero, draw_loot, draw_telegraphs
+from retrospeedlab.games.hushbeat.cast import blit
 from retrospeedlab.games.hushbeat.codes import CAUGHT, CLEAR, INTRO, OVER, SHIFT, TITLE, WIN
 from retrospeedlab.games.hushbeat.endless_screens import draw_endless_intro, draw_endless_over
 from retrospeedlab.games.hushbeat.fxview import draw_particles, draw_popups
@@ -19,6 +21,7 @@ from retrospeedlab.games.hushbeat.themes import THEMES
 from retrospeedlab.games.hushbeat.track import draw_track
 from retrospeedlab.games.hushbeat.tuning import COLUMNS, PLAYFIELD_HEIGHT, PLAYFIELD_TOP, SCREEN_WIDTH
 from retrospeedlab.games.hushbeat.watch import watching
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import Memory, word
 
@@ -99,6 +102,9 @@ SCREENS = {TITLE: draw_title, INTRO: draw_intro_screen, WIN: draw_win, OVER: dra
 
 def draw(ram: bytes) -> None:
     mode = ram[at.MODE]
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], blit, story.CAPTION_INK)
+        return
     if mode in SCREENS:
         SCREENS[mode](ram)
         return

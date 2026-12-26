@@ -3,7 +3,7 @@ from string import capwords
 from typing import ClassVar
 
 from retrospeedlab.games.hushbeat.clock import bpm
-from retrospeedlab.games.hushbeat.codes import CAUGHT, TITLE, WON
+from retrospeedlab.games.hushbeat.codes import CAUGHT, STORY, TITLE, WON
 from retrospeedlab.games.hushbeat.heists import HEISTS
 from retrospeedlab.games.hushbeat.layout import (
     BUSTS,
@@ -117,7 +117,7 @@ class HushbeatRam(CartridgeRam):
         return self.tempo, self.next_tempo, pair(self.room_beat) % BEATS_PER_BAR, int(self.dash_wait > 0)
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode == CAUGHT

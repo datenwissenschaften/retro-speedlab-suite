@@ -1,6 +1,7 @@
 import pyxel
 
 from retrospeedlab.games.cinderhook import layout as at
+from retrospeedlab.games.cinderhook import story
 from retrospeedlab.games.cinderhook.codes import (
     BLAST,
     BOSS_HIT,
@@ -17,22 +18,31 @@ from retrospeedlab.games.cinderhook.codes import (
     LATCH,
     LIGHT,
     MUSIC,
+    OUTRO,
     OVER,
     RELEASE,
     ROPE_TAUT,
     SNAP,
     SPOOL,
+    STORY,
     TITLE,
     WHIFF,
     WIN,
 )
-from retrospeedlab.games.cinderhook.songs import EFFECTS, LATCH_SOUNDS, SONGS, VICTORY
+from retrospeedlab.games.cinderhook.songs import EFFECTS, HOMECOMING_FANFARE, LATCH_SOUNDS, SONGS, VICTORY, WHISTLE
+from retrospeedlab.games.shared.cutscene import Shot, opens
 from retrospeedlab.games.shared.ram import word
 
 EFFECT_CHANNEL = 3
 VOICES = 3
 SONG_BASE = 20
 VICTORY_BASE = SONG_BASE + len(SONGS) * VOICES
+FIRST_CUE = {
+    STORY: VICTORY_BASE + VOICES,
+    OUTRO: VICTORY_BASE + VOICES + len(story.INTRO.shots),
+}
+WHISTLE_SOUND = FIRST_CUE[OUTRO] + len(story.OUTRO.shots)
+FANFARE_BASE = WHISTLE_SOUND + 1
 TITLE_SONG = 0
 LATCH_SLOT = 1
 EFFECT_SLOTS = {
@@ -81,6 +91,12 @@ def load_sounds() -> None:
         pyxel.musics[number].set(*([first + offset] for offset in range(VOICES)))
     for offset, code in enumerate(VICTORY):
         pyxel.sounds[VICTORY_BASE + offset].mml(code)
+    for mode, cutscene in story.CUTSCENES.items():
+        for offset, shot in enumerate(cutscene.shots):
+            pyxel.sounds[FIRST_CUE[mode] + offset].mml(shot.cue)
+    pyxel.sounds[WHISTLE_SOUND].mml(WHISTLE)
+    for offset, code in enumerate(HOMECOMING_FANFARE):
+        pyxel.sounds[FANFARE_BASE + offset].mml(code)
 
 
 def change_music(ram: bytes) -> None:
@@ -105,10 +121,22 @@ def effect_slot(ram: bytes, event: int) -> int:
     return EFFECT_SLOTS[event]
 
 
+def score(shot: Shot) -> None:
+    if shot == story.MIDNIGHT:
+        pyxel.play(0, WHISTLE_SOUND)
+    elif shot == story.HOMECOMING:
+        for channel in range(VOICES):
+            pyxel.play(channel, FANFARE_BASE + channel)
+
+
 def play_sound(ram: bytes) -> None:
     events = word(ram, at.SOUND_EVENTS)
     if events & MUSIC:
         change_music(ram)
+    mode = ram[at.MODE]
+    if mode in story.CUTSCENES and opens(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER]):
+        pyxel.play(EFFECT_CHANNEL, FIRST_CUE[mode] + ram[at.SHOT])
+        score(story.CUTSCENES[mode].shots[ram[at.SHOT]])
     if events & JINGLE:
         return
     for event in PRIORITY:

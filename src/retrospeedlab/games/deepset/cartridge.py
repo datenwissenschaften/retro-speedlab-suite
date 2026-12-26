@@ -11,7 +11,7 @@ from retrospeedlab.games.deepset.tuning import HERO_HEIGHT, HERO_WIDTH, PLAYFIEL
 from retrospeedlab.games.shared.pad import pad_bits
 
 TITLE = "Deepset"
-VERSION = "2.0.4"
+VERSION = "3.0.0"
 RAM_SIZE = LAYOUT_RAM_SIZE
 SPRITES = SHEET_SPRITES
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0
+
+- Flick's story: she promised Arlo, new in town, a green rocket at midnight.
+- The intro plays after START or A: Room 7 of my lab with no ceiling, Arlo alone on his doorstep, the green rocket that whistles Flick's tune, 11:55 and Flick late again, the Douser soaking every lantern and rocket, the burning rope, five dark rooftops, and the launch spire where the Douser sits by Arlo's rocket. A fresh START or A skips it at once.
+- The outro plays after the Douser falls: the lanterns burn again, Arlo waits alone at 11:59, the rocket whistles up and bursts green, the kids crowd round and Arlo saves Flick a seat. The last shot is my lab with window 7 lit, on a fanfare of her tune. A fresh press jumps to the time.
+- Flick's boots are whole again on the sprite sheet.
+- A on the title now starts the game too. Every input after START shifts by the skip press, so 2.x runs no longer replay and the board starts fresh.
+
 ## 2.0.4
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.

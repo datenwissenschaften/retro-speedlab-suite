@@ -3,7 +3,7 @@ from itertools import chain, repeat
 from retrospeedlab.arcade.console import frames
 from retrospeedlab.games.cinderhook import cartridge
 from retrospeedlab.games.cinderhook.checkpoints import place_hero
-from retrospeedlab.games.cinderhook.codes import CLEAR, INTRO, OVER, PLAY, TITLE
+from retrospeedlab.games.cinderhook.codes import CLEAR, OVER, PLAY, STORY, TITLE
 from retrospeedlab.games.cinderhook.courses import current_course
 from retrospeedlab.games.cinderhook.endless_levels import (
     LIBRARY,
@@ -90,7 +90,7 @@ def test_start_still_starts_the_campaign_when_unlocked() -> None:
     cartridge.reset(ram, True)
     press(ram, "START+SELECT", 1)
 
-    assert ram[MODE] == INTRO and not cartridge.endless(ram)
+    assert ram[MODE] == STORY and not cartridge.endless(ram)
 
 
 def test_the_same_inputs_give_the_same_run() -> None:

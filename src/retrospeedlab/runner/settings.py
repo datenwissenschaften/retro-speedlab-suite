@@ -1,11 +1,16 @@
+import os
 from pathlib import Path
 from typing import Annotated, Self
 
+import yaml
 from pydantic import Field, NonNegativeInt, PositiveInt, model_validator
 
-from retrospeedlab.search.settings import LocatedPath, SearchSettings, StrictSettings, load_settings_file
+from retrospeedlab.search.settings import LocatedPath, SearchSettings, StrictSettings
 
 CONFIG = Path(__file__).with_name("config.yaml")
+# private addresses on the WireGuard network, which the runner deploy sets on the Dokku app
+KAFKA_BOOTSTRAP = "KAFKA_BOOTSTRAP"
+TEMPO_OTLP = "TEMPO_OTLP"
 
 
 class LabSettings(StrictSettings):
@@ -42,5 +47,17 @@ class RunnerSettings(StrictSettings):
     lab: LabSettings
 
 
+def environment(name: str) -> str:
+    if name not in os.environ:
+        raise RuntimeError(f"Set {name}")
+    return os.environ[name]
+
+
 def load_settings(config: Path) -> RunnerSettings:
-    return load_settings_file(RunnerSettings, config)
+    config = config.expanduser().resolve()
+    document = yaml.safe_load(config.read_text(encoding="utf-8"))
+    document["search"] |= {
+        "agent": {"traces": environment(TEMPO_OTLP)},
+        "events": {"kafka": environment(KAFKA_BOOTSTRAP)},
+    }
+    return RunnerSettings.model_validate(document, context=config.parent)

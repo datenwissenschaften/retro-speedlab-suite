@@ -52,7 +52,9 @@ copy_config
 ensure_network "${TRACES_NETWORK}"
 ensure_network "${LAKEHOUSE_NETWORK}"
 
-kura_app "${TEMPO}" "${TRACES_NETWORK}" 384m 0.5 ""
+# the runner on Kamado sends its lab traces over WireGuard; wireguard-setup.sh keeps every other way to that address closed
+kura="$(kura_wireguard ssh "${KURA}")"
+kura_app "${TEMPO}" "${TRACES_NETWORK}" 384m 0.5 "--publish ${kura}:${WIREGUARD_OTLP_PORT}:${WIREGUARD_OTLP_PORT}"
 ensure_mount "${TEMPO}" "${TEMPO_DATA}/config" /etc/tempo
 ensure_mount "${TEMPO}" "${TEMPO_DATA}/data" /var/tempo
 dokku config:set --no-restart "${TEMPO}" GOMEMLIMIT=320MiB >/dev/null

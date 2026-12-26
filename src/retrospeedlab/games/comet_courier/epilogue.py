@@ -26,7 +26,7 @@ SMOKE_TRIP = 48
 CLOSE, TABLEWARE = 3, 2
 ODD_SEAT, PIP_SEAT = (CHAIRS[0] + 4, 152), (CHAIRS[1] - 2, 160)
 POT_LIFT, SPOUT = (118, 118), (130, 125)
-CHIME = 12
+BREWING = (128, 124)
 HER_CUP, POT_SPOT, GUEST_CUP, BOX_SPOT, PUSHED_CUP = 94, 118, 140, 164, 190
 KNOCKS, KNOCK_FRAMES = (0, 9, 36, 45), 5
 DOOR_OPENS, HANDED, BOX_OPENS = 56, 84, 96
@@ -81,14 +81,14 @@ def cold_forge(clock: int) -> None:
 
 
 def waiting(clock: int) -> None:
-    draw_parlour(False, 7 if clock >= CHIME else 6, 0 if clock >= CHIME else 59, clock)
+    draw_parlour(False, 6, 59, clock)
     sigh = 1 if clock // 60 % 3 == 2 else 0
     blit("Mrs Odd sad", ODD_SEAT[0], ODD_SEAT[1] + sigh, False, CLOSE)
     seat(CHAIRS[0])
     table()
     blit("Teacup", HER_CUP, TABLE_TOP + 1, False, TABLEWARE)
-    tea_steam(HER_CUP - 3, TABLE_TOP - 14, clock)
     blit("Teapot", POT_SPOT, TABLE_TOP + 5, False, TABLEWARE)
+    tea_steam(*BREWING, clock)
 
 
 def knocks(clock: int) -> None:
@@ -148,7 +148,7 @@ def teapot(clock: int) -> None:
 
 
 def second_cup(clock: int) -> None:
-    draw_parlour(True, 7, 3, clock)
+    draw_parlour(True, 7, 0, clock)
     reaching = POUR - 8 <= clock < POURED + 8 or PUSH <= clock < PUSHED
     face = "Mrs Odd" if clock < READ else "Mrs Odd reach" if reaching else "Mrs Odd glad"
     blit(face, *ODD_SEAT, False, CLOSE)
@@ -192,7 +192,7 @@ KNOCK = Shot(
     230,
     doorstep,
     (),
-    ("A KNOCK AT THE DOOR.", "A TUNE SHE HAS NOT HEARD IN YEARS."),
+    ("7:00. A KNOCK AT THE DOOR.", "HER OLD LULLABY, PLAYING AGAIN."),
     "T200 Q100 @3 V110 O2 @ENV1{127,6,0} L16 C R C R R4 C R C",
 )
 HOMECOMING = Shot(
@@ -215,7 +215,7 @@ OUTRO = Cutscene(
             180,
             waiting,
             (),
-            ("7:00. ONE CUP OF TEA. ONE CHAIR.", "SHE THOUGHT EVERYONE FORGOT."),
+            ("6:59. THE TEA IS BREWING.", "SHE THINKS EVERYONE FORGOT."),
             "T150 Q100 @0 V44 O5 @ENV1{127,24,0} R8 L8 [G R]7",
         ),
         KNOCK,
