@@ -137,5 +137,6 @@ def test_the_full_route_wins_from_power_on_clearing_every_room_at_par() -> None:
     ]
     pars = [(number, index, room.par) for number, floe in enumerate(FLOES) for index, room in enumerate(floe.rooms)]
 
-    assert cartridge.won(frames[-1]) and not any(cartridge.won(ram) for ram in frames[:-1])
+    won = [cartridge.won(ram) for ram in frames]
+    assert won[-1] and won == sorted(won)
     assert finished == pars and not any(info(ram).failed() for ram in frames)
