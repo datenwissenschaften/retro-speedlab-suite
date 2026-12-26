@@ -98,7 +98,7 @@ games:
   - number: 7
     slug: cinderhook
     title: Cinderhook
-    version: 2.0.4
+    version: 3.0.0
     released: 2026-11-14
     genre: Grappling-hook swing platformer
     pitch: Flick swings across festival rooftops on a rope that is also her fuse. Hang around and it burns out.
@@ -107,10 +107,10 @@ games:
     hook: Flick promised the new kid a green rocket at midnight. I made it. Can you beat me?
     controls:
       PAD: run, and aim the hook (UP steeper, DOWN flatter)
-      A: fire the hook, hold to swing, let go to fling
+      A: fire the hook, hold to swing, let go to fling; starts the game and skips the story
       B: jump
       SELECT: endless mode from the title, once you have won
-      START: start
+      START: start, skip the story; after a win, back to the title
   - number: 8
     slug: deepset
     title: Deepset

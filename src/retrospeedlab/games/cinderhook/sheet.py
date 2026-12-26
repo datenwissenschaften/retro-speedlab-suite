@@ -1,13 +1,14 @@
 from dataclasses import dataclass
 
 from retrospeedlab.games.cinderhook import art
+from retrospeedlab.games.cinderhook.folk import STORY_FRAMES, STORY_NAMES
 from retrospeedlab.games.cinderhook.palette import LEGEND
 from retrospeedlab.games.shared.font import FontSheet, install_font
 from retrospeedlab.games.shared.sprites import stamp
 
 SPRITE_BANK, TILE_BANK, BACKDROP_BANK = 0, 1, 2
 FONT = FontSheet(TILE_BANK, 0, 128)
-ROW_HEIGHT = 16
+ROW_HEIGHT = 24
 
 
 @dataclass(slots=True, frozen=True)
@@ -46,6 +47,7 @@ PLACEMENTS = (
     *strip(FLICK_NAMES, art.FLICK_FRAMES, SPRITE_BANK, (0, 0)),
     *strip(GEAR_NAMES, GEAR_FRAMES, SPRITE_BANK, (0, ROW_HEIGHT)),
     *strip(TILE_NAMES, art.TILE_FRAMES, TILE_BANK, (0, 0)),
+    *strip(STORY_NAMES, STORY_FRAMES, SPRITE_BANK, (0, 2 * ROW_HEIGHT)),
 )
 BY_NAME = {placement.name: placement for placement in PLACEMENTS}
 SPRITES = {
