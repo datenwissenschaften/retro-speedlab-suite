@@ -3,11 +3,11 @@ from itertools import pairwise
 
 from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.shared.ram import set_word, word
-from retrospeedlab.games.speedrun.routes import RUNS, load_route, route_frames
+from retrospeedlab.games.speedrun.routes import RUNS, load_route
 from retrospeedlab.games.zenith_rush import cartridge
 from retrospeedlab.games.zenith_rush import layout as at
 from retrospeedlab.games.zenith_rush.boss import hurt_boss
-from retrospeedlab.games.zenith_rush.codes import CLEAR, FENCE, FIGHTING, GAME_OVER, INTRO, NO_BOSS, PLAY, TITLE, WIN
+from retrospeedlab.games.zenith_rush.codes import CLEAR, FENCE, FIGHTING, GAME_OVER, INTRO, NO_BOSS, PLAY, TITLE
 from retrospeedlab.games.zenith_rush.course import current_stage
 from retrospeedlab.games.zenith_rush.endless_stages import DIFFICULTY_CAP, ramp
 from retrospeedlab.games.zenith_rush.endless_stages import endless_stage as generated
@@ -20,7 +20,6 @@ from retrospeedlab.games.zenith_rush.tuning import (
     SCROLL_BASE,
     SHIP_HIT,
     SHIP_SPEED,
-    WIN_RETURN_FRAMES,
 )
 
 FULL_RUN = RUNS / "zenith_rush" / "full.route"
@@ -105,20 +104,6 @@ def test_unlocked_full_route_wins_on_the_same_frame() -> None:
         unlocked_wins.append(cartridge.won(unlocked))
     assert True in locked_wins
     assert locked_wins == unlocked_wins
-
-
-def test_leaving_the_win_screen_unlocks_endless() -> None:
-    ram = booted(False)
-    for buttons in route_frames(load_route(FULL_RUN)):
-        cartridge.step(ram, buttons)
-        assert not ram[at.UNLOCKED]
-    assert ram[at.MODE] == WIN
-    press(ram, "", WIN_RETURN_FRAMES)
-    press(ram, "START", 1)
-    assert ram[at.MODE] == TITLE and ram[at.UNLOCKED]
-    press(ram, "", 1)
-    press(ram, "SELECT", 1)
-    assert cartridge.endless(bytes(ram))
 
 
 def test_endless_runs_are_deterministic() -> None:

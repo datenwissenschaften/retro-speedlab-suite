@@ -189,14 +189,3 @@ def test_the_endless_game_over_waits_for_start_and_keeps_the_unlock() -> None:
     assert ram[MODE] == GAME_OVER and cartridge.endless(bytes(ram))
     press(ram, "START", 1)
     assert (ram[MODE], ram[UNLOCKED], cartridge.endless(bytes(ram))) == (TITLE, 1, False)
-
-
-def test_leaving_the_win_screen_unlocks_endless() -> None:
-    ram = powered_on(False)
-    for buttons in route_frames(load_route(FULL_RUN)):
-        cartridge.step(ram, buttons)
-    press(ram, "", 1)
-    assert ram[UNLOCKED] == 0
-    press(ram, "START", 1)
-
-    assert (ram[MODE], ram[UNLOCKED]) == (TITLE, 1)

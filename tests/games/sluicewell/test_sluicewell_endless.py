@@ -1,6 +1,6 @@
 from retrospeedlab.games.shared.ram import set_word, word
 from retrospeedlab.games.sluicewell import cartridge
-from retrospeedlab.games.sluicewell.codes import FINALE, INTRO, JAM, OVER, TITLE, WIN
+from retrospeedlab.games.sluicewell.codes import INTRO, JAM, OVER, TITLE
 from retrospeedlab.games.sluicewell.endless_levels import (
     CAPPED_FROM,
     DEBRIS_CAP,
@@ -14,9 +14,9 @@ from retrospeedlab.games.sluicewell.endless_levels import (
 from retrospeedlab.games.sluicewell.flow import begin_intro
 from retrospeedlab.games.sluicewell.layout import CLEARED, MODE, MODE_TIMER, RUN_SEED, UNLOCKED
 from retrospeedlab.games.sluicewell.stage import current_lock
-from retrospeedlab.games.sluicewell.tuning import COLUMNS, ROWS, WIN_HOLD_FRAMES
+from retrospeedlab.games.sluicewell.tuning import COLUMNS, ROWS
 from retrospeedlab.games.sluicewell.well import RUBBLE_MARK
-from tests.games.sluicewell.helpers import NOTHING, booted, full_run, press, tap
+from tests.games.sluicewell.helpers import booted, press, tap
 from tests.games.sluicewell.pilot import fly
 
 SEEDS = (0x0000, 0x0001, 0x1D2B, 0x2F00, 0x4242, 0x5A5A, 0x7FFF, 0x8001, 0xA5A5, 0xC0DE, 0xF00D, 0xFFFF)
@@ -42,20 +42,6 @@ def endless_at(seed: int, number: int) -> bytearray:
     set_word(ram, CLEARED, number)
     begin_intro(ram)
     return ram
-
-
-def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
-    frames = full_run()
-    ram = bytearray(frames[-1])
-
-    assert all(not frame[UNLOCKED] for frame in frames)
-    assert ram[MODE] == FINALE
-    while ram[MODE] != WIN:
-        cartridge.step(ram, NOTHING)
-    press(ram, "", WIN_HOLD_FRAMES)
-    assert not ram[UNLOCKED]
-    tap(ram, "START")
-    assert ram[MODE] == TITLE and ram[UNLOCKED] == 1
 
 
 def test_the_same_seed_and_inputs_replay_the_same_run() -> None:

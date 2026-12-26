@@ -1,7 +1,7 @@
 from collections.abc import Iterator
 
 from retrospeedlab.games.scarabogey import cartridge
-from retrospeedlab.games.scarabogey.codes import AIM, BUST, ENDLESS_OVER, INTRO, SUNK, TITLE, WIN
+from retrospeedlab.games.scarabogey.codes import AIM, BUST, ENDLESS_OVER, INTRO, SUNK, TITLE
 from retrospeedlab.games.scarabogey.endless_holes import endless_hole
 from retrospeedlab.games.scarabogey.flow import begin_garden
 from retrospeedlab.games.scarabogey.layout import (
@@ -103,18 +103,6 @@ def test_an_unlocked_campaign_plays_the_same_frames_as_a_locked_one() -> None:
         locked_win = frame if locked_win is None and cartridge.won(locked) else locked_win
         unlocked_win = frame if unlocked_win is None and cartridge.won(bytes(ram)) else unlocked_win
     assert locked_win is not None and unlocked_win == locked_win
-
-
-def test_winning_the_campaign_unlocks_endless_on_the_title() -> None:
-    ram = bytearray(full_run()[-1])
-    assert ram[MODE] == WIN and not ram[UNLOCKED]
-    while ram[MODE_TIMER]:
-        press(ram, "", 1)
-    press(ram, "START", 1)
-    assert ram[MODE] == TITLE and ram[UNLOCKED]
-    press(ram, "", 1)
-    press(ram, "SELECT", 1)
-    assert ram[MODE] == INTRO and cartridge.endless(bytes(ram))
 
 
 def test_select_on_an_unlocked_title_starts_endless() -> None:

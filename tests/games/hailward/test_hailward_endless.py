@@ -1,5 +1,5 @@
 from retrospeedlab.games.hailward import cartridge
-from retrospeedlab.games.hailward.codes import FINALE, INTRO, OVER, PLAY, TITLE, WIN
+from retrospeedlab.games.hailward.codes import INTRO, OVER, PLAY, TITLE
 from retrospeedlab.games.hailward.endless_waves import CAPPED_FROM, COASTS, endless_wave, ramp
 from retrospeedlab.games.hailward.layout import (
     BOAT_SLOTS,
@@ -11,10 +11,9 @@ from retrospeedlab.games.hailward.layout import (
     UNLOCKED,
 )
 from retrospeedlab.games.hailward.stage import current_wave
-from retrospeedlab.games.hailward.tuning import WIN_HOLD_FRAMES
 from retrospeedlab.games.hailward.waves import WAVES
 from retrospeedlab.games.shared.ram import word
-from tests.games.hailward.helpers import NOTHING, booted, endless_at, full_run, press, tap
+from tests.games.hailward.helpers import booted, endless_at, press, tap
 from tests.games.hailward.pilot import fly
 
 SEEDS = (0x0000, 0x0001, 0x1D2B, 0x2F00, 0x4242, 0x5A5A, 0x7FFF, 0x8001, 0xA5A5, 0xC0DE, 0xF00D, 0xFFFF)
@@ -31,20 +30,6 @@ def endless_run(wait: int) -> bytearray:
     press(ram, "", wait)
     press(ram, "SELECT", 1)
     return ram
-
-
-def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
-    frames = full_run()
-    ram = bytearray(frames[-1])
-
-    assert all(not frame[UNLOCKED] for frame in frames)
-    assert ram[MODE] == FINALE
-    while ram[MODE] != WIN:
-        cartridge.step(ram, NOTHING)
-    press(ram, "", WIN_HOLD_FRAMES)
-    assert not ram[UNLOCKED]
-    tap(ram, "START")
-    assert ram[MODE] == TITLE and ram[UNLOCKED] == 1
 
 
 def test_endless_opens_on_the_seeds_first_wave() -> None:

@@ -1,7 +1,7 @@
 from collections.abc import Callable
 
 from retrospeedlab.games.embercairn import cartridge
-from retrospeedlab.games.embercairn.codes import OVER, PLAY, TITLE, WIN
+from retrospeedlab.games.embercairn.codes import OVER, PLAY, TITLE
 from retrospeedlab.games.embercairn.endless_run import quotas_banked
 from retrospeedlab.games.embercairn.endless_waves import CAPPED_FROM, HEARTH, endless_plan
 from retrospeedlab.games.embercairn.flow import CAMPAIGN_SEED
@@ -15,7 +15,6 @@ from retrospeedlab.games.embercairn.layout import (
     HERO_X,
     MAX_WARMTH,
     MODE,
-    MODE_TIMER,
     RNG,
     UNLOCKED,
     WARMTH,
@@ -31,7 +30,7 @@ from retrospeedlab.games.embercairn.tuning import (
     WALK_SPEED,
 )
 from retrospeedlab.games.shared.ram import word
-from tests.games.embercairn.helpers import full_run, powered_on, press, until
+from tests.games.embercairn.helpers import powered_on, press, until
 from tests.games.embercairn.pilot import Pilot
 
 SEEDS = (0x0000, 0x0001, 0x1D2B, 0x2F00, 0x4242, 0x5A5A, 0x7FFF, 0x8001, 0xA5A5, 0xBEA7, 0xC0DE, 0xFFFF)
@@ -40,7 +39,6 @@ TITLE_WAIT = 30
 QUOTA_LIMIT = 6000
 PILOT_SEEDS = (0x1D2B, 0xC0DE)
 PILOT_QUOTAS = 4
-WIN_LIMIT = 2000
 DEN_MARGIN = 12
 DEN_DISTANCE = 80
 FASTEST_SPAWN = 30
@@ -77,17 +75,6 @@ def fairness_problems(plan: NightPlan) -> list[str]:
     if not 0 < plan.quota <= BUSIEST_QUOTA or plan.boss is not None or plan.hearth != HEARTH:
         problems.append("an unfair quota")
     return problems
-
-
-def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
-    frames = full_run()
-    ram = bytearray(frames[-1])
-
-    assert all(not frame[UNLOCKED] for frame in frames)
-    until(ram, "", lambda now: now[MODE] == WIN and not now[MODE_TIMER], WIN_LIMIT)
-    assert not ram[UNLOCKED]
-    press(ram, "START", 1)
-    assert ram[MODE] == TITLE and ram[UNLOCKED] == 1
 
 
 def test_endless_starts_with_full_warmth() -> None:

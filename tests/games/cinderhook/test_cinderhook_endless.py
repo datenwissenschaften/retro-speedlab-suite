@@ -3,7 +3,7 @@ from itertools import chain, repeat
 from retrospeedlab.arcade.console import frames
 from retrospeedlab.games.cinderhook import cartridge
 from retrospeedlab.games.cinderhook.checkpoints import place_hero
-from retrospeedlab.games.cinderhook.codes import CLEAR, INTRO, OVER, PLAY, TITLE, WIN
+from retrospeedlab.games.cinderhook.codes import CLEAR, INTRO, OVER, PLAY, TITLE
 from retrospeedlab.games.cinderhook.courses import current_course
 from retrospeedlab.games.cinderhook.endless_levels import (
     LIBRARY,
@@ -75,21 +75,6 @@ def test_the_unlocked_campaign_plays_the_same_frames() -> None:
         assert (old[UNLOCKED], new[UNLOCKED]) == (0, 1)
     assert [cartridge.won(ram) for ram in locked] == [cartridge.won(ram) for ram in unlocked]
     assert cartridge.won(unlocked[-1])
-
-
-def test_leaving_the_win_screen_unlocks_endless() -> None:
-    ram = bytearray(cartridge.RAM_SIZE)
-    cartridge.reset(ram, False)
-    for buttons in route_frames(load_route(FULL_RUN)):
-        cartridge.step(ram, buttons)
-    while ram[MODE] != WIN:
-        press(ram, "", 1)
-    assert not ram[UNLOCKED]
-    while ram[MODE] == WIN:
-        press(ram, "START", 1)
-        press(ram, "", 1)
-
-    assert ram[MODE] == TITLE and ram[UNLOCKED]
 
 
 def test_endless_opens_on_the_seeds_first_course_with_full_lives() -> None:

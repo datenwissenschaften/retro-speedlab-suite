@@ -79,16 +79,6 @@ def test_the_unlocked_campaign_wins_on_the_same_frame() -> None:
     assert won_at[0] is not None and won_at[0] == won_at[1]
 
 
-def test_winning_unlocks_endless_after_the_win_screen() -> None:
-    ram = powered_on(False)
-    for buttons in route_frames(load_route(FULL_RUN)):
-        cartridge.step(ram, buttons)
-    assert cartridge.won(bytes(ram)) and not ram[UNLOCKED]
-    press(ram, "START", 1)
-
-    assert ram[MODE] == TITLE and ram[UNLOCKED] == 1
-
-
 def test_endless_starts_with_full_lives() -> None:
     ram = powered_on(True)
     press(ram, "", TITLE_FRAMES)

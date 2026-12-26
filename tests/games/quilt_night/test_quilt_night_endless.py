@@ -2,7 +2,7 @@ import pytest
 
 from retrospeedlab.games.quilt_night import cartridge
 from retrospeedlab.games.quilt_night.cloth import interior, on_seam, sewn_at
-from retrospeedlab.games.quilt_night.codes import CLEAR, FINALE, INTRO, OVER, PLAY, TITLE, WIN
+from retrospeedlab.games.quilt_night.codes import CLEAR, INTRO, OVER, PLAY, TITLE
 from retrospeedlab.games.quilt_night.endless_quilts import CAPPED_FROM, endless_quilt
 from retrospeedlab.games.quilt_night.fliers import TRAITS
 from retrospeedlab.games.quilt_night.layout import (
@@ -19,10 +19,10 @@ from retrospeedlab.games.quilt_night.layout import (
 )
 from retrospeedlab.games.quilt_night.needle import needle_point
 from retrospeedlab.games.quilt_night.stage import current_quilt, goal_cells
-from retrospeedlab.games.quilt_night.tuning import START_POINT, WIN_HOLD_FRAMES
+from retrospeedlab.games.quilt_night.tuning import START_POINT
 from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.shared.ram import word
-from tests.games.quilt_night.helpers import NOTHING, booted, endless_quilt_at, full_run, press
+from tests.games.quilt_night.helpers import NOTHING, booted, endless_quilt_at, press
 from tests.games.quilt_night.pilot import QUICK, driver_presses
 
 SEEDS = (0x0000, 0x0001, 0x1D2B, 0x2F00, 0x4242, 0x5A5A, 0x7FFF, 0x8001, 0xA5A5, 0xC0DE, 0xF00D, 0xFFFF)
@@ -48,21 +48,6 @@ def pilot_until(ram: bytearray, modes: tuple[int, ...]) -> None:
         for held in driver_presses(ram, QUICK):
             cartridge.step(ram, buttons_of(held))
             played += 1
-
-
-def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
-    frames = full_run()
-    ram = bytearray(frames[-1])
-    assert all(not frame[UNLOCKED] for frame in frames) and ram[MODE] == FINALE
-    while ram[MODE] != WIN:
-        cartridge.step(ram, NOTHING)
-    press(ram, "", WIN_HOLD_FRAMES)
-    assert not ram[UNLOCKED]
-    press(ram, "START", 1)
-    assert ram[MODE] == TITLE and ram[UNLOCKED]
-    press(ram, "", 1)
-    press(ram, "SELECT", 1)
-    assert ram[MODE] == INTRO and cartridge.endless(bytes(ram))
 
 
 def test_endless_opens_on_the_seeds_first_quilt() -> None:

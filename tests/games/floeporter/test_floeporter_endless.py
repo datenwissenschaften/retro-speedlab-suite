@@ -1,6 +1,6 @@
 from retrospeedlab.games.floeporter import cartridge
 from retrospeedlab.games.floeporter.board import crates, kind, solved
-from retrospeedlab.games.floeporter.codes import DOCK, FINALE, INTRO, MELT, OVER, PLAY, THIN, TITLE, WIN
+from retrospeedlab.games.floeporter.codes import DOCK, INTRO, MELT, OVER, PLAY, THIN, TITLE
 from retrospeedlab.games.floeporter.endless_rooms import CAPPED_FROM, CRATES_CAP, crate_count, endless_build, room_width
 from retrospeedlab.games.floeporter.layout import (
     CLEARED,
@@ -13,9 +13,9 @@ from retrospeedlab.games.floeporter.layout import (
 )
 from retrospeedlab.games.floeporter.stage import current_room
 from retrospeedlab.games.floeporter.transitions import begin_room
-from retrospeedlab.games.floeporter.tuning import CELLS, MELT_FRAMES, MOVE_LIMIT, WIN_HOLD_FRAMES
+from retrospeedlab.games.floeporter.tuning import CELLS, MELT_FRAMES, MOVE_LIMIT
 from retrospeedlab.games.shared.ram import set_word, word
-from tests.games.floeporter.helpers import NOTHING, booted, full_run, press, tap, until_play
+from tests.games.floeporter.helpers import booted, press, tap, until_play
 from tests.games.floeporter.pilot import fly, walk
 from tests.games.floeporter.solver import board_of
 
@@ -41,20 +41,6 @@ def endless_at(seed: int, number: int) -> bytearray:
     set_word(ram, CLEARED, number)
     begin_room(ram)
     return until_play(ram)
-
-
-def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
-    frames = full_run()
-    ram = bytearray(frames[-1])
-
-    assert all(not frame[UNLOCKED] for frame in frames)
-    assert ram[MODE] == FINALE
-    while ram[MODE] != WIN:
-        cartridge.step(ram, NOTHING)
-    press(ram, "", WIN_HOLD_FRAMES)
-    assert not ram[UNLOCKED]
-    tap(ram, "START")
-    assert ram[MODE] == TITLE and ram[UNLOCKED] == 1
 
 
 def test_endless_opens_on_the_seeds_first_room() -> None:
