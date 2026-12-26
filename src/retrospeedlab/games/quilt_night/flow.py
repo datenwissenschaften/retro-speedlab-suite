@@ -1,5 +1,6 @@
 from collections.abc import Callable
 
+from retrospeedlab.games.quilt_night import story
 from retrospeedlab.games.quilt_night.codes import (
     CLEAR,
     CONFETTI,
@@ -7,9 +8,11 @@ from retrospeedlab.games.quilt_night.codes import (
     INTRO,
     LOST,
     MUSIC,
+    OUTRO,
     OVER,
     PLAY,
     STAR,
+    STORY,
     TIMED,
     TITLE,
     UNRAVEL,
@@ -31,6 +34,7 @@ from retrospeedlab.games.quilt_night.layout import (
     QUILT_SPLITS,
     RNG,
     RUN_SEED,
+    SHOT,
     SOUND_EVENTS,
     SPLIT_SIZE,
     STITCHES,
@@ -53,6 +57,7 @@ from retrospeedlab.games.quilt_night.tuning import (
     UNRAVEL_FRAMES,
     WIN_HOLD_FRAMES,
 )
+from retrospeedlab.games.shared.cutscene import Cutscene, next_shot
 from retrospeedlab.games.shared.endless import ENDLESS_BUTTON, level_seed
 from retrospeedlab.games.shared.pad import BEGIN, START
 from retrospeedlab.games.shared.ram import set_triple, set_word, triple, word
@@ -70,14 +75,23 @@ COUNTERS = (STITCHES, CATCHES, MISHAPS)
 SPLIT_BYTES = len(CAMPAIGN) * SPLIT_SIZE
 
 
-def new_game(ram: bytearray) -> None:
+def new_run(ram: bytearray) -> None:
     ram[LEVEL], ram[LIVES] = 0, FIRST_LIVES
     for counter in COUNTERS:
         set_word(ram, counter, 0)
     set_triple(ram, TIMER, 0)
     ram[QUILT_SPLITS : QUILT_SPLITS + SPLIT_BYTES] = bytes(SPLIT_BYTES)
     set_word(ram, RNG, word(ram, RUN_SEED) if in_endless(ram) else CAMPAIGN_SEED)
+
+
+def new_game(ram: bytearray) -> None:
+    new_run(ram)
     begin_quilt(ram)
+
+
+# No music cue here, so the title theme plays on under the intro.
+def roll(ram: bytearray, mode: int, cutscene: Cutscene) -> None:
+    ram[MODE], ram[MODE_TIMER], ram[SHOT] = mode, cutscene.shots[0].frames, 0
 
 
 def open_endless(ram: bytearray) -> None:
@@ -91,10 +105,16 @@ def title(ram: bytearray, held: int, pressed: int) -> None:
     if word(ram, TITLE_CLOCK) == TITLE_CUE:
         signal(ram, MUSIC)
     if pressed & BEGIN:
-        new_game(ram)
+        new_run(ram)
+        roll(ram, STORY, story.INTRO)
     elif ram[UNLOCKED] and pressed & ENDLESS_BUTTON:
         open_endless(ram)
         new_game(ram)
+
+
+def telling(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.INTRO):
+        begin_quilt(ram)
 
 
 def intro(ram: bytearray, held: int, pressed: int) -> None:
@@ -134,6 +154,12 @@ def finale(ram: bytearray, held: int, pressed: int) -> None:
         burst(ram, spot, CONFETTI, 10, 3)
         burst(ram, spot, STAR, 4, 2)
     if not ram[MODE_TIMER]:
+        roll(ram, OUTRO, story.OUTRO)
+        signal(ram, MUSIC)
+
+
+def ending(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.OUTRO):
         cue(ram, WIN, WIN_HOLD_FRAMES)
 
 
@@ -151,12 +177,14 @@ def endless_over(ram: bytearray, held: int, pressed: int) -> None:
 
 HANDLERS: dict[int, Callable[[bytearray, int, int], None]] = {
     TITLE: title,
+    STORY: telling,
     INTRO: intro,
     PLAY: update_play,
     LOST: lost,
     UNRAVEL: unravel,
     CLEAR: cleared_quilt,
     FINALE: finale,
+    OUTRO: ending,
     WIN: finished,
     OVER: endless_over,
 }

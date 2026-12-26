@@ -206,7 +206,7 @@ def draw_over(ram: Memory) -> None:
     pyxel.rectb(24, 60, SCREEN_WIDTH - 48, 116, ROSE)
     draw_candle(frame)
     centered(CENTER, 70, "THE CANDLE'S OUT", ROSE, 2)
-    centered(CENTER, 94, "QUILTS SEWN TONIGHT", MOON, 1)
+    centered(CENTER, 94, "BLOCKS SEWN TONIGHT", MOON, 1)
     big_text(CENTER, 108, str(word(ram, CLEARED)), (GOLD,), 3)
     centered(CENTER, 140, tally(ram), CREAM, 1)
     centered(CENTER, 152, f"TIME {stopwatch(triple(ram, TIMER))}", CREAM, 1)

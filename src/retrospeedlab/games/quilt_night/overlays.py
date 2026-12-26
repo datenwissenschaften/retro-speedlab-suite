@@ -100,8 +100,8 @@ def intro_heading(ram: Memory) -> str:
     if in_endless(ram):
         return "ENDLESS NIGHT"
     if at_finale(ram):
-        return "THE LAST QUILT"
-    return f"QUILT {quilt_index(ram) + 1} OF {len(CAMPAIGN)}"
+        return "THE LAST BLOCK"
+    return f"BLOCK {quilt_index(ram) + 1} OF {len(CAMPAIGN)}"
 
 
 def draw_intro(ram: Memory, quilt: Quilt) -> None:
@@ -121,7 +121,7 @@ def draw_lost(ram: Memory) -> None:
 
 
 def draw_unravel() -> None:
-    two_lines(("IT ALL UNRAVELS", ROSE), ("THIS QUILT STARTS OVER", CREAM))
+    two_lines(("IT ALL UNRAVELS", ROSE), ("THIS BLOCK STARTS OVER", CREAM))
 
 
 def draw_clear(ram: Memory, quilt: Quilt) -> None:

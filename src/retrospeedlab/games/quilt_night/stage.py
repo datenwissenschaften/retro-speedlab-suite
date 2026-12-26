@@ -48,4 +48,4 @@ def goal_cells(quilt: Quilt) -> int:
 def quilt_label(ram: Memory) -> str:
     if in_endless(ram):
         return f"ENDLESS {cleared(ram) + 1}"
-    return f"QUILT {quilt_index(ram) + 1}"
+    return f"BLOCK {quilt_index(ram) + 1}"

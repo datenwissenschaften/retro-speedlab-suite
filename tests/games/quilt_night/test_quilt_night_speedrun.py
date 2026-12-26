@@ -46,6 +46,8 @@ def test_the_menu_hands_over_to_the_first_quilt() -> None:
     menu.reset(info(ram))
     assert menu.step(info(ram))[3] is None
     press(ram, "START", 1)
+    assert menu.step(info(ram))[3] is None
+    press(ram, "A", 1)
     assert menu.step(info(ram))[3] is LogCabin
 
 
@@ -73,7 +75,7 @@ def test_the_ram_reports_position_level_lives_and_story_values() -> None:
     assert reading.playing() and not reading.failed() and not reading.finished()
     assert reading.position() is not None and reading.level() == 0 and reading.remaining_lives() == 3
     shown = viewed(QuiltNightRam.shown_fields(), dict(reading.describe()))
-    assert shown == {"Quilt": 1, "Sewn %": 0, "Goal %": 75, "Thimbles": 3, "Thread out": 0}
+    assert shown == {"Block": 1, "Sewn %": 0, "Goal %": 75, "Thimbles": 3, "Thread out": 0}
     assert reading.dynamics() == (0, 0)
 
 

@@ -10,7 +10,7 @@ from retrospeedlab.games.quilt_night.stage import in_endless, quilt_number
 from retrospeedlab.games.shared.pad import pad_bits
 
 TITLE = "Quilt Night"
-VERSION = "1.0.2"
+VERSION = "2.0.0"
 RAM_SIZE = LAYOUT_RAM_SIZE
 SPRITES = SHEET_SPRITES
 

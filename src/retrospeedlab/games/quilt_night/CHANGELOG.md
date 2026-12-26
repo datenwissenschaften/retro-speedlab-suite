@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.0
+
+- Bodkin's story: Gran's sampler quilt, seven blocks to sew before baby Clem comes home.
+- The intro opens in Room 16 of my lab, the sewing room, where Gran Winnie dozed off mid-quilt. Seven blocks are still unsewn, the star in the middle last, and at six the cuckoo wakes her. Her needle, Bodkin, sews on, and the Moth Queen wants the quilt first.
+- The outro sews the star, lets Gran frown through a bad dream in near silence, then the cuckoo sings Bodkin's tune at six and Gran wakes up warm under the finished quilt. She gives Bodkin a gold thread, baby Clem comes home wrapped in the star, and window 16 lights up on my lab to a fanfare on the same tune.
+- The seven quilts are now the seven blocks of one sampler quilt: the cards read BLOCK 1 OF 7 to THE LAST BLOCK, and endless counts BLOCKS SEWN TONIGHT.
+- START or A skips the intro at once, and a fresh START or A in the outro jumps straight to your time. Endless mode (SELECT) skips both.
+- Inputs after START shift by four frames, so 1.x runs no longer replay and a fresh board opens.
+
 ## 1.0.2
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.

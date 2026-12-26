@@ -1,11 +1,13 @@
 import pyxel
 
+from retrospeedlab.games.quilt_night import story
 from retrospeedlab.games.quilt_night.actorsview import draw_actors
+from retrospeedlab.games.quilt_night.cast import blit
 from retrospeedlab.games.quilt_night.codes import CLEAR, FINALE, INTRO, LOST, OVER, TITLE, UNRAVEL, WIN
 from retrospeedlab.games.quilt_night.fabric import field_fabric, install_fabric
 from retrospeedlab.games.quilt_night.fieldview import draw_field
 from retrospeedlab.games.quilt_night.hud import draw_hud
-from retrospeedlab.games.quilt_night.layout import FRAME, MODE, MODE_TIMER, SHAKE
+from retrospeedlab.games.quilt_night.layout import FRAME, MODE, MODE_TIMER, SHAKE, SHOT
 from retrospeedlab.games.quilt_night.overlays import (
     draw_banner,
     draw_clear,
@@ -19,6 +21,7 @@ from retrospeedlab.games.quilt_night.screens import draw_over, draw_title, draw_
 from retrospeedlab.games.quilt_night.sheet import install_sheet
 from retrospeedlab.games.quilt_night.stage import current_quilt
 from retrospeedlab.games.quilt_night.tuning import FIELD_HEIGHT, FIELD_LEFT, FIELD_TOP, FIELD_WIDTH, FINALE_FRAMES
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import Memory
 
@@ -64,7 +67,9 @@ def draw_world(ram: Memory) -> None:
 
 def draw(ram: Memory) -> None:
     mode = ram[MODE]
-    if mode == TITLE:
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[SHOT], ram[MODE_TIMER], blit, story.CAPTION_INK)
+    elif mode == TITLE:
         draw_title(ram)
     elif mode == WIN:
         draw_win(ram)
