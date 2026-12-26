@@ -20,7 +20,7 @@ from retrospeedlab.games.shared.pad import pad_bits
 from retrospeedlab.games.shared.ram import Memory, word
 
 TITLE = "Cinderhook"
-VERSION = "2.0.4"
+VERSION = "3.0.0"
 RAM_SIZE = LAYOUT_RAM_SIZE
 SPRITES = SHEET_SPRITES
 FLICK_HALF_HEIGHT = spot("Flick stand").height // 2

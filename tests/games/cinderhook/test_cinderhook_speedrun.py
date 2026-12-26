@@ -41,6 +41,8 @@ def test_the_menu_hands_over_to_the_first_stage() -> None:
     menu.reset(cinderhook_ram(ram))
     assert menu.step(cinderhook_ram(ram))[3] is None
     press(ram, "START", 1)
+    assert menu.step(cinderhook_ram(ram))[3] is None
+    press(ram, "A", 1)
 
     assert menu.step(cinderhook_ram(ram))[3] is KilnRoofs
 

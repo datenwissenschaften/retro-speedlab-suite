@@ -137,8 +137,9 @@ def press_names(move: int) -> str:
 def pilot() -> list[str]:
     ram = bytearray(cartridge.RAM_SIZE)
     cartridge.reset(ram, False)
-    presses: list[str] = ["START"]
+    presses: list[str] = ["START", "A"]
     cartridge.step(ram, buttons_of("START"))
+    cartridge.step(ram, buttons_of("A"))
     plans: dict[tuple[int, int], Plan] = {}
     while ram[MODE] != WIN and len(presses) < FRAME_LIMIT:
         names = ""

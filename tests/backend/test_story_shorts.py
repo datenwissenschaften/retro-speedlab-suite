@@ -27,7 +27,7 @@ scenarios("features/story_shorts.feature")
 
 GAMES = TEST_DIRECTORY / "story" / "games"
 SLUG = "comet_courier"
-HOOK = "Pip left the lab at 6:58. Think you can beat her to the furnace?"
+HOOK = "Pip has five minutes to keep a promise to Mrs Odd. Think you can beat her there?"
 
 
 @pytest.fixture(autouse=True)

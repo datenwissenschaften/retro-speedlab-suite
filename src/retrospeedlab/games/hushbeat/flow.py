@@ -1,5 +1,6 @@
 from collections.abc import Callable
 
+from retrospeedlab.games.hushbeat import story
 from retrospeedlab.games.hushbeat.clock import reset_clock, tick
 from retrospeedlab.games.hushbeat.codes import (
     CAUGHT,
@@ -8,10 +9,12 @@ from retrospeedlab.games.hushbeat.codes import (
     FINALE,
     HUSH,
     INTRO,
+    OUTRO,
     OVER,
     PLAY,
     SHIFT,
     SPARK,
+    STORY,
     TIMED,
     TITLE,
     WIN,
@@ -43,6 +46,7 @@ from retrospeedlab.games.hushbeat.layout import (
     MOVE_TIMER,
     PENDING_TEMPO,
     RNG,
+    SHOT,
     SONG,
     SOUND_EVENTS,
     SPLIT,
@@ -57,8 +61,9 @@ from retrospeedlab.games.hushbeat.stage import in_endless, opening_tempo, song_f
 from retrospeedlab.games.hushbeat.thief import update_thief
 from retrospeedlab.games.hushbeat.tuning import INTRO_FRAMES, SCREEN_WIDTH, TIMER_LIMIT, TITLE_TEMPO, WIN_HOLD_FRAMES
 from retrospeedlab.games.hushbeat.world_map import TITLE_SONG
+from retrospeedlab.games.shared.cutscene import Cutscene, next_shot
 from retrospeedlab.games.shared.endless import ENDLESS_BUTTON
-from retrospeedlab.games.shared.pad import START
+from retrospeedlab.games.shared.pad import BEGIN, START
 from retrospeedlab.games.shared.ram import set_triple, set_word, triple
 
 TITLE_SEED = 0xBEA7
@@ -79,7 +84,10 @@ def new_game(ram: bytearray) -> None:
     ram[HEIST_LOOT : HEIST_LOOT + HEIST_BYTES] = bytes(HEIST_BYTES)
     ram[HEIST_BUSTS : HEIST_BUSTS + HEIST_BYTES] = bytes(HEIST_BYTES)
     ram[HEIST_SPLITS : HEIST_SPLITS + HEIST_BYTES * SPLIT_SIZE] = bytes(HEIST_BYTES * SPLIT_SIZE)
-    begin_intro(ram)
+
+
+def roll(ram: bytearray, mode: int, cutscene: Cutscene) -> None:
+    ram[MODE], ram[MODE_TIMER], ram[SHOT] = mode, cutscene.shots[0].frames, 0
 
 
 def begin_intro(ram: bytearray) -> None:
@@ -104,11 +112,19 @@ def title(ram: bytearray, held: int, pressed: int) -> None:
     if ram[MODE_TIMER] == TITLE_CUE:
         reset_clock(ram)
     tick(ram)
-    if pressed & START:
+    if pressed & BEGIN:
         new_game(ram)
+        roll(ram, STORY, story.INTRO)
+        signal(ram, HUSH)
     elif ram[UNLOCKED] and pressed & ENDLESS_BUTTON:
         open_endless(ram)
         new_game(ram)
+        begin_intro(ram)
+
+
+def telling(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.INTRO):
+        begin_intro(ram)
 
 
 def intro(ram: bytearray, held: int, pressed: int) -> None:
@@ -145,6 +161,11 @@ def finale(ram: bytearray, held: int, pressed: int) -> None:
         burst(ram, center, CONFETTI, 14, 12)
         burst(ram, center, SPARK, 6, 8)
     if not ram[MODE_TIMER]:
+        roll(ram, OUTRO, story.OUTRO)
+
+
+def ending(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.OUTRO):
         ram[MODE], ram[MODE_TIMER] = WIN, WIN_HOLD_FRAMES
 
 
@@ -162,12 +183,14 @@ def endless_over(ram: bytearray, held: int, pressed: int) -> None:
 
 HANDLERS: dict[int, Callable[[bytearray, int, int], None]] = {
     TITLE: title,
+    STORY: telling,
     INTRO: intro,
     SHIFT: shift,
     PLAY: update_thief,
     CAUGHT: caught,
     CLEAR: clear,
     FINALE: finale,
+    OUTRO: ending,
     WIN: finished,
     OVER: endless_over,
 }
