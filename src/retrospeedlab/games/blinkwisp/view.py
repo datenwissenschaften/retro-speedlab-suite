@@ -1,9 +1,11 @@
 import pyxel
 
 from retrospeedlab.games.blinkwisp import layout as at
+from retrospeedlab.games.blinkwisp import story
 from retrospeedlab.games.blinkwisp.actors import draw_moths, draw_nell, draw_popups, draw_sparks, draw_wisp
 from retrospeedlab.games.blinkwisp.areas import BOSS_AREA
 from retrospeedlab.games.blinkwisp.bossview import draw_boss, draw_boss_bar
+from retrospeedlab.games.blinkwisp.cast import blit
 from retrospeedlab.games.blinkwisp.codes import CLEAR, EAST, INTRO, NORTH, OVER, SHIFT, TITLE, WEST, WIN
 from retrospeedlab.games.blinkwisp.endless_run import endless
 from retrospeedlab.games.blinkwisp.endless_screens import draw_endless_clear, draw_endless_intro, draw_endless_over
@@ -14,6 +16,7 @@ from retrospeedlab.games.blinkwisp.scenery import RoomState, draw_room
 from retrospeedlab.games.blinkwisp.screens import draw_clear, draw_intro, draw_title, draw_win
 from retrospeedlab.games.blinkwisp.sheet import install_sheet
 from retrospeedlab.games.blinkwisp.tuning import PLAYFIELD_TOP, ROOM_HEIGHT, ROOM_WIDTH, SHIFT_FRAMES
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import word
 
@@ -115,6 +118,9 @@ def draw_screen(ram: bytes, mode: int) -> None:
 
 def draw(ram: bytes) -> None:
     mode = ram[at.MODE]
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], blit, story.CAPTION_INK)
+        return
     if mode in SCREENS:
         draw_screen(ram, mode)
         return

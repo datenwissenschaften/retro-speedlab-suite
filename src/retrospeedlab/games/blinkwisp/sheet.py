@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from retrospeedlab.games.blinkwisp import art, tiles
+from retrospeedlab.games.blinkwisp import art, fen_art, story_art, tiles
 from retrospeedlab.games.blinkwisp.palette import LEGEND
 from retrospeedlab.games.shared.font import FontSheet, install_font
 from retrospeedlab.games.shared.sprites import stamp
@@ -104,6 +104,19 @@ TILE_FRAMES = (
     tiles.CRYSTAL,
     tiles.CRYSTAL_GLINT,
 )
+FEN_NAMES = (
+    "Fen awake",
+    "Fen look",
+    "Fen wide",
+    "Fen sleepy",
+    "Fen asleep",
+    "Fen yawn",
+    "Fen glad",
+    "Fen",
+    "Fen wave",
+)
+STORY_NAMES = ("Jar", "Lantern low", "Lantern", "Nell hum", "Nell promise")
+STORY_FRAMES = (story_art.JAR, *story_art.LANTERN_FRAMES, *story_art.NELL_FRAMES)
 PLACEMENTS = (
     *strip(NELL_NAMES, art.NELL_FRAMES, SPRITE_BANK, 0, 0, CELL),
     *strip(("Moth open", "Moth closed"), art.MOTH_FRAMES, SPRITE_BANK, 8 * CELL, 0, CELL),
@@ -111,6 +124,11 @@ PLACEMENTS = (
     *strip(("Flame 1", "Flame 2", "Flame 3"), tiles.FLAME_FRAMES, SPRITE_BANK, 0, 2 * CELL, CELL),
     *strip(("Gloam Moth open", "Gloam Moth closed"), art.GLOAM_FRAMES, SPRITE_BANK, 0, 3 * CELL, BOSS_CELL),
     *strip(TILE_NAMES, TILE_FRAMES, TILE_BANK, 0, 0, CELL),
+    *strip(FEN_NAMES, (*fen_art.HEAD_FRAMES, *fen_art.BODY_FRAMES), SPRITE_BANK, 0, 5 * CELL, CELL),
+    *strip(STORY_NAMES, STORY_FRAMES, SPRITE_BANK, 9 * CELL, 5 * CELL, CELL),
+    *strip(
+        ("Small jar", "Note", "Notes"), (story_art.SMALL_JAR, *story_art.NOTE_FRAMES), SPRITE_BANK, 0, 6 * CELL, SMALL
+    ),
 )
 BY_NAME = {placement.name: placement for placement in PLACEMENTS}
 SPRITES = {

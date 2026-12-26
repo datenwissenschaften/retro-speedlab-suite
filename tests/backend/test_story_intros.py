@@ -15,11 +15,12 @@ from retrospeedlab.games.comet_courier import codes
 scenarios("features/story_intros.feature")
 
 SLUG = "comet_courier"
+NO_STORY = "no_such_game"
 
 
-@then("Pip Express has an intro and Blinkwisp has none yet")
+@then("Pip Express has an intro and a game without a story module has none")
 def told_games() -> None:
-    assert has_intro(SLUG) and not has_intro("blinkwisp")
+    assert has_intro(SLUG) and not has_intro(NO_STORY)
 
 
 @when("the backend plays the intro of Pip Express", target_fixture="modes")

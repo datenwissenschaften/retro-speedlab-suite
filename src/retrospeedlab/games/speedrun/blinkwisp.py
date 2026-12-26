@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import ClassVar
 
 from retrospeedlab.games.blinkwisp.areas import AREAS, BOSS_AREA
-from retrospeedlab.games.blinkwisp.codes import DYING, TITLE, WON
+from retrospeedlab.games.blinkwisp.codes import DYING, STORY, TITLE, WON
 from retrospeedlab.games.blinkwisp.gloam import MAX_HP
 from retrospeedlab.games.blinkwisp.grid import ROOMS, room_at
 from retrospeedlab.games.blinkwisp.layout import (
@@ -123,7 +123,7 @@ class BlinkwispRam(CartridgeRam):
         return self.flying, self.fire, self.flipped
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode == DYING

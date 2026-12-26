@@ -16,6 +16,7 @@ from retrospeedlab.games.blinkwisp.layout import (
     WISP_FLYING,
 )
 from retrospeedlab.games.blinkwisp.moths import living
+from retrospeedlab.games.blinkwisp.story import OUTRO
 from retrospeedlab.games.shared.ram import word
 from retrospeedlab.games.speedrun.routes import RUNS, compressed
 from tests.games.blinkwisp.pilot import Pilot, wisp_x, wisp_y
@@ -25,7 +26,7 @@ MOTH_THROWS = 12
 BOSS_FRAMES = 4000
 BOSS_POST = (24, 88)
 BOSS_LANE = (40, 88)
-WIN_WAIT = 400
+WIN_WAIT = 400 + OUTRO.frames
 VICTORY_FRAMES = 120
 
 
@@ -33,6 +34,7 @@ def started() -> Pilot:
     pilot = Pilot(cartridge.reset, cartridge.step, False)
     pilot.press("", 30)
     pilot.tap("START")
+    pilot.tap("A")
     pilot.playing()
     return pilot
 
@@ -40,6 +42,7 @@ def started() -> Pilot:
 def started_at(area: int) -> Pilot:
     pilot = Pilot(cartridge.reset, cartridge.step, False)
     pilot.tap("START")
+    pilot.tap("A")
     if pilot.ram[MODE] != INTRO:
         raise RuntimeError("START did not open the first area")
     pilot.ram[AREA] = area
