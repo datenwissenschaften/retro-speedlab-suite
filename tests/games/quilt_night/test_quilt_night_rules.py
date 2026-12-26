@@ -9,6 +9,7 @@ from retrospeedlab.games.quilt_night.codes import (
     INTRO,
     LOST,
     MOTH,
+    OUTRO,
     PLAY,
     QUEEN,
     RIGHT,
@@ -189,7 +190,7 @@ def test_every_cleared_quilt_hands_out_a_thimble() -> None:
 
 def test_the_finale_reaches_the_win_screen_and_waits_for_start() -> None:
     ram = bytearray(full_run()[-1])
-    while ram[MODE] == FINALE:
+    while ram[MODE] in (FINALE, OUTRO):
         cartridge.step(ram, NOTHING)
     assert ram[MODE] == WIN
     press(ram, "START", 1)

@@ -193,6 +193,14 @@ DAWN = (
     "T120 L8 @3 V24 Q25 O1 C8 R8 O6 C8 R8 O6 C8 R8 O1 C8 R8 O6 C8 R8 O6 C8 R8 O1 C8 R8 O6 C8 R8 O6 C8 R8 O1 C2.",
 )
 DUSK = "T100 L8 @0 V100 Q90 O4 E4 D4 C4 O3 B4 A4 G+4 A2."
+# The cuckoo sings the lullaby's first bar, Bodkin's motif, on the stroke of six.
+CUCKOO = "T150 L4 @0 V112 Q80 @ENV1{127,10,60} O5 R4 E G E D C D E2."
+# The motif again, but it climbs on to the high C instead of settling.
+HOMECOMING_FANFARE = (
+    "T120 L4 @0 V112 Q85 @ENV1{127,16,80} O5 E G E D C D E G O6 C2.",
+    "T120 L4 @1 V56 Q70 O2 C G E G C G E G C2.",
+    "T120 L4 @3 V24 Q25 O1 C O6 C O6 C O1 C O6 C O6 C O1 C O6 C O1 C2.",
+)
 
 EFFECTS = (
     "T240 Q40 @2 V36 O5 L64 C",

@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from string import capwords
 from typing import ClassVar
 
-from retrospeedlab.games.quilt_night.codes import CLEAR, INTRO, LOST, PLAY, TITLE, UNRAVEL, WON
+from retrospeedlab.games.quilt_night.codes import CLEAR, INTRO, LOST, PLAY, STORY, TITLE, UNRAVEL, WON
 from retrospeedlab.games.quilt_night.layout import (
     ENDLESS,
     LEVEL,
@@ -45,7 +45,7 @@ def pair(values: list[int]) -> int:
 @dataclass(frozen=True)
 class QuiltNightRam(CartridgeRam):
     shown: ClassVar[dict[str, Shown]] = {
-        "quilt": Shown("Quilt", True),
+        "quilt": Shown("Block", True),
         "sewn": Shown("Sewn %", False),
         "goal": Shown("Goal %", False),
         "thimbles": Shown("Thimbles", False),
@@ -105,7 +105,7 @@ class QuiltNightRam(CartridgeRam):
         return int(bool(self.stitching)), self.thread()
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode in (LOST, UNRAVEL)
