@@ -7,6 +7,7 @@ const ANSWER: Reply = {
   text: 'Pip Express: 301.5 s.',
   outcome: 'answered',
   pages: [{ title: 'Search', url: 'https://docs.retrospeedlab.com/code/search.html' }],
+  games: [{ slug: 'comet_courier', title: 'Pip Express', record_seconds: 301.5 }],
 }
 
 function client(status: number, data: Reply | null, sent: string[]) {
@@ -40,7 +41,7 @@ describe('Asking the Oracle', () => {
   it('says plainly when the analyst cannot be reached', async () => {
     const reply = await ask(client(502, null, []), 'How many games are there?', proven)
 
-    expect(reply).toEqual({ text: UNAVAILABLE, outcome: 'unavailable', pages: [] })
+    expect(reply).toEqual({ text: UNAVAILABLE, outcome: 'unavailable', pages: [], games: [] })
   })
 
   it('asks again later when the proof of work fails in the browser or at the app', async () => {
@@ -53,6 +54,7 @@ describe('Asking the Oracle', () => {
       text: UNPROVEN,
       outcome: 'unproven',
       pages: [],
+      games: [],
     })
     expect(sent).toEqual([])
     expect((await ask(client(403, null, []), 'How many games are there?', proven)).outcome).toBe('unproven')

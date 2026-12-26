@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref, useTemplateRef } from 'vue'
-import { EXAMPLES, MAX_QUESTION_CHARS, WARN_CHARS, askable, charactersLeft } from './ask'
+import { MAX_QUESTION_CHARS, WARN_CHARS, askable, charactersLeft } from './ask'
 
-const props = defineProps<{ asking: boolean; first: boolean }>()
+const props = defineProps<{ asking: boolean; starters: string[] }>()
 const emit = defineEmits<{ ask: [question: string] }>()
 
 const question = ref('')
@@ -16,12 +16,15 @@ function submit(): void {
   question.value = ''
 }
 
-function example(text: string): void {
+function started(text: string): void {
   question.value = text
   submit()
 }
 
-onMounted(() => field.value?.focus())
+const focus = () => field.value?.focus()
+
+onMounted(focus)
+defineExpose({ focus })
 </script>
 
 <template>
@@ -41,8 +44,8 @@ onMounted(() => field.value?.focus())
       <button :disabled="!ready" class="coin" type="submit">{{ asking ? '…' : 'Ask' }}</button>
     </div>
     <span v-show="left <= WARN_CHARS" id="oracle-left" class="left">{{ left }} characters left</span>
-    <div v-if="first" class="examples">
-      <button v-for="text in EXAMPLES" :key="text" :disabled="asking" type="button" @click="example(text)">
+    <div v-if="starters.length > 0" class="examples">
+      <button v-for="text in starters" :key="text" :disabled="asking" type="button" @click="started(text)">
         {{ text }}
       </button>
     </div>

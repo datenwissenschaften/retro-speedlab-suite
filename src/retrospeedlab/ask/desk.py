@@ -17,13 +17,14 @@ from retrospeedlab.ask.costs import (
     VISITOR_RATE,
 )
 from retrospeedlab.ask.domain import DOMAIN
+from retrospeedlab.ask.games import records
 from retrospeedlab.ask.snapshot import Snapshot
 
 BUDGET_FILE = "budget.json"
 
 
 class Desk:
-    """Everything a question needs: the snapshot, the guarded analyst and the visitors' rate limit."""
+    """Everything a question needs: the snapshot, the guarded analyst, my records and the visitors' rate limit."""
 
     def __init__(
         self, client: anthropic.AsyncAnthropic, model: str, snapshot: Snapshot, state: Path, now: Callable[[], datetime]
@@ -31,7 +32,9 @@ class Desk:
         self.client = client
         self.models = Models(analyst=model, analyst_effort=EFFORT, reviewer=model, reviewer_effort=EFFORT)
         self.snapshot = snapshot
+        self.now = now
         snapshot.fetch()
+        self.records = records(snapshot.path)
         budget = DailyBudget(state / BUDGET_FILE, DAILY_BUDGET_USD, ANSWER_BUDGET_USD, now)
         cache = AnswerCache(CACHE_SIZE, CACHE_SECONDS)
         self.guarded = GuardedAnalyst(self.analyst(), budget, cache, RateLimit(BURST_RATE), RateLimit(NETWORK_RATE))
@@ -41,4 +44,5 @@ class Desk:
         return Analyst(self.client, connect(self.snapshot.path), self.models, LIMITS, DOMAIN)
 
     def renew(self) -> None:
+        self.records = records(self.snapshot.path)
         self.guarded.renew(self.analyst())
