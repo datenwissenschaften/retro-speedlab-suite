@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from retrospeedlab.games.hushbeat import art_cast as cast
 from retrospeedlab.games.hushbeat import art_loot as loot
 from retrospeedlab.games.hushbeat import art_props as props
+from retrospeedlab.games.hushbeat import art_story as story
 from retrospeedlab.games.hushbeat.palette import LEGEND
 from retrospeedlab.games.shared.font import FontSheet, install_font
 from retrospeedlab.games.shared.sprites import stamp
@@ -91,6 +92,7 @@ BIG = (
 PLACEMENTS = (
     *strip(CHARACTERS, SPRITE_BANK, 0),
     *strip(LOOT, SPRITE_BANK, 64),
+    *strip(story.STORY_ART, SPRITE_BANK, 96),
     *strip(PROPS, PROP_BANK, 0),
     *strip(BIG, BIG_BANK, 0),
 )
