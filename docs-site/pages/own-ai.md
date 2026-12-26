@@ -39,7 +39,7 @@ Buttons are nine slots, `("B", None, "SELECT", "START", "UP", "DOWN", "LEFT", "R
 
 ## Level 2: Play without a screen
 
-Run a game with no window: press START, wait two seconds, look at the hero.
+Run a game with no window: press START, skip the story with A, wait two seconds, look at the hero.
 
 ```python
 import numpy as np
@@ -50,9 +50,11 @@ from retrospeedlab.engine.console import Console
 
 console = Console(GAMES_COLLECTION, cartridge_name(GAMES_COLLECTION, "comet_courier"), False)
 start = np.array([name == "START" for name in BUTTONS], dtype=np.int8)
+skip = np.array([name == "A" for name in BUTTONS], dtype=np.int8)
 idle = np.zeros(len(BUTTONS), dtype=np.int8)
 
 console.step(start)
+console.step(skip)
 for _ in range(120):
     console.step(idle)
 
@@ -62,7 +64,7 @@ print(game.TITLE, game.VERSION, "level", game.level(ram), "won", game.won(ram), 
 ```
 
 ```text
-Pip Express 2.0.5 level 0 won False hero (0, 24, 201)
+Pip Express 3.0.0 level 0 won False hero (0, 24, 201)
 ```
 
 `console.get_screen()` gives the picture (240 × 256 × 3), `console.get_ram()` the memory, and `console.restore(state)` jumps back to a saved moment.
@@ -200,7 +202,7 @@ print(verified(GAMES_COLLECTION, cartridge_name(GAMES_COLLECTION, "comet_courier
 ```
 
 ```text
-{'cartridge': 'retrospeedlab.games.comet_courier.cartridge', 'version': '2.0.5', 'won_at': None}
+{'cartridge': 'retrospeedlab.games.comet_courier.cartridge', 'version': '3.0.0', 'won_at': None}
 ```
 
 `'won_at': None` means the movie does not beat the game yet. Once it does, `won_at` is your time in frames, at 60 a second. Unlocked: your first replayed run.
@@ -237,7 +239,7 @@ print(board["title"], board["version"], [entry["frames"] for entry in board["ent
 ```
 
 ```text
-Pip Express 2.0.5 [26952]
+Pip Express 3.0.0 [26952]
 ```
 
 An empty list means I have not beaten that game yet. Your bot wins when its `won_at` is smaller, on the same game version. Beat me and show the movie in [Discord](https://discord.gg/TBUnsMm5d4). Continue?

@@ -22,6 +22,11 @@ def press(ram: bytearray, names: str, frames: int) -> None:
         cartridge.step(ram, buttons)
 
 
+def skip_story(ram: bytearray) -> None:
+    press(ram, "START", 1)
+    press(ram, "A", 1)
+
+
 def replay(path: Path) -> Iterator[bytes]:
     ram = powered_on()
     for buttons in route_frames(load_route(path)):

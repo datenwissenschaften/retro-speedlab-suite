@@ -132,7 +132,7 @@ def test_the_index_carries_every_game_as_a_rank_item_in_the_current_order() -> N
 def test_genre_chips_list_only_the_genre_words_two_games_share() -> None:
     genres = ["Momentum platformer", "Vertical shooter", "Gravity-flip platformer"]
     games = [
-        CollectionGame(number, f"game_{number}", "Game", "1.0.0", RELEASED, genre, "Pitch", {})
+        CollectionGame(number, f"game_{number}", "Game", "1.0.0", RELEASED, genre, "Pitch", "Hero", "Story", "Hook", {})
         for number, genre in enumerate(genres)
     ]
     chips = genre_chips(games)

@@ -63,6 +63,24 @@ Humans race the AI on one public board per minor version (`major.minor`): every 
 - The win screen shows the final time and stays up until START; the page puts its save dialog over the bottom of the screen, so keep the time and the hero's victory clear of the bottom quarter.
 - The board belongs to the minor version in `src/retrospeedlab/games/collection.yaml`, and the server only accepts runs of the version games.retrospeedlab.com serves. After a version bump, the autodeploy deploys the site and the backend once CI passed on `main`, so players can save times again.
 
+## Story and cutscenes
+
+Players care about a run when they care about the hero. Every game gives its hero a reason to run, shows it in an intro cutscene and pays it off in an outro. The heroes, their motives and their shots are in `docs/story-implementation-plan.md`.
+
+- One world: every hero lodges in my lab, an old steam works by the harbour with 24 rooms; room N is game N. I only narrate: I never built, coach or rival the heroes inside the story.
+- Warm and plucky, light humour, never grim or sentimental. Original names and places only.
+- `collection.yaml` names the `hero` and holds `story` (how they ended up in my lab) and `hook` (my narrator line), each at most 90 characters; the sites, itch and the stream read them from there.
+- The hero bible, written before the cutscenes: who they are in the lab, why they are here, what they want, an everyday feeling the motive rests on (late, a promise, locked out, a noise all night, a gift for someone), one cherished object, one quirk shown by animation, and the payoff. The motive uses the game's own verb (a courier delivers, a climber climbs), and the score never rewards the opposite of the motive.
+- Show, don't tell: one planned feeling beat per stage made by events and props, not text; the stages rise to a low point at stage 4 or 5, a climax at the boss and a warm payoff. The hero's motif from the title theme comes back, changed, in the outro.
+- Going down is kind and quick: at most 30 frames before control returns, never a scolding.
+- Cutscenes use `src/retrospeedlab/games/shared/cutscene.py` and the lab drawers in `src/retrospeedlab/games/shared/lab.py`; the game's shots live in `games/<slug>/story.py` as data.
+- Intro: mode `STORY`, entered by START or A from the title (SELECT for endless skips it), at most 600 frames in 4 shots, shot 1 in the hero's lab room. A fresh START or A press ends it at once, and `START: SKIP` shows in the band.
+- Outro: mode `OUTRO`, from the won frame (`OUTRO` is in `WON`), at most 420 frames in 3 shots, the last on the lab front with the hero's window lit. Captions sit at the top and nothing important in the bottom quarter, where the save dialog opens. A fresh press jumps to the time panel.
+- Captions: at most 2 lines of at most 38 glyphs of the shared font, typed one glyph every 2 frames, readable for at least 70 more frames. Shots are real animation: sprites move, the scene changes, a sound cue opens each shot.
+- Deterministic: `step` reads only RAM and the pressed buttons; the shot index is one RAM byte and the mode timer is the shot clock; positions and typed text are computed from the clock in `draw`.
+- `tests/games/test_cutscenes.py` checks every game: a skip on the first `STORY` frame reaches stage 1 within 2 frames, an unskipped intro lasts exactly its frames, every caption fits, and `OUTRO` is in `WON`.
+- Adding an intro shifts every input after START, so it is a major version with a new `full.route` and a fresh board; an outro alone is a patch.
+
 ## Done means
 
 - `uv run ruff check .`, `uv run ruff format --check .`, `uv run pyright` and `uv run pytest -q` pass (run them in WSL).

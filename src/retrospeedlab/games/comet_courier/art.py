@@ -380,3 +380,73 @@ IRONMAW_FRAMES = (
     IRONMAW_TOP + IRONMAW_LEGS_B,
     IRONMAW_STUNNED_TOP + IRONMAW_LEGS_A,
 )
+
+PARCEL = (
+    "................",
+    "................",
+    "................",
+    "................",
+    "....rr....rr....",
+    "...rppr..rppr...",
+    "....rrrrrrr.....",
+    "..kkkkkrrkkkkkk.",
+    "..koooowwoooonk.",
+    "..kwwwwwwwwwwwk.",
+    "..knnnnwwnnnnnk.",
+    "..knnnnwwnnnnnk.",
+    "..knnnnwwnnnnnk.",
+    "..kkkkkkkkkkkkk.",
+    "................",
+    "................",
+)
+CLOCK_FACE = (
+    "..kkkwwwwwwkkk..",
+    "..kwwwwwkwwwwk..",
+    ".kwwwwwwkwwwwwk.",
+    ".kwwwwwwkwwwwwk.",
+    ".kwwwwwkkwwwwwk.",
+    ".kwwwwkwwwwwwwk.",
+    ".kwwwkwwwwwwwwk.",
+    "..kwwwwwwwwwwk..",
+    "...kkkkkkkkkk...",
+)
+ALARM_FRAMES = (
+    (
+        "................",
+        "................",
+        "..kk........kk..",
+        ".kyyk......kyyk.",
+        ".kyyykkkkkkyyyk.",
+        *CLOCK_FACE,
+        "...kk......kk...",
+        "................",
+    ),
+    (
+        "y.kk........kk.y",
+        ".kyyk......kyyk.",
+        "ykyyykkkkkkyyyky",
+        "y.kk........kk.y",
+        *CLOCK_FACE,
+        "...kk......kk...",
+        "..y..........y..",
+        "................",
+    ),
+)
+CAKE_BODY = (
+    ".......w........",
+    ".......c........",
+    ".......c........",
+    "..kkkkkkkkkkkk..",
+    ".kwwwwwwwwwwwwk.",
+    ".kwpwwwpwwwpwwk.",
+    ".kppppppppppppk.",
+    ".knnnnnnnnnnnnk.",
+    ".kyyyyyyyyyyyyk.",
+    ".knnnnnnnnnnnnk.",
+    "kkkkkkkkkkkkkkkk",
+)
+CAKE_FRAMES = (
+    ("................", "................", ".......y........", "......yoy.......", "......yoy.......") + CAKE_BODY,
+    ("................", "......y.........", "......yy........", "......oyy.......", ".......oy.......") + CAKE_BODY,
+)
+LETTER = ("........", "kkkkkkkk", "kwwwwwwk", "kgwwwwgk", "kwgwwgwk", "kwwggwwk", "kkkkkkkk", "........")

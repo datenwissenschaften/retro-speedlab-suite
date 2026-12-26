@@ -9,7 +9,7 @@ from retrospeedlab.games.speedrun.comet_courier import (
     Wrapper,
 )
 from retrospeedlab.search.environment.levels import level_map
-from tests.games.comet_courier.helpers import powered_on, press
+from tests.games.comet_courier.helpers import powered_on, press, skip_story
 
 NINE_BUTTONS = 9
 
@@ -38,13 +38,15 @@ def test_the_menu_hands_over_to_stage_one_after_start() -> None:
     menu.reset(courier_ram(ram))
     assert menu.step(courier_ram(ram))[3] is None
     press(ram, "START", 1)
+    assert menu.step(courier_ram(ram))[3] is None
+    press(ram, "A", 1)
 
     assert menu.step(courier_ram(ram))[3] is RooftopRun
 
 
 def test_a_stage_rewards_progress_ends_on_death_and_hands_over_on_clear() -> None:
     ram = powered_on()
-    press(ram, "START", 1)
+    skip_story(ram)
     press(ram, "", 100)
     stage = RooftopRun()
     stage.reset(courier_ram(ram))
@@ -61,7 +63,7 @@ def test_a_stage_rewards_progress_ends_on_death_and_hands_over_on_clear() -> Non
 
 def test_the_ram_reports_position_lives_and_level() -> None:
     ram = powered_on()
-    press(ram, "START", 1)
+    skip_story(ram)
     press(ram, "", 100)
     info = courier_ram(ram)
 

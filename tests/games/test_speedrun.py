@@ -19,6 +19,7 @@ from retrospeedlab.search.route.route_map import RouteMap
 SLUGS = [game.slug for game in load_collection(GAMES_COLLECTION).games]
 # Tiltknight drops its ball straight from the title, every other game opens with an intro.
 FIRST_MODES = {slug: "INTRO" for slug in SLUGS} | {"tiltknight": "PLUNGE"}
+STORIED = [slug for slug in SLUGS if (GAMES_COLLECTION / slug / "story.py").is_file()]
 START_SLOT = BUTTON_NAMES.index("START")
 SOUNDED_SLUGS = [slug for slug in SLUGS if isinstance(cartridge_of(slug), Sound)]
 # Each of these games' speedrun test modules holds NOISE_FIELDS: the RAM addresses its readings branch on,
@@ -47,6 +48,10 @@ WIN_SCREEN_LIMIT = 480
 IDLE = buttons_of("")
 
 
+def opening_mode(slug: str) -> str:
+    return "STORY" if slug in STORIED else FIRST_MODES[slug]
+
+
 def speedrun(slug: str) -> ModuleType:
     return import_module(f"retrospeedlab.games.speedrun.{slug}")
 
@@ -58,7 +63,7 @@ def test_the_wrapper_reads_the_console_ram(slug: str, tmp_path: Path) -> None:
     console.step(np.array(buttons_of("START"), dtype=np.int8))
 
     codes = import_module(f"retrospeedlab.games.{slug}.codes")
-    assert wrapper.read_ram().mode == getattr(codes, FIRST_MODES[slug])
+    assert wrapper.read_ram().mode == getattr(codes, opening_mode(slug))
 
 
 @pytest.mark.parametrize("slug", SLUGS, ids=SLUGS)

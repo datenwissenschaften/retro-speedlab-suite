@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import ClassVar
 
 from retrospeedlab.games.comet_courier.boss import MAX_HP
-from retrospeedlab.games.comet_courier.codes import CLEAR, DYING, GAME_OVER, TITLE, WON
+from retrospeedlab.games.comet_courier.codes import CLEAR, DYING, GAME_OVER, STORY, TITLE, WON
 from retrospeedlab.games.comet_courier.layout import (
     BOSS_HP,
     DASH_READY,
@@ -100,7 +100,7 @@ class CourierRam(CartridgeRam):
         return speed_tier, self.dash_ready, int(self.heat >= BLAZE_HEAT), self.boss_hp
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode in (DYING, GAME_OVER)
