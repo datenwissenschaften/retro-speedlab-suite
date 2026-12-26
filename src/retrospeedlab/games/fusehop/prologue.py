@@ -34,6 +34,13 @@ INTRO = Cutscene(
             "T90 Q100 @1 V28 O5 L4 E R2 C R2",
         ),
         Shot(
+            180,
+            tunnel,
+            (),
+            ("THE TUNNEL BORER DIGS UNDER THE LAB.", "THAT IS WHAT SHAKES THE CUPS."),
+            "T120 Q100 @3 V100 O1 @ENV1{127,90,40} C1",
+        ),
+        Shot(
             190,
             packing,
             (),
@@ -46,13 +53,6 @@ INTRO = Cutscene(
             (),
             ("LIGHT IT. STAND CLOSE. FLY.", "THE BLAST IS HER RIDE."),
             "T240 Q100 @3 V40 O6 L64 [C R]12 R8 @3 V120 O2 @ENV1{127,20,0} C4",
-        ),
-        Shot(
-            180,
-            tunnel,
-            (),
-            ("THE TUNNEL BORER DIGS DOWN THERE.", "THAT IS WHAT SHAKES THE LAB."),
-            "T120 Q100 @3 V100 O1 @ENV1{127,90,40} C1",
         ),
     ),
     CAPTIONS_BELOW,
