@@ -1,4 +1,16 @@
 readonly VAULT="the Default collection of the RetroSpeedLab organization in Vaultwarden"
+readonly WIREGUARD=wg0
+# Kafka's listener and Tempo's OTLP port for the runner, published only on Kura's WireGuard address
+readonly WIREGUARD_KAFKA_PORT=9094
+readonly WIREGUARD_OTLP_PORT=4318
+
+# Kura's address on the WireGuard network, the only way Kamado reaches it; pass how a command runs on Kura
+kura_wireguard() {
+    local address
+    address="$("$@" ip -4 -o addr show dev "${WIREGUARD}" | awk '{ sub("/.*", "", $4); print $4 }')"
+    [[ -n "${address}" ]] || { echo "Kura has no address on ${WIREGUARD}" >&2; return 1; }
+    echo "${address}"
+}
 
 ssh_target() {
     ssh -G "$1" | awk '/^user /{user=$2} /^hostname /{host=$2} END{print user "@" host}'

@@ -2,7 +2,13 @@ import assert from 'node:assert/strict'
 import { test } from 'vitest'
 import { NEXT_GAME, runDescription, waitingCard } from './gameStory'
 
-const GAME = { id: 'pixel-pilgrim', title: 'Pixel Pilgrim', collection: 'RetroSpeedLab24', category: 'Any%' }
+const GAME = {
+  id: 'pixel-pilgrim',
+  title: 'Pixel Pilgrim',
+  version: '1.0.0',
+  collection: 'RetroSpeedLab24',
+  category: 'Any%',
+}
 
 test('the description names the game and its category from the data', () => {
   assert.equal(

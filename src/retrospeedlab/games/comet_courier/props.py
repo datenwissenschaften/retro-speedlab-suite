@@ -23,8 +23,8 @@ from retrospeedlab.games.comet_courier.palette import (
 )
 from retrospeedlab.games.comet_courier.sheet import FONT, spot
 from retrospeedlab.games.comet_courier.themes import THEMES
-from retrospeedlab.games.shared.font import write
-from retrospeedlab.games.shared.lab import FLOOR_Y, LabInk, draw_bricks, draw_pipe
+from retrospeedlab.games.shared.font import text_width, write
+from retrospeedlab.games.shared.lab import FLOOR_Y, LabInk, draw_bricks, draw_pipe, draw_steam
 
 LAB_INK = LabInk(FONT, BLACK, BROWN, NIGHT, GOLD, EMBER, WHITE, STEEL, NIGHT, GOLD, DUSK)
 FORGE_INK = LabInk(FONT, BLACK, BROWN, BLACK, GOLD, RED, WHITE, SLATE, NIGHT, GOLD, DUSK)
@@ -45,6 +45,12 @@ EYES = (RED, GOLD, WHITE)
 HOT_RINGS, COLD_RINGS = (RED, EMBER, GOLD), (DUSK, SLATE, DUSK)
 HALF = 0.5
 FLAME_XS = (160, 174, 188, 202, 216)
+WORKS_BANK, BRIDGE_Y = 64, STREET_Y - 2
+WORKS_LEFT, WORKS_RIGHT, WORKS_TOP = 84, 180, 96
+WORKS_STACKS, STACK_TOP = (98, 146), 48
+WORKS_SIGN = "FORGE WORKS"
+GATE_WIDTH, GATE_TOP = 20, 150
+COTTAGE_LEFT, COTTAGE_TOP, COTTAGE_WIDTH = 204, 136, 44
 
 
 def bed() -> None:
@@ -142,8 +148,9 @@ def clock_tower(x: int) -> None:
     pyxel.tri(x - 4, 72, x + 28, 72, x + 12, 50, BLACK)
     pyxel.circ(x + 12, 90, 8, SKIN)
     pyxel.circb(x + 12, 90, 8, BLACK)
-    pyxel.line(x + 12, 90, x + 12, 84, BLACK)
-    pyxel.line(x + 12, 90, x + 9, 94, BLACK)
+    pyxel.line(x + 12, 90, x + 10, 93, BLACK)
+    pyxel.line(x + 12, 90, x + 10, 83, BLUE)
+    pyxel.pset(x + 12, 90, RED)
 
 
 def furnace(heat: float, clock: int) -> None:
@@ -220,3 +227,65 @@ def forge_room(heat: float, clock: int) -> None:
     furnace(heat, clock)
     pyxel.rect(0, FLOOR_Y, pyxel.width, pyxel.height - FLOOR_Y, BLACK)
     pyxel.line(0, FLOOR_Y, pyxel.width, FLOOR_Y, SLATE)
+
+
+def canal(clock: int) -> None:
+    pyxel.rect(WORKS_BANK, STREET_Y + 4, pyxel.width - WORKS_BANK, pyxel.height - STREET_Y - 4, NIGHT)
+    for row, y in enumerate(range(STREET_Y + 10, pyxel.height, 8)):
+        drift = (clock // 3 + row * 11) % 24
+        for x in range(WORKS_BANK - 24 + drift, pyxel.width, 24):
+            pyxel.line(x, y, x + 6, y, BLUE)
+    pyxel.rect(WORKS_BANK, BRIDGE_Y, pyxel.width - WORKS_BANK, 4, BROWN)
+    pyxel.line(WORKS_BANK, BRIDGE_Y, pyxel.width, BRIDGE_Y, GOLD)
+    for post in range(WORKS_BANK + 6, pyxel.width, 16):
+        pyxel.rect(post, BRIDGE_Y + 4, 3, pyxel.height - BRIDGE_Y - 4, BROWN)
+
+
+def gate(left: int, clock: int, eyes: bool) -> None:
+    middle, half = left + GATE_WIDTH // 2, GATE_WIDTH // 2
+    pyxel.circ(middle, GATE_TOP, half, GOLD)
+    pyxel.rect(left, GATE_TOP, GATE_WIDTH, BRIDGE_Y - GATE_TOP, GOLD)
+    pyxel.circ(middle, GATE_TOP, half - 2, BLACK)
+    pyxel.rect(left + 2, GATE_TOP, GATE_WIDTH - 4, BRIDGE_Y - GATE_TOP, BLACK)
+    pyxel.dither(0.25 + clock // 8 % 3 * 0.125)
+    pyxel.rect(left + 2, BRIDGE_Y - 8, GATE_WIDTH - 4, 8, RED)
+    pyxel.dither(1.0)
+    if eyes and clock % 50 > 4:
+        pyxel.rect(middle - 4, GATE_TOP + 2, 2, 2, RED)
+        pyxel.rect(middle + 2, GATE_TOP + 2, 2, 2, RED)
+
+
+def forge_works(clock: int) -> None:
+    for stack in WORKS_STACKS:
+        pyxel.rect(stack, STACK_TOP, 10, WORKS_TOP - STACK_TOP, BROWN)
+        pyxel.rect(stack - 1, STACK_TOP, 12, 3, BLACK)
+        draw_steam(stack + 5, STACK_TOP - 2, clock + stack, FORGE_INK)
+    tooth = (WORKS_RIGHT - WORKS_LEFT) // 3
+    for left in range(WORKS_LEFT, WORKS_RIGHT, tooth):
+        pyxel.tri(left, WORKS_TOP, left + tooth, WORKS_TOP, left + tooth, WORKS_TOP - 18, BLACK)
+    draw_bricks(SOOT_INK, WORKS_LEFT, WORKS_TOP, WORKS_RIGHT, pyxel.height)
+    for index, x in enumerate(range(WORKS_LEFT + 8, WORKS_RIGHT - 8, 16)):
+        pyxel.rect(x, WORKS_TOP + 10, 8, 10, EMBER if (clock // 6 + index) % 3 else RED)
+    plate = text_width(WORKS_SIGN, 1) + 6
+    left = (WORKS_LEFT + WORKS_RIGHT - plate) // 2
+    pyxel.rect(left, WORKS_TOP + 28, plate, 11, BLACK)
+    write(FONT, left + 3, WORKS_TOP + 30, WORKS_SIGN, GOLD, 1)
+    gate(WORKS_LEFT, clock, True)
+    gate(WORKS_RIGHT - GATE_WIDTH, clock, False)
+
+
+def cottage(clock: int) -> None:
+    pyxel.rect(COTTAGE_LEFT - 8, STREET_Y, pyxel.width - COTTAGE_LEFT + 8, pyxel.height - STREET_Y, SLATE)
+    pyxel.line(COTTAGE_LEFT - 8, STREET_Y, pyxel.width, STREET_Y, STEEL)
+    right = COTTAGE_LEFT + COTTAGE_WIDTH
+    pyxel.rect(right - 12, COTTAGE_TOP - 22, 6, 12, BROWN)
+    draw_steam(right - 9, COTTAGE_TOP - 24, clock, LAB_INK)
+    roof = (COTTAGE_LEFT - 4, COTTAGE_TOP, right + 4, COTTAGE_TOP, COTTAGE_LEFT + COTTAGE_WIDTH // 2, COTTAGE_TOP - 20)
+    pyxel.tri(*roof, BROWN)
+    pyxel.trib(*roof, BLACK)
+    draw_bricks(HOUSE_INK, COTTAGE_LEFT, COTTAGE_TOP, right, STREET_Y)
+    pyxel.rect(COTTAGE_LEFT + 5, COTTAGE_TOP + 8, 10, 10, GOLD if clock // 20 % 4 else EMBER)
+    pyxel.line(COTTAGE_LEFT + 10, COTTAGE_TOP + 8, COTTAGE_LEFT + 10, COTTAGE_TOP + 17, BROWN)
+    pyxel.line(COTTAGE_LEFT + 5, COTTAGE_TOP + 13, COTTAGE_LEFT + 14, COTTAGE_TOP + 13, BROWN)
+    pyxel.rect(right - 14, STREET_Y - 18, 10, 18, GREEN)
+    pyxel.pset(right - 6, STREET_Y - 9, GOLD)
