@@ -12,7 +12,7 @@ from retrospeedlab.games.scarabogey.tuning import HUD_HEIGHT
 from retrospeedlab.games.shared.pad import pad_bits
 
 TITLE = "Scarabogey"
-VERSION = "3.0.0"
+VERSION = "3.0.1"
 RAM_SIZE = LAYOUT_RAM_SIZE
 SPRITES = SHEET_SPRITES
 BALL_SHOWN = frozenset({AIM, METER, ROLL, SPLASH, BUST})
