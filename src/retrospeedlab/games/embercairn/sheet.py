@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from retrospeedlab.games.embercairn import art
+from retrospeedlab.games.embercairn import art, story_art
 from retrospeedlab.games.embercairn.palette import LEGEND
 from retrospeedlab.games.shared.font import FontSheet, install_font
 from retrospeedlab.games.shared.sprites import stamp
@@ -79,6 +79,8 @@ TILES = (
 PLACEMENTS = (
     *strip(CAST, SPRITE_BANK, 0),
     *strip(ICONS, SPRITE_BANK, 64),
+    *strip(story_art.CAST, SPRITE_BANK, 96),
+    *strip(story_art.PROPS, SPRITE_BANK, 112),
     *strip(TILES, TILE_BANK, 0),
 )
 BY_NAME = {placement.name: placement for placement in PLACEMENTS}

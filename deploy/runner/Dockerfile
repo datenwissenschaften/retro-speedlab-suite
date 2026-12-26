@@ -6,7 +6,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=ghcr.io/astral-sh/uv:0.13.0 /uv /bin/
 COPY --from=ghcr.io/gitleaks/gitleaks:v8.30.1 /usr/bin/gitleaks /usr/local/bin/
-ARG WHEELHOUSE=http://127.0.0.1:8765
+ARG WHEELHOUSE
 ARG CLAUDE_CODE=claude-code-linux-x64-2.1.316.tgz
 ARG CLAUDE_CODE_SHA256=745e1b196eb475161a185a00f5e1144d7324ec6094e21149eae719fa42481000
 RUN python -c "import sys, urllib.request; urllib.request.urlretrieve(sys.argv[1], '/tmp/claude.tgz')" \

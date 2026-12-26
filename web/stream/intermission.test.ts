@@ -25,6 +25,7 @@ import { fixedRanking, type Ranking } from '@shared/ranking'
 const entry = (slug: string, live: boolean, at: string | null): GameEntry => ({
   slug,
   title: slug,
+  version: '2.0.0',
   pitch: '',
   released: '2026-11-14',
   live,
@@ -107,6 +108,24 @@ test('a fixed clip ranking replays only the game shown today', () => {
   const games = [entry('a', false, '2026-11-15T10:00:00Z'), entry('b', true, '2026-11-15T12:00:00Z')]
   assert.deepEqual(clipOrder(fixedRanking('switched off'), 'b', games), ['b'])
   assert.deepEqual(clipOrder(fixedRanking('ranking unavailable'), 'b', games), ['b'])
+})
+
+describe('Feature: the intermission always replays a run the backend has', () => {
+  const games = [
+    entry('floeporter', true, null),
+    entry('cinderhook', false, '2026-12-13T14:00:21Z'),
+    entry('quilt_night', false, '2026-12-26T19:22:25Z'),
+  ]
+
+  test('Scenario: a shown game without a run of its current version replays every game that has one', () => {
+    assert.deepEqual(clipOrder(fixedRanking('switched off'), 'floeporter', games), ['cinderhook', 'quilt_night'])
+    const ranking: Ranking = { mode: 'adaptive', reason: 'learned order', items: [{ item: 'quilt_night', share: 1 }] }
+    assert.deepEqual(clipOrder(ranking, 'floeporter', games), ['quilt_night', 'cinderhook'])
+  })
+
+  test('Scenario: with no run anywhere the reel stays empty and the screen says so', () => {
+    assert.deepEqual(clipOrder(fixedRanking('switched off'), 'floeporter', [entry('floeporter', true, null)]), [])
+  })
 })
 
 test('a learned clip ranking plays its clips first, then the shown game and every other reported game', () => {

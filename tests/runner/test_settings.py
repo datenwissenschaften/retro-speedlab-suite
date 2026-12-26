@@ -6,7 +6,8 @@ import yaml
 from pydantic import ValidationError
 
 from retrospeedlab.engine.video import Encoder
-from retrospeedlab.runner.settings import CONFIG, load_settings
+from retrospeedlab.runner.settings import CONFIG, KAFKA_BOOTSTRAP, TEMPO_OTLP, load_settings
+from tests.runner.conftest import KAFKA, TEMPO
 
 
 def shipped() -> dict[str, Any]:
@@ -25,6 +26,20 @@ def test_the_shipped_config_embeds_the_typed_search_settings() -> None:
     assert settings.collection == (CONFIG.parent / "../games").resolve()
     assert settings.search.video.encoder is Encoder.NVENC
     assert settings.search.speedrun.polishers == 2
+
+
+def test_the_runner_reaches_kafka_and_tempo_at_the_addresses_its_environment_names() -> None:
+    settings = load_settings(CONFIG)
+
+    assert (settings.search.events.kafka, settings.search.agent.traces) == (KAFKA, TEMPO)
+
+
+@pytest.mark.parametrize("name", [KAFKA_BOOTSTRAP, TEMPO_OTLP])
+def test_a_missing_address_stops_the_runner(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    monkeypatch.delenv(name)
+
+    with pytest.raises(RuntimeError, match=f"Set {name}"):
+        load_settings(CONFIG)
 
 
 @pytest.mark.parametrize("key", ["scouts", "segment_seconds"])

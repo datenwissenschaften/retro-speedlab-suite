@@ -173,6 +173,13 @@ WIN_FANFARE = (
     "T130 Q95 @0 V96 O2 L4 C G A E F G C2.",
     "T130 Q50 @2 V30 O5 L16 [CEGE]4 [FA>C<A]2 [GB>D<B]2 [CEGE]4",
 )
+# Juno's title motif, sung by the mended tin bird, softly and a bit wobbly: a quarter is 24 frames.
+MOTIF = "T150 Q80 @1 V70 @VIB1{0,6,40} O6 L8 R1 R8 A. R16 >C E D C <B4 A R G+ A >C2"
+HOMECOMING_FANFARE = (
+    "T130 Q90 @1 V84 O5 L8 A. R16 >C+ E D C+ <B4 A R G+ A >C+4 E4 A2",
+    "T130 Q95 @0 V96 O2 L4 A E A E D A E E A2",
+    "T130 Q50 @2 V30 O5 L16 [C+EAE]10",
+)
 INTRO_STING = (
     "T180 Q100 @3 V60 O5 L16 C R C R C R C8 R8 @1 V70 O4 G8",
     "T180 Q90 @0 V80 O1 L4 R R R G",

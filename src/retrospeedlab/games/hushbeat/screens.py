@@ -69,8 +69,7 @@ def draw_sky(frame: int) -> None:
     pyxel.circ(227, 105, 2, FOG)
 
 
-def draw_city(ram: Memory) -> None:
-    lit_beat = ram[at.BAR_BEAT]
+def draw_city(lit_beat: int) -> None:
     for band in range(4):
         pyxel.rect(0, 100 + band * 20, SCREEN_WIDTH, 20, NIGHT if band % 2 else INK)
     for left, width, top in BUILDINGS:
@@ -98,7 +97,7 @@ def draw_sneak(ram: Memory) -> None:
 def draw_title(ram: Memory) -> None:
     frame = ram[at.FRAME]
     draw_sky(frame)
-    draw_city(ram)
+    draw_city(ram[at.BAR_BEAT])
     draw_logo(ram)
     draw_sneak(ram)
     draw_title_text(FONT, NUMBER, HOOK, bool(ram[at.UNLOCKED]), frame, TITLE_INK)

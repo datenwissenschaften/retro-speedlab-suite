@@ -86,8 +86,9 @@ def test_endless_starts_with_full_warmth() -> None:
 def test_start_on_the_unlocked_title_keeps_the_campaigns_fixed_seed() -> None:
     early, late = powered_on(True), powered_on(True)
     press(late, "", TITLE_WAIT)
-    press(early, "START", 1)
-    press(late, "START", 1)
+    for ram in (early, late):
+        press(ram, "START", 1)
+        press(ram, "A", 1)
 
     assert word(early, RNG) == word(late, RNG) == CAMPAIGN_SEED
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0
+
+- Wick has a story now: she walks the night moors so Old Sol comes home to a warm stove.
+- The intro opens in Room 13 of my lab, the kitchen: the stove went out, it is ten below, and Wick takes her ocarina to the moor fires. The outro brings the embers home, Sol serves her the first bowl, and it ends on the lab front with her window lit, to a fanfare on her theme.
+- Each night is a moor Wick crosses on the way: the cards say MOOR 1 OF 7 and MOOR CLEAR!, and the last moor holds the Ash Tide, the dark itself.
+- START or A skips the intro at once, and a fresh START or A in the outro jumps straight to your time.
+- The clock starts with the intro, so every input after START moves: 2.x runs no longer replay, and a fresh board opens.
+
 ## 2.0.4
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.

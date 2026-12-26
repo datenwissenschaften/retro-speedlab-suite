@@ -6,10 +6,6 @@ policy_slots: 1
 search_restarts: 3
 
 search:
-  agent:
-    traces: http://retro-speedlab-tempo:4318
-  events:
-    kafka: retro-speedlab-kafka.web:9092
   ui:
     enable: true
     release: lab24

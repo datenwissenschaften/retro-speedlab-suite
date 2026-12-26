@@ -49,6 +49,7 @@ import { statusLine } from './speedrun'
 import { emphasizesHighscore, showsStory, useStreamVariants } from './streamVariants'
 import { SUPPORT_NOTE, supportNoteShown } from './support'
 import { useWatchdog } from './watchdog'
+import { currentLiveRun } from './liveRun'
 import type { Commentary, CompareClip, MovieMemory, Perks, Questions, Snapshot } from './types'
 import type { Movie } from '@shared/types'
 import './stream.css'
@@ -104,12 +105,13 @@ const loadMemory = async (movie: Movie) => {
   memories.value = { ...kept, [movie.version]: loaded }
 }
 
-const game = computed(() => snapshot.value.metadata?.speedrun?.game?.id ?? '')
 const labRun = computed(() => {
   const lab = snapshot.value.metadata?.lab_run
   return lab?.active ? lab : null
 })
-const speedrun = computed(() => snapshot.value.metadata?.speedrun ?? null)
+const games = useGames()
+const speedrun = computed(() => currentLiveRun(snapshot.value.metadata?.speedrun ?? null, games.value))
+const game = computed(() => speedrun.value?.game?.id ?? '')
 const workers = computed(() => speedrun.value?.search?.workers ?? [])
 const pick = computed(() => snapshot.value.metadata?.pick ?? null)
 const status = computed(() => (speedrun.value ? statusLine(speedrun.value, labRun.value !== null, now.value) : null))
@@ -118,7 +120,6 @@ const sceneRanking = useRanking('stream_scenes')
 const clipRanking = useRanking('stream_clips')
 const variants = useStreamVariants()
 const { shows, paused: searchPaused } = useSchedule()
-const games = useGames()
 const freshGames = computed(() => newGames(games.value, now.value))
 const beaten = computed(() => (speedrun.value?.game ? beatenLine(speedrun.value.game.collection, games.value) : null))
 const onNow = computed(() => currentShow(shows.value, now.value))

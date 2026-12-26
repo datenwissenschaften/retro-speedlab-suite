@@ -40,6 +40,8 @@ def test_the_menu_hands_over_to_the_first_night() -> None:
     menu.reset(info(ram))
     assert menu.step(info(ram))[3] is None
     press(ram, "START", 1)
+    assert menu.step(info(ram))[3] is None
+    press(ram, "A", 1)
 
     assert menu.step(info(ram))[3] is BrackenFell
 
@@ -88,7 +90,7 @@ def test_the_ram_reports_position_level_and_story_values() -> None:
     assert reading.playing() and not reading.failed() and not reading.finished()
     assert reading.position() is not None and reading.level() == 0 and reading.remaining_lives() is None
     shown = viewed(EmbercairnRam.shown_fields(), dict(reading.describe()))
-    assert shown == {"Night": 1, "Warmth": 5, "Embers carried": 0, "Embers banked": 0, "Boss": 0}
+    assert shown == {"Moor": 1, "Warmth": 5, "Embers carried": 0, "Embers banked": 0, "Boss": 0}
     assert len(reading.dynamics()) == 4
 
 
