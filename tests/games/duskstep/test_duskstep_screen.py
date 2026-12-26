@@ -46,11 +46,10 @@ def test_the_chase_draws_the_magpie(console: None) -> None:
     assert busy(bytes(ram))
 
 
-def test_endless_and_its_game_over_draw(console: None) -> None:
+def test_the_endless_game_over_draws(console: None) -> None:
     ram = booted(True)
     press(ram, "", TITLE_WAIT)
     press(ram, "SELECT", 1)
-    assert busy(bytes(ram))
     press(ram, "", ram[MODE_TIMER])
     ram[LIVES], ram[GROUNDED] = 1, 0
     set_word(ram, FOX_Y, BAND_HEIGHT * SUBPIXELS)

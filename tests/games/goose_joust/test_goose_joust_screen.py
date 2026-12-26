@@ -37,10 +37,9 @@ def endless_game_over() -> bytearray:
     return until(ram, "", lambda now: now[MODE] == OVER, OVER_LIMIT)
 
 
-def test_endless_and_its_game_over_draw(console: None) -> None:
+def test_the_endless_game_over_draws(console: None) -> None:
     ram = booted(True)
     press(ram, "", TITLE_WAIT)
     press(ram, "SELECT", 1)
-    assert busy(bytes(ram))
     assert busy(bytes(until_play(ram))) and ram[MODE] == PLAY
     assert busy(bytes(endless_game_over()))

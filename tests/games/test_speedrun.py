@@ -42,7 +42,10 @@ NOISE_SAMPLES = 600
 FILLS = (0x00, 0xFF)
 # Embercairn's level card shows seven colours.
 BUSY_SCREEN_COLORS = {slug: 8 for slug in SLUGS} | {"embercairn": 7}
+# Scarabogey's endless card shows seven colours too, before the field appears.
+ENDLESS_START_COLORS = BUSY_SCREEN_COLORS | {"scarabogey": 7}
 DRAW_EVERY = 45
+TITLE_WAIT = 30
 # A route may end early in an outro of up to 1080 frames; the win screen then holds 120, so 480 more is plenty.
 WIN_SCREEN_LIMIT = 1080 + 480
 IDLE = buttons_of("")
@@ -132,6 +135,20 @@ def test_the_title_screen_draws_locked_and_unlocked(slug: str) -> None:
         ram = bytearray(cartridge.RAM_SIZE)
         cartridge.reset(ram, unlocked)
         assert colors_drawn(cartridge, bytes(ram)) >= BUSY_SCREEN_COLORS[slug], unlocked
+
+
+@pytest.mark.parametrize("slug", SLUGS, ids=SLUGS)
+def test_select_on_the_unlocked_title_draws_a_busy_endless_start(slug: str) -> None:
+    cartridge = cartridge_of(slug)
+    HEADLESS.stage(slug, cartridge)
+    ram = bytearray(cartridge.RAM_SIZE)
+    cartridge.reset(ram, True)
+    for _ in range(TITLE_WAIT):
+        cartridge.step(ram, IDLE)
+    cartridge.step(ram, buttons_of("SELECT"))
+
+    assert cartridge.endless(bytes(ram))
+    assert colors_drawn(cartridge, bytes(ram)) >= ENDLESS_START_COLORS[slug]
 
 
 @pytest.mark.parametrize("slug", SLUGS, ids=SLUGS)

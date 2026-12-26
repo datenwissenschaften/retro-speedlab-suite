@@ -9,11 +9,11 @@ from retrospeedlab.backend.releases.changelog import headline, read_notes
 from retrospeedlab.engine.cartridge import MODE_ADDRESS, Cartridge, load_cartridge, on_title
 from retrospeedlab.engine.collection import GAMES_COLLECTION, CollectionGame, cartridge_name, load_collection
 from retrospeedlab.games.shared.pad import buttons_of
-from tests.games.test_speedrun import FIRST_MODES, opening_mode
+from tests.games.test_speedrun import FIRST_MODES, TITLE_WAIT, opening_mode
 
 GAMES = load_collection(GAMES_COLLECTION).games
 IMAGE_BANKS, BANK_SIZE = 3, 256
-TITLE_WAIT, SELECT_TAPS, WATCHED_FRAMES = 30, 5, 600
+SELECT_TAPS, WATCHED_FRAMES = 5, 600
 # A minute of endless under a seeded pad: each press held for a few frames, as a player would.
 REPLAYED_FRAMES, MASHED_HOLD = 3600, (4, 40)
 MASHED_PRESSES = ("", "A", "B", "LEFT", "RIGHT", "UP", "DOWN", "RIGHT+A", "LEFT+A", "UP+A", "DOWN+B")
