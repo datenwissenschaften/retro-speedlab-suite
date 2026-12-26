@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.1
+
+- The story shows why Kit must beat the Mawsprocket: it hides Hob's crown gear.
+- The intro shows the gear gone from its shaft and the Mawsprocket hiding it; the outro rolls the gear free once the iron falls. Gameplay is unchanged, so every 3.0.0 run replays frame for frame.
+
 ## 3.0.0
 
 - Kit has a story now: an intro shows why she runs, and an outro shows the mill sing again.

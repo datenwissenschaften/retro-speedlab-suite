@@ -39,7 +39,8 @@ CHIMES = 4
 FLUME_Y = 70
 PLANK = 12
 BEAM_Y = 64
-CROWN_HOME, CROWN_FALLEN = (198, 92), (222, GROUND_Y - 27)
+CROWN_HOME = (198, 92)
+CHIPS = ((178, 3), (196, 5), (214, 2), (230, 4))
 
 
 def sky(bands: tuple[int, ...], bottom: int) -> None:
@@ -175,17 +176,20 @@ def mill_room(window_bands: tuple[int, ...]) -> None:
         pyxel.line(x, GROUND_Y + 1, x - 6, pyxel.height, NIGHT)
 
 
-def gears(spin: float, crown: tuple[int, int]) -> None:
+def gears(spin: float, crown: tuple[int, int] | None) -> None:
     pyxel.rect(CROWN_HOME[0] - 2, BEAM_Y - 28, 4, CROWN_HOME[1] - BEAM_Y + 28, STEEL)
     draw_gear(160, 104, 16, -spin * 1.6, LAB_INK)
     draw_gear(122, 88, 10, spin * 2.6, LAB_INK)
-    if crown != CROWN_HOME:
-        pyxel.dither(0.4)
-        pyxel.circb(*CROWN_HOME, 26, FOG)
-        pyxel.circb(*CROWN_HOME, 29, FOG)
-        pyxel.dither(1.0)
-        pyxel.circ(*CROWN_HOME, 4, STEEL)
-    draw_gear(*crown, 26, spin + crown[0], LAB_INK)
+    if crown is not None:
+        draw_gear(*crown, 26, spin, LAB_INK)
+        return
+    pyxel.dither(0.4)
+    pyxel.circb(*CROWN_HOME, 26, FOG)
+    pyxel.circb(*CROWN_HOME, 29, FOG)
+    pyxel.dither(1.0)
+    pyxel.circ(*CROWN_HOME, 4, STEEL)
+    for x, size in CHIPS:
+        pyxel.rect(x, GROUND_Y - 2 - size % 2, 2 + size % 3, 2, GOLD)
 
 
 def maw(x: int, y: int, size: int, gape: int, eye: int) -> None:

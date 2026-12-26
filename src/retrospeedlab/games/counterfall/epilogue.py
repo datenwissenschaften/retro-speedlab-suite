@@ -34,13 +34,21 @@ from retrospeedlab.games.counterfall.palette import BONE, CYAN, FOG, GOLD, NIGHT
 from retrospeedlab.games.counterfall.prologue import ROOM
 from retrospeedlab.games.counterfall.themes import THEMES
 from retrospeedlab.games.shared.cutscene import CAPTIONS_ABOVE, Cutscene, Move, Shot
-from retrospeedlab.games.shared.lab import FRONT_DOOR_WIDTH, FRONT_DOOR_X, FRONT_DOOR_Y, QUAY_Y, draw_lab_front
+from retrospeedlab.games.shared.lab import (
+    FRONT_DOOR_WIDTH,
+    FRONT_DOOR_X,
+    FRONT_DOOR_Y,
+    QUAY_Y,
+    draw_gear,
+    draw_lab_front,
+)
 
 CROWN_AREA = 5
 MAW_X, MAW_Y = 150, FLOOR - 34
 KIT_FLIPS, IMPACT = (40,), 56
 IRON_REST = MAW_Y - 26 - KIT_TALL
 SMOKE_TRIP = 40
+ROLL_FRAMES = 12
 SIGH_EVERY, DRIP_EVERY = 64, 40
 STILL_ANGLE = 12
 RISES, KIT_RUNS = 64, (130, 176)
@@ -70,6 +78,9 @@ def crash(clock: int) -> None:
             pyxel.dither(1 - rise / SMOKE_TRIP)
             pyxel.circ(MAW_X - 16 + puff * 16, top - rise, 3 + rise // 10, FOG)
             pyxel.dither(1.0)
+    rolled = min(ROLL_FRAMES, max(0, clock - IMPACT - 20))
+    if clock >= IMPACT + 20:
+        draw_gear(MAW_X - 30 - rolled * 2, FLOOR - 25, 22, -rolled * 9, LAB_INK)
     kit_flipping(64, clock, KIT_FLIPS, True, False)
     if IMPACT <= clock < IMPACT + 3:
         pyxel.dither(0.5)
@@ -193,7 +204,7 @@ OUTRO = Cutscene(
             190,
             crash,
             (),
-            ("THE IRON FALLS WHEN YOU FALL.", "THE MAWSPROCKET CHEWS NO MORE."),
+            ("THE IRON FALLS WHEN YOU FALL.", "THE MAWSPROCKET LETS GO OF THE GEAR."),
             "T120 Q100 @3 V127 O1 R4 R8 L16 C C O2 C8",
         ),
         Shot(
