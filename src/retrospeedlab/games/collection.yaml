@@ -83,7 +83,7 @@ games:
   - number: 6
     slug: counterfall
     title: Counterfall
-    version: 2.0.4
+    version: 3.0.0
     released: 2026-11-14
     genre: Gravity-flip platformer
     pitch: Kit can't jump, so she flips which way is down, and every iron weight in the room falls with her.
