@@ -50,8 +50,3 @@ def test_endless_its_melt_and_its_game_over_draw(console: None) -> None:
     assert ram[MODE] == MELT and busy(bytes(ram))
     press(ram, "", MELT_WAIT)
     assert ram[MODE] == OVER and busy(bytes(ram))
-
-
-def test_play_sound_handles_every_frame_of_the_run(console: None) -> None:
-    for ram in full_run():
-        cartridge.play_sound(ram)

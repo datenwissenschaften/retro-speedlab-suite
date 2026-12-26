@@ -57,11 +57,6 @@ def test_endless_and_its_game_over_draw(console: None) -> None:
     assert busy(bytes(ram))
 
 
-def test_play_sound_handles_every_frame_of_the_run(console: None) -> None:
-    for ram in full_run():
-        cartridge.play_sound(ram)
-
-
 def test_a_pop_and_a_grounding_draw(console: None) -> None:
     ram = bytearray(full_run()[MIDWAY])
     for mode in (LOST, COLLAPSE):

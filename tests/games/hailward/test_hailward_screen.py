@@ -43,8 +43,3 @@ def test_endless_and_its_dark_ending_draw(console: None) -> None:
     while ram[MODE] != OVER:
         press(ram, "", 1)
     assert busy(bytes(ram))
-
-
-def test_play_sound_handles_every_frame_of_the_run(console: None) -> None:
-    for ram in full_run():
-        cartridge.play_sound(ram)

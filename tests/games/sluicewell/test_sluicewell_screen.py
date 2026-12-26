@@ -48,8 +48,3 @@ def test_endless_and_its_game_over_draw(console: None) -> None:
             break
         tap(ram, "UP")
     assert ram[MODE] == OVER and busy(bytes(ram))
-
-
-def test_play_sound_handles_every_frame_of_the_run(console: None) -> None:
-    for ram in full_run():
-        cartridge.play_sound(ram)

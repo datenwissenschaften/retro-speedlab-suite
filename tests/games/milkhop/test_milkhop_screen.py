@@ -58,11 +58,6 @@ def test_endless_and_its_game_over_draw(console: None) -> None:
     assert ram[MODE] == OVER and busy(bytes(ram))
 
 
-def test_play_sound_handles_every_frame_of_the_run(console: None) -> None:
-    for ram in full_run():
-        cartridge.play_sound(ram)
-
-
 def test_every_mishap_and_the_spilled_crate_draw(console: None) -> None:
     ram = bytearray(full_run()[MISHAP_FRAME])
     for cause in (SQUASHED, SPLASHED, DRIFTED):

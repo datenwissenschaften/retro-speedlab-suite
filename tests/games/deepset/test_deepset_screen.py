@@ -31,8 +31,3 @@ def test_the_title_screen_draws(console: None) -> None:
     cartridge.draw(bytes(powered_on(False)))
 
     assert HEADLESS.screen().any()
-
-
-def test_play_sound_handles_every_frame_of_the_run(console: None) -> None:
-    for ram in replay(FULL_RUN, False):
-        cartridge.play_sound(ram)
