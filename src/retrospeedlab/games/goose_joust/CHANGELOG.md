@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1
+
+- The story now says why Mabel must reach Swan Keep: the Queen took the pond and rules it from there.
+- The intro gains a shot of her riders guarding the millpond with Swan Keep beyond. The Queen's banner reads SHE SAYS: NO GEESE, and the win screen THE MILLPOND IS YOURS.
+- Gameplay is unchanged and START or A still skips at once, so every 2.0.0 run that skips replays frame for frame.
+
 ## 2.0.0
 
 - Mabel has a story now: she wins back the millpond so little Wonk can learn to swim.

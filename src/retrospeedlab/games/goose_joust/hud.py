@@ -96,7 +96,7 @@ def banner_offset(left: int) -> int:
 
 def banner_text(ram: Memory, arena: Arena) -> tuple[str, str]:
     if ram[BANNER_KIND] == QUEEN_BANNER:
-        return "SHE WANTS HER MOAT BACK", "THE SWAN QUEEN"
+        return "SHE SAYS: NO GEESE", "THE SWAN QUEEN"
     if ram[BANNER_KIND] == ARENA_BANNER:
         return LOOKS[arena.piece].motto, arena.name
     return "", ""
