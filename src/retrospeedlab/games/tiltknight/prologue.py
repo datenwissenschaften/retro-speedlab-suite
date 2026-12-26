@@ -45,7 +45,7 @@ INTRO = Cutscene(
             190,
             tower_top,
             (),
-            ("BONG. EVERY HOUR. ALL NIGHT.", "THE BELL TYRANT RINGS FOR FUN."),
+            ("BONG. EVERY HOUR. ALL NIGHT.", "THE BELL TYRANT: A BELL WITH A TEMPER."),
             "T90 Q100 @2 V120 O2 @ENV1{127,60,0} L2 C R4 C",
         ),
         Shot(
