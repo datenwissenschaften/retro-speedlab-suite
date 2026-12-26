@@ -30,7 +30,7 @@ INTRO = Cutscene(
             170,
             emptied,
             (),
-            ("THIS MORNING: EMPTY SHELVES.", "EVERY LUNCH IN TOWN, GONE TOO."),
+            ("THIS MORNING: EMPTY SHELVES.", "JUST A TRAIL OF CRUMBS."),
             "T120 Q100 @3 V40 O3 @ENV1{127,60,0} C2",
         ),
         Shot(
