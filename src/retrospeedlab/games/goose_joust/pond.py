@@ -140,7 +140,9 @@ def unseated(clock: int) -> None:
     if clock < SPLASHES:
         tilt = max(0, clock - TOPPLES) * 4
         drop = max(0, clock - TOPPLES) ** 2 // 40
+        pyxel.clip(0, 0, pyxel.width, WATER_Y + 4)
         spin("Queen up", 140, WATER_Y - 14 + drop, tilt, WIDE)
+        pyxel.clip()
     splash(146, clock - SPLASHES)
     if clock >= PADDLES:
         x = 120 + (clock - PADDLES) * 2
@@ -158,8 +160,8 @@ def floats(clock: int) -> None:
     pond(ROSE, clock)
     for index, phase in enumerate((0, 120)):
         turn = (clock * 2 + phase) % 360
-        x, y = 40 + round(pyxel.cos(turn) * 14), WATER_Y + 6 + round(pyxel.sin(turn) * 3)
-        swim("Gosling", x + index * 34, y, pyxel.sin(turn) > 0, CLOSE)
+        x, y = 60 + round(pyxel.cos(turn) * 14), WATER_Y + 3 + round(pyxel.sin(turn) * 2)
+        swim("Gosling", x + index * 34, y, pyxel.sin(turn) > 0, WIDE)
     reach = min(clock, DRIFT_IN)
     wonk_x = 20 + reach * 80 // DRIFT_IN
     sink = max(0, FLOATS - clock) // 6

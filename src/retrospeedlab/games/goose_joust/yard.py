@@ -5,7 +5,6 @@ from retrospeedlab.games.goose_joust.palette import (
     BARK,
     BEAK,
     GOLD,
-    INK,
     LEAF,
     MOSS,
     NIGHT,
@@ -29,7 +28,7 @@ DUSK_FALLS = 200
 NUZZLE, NUZZLED = 90, 110
 OVER_WALL = (15, 105)
 PEEKS = 50
-DUSK = ((BARK, NIGHT), (BEAK, BARK), (LEAF, MOSS), (MOSS, INK), (STONE, NIGHT))
+DUSK = ((BARK, NIGHT), (BEAK, BARK), (LEAF, MOSS), (STONE, NIGHT))
 DUSK_LEFT, DUSK_TOP, DUSK_WIDTH = 40, 160, 176
 DUSK_BROOD, DUSK_GAP = 92, 36
 SUN_RADIUS = 12
@@ -123,9 +122,9 @@ def dusk_yard(clock: int) -> None:
 def waiting(clock: int) -> None:
     dusk_yard(clock)
     bath_water(DUSK_LEFT, DUSK_TOP, DUSK_WIDTH, clock // 4)
-    brood(DUSK_BROOD, DUSK_GAP, DUSK_TOP + 10, 3, CLOSE, clock // 4)
+    brood(DUSK_BROOD, DUSK_GAP, DUSK_TOP + 2, 3, CLOSE, clock // 4)
     if 120 <= clock < 132:
-        blit("Gosling peep", DUSK_BROOD + 2 * DUSK_GAP, DUSK_TOP + 13, False, CLOSE)
+        blit("Gosling peep", DUSK_BROOD + 2 * DUSK_GAP, DUSK_TOP + 5, False, CLOSE)
     bath_front(DUSK_LEFT, DUSK_TOP, DUSK_WIDTH, 22)
 
 
@@ -133,7 +132,7 @@ HOP_OUT = tuple(
     Move(
         ("Gosling hop",),
         4,
-        (DUSK_BROOD + i * DUSK_GAP, DUSK_TOP + 10),
+        (DUSK_BROOD + i * DUSK_GAP, DUSK_TOP + 2),
         (176 + i * 20, GROUND_Y + 24),
         90 + i * 6,
         130 + i * 6,
