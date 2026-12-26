@@ -1,5 +1,10 @@
 # Sumspire changelog
 
+## 3.0.1
+
+- The intro shows what the thief left behind: bare shelves and a trail of crumbs.
+- Only a caption changed. START or A still skips at once, so every 3.0.0 run replays frame for frame.
+
 ## 3.0.0
 
 - Glub has a story now: she climbs to win back Crumb's winter seeds, and not eat one.

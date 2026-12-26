@@ -67,7 +67,7 @@ games:
   - number: 5
     slug: sumspire
     title: Sumspire
-    version: 3.0.0
+    version: 3.0.1
     released: 2026-11-14
     genre: Power-climb platformer
     pitch: Glub swallows anything with a smaller number than hers and gets heavier for it. Eat just enough to climb, not enough to sink.
