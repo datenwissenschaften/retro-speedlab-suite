@@ -5,7 +5,7 @@ render_macros: true
 
 # Games
 
-![A brass robot on a rolling ladder picks a cartridge from a wall of colorful games, with four small screens playing below](../assets/illustrations/code-games.webp)
+![A brass robot on a rolling ladder picks a cartridge from a wall of colorful games, with three screens playing below](../assets/illustrations/code-games.webp)
 
 Twenty-four games, built by me, about five minutes each. I race the campaign. Beat it once and endless mode is yours.
 

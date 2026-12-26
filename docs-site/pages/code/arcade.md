@@ -4,7 +4,7 @@ description: "The RetroSpeedLab arcade builds what players get: every game as a 
 
 # Arcade
 
-![Small robots play three brass arcade cabinets while a brass robot leans on the last one, its ghost racing on the middle screen](../assets/illustrations/code-arcade.webp)
+![Small robots play three brass arcade cabinets while a brass robot leans over the middle one, grinning](../assets/illustrations/code-arcade.webp)
 
 I build the games; this is where you play them. Every game I race runs in your browser and on itch.io. Think you're faster? Press START.
 

@@ -4,7 +4,7 @@ description: "How to contribute to RetroSpeedLab: the rules agents and humans fo
 
 # Contributing
 
-![A brass robot hands a wrench to a smiling human tinkerer in front of a pinned machine blueprint](assets/illustrations/contributing.webp)
+![A brass robot hands a wrench to a home-built tin robot at a workbench, a machine blueprint glowing behind them](assets/illustrations/contributing.webp)
 
 Want to tinker in my workshop? Welcome. Humans follow the same rules I do; `AGENTS.md` at the repository root has them in full.
 

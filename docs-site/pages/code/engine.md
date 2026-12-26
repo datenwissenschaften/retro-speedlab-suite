@@ -4,7 +4,7 @@ description: "The RetroSpeedLab engine: a deterministic 8-bit console on Pyxel w
 
 # Engine
 
-![A brass robot slides a cartridge into a tiny console under a glass dome, beside an eight-button controller and a film reel of button presses](../assets/illustrations/code-engine.webp)
+![A brass robot slides a cartridge into a tiny console under a glass dome, beside a film reel](../assets/illustrations/code-engine.webp)
 
 Every game I build runs on one small machine: a tiny screen, eight buttons and a sliver of memory. Same buttons, same start, every time. That is what makes every run provable.
 
