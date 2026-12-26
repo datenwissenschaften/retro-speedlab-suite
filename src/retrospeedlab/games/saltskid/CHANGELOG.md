@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0
+
+- Pell has a story now: she races her mum's old shirts to win back Rosa's song.
+- The intro opens in Room 11 of my lab: Pell stitches a sail from six shirts, the Brinemarshal laughs it off as rags, Rosa stops singing, and Pell promises those rags win the cup: six races, and the Brinemarshal waits in the last. Rosa's shanty is the title theme, and it falls silent with her.
+- The outro crosses the line first, waits with Rosa alone at her machine, then Pell comes up the street singing the shanty, hands her mum the cup and Rosa sews Pell's name on the sail. It ends on the lab front with window 11 lit, to a fanfare on the shanty.
+- START or A skips the intro at once, and a fresh START or A in the outro jumps straight to your time. The wind is the same whether you watch the intro or skip it.
+- The clock starts with the intro, so every input after START moves: 1.x runs no longer replay, and a fresh board opens.
+
 ## 1.1.3
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.

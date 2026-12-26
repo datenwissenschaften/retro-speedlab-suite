@@ -1,4 +1,5 @@
 START 1
+A 1
 - 259
 A 11
 A+RIGHT 3
@@ -4246,4 +4247,4 @@ A+B 1
 A+B+LEFT 3
 A+B 1
 A+B+LEFT 7
-- 180
+- 1200

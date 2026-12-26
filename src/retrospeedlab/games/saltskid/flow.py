@@ -1,5 +1,6 @@
 from collections.abc import Callable
 
+from retrospeedlab.games.saltskid import story
 from retrospeedlab.games.saltskid.codes import (
     BEEP,
     COUNTDOWN,
@@ -11,8 +12,10 @@ from retrospeedlab.games.saltskid.codes import (
     INTRO,
     LOST,
     MUSIC,
+    OUTRO,
     RACE,
     SAIL_START_BANNER,
+    STORY,
     TIMED,
     TITLE,
     WIN,
@@ -36,6 +39,7 @@ from retrospeedlab.games.saltskid.layout import (
     RETRIES,
     RNG,
     SAILS_FIRED,
+    SHOT,
     SOUND_EVENTS,
     SPLIT,
     SPLIT_SIZE,
@@ -59,6 +63,7 @@ from retrospeedlab.games.saltskid.tuning import (
     START_WINDOW,
     WIN_RETURN_FRAMES,
 )
+from retrospeedlab.games.shared.cutscene import Cutscene, next_shot
 from retrospeedlab.games.shared.endless import ENDLESS_BUTTON
 from retrospeedlab.games.shared.lcg import next_random
 from retrospeedlab.games.shared.pad import BEGIN, START, A
@@ -81,12 +86,21 @@ def begin_course(ram: bytearray) -> None:
     switch(ram, INTRO, INTRO_FRAMES)
 
 
-def new_game(ram: bytearray) -> None:
+# No music cue here, so the title theme plays on under the intro.
+def roll(ram: bytearray, mode: int, cutscene: Cutscene) -> None:
+    ram[MODE], ram[MODE_TIMER], ram[SHOT] = mode, cutscene.shots[0].frames, 0
+
+
+def new_run(ram: bytearray) -> None:
     ram[LEVEL], ram[RETRIES] = 0, 0
     set_word(ram, SAILS_FIRED, 0)
     set_word(ram, OVERTAKES, 0)
     set_triple(ram, TIMER, 0)
     ram[SPLITS : SPLITS + COURSE_COUNT * SPLIT_SIZE] = bytes(COURSE_COUNT * SPLIT_SIZE)
+
+
+def new_game(ram: bytearray) -> None:
+    new_run(ram)
     begin_course(ram)
 
 
@@ -94,12 +108,18 @@ def title(ram: bytearray, held: int, pressed: int) -> None:
     if ram[MODE_TIMER] == TITLE_CUE:
         signal(ram, MUSIC)
     if pressed & BEGIN:
-        new_game(ram)
+        new_run(ram)
+        roll(ram, STORY, story.INTRO)
     elif ram[UNLOCKED] and pressed & ENDLESS_BUTTON:
         ram[ENDLESS] = 1
         set_word(ram, ENDLESS_SEED, word(ram, RNG))
         set_word(ram, ENDLESS_CLEARED, 0)
         new_game(ram)
+
+
+def telling(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.INTRO):
+        begin_course(ram)
 
 
 def intro(ram: bytearray, held: int, pressed: int) -> None:
@@ -180,6 +200,12 @@ def lost(ram: bytearray, held: int, pressed: int) -> None:
 def crowned(ram: bytearray, held: int, pressed: int) -> None:
     coast(ram)
     if not ram[MODE_TIMER]:
+        roll(ram, OUTRO, story.OUTRO)
+        signal(ram, MUSIC)
+
+
+def ending(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.OUTRO):
         switch(ram, WIN, WIN_RETURN_FRAMES)
 
 
@@ -196,12 +222,14 @@ def endless_over(ram: bytearray, held: int, pressed: int) -> None:
 
 HANDLERS: dict[int, Callable[[bytearray, int, int], None]] = {
     TITLE: title,
+    STORY: telling,
     INTRO: intro,
     COUNTDOWN: countdown,
     RACE: race,
     FINISH: finish,
     LOST: lost,
     CROWNED: crowned,
+    OUTRO: ending,
     WIN: victory,
     ENDLESS_OVER: endless_over,
 }
@@ -217,9 +245,11 @@ def power_on(ram: bytearray, unlocked: bool) -> None:
 def advance(ram: bytearray, held: int, pressed: int) -> None:
     set_word(ram, SOUND_EVENTS, 0)
     ram[FRAME] = (ram[FRAME] + 1) & 0xFF
-    next_random(ram, RNG)
-    ram[MODE_TIMER] = max(0, ram[MODE_TIMER] - 1)
     mode = ram[MODE]
+    # The dice hold still through the intro, so the races are the same whether it is watched or skipped.
+    if mode != STORY:
+        next_random(ram, RNG)
+    ram[MODE_TIMER] = max(0, ram[MODE_TIMER] - 1)
     if mode in TIMED:
         set_triple(ram, TIMER, min(TIMER_LIMIT, triple(ram, TIMER) + 1))
     if mode in WORLD:

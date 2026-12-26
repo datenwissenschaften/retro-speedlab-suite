@@ -161,7 +161,7 @@ games:
   - number: 11
     slug: saltskid
     title: Saltskid
-    version: 1.1.3
+    version: 2.0.0
     released: 2026-11-16
     genre: Top-down drift racer
     pitch: Salt-flat skiff racing where the sail only fills while you slide sideways. Drift the bend, straighten up, let it rip.

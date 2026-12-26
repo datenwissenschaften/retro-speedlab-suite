@@ -1,13 +1,15 @@
 import pyxel
 
+from retrospeedlab.games.saltskid import story
 from retrospeedlab.games.saltskid.camera import camera
+from retrospeedlab.games.saltskid.cast import blit
 from retrospeedlab.games.saltskid.codes import COUNTDOWN, CROWNED, ENDLESS_OVER, FINISH, INTRO, LOST, RACE, TITLE, WIN
 from retrospeedlab.games.saltskid.course import Course
 from retrospeedlab.games.saltskid.endless_screens import draw_endless_over
 from retrospeedlab.games.saltskid.fxview import draw_particles, draw_popup, draw_trails, draw_wind
 from retrospeedlab.games.saltskid.ground import ground_image
 from retrospeedlab.games.saltskid.hud import draw_hud
-from retrospeedlab.games.saltskid.layout import FLASH, FRAME, MODE, SHAKE
+from retrospeedlab.games.saltskid.layout import FLASH, FRAME, MODE, MODE_TIMER, SHAKE, SHOT
 from retrospeedlab.games.saltskid.overlays import (
     draw_banner,
     draw_countdown,
@@ -24,6 +26,7 @@ from retrospeedlab.games.saltskid.skiff import load_skiff
 from retrospeedlab.games.saltskid.stage import course_of
 from retrospeedlab.games.saltskid.title import draw_title
 from retrospeedlab.games.saltskid.tuning import HUD_HEIGHT, SCREEN_WIDTH, VIEW_HEIGHT
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import Memory
 
@@ -65,6 +68,9 @@ def draw(ram: bytes) -> None:
     mode = ram[MODE]
     if mode == TITLE:
         draw_title(ram)
+        return
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[SHOT], ram[MODE_TIMER], blit, story.CAPTION_INK)
         return
     if mode == WIN:
         draw_win(ram)

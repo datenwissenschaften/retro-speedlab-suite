@@ -1,9 +1,11 @@
 import pyxel
 
-from retrospeedlab.games.saltskid import codes
-from retrospeedlab.games.saltskid.layout import MODE, SOUND_EVENTS
-from retrospeedlab.games.saltskid.songs import SONGS, TITLE_SONG, Song
+from retrospeedlab.games.saltskid import codes, story
+from retrospeedlab.games.saltskid.intro import HUSH, VOW
+from retrospeedlab.games.saltskid.layout import MODE, MODE_TIMER, SHOT, SOUND_EVENTS
+from retrospeedlab.games.saltskid.songs import HAT, KICK, SNARE, SONGS, TITLE_SONG, Song
 from retrospeedlab.games.saltskid.stage import course_of
+from retrospeedlab.games.shared.cutscene import Shot, opens
 from retrospeedlab.games.shared.ram import Memory, word
 
 EFFECT_CHANNEL = 3
@@ -32,6 +34,18 @@ JINGLES = {
 }
 JINGLE_SLOTS = {mode: len(EFFECTS) + index for index, mode in enumerate(JINGLES)}
 SILENT = frozenset({codes.COUNTDOWN})
+CUE_SOUND = FIRST_SONG_SOUND + len(SONGS) * len(VOICES)
+FIRST_CUE = {codes.STORY: CUE_SOUND, codes.OUTRO: CUE_SOUND + len(story.INTRO.shots)}
+SHANTY_SOUND = FIRST_CUE[codes.OUTRO] + len(story.OUTRO.shots)
+FANFARE_SOUND = SHANTY_SOUND + 1
+# Rosa's shanty is the title theme's opening phrase; Pell sings it up the street and Rosa takes it up.
+SHANTY = "T150 Q90 @2 V100 R4 L8 O4 F+4 A8 O5 D8 C+4 O4 A4 B4 A8 G8 F+2 E4 F+8 G8 A4 B4 A2 F+8 A8 O5 D2"
+FANFARE = Song(
+    132,
+    "O5 F+4 A8 O6 D8 C+4 E4 D2",
+    "O2 D4 A4 O3 D4 O2 A4 O3 D2",
+    f"{KICK}4 {HAT}4 {SNARE}4 {HAT}4 {KICK}2",
+)
 
 
 def load_song(number: int, song: Song) -> None:
@@ -48,6 +62,12 @@ def load_sounds() -> None:
         pyxel.sounds[JINGLE_SLOTS[mode]].mml(code)
     for number, song in enumerate(SONGS):
         load_song(number, song)
+    for mode, cutscene in story.CUTSCENES.items():
+        for offset, shot in enumerate(cutscene.shots):
+            pyxel.sounds[FIRST_CUE[mode] + offset].mml(shot.cue)
+    pyxel.sounds[SHANTY_SOUND].mml(SHANTY)
+    for offset, (voice, part) in enumerate(zip(VOICES, (FANFARE.lead, FANFARE.bass, FANFARE.drums))):
+        pyxel.sounds[FANFARE_SOUND + offset].mml(f"T{FANFARE.tempo} {voice} L8 {part}")
 
 
 def cue_music(ram: Memory) -> None:
@@ -62,6 +82,19 @@ def cue_music(ram: Memory) -> None:
         pyxel.play(EFFECT_CHANNEL, JINGLE_SLOTS[mode])
 
 
+def score(shot: Shot) -> None:
+    if shot == HUSH:
+        for channel in MUSIC_CHANNELS:
+            pyxel.stop(channel)
+    elif shot == VOW:
+        pyxel.playm(TITLE_SONG, loop=True)
+    elif shot == story.SHANTY:
+        pyxel.play(MUSIC_CHANNELS[0], SHANTY_SOUND)
+    elif shot == story.HOMECOMING:
+        for channel in MUSIC_CHANNELS:
+            pyxel.play(channel, FANFARE_SOUND + channel)
+
+
 def play_sound(ram: bytes) -> None:
     events = word(ram, SOUND_EVENTS)
     if events & codes.MUSIC and ram[MODE] not in SILENT:
@@ -69,6 +102,10 @@ def play_sound(ram: bytes) -> None:
     elif events & codes.MUSIC:
         for channel in MUSIC_CHANNELS:
             pyxel.stop(channel)
+    mode = ram[MODE]
+    if mode in story.CUTSCENES and opens(story.CUTSCENES[mode], ram[SHOT], ram[MODE_TIMER]):
+        pyxel.play(EFFECT_CHANNEL, FIRST_CUE[mode] + ram[SHOT])
+        score(story.CUTSCENES[mode].shots[ram[SHOT]])
     for slot, (event, _) in enumerate(EFFECTS):
         if events & event:
             pyxel.play(EFFECT_CHANNEL, slot)

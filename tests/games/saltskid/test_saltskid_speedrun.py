@@ -11,7 +11,7 @@ from retrospeedlab.games.speedrun.saltskid import (
     Wrapper,
 )
 from retrospeedlab.search.environment.levels import level_map
-from tests.games.saltskid.helpers import powered_on, press, racing, until
+from tests.games.saltskid.helpers import powered_on, press, racing, skip_story, until
 
 NINE_BUTTONS = 9
 OUT_OF_RANGE = 0xFF
@@ -35,6 +35,8 @@ def test_the_menu_hands_over_to_the_first_course_after_start() -> None:
     menu.reset(info(ram))
     assert menu.step(info(ram))[3] is None
     press(ram, "START", 1)
+    assert menu.step(info(ram))[3] is None
+    press(ram, "A", 1)
     assert menu.step(info(ram))[3] is BrineBasin
 
 
@@ -85,7 +87,7 @@ def test_progress_grows_along_the_track_and_peaks_at_the_finish() -> None:
 
 def countdown_window() -> bytearray:
     ram = powered_on(False)
-    press(ram, "START", 1)
+    skip_story(ram)
     until(ram, COUNTDOWN)
     while ram[MODE_TIMER] > START_WINDOW:
         press(ram, "", 1)
