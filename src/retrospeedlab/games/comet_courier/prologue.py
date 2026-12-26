@@ -26,17 +26,28 @@ from retrospeedlab.games.comet_courier.palette import (
     WHITE,
 )
 from retrospeedlab.games.comet_courier.props import (
+    BRIDGE_Y,
+    COTTAGE_LEFT,
+    COTTAGE_TOP,
+    COTTAGE_WIDTH,
     DAWN_INK,
+    FORGE_INK,
     LAB_INK,
     NIGHTSTAND_TOP,
     RAIL_END,
     STREET_Y,
+    WORKS_BANK,
+    WORKS_LEFT,
+    WORKS_RIGHT,
     asleep,
     bed,
     blanket,
+    canal,
     clock_tower,
+    cottage,
     flames,
     forge_room,
+    forge_works,
     house,
     nightstand,
     roof_row,
@@ -49,7 +60,15 @@ from retrospeedlab.games.comet_courier.station import draw_train, platform
 from retrospeedlab.games.comet_courier.themes import THEMES, Theme
 from retrospeedlab.games.shared.cutscene import CAPTIONS_BELOW, Cutscene, Move, Shot
 from retrospeedlab.games.shared.font import text_width, write
-from retrospeedlab.games.shared.lab import DOOR_WIDTH, DOOR_X, DOOR_Y, FLOOR_Y, draw_lab_room, draw_steam
+from retrospeedlab.games.shared.lab import (
+    DOOR_WIDTH,
+    DOOR_X,
+    DOOR_Y,
+    FLOOR_Y,
+    draw_lab_room,
+    draw_pipe,
+    draw_steam,
+)
 
 ROOM = 1
 DUSK_THEME, DAY_THEME = THEMES[0], THEMES[3]
@@ -66,8 +85,16 @@ CLOCK_SPOT, PARCEL_SPOT = (116, 148), (138, 149)
 ROOF_CUT, ROOF_SCROLL, GAP = 80, 4, (352, 400)
 TRAIL_GAP = 10
 EYES_OPEN, SHAKE_ENDS, BLINK = 70, 84, 26
-LETTERS, LETTER_TRIP, BURNS = 4, 200, 180
+LETTERS, LETTER_TRIP, FALL, LASH, PULL = 3, 210, 140, 16, 44
+LETTER_DROP, LETTER_SWAY = 64, 6
 MAW_X, MAW_Y = 176, 132
+CHUTE_X, CHUTE_BOTTOM, CHUTE_WIDTH = 64, 30, 16
+CHUTE_SIGN = "POST"
+PATH_FROM, PATH_EVERY, PATH_SPEED = 60, 6, 2
+STOPS, LOOKS, VOWS = 40, 110, 150
+HEART_BOB = 3
+# I4 is last week: a sepia wash in a dark frame, so it reads as a flashback.
+MEMORY_FRAME, SEPIA_WASH = 6, 0.375
 
 
 def skyline(theme: Theme, scroll: int, clock: int) -> None:
@@ -153,6 +180,21 @@ PROMISE_MOVES = (
     hero(("Pip idle", "Pip idle 2"), (154, STREET_Y), (154, STREET_Y), (WALKED_IN, VOW), 0),
     hero(("Pip promise",), (154, STREET_Y), (154, STREET_Y), (VOW, 180), 0),
 )
+
+
+def memory_frame() -> None:
+    for inset in range(MEMORY_FRAME):
+        pyxel.dither(1.0 if inset < MEMORY_FRAME // 2 else 0.5)
+        pyxel.rectb(inset, inset, pyxel.width - 2 * inset, CAPTIONS_BELOW - 2 * inset, BLACK)
+    pyxel.dither(1.0)
+
+
+def memory(clock: int) -> None:
+    promise(clock)
+    pyxel.dither(SEPIA_WASH)
+    pyxel.rect(0, 0, pyxel.width, CAPTIONS_BELOW, BROWN)
+    pyxel.dither(1.0)
+    memory_frame()
 
 
 def promise(clock: int) -> None:
@@ -260,6 +302,37 @@ def dash(clock: int) -> None:
         rooftops(clock - ROOF_CUT)
 
 
+ACROSS_MOVES = with_parcel(
+    (
+        hero(RUN_CYCLE, (-10, STREET_Y), (46, STREET_Y), (0, STOPS), 0),
+        hero(("Pip idle", "Pip idle 2"), (46, STREET_Y), (46, STREET_Y), (STOPS, LOOKS), 0),
+        hero(("Pip jump",), (46, STREET_Y), (46, STREET_Y), (LOOKS, LOOKS + 16), 10),
+        hero(("Pip idle", "Pip idle 2"), (46, STREET_Y), (46, STREET_Y), (LOOKS + 16, VOWS), 0),
+        hero(("Pip promise",), (46, STREET_Y), (46, STREET_Y), (VOWS, 200), 0),
+    ),
+    CARRY,
+)
+
+
+def route_dots(clock: int) -> None:
+    reach = WORKS_BANK - 4 + (clock - PATH_FROM) * PATH_SPEED
+    door = COTTAGE_LEFT + COTTAGE_WIDTH - 9
+    for x in range(WORKS_BANK - 4, min(reach, door), PATH_EVERY):
+        if not WORKS_LEFT + 4 <= x < WORKS_RIGHT - 4:
+            pyxel.rect(x, BRIDGE_Y - 3, 3, 2, GOLD)
+
+
+def across(clock: int) -> None:
+    skyline(DUSK_THEME, 60, clock)
+    roof_row(0, (WORKS_BANK, pyxel.width + 16))
+    canal(clock)
+    forge_works(clock)
+    cottage(clock)
+    route_dots(clock)
+    bob = round(pyxel.sin(clock * 6) * HEART_BOB)
+    blit("Heart", COTTAGE_LEFT + COTTAGE_WIDTH // 2, COTTAGE_TOP - 34 + bob, False, PROP)
+
+
 FORGE_MOVES = with_parcel(
     (
         hero(("Pip idle", "Pip idle 2"), (40, FLOOR_Y), (40, FLOOR_Y), (0, EYES_OPEN), 0),
@@ -272,12 +345,42 @@ FORGE_MOVES = with_parcel(
 )
 
 
+def chute() -> None:
+    left = CHUTE_X - CHUTE_WIDTH // 2
+    draw_pipe(FORGE_INK, left, 0, CHUTE_WIDTH, CHUTE_BOTTOM)
+    pyxel.rect(left - 3, CHUTE_BOTTOM, CHUTE_WIDTH + 6, 5, GOLD)
+    pyxel.rect(left, CHUTE_BOTTOM + 3, CHUTE_WIDTH, 2, BLACK)
+    plate = text_width(CHUTE_SIGN, 1) + 4
+    pyxel.rect(CHUTE_X - plate // 2, 10, plate, 9, BLACK)
+    write(FONT, CHUTE_X - plate // 2 + 2, 11, CHUTE_SIGN, GOLD, 1)
+
+
+def between(start: tuple[int, int], end: tuple[int, int], done: int, span: int) -> tuple[int, int]:
+    return start[0] + (end[0] - start[0]) * done // span, start[1] + (end[1] - start[1]) * done // span
+
+
+def tongue(mouth: tuple[int, int], tip: tuple[int, int]) -> None:
+    for lift, color in ((-2, RED), (2, RED), (-1, EMBER), (1, EMBER), (0, GOLD)):
+        pyxel.line(mouth[0], mouth[1] + lift, tip[0], tip[1] + lift, color)
+    pyxel.circ(*tip, 3, RED)
+    pyxel.circ(*tip, 1, GOLD)
+
+
 def letters(clock: int) -> None:
+    mouth, grab = (MAW_X + 16, MAW_Y + 18), (CHUTE_X, CHUTE_BOTTOM + 10 + LETTER_DROP)
     for letter in range(LETTERS):
-        trip = (clock * 2 + letter * LETTER_TRIP // LETTERS) % LETTER_TRIP
-        x = -8 + (MAW_X + 24) * trip // LETTER_TRIP
-        drop = (MAW_Y - 44 - letter * 10) * trip // LETTER_TRIP - 30 * trip * (LETTER_TRIP - trip) // LETTER_TRIP**2
-        blit("Flame" if trip >= BURNS else "Letter", x + 4, 52 + letter * 10 + drop, False, PROP)
+        trip = (clock + letter * LETTER_TRIP // LETTERS) % LETTER_TRIP
+        if trip < FALL:
+            sway = round(pyxel.sin(trip * 9) * LETTER_SWAY * (FALL - trip) / FALL)
+            blit("Letter", CHUTE_X + sway, CHUTE_BOTTOM + 10 + LETTER_DROP * trip // FALL, False, PROP)
+        elif trip < FALL + LASH:
+            tongue(mouth, between(mouth, grab, trip - FALL, LASH))
+            blit("Letter", *grab, False, PROP)
+        elif trip < FALL + LASH + PULL:
+            pulled = trip - FALL - LASH
+            tip = between(grab, mouth, pulled, PULL)
+            tongue(mouth, tip)
+            blit("Flame" if pulled >= PULL * 3 // 4 else "Letter", *tip, False, PROP)
 
 
 def forge(clock: int) -> None:
@@ -290,6 +393,7 @@ def forge(clock: int) -> None:
         maw = spot("Ironmaw stomp 1" if clock // 12 % 2 else "Ironmaw stomp 2")
         pyxel.blt(MAW_X, MAW_Y, maw.bank, maw.x, maw.y, maw.width, maw.height, CLEAR_KEY)
     flames(1.0, clock)
+    chute()
     letters(clock)
 
 
@@ -306,36 +410,43 @@ INTRO = Cutscene(
             170,
             card,
             (),
-            ("MRS ODD TURNS 90 TODAY.", "HER GRANDSON LIVES FAR AWAY NOW."),
+            ("MRS ODD TURNS 90 TODAY.", "HER GRANDSON OSKAR LIVES FAR AWAY."),
             "T240 Q100 @1 V56 O6 L32 C E G B >C8",
         ),
         Shot(
             190,
             station,
             (),
-            ("HE COULD NOT COME HOME THIS YEAR.", "SO HE SENT HER SOMETHING SMALL."),
+            ("HE COULD NOT COME HOME. SO HE SENT", "HIS MUSIC BOX: HER OLD LULLABY."),
             "T150 Q100 @0 V100 O5 L8 A4. F+2 R8 @3 V36 O3 L16 [C R8.]4",
         ),
         Shot(
             180,
-            promise,
+            memory,
             (),
-            ("PIP PROMISED: ON HER DOORSTEP", "BEFORE SHE POURS HER TEA AT 7:00."),
+            ("LAST WEEK PIP PROMISED: ON HER STEP", "BY 7:00, BEFORE SHE POURS HER TEA."),
             "T140 Q100 @0 V80 O5 L4 E C",
         ),
         Shot(
             160,
             alarm,
             ALARM_MOVES,
-            ("6:58. PIP OVERSLEPT.", "TWO MINUTES TO KEEP A PROMISE."),
+            ("6:55. PIP OVERSLEPT.", "FIVE MINUTES TO KEEP A PROMISE."),
             "T240 Q100 @1 V56 O6 L32 [C O5 A O6]16",
         ),
         Shot(
             200,
             dash,
             DASH_MOVES,
-            ("NO BRAKES. NO DETOURS.", "THE ROOFS ARE THE SHORT WAY."),
+            ("FIVE STOPS ON THE ROUND FIRST.", "NO BRAKES. THE ROOFS ARE QUICKER."),
             "T240 Q100 @3 V64 O5 @GLI1{-2400,90} C2",
+        ),
+        Shot(
+            180,
+            across,
+            ACROSS_MOVES,
+            ("MRS ODD LIVES BEHIND THE FORGE WORKS.", "THE ONLY WAY IS THROUGH IT."),
+            "T120 Q100 @3 V72 O2 @ENV1{127,20,0} L8 C R4 C",
         ),
         Shot(
             190,

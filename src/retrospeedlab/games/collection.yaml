@@ -3,13 +3,13 @@ games:
   - number: 1
     slug: comet_courier
     title: Pip Express
-    version: 3.0.1
+    version: 3.0.2
     released: 2026-11-14
     genre: Momentum platformer
     pitch: Pip runs parcels over the rooftops with no brakes; run hot enough and her comet tail smashes through rock, bots and the furnace boss.
     hero: Pip
     story: Pip took Room 1 to be next to the post chute, and she has never once used the brakes.
-    hook: Pip left the lab at 6:58. Think you can beat her to the furnace?
+    hook: Pip has five minutes to keep a promise to Mrs Odd. Think you can beat her there?
     controls:
       PAD: run, and aim the dash
       A: jump, hold to jump higher; starts the game and skips the story
