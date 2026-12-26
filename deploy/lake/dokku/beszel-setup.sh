@@ -4,7 +4,7 @@ set -euo pipefail
 # Beszel's hub runs on Main, away from Kura and its Uptime Kuma, so one dead server never silences both.
 readonly APP=beszel
 readonly DOMAIN=beszel.datenwissenschaften.com
-readonly IMAGE=henrygd/beszel:0.18.7
+readonly IMAGE=henrygd/beszel:0.18.8
 readonly DATA=/var/lib/dokku/data/storage/beszel
 
 source "$(dirname "${BASH_SOURCE[0]}")/apps.sh"
