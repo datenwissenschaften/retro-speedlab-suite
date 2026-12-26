@@ -5,7 +5,7 @@ import pytest
 
 from retrospeedlab.engine.screen import HEADLESS
 from retrospeedlab.games.sumspire import cartridge
-from retrospeedlab.games.sumspire.codes import DEFEATED, INTRO, PLAY, WIN
+from retrospeedlab.games.sumspire.codes import DEFEATED, INTRO, PLAY, WON
 from retrospeedlab.games.sumspire.layout import MODE
 from tests.games.sumspire.helpers import full_run, powered_on
 
@@ -40,7 +40,7 @@ def test_every_screen_draws(console: None) -> None:
     for ram in (bytes(title), first_in(INTRO), first_in(DEFEATED), full_run()[-1]):
         cartridge.draw(ram)
         assert HEADLESS.screen().any()
-    assert full_run()[-1][MODE] in (DEFEATED, WIN)
+    assert full_run()[-1][MODE] in WON
 
 
 def test_play_sound_handles_the_run(console: None) -> None:

@@ -67,7 +67,7 @@ games:
   - number: 5
     slug: sumspire
     title: Sumspire
-    version: 2.0.4
+    version: 3.0.0
     released: 2026-11-14
     genre: Power-climb platformer
     pitch: Glub swallows anything with a smaller number than hers and gets heavier for it. Eat just enough to climb, not enough to sink.
@@ -76,10 +76,10 @@ games:
     hook: Glub climbs a tower to win back Crumb's winter seeds. Climb it faster than I did.
     controls:
       PAD: run
-      A: jump, hold to jump higher; starts the game
+      A: jump, hold to jump higher; starts the game and skips the story
       B: lunge the way you face
       SELECT: endless mode from the title, once you have won
-      START: start; after a win, back to the title
+      START: start, skip the story; after a win, back to the title
   - number: 6
     slug: counterfall
     title: Counterfall

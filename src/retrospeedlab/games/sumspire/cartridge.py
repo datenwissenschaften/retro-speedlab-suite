@@ -11,7 +11,7 @@ from retrospeedlab.games.sumspire.sheet import SPRITES as SHEET_SPRITES
 from retrospeedlab.games.sumspire.tuning import PLAYFIELD_TOP
 
 TITLE = "Sumspire"
-VERSION = "2.0.4"
+VERSION = "3.0.0"
 RAM_SIZE = LAYOUT_RAM_SIZE
 SPRITES = SHEET_SPRITES
 

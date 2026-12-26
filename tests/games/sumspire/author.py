@@ -12,7 +12,7 @@ from retrospeedlab.games.shared.ram import triple
 from retrospeedlab.games.speedrun.common import held, repressed, tapped
 from retrospeedlab.games.speedrun.routes import compressed, format_route, load_route
 from retrospeedlab.games.sumspire import cartridge
-from retrospeedlab.games.sumspire.codes import CLEAR, DEFEATED, DOOR, INTRO, LARGE, MINION, PLAY, WIN
+from retrospeedlab.games.sumspire.codes import CLEAR, DEFEATED, DOOR, INTRO, LARGE, MINION, PLAY, WON
 from retrospeedlab.games.sumspire.floors import CRUMBLE, LEDGE, SOLID, SPIKE, SPRING, TOWERS, Floor
 from retrospeedlab.games.sumspire.foes import foe_bases, foe_center, living
 from retrospeedlab.games.sumspire.glub import load_glub
@@ -366,7 +366,7 @@ PLAN = tuple((tower, floor, order) for tower, orders in enumerate(ORDERS) for fl
 def opening() -> Author:
     ram = bytearray(cartridge.RAM_SIZE)
     cartridge.reset(ram, False)
-    presses = [""] * 30 + ["START"]
+    presses = [""] * 29 + ["START", "A"]
     for names in presses:
         cartridge.step(ram, buttons_of(names))
     author = Author(bytes(ram), presses)
@@ -433,7 +433,7 @@ def splice(old_route: Path, output: Path, order: str) -> None:
     for names in old[position:]:
         author.ram = stepped(author.ram, names)
         author.presses.append(names)
-    if author.ram[MODE] not in (DEFEATED, WIN):
+    if author.ram[MODE] not in WON:
         raise RuntimeError(f"The spliced route ends in mode {author.ram[MODE]}, not with the king swallowed")
     output.write_text(format_route(compressed(author.presses)), encoding="utf-8")
     logger.info(f"Spliced {output} with {len(author.presses)} frames")
