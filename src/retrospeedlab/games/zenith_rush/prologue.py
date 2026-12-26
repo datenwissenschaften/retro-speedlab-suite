@@ -120,7 +120,7 @@ INTRO = Cutscene(
             200,
             zenith,
             (),
-            ("THE ZENITH SHOOTS ALL WHO CLIMB.", "SO PARRY SENDS THE SHOTS BACK."),
+            ("THE ZENITH GUARDS THE TOP OF THE SKY.", "IT SHOOTS. PARRY SENDS THE SHOTS BACK."),
             "T120 Q100 @2 V90 O3 @GLI1{-600,90} C2",
         ),
     ),
