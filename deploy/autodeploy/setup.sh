@@ -24,12 +24,16 @@ readonly BW_VERSION=2026.10.1
 readonly BW_ZIP="bw-oss-linux-${BW_VERSION}.zip"
 readonly BW_SHA256=53384064abe7555039281bc2e6fe51846368ba60db9b7ba89de183409d7f6738
 readonly BW_URL="https://github.com/bitwarden/clients/releases/download/cli-v${BW_VERSION}/${BW_ZIP}"
+readonly UV_INSTALLER=https://astral.sh/uv/0.13.15/install.sh
 readonly MAIN_DOKKU=dokku
 readonly HERE="$(cd "$(dirname "$0")" && pwd)"
 
 source "${HERE}/../dokku.sh"
 
-ssh "${SERVER}" mkdir -p "${HOME_DIR}/coverage" "${RUNNER_SIGNALS_DIR}"
+ssh "${SERVER}" mkdir -p "${HOME_DIR}/coverage" "${RUNNER_SIGNALS_DIR}" "${WHEELHOUSE_DIR}"
+# the autodeploy fills the wheelhouse with uv
+ssh "${SERVER}" "test -x ~/.local/bin/uv || { curl --fail --silent --show-error --location ${UV_INSTALLER} \
+    | UV_NO_MODIFY_PATH=1 sh && test -x ~/.local/bin/uv; }"
 
 ssh "${SERVER}" "test -f ${MIRROR_KEY} || ssh-keygen -q -t ed25519 -N '' -C retro-speedlab-suite-autodeploy -f ${MIRROR_KEY}"
 if ! ssh "${SERVER}" "test -d ${MIRROR} || GIT_SSH_COMMAND='${MIRROR_SSH}' \
