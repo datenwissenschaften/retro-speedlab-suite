@@ -24,6 +24,7 @@ from retrospeedlab.games.shared.font import text_width, write
 
 WATER_Y = 150
 LIFT = 48
+KEEP_X, KEEP_BASE = 112, 98
 MILL_SHIFT = 36
 SIGN = "NO GEESE"
 BANK_RIGHT = 128
@@ -95,17 +96,36 @@ def no_geese_bank(clock: int) -> None:
     blit("Queen up" if nod else "Queen down", QUEEN_SPOT[0], QUEEN_SPOT[1] + nod, False, WIDE)
 
 
-def riders(clock: int) -> None:
-    for index, base in enumerate((150, 200)):
+def riders(clock: int, bases: tuple[int, ...]) -> None:
+    for index, base in enumerate(bases):
         turn = clock * 2 + index * 90
         x = base + round(pyxel.sin(turn) * 14)
         flap = (clock + index * 10) // 6 % 2
         swim("Drake up" if flap else "Drake down", x, WATER_Y + 6 + bob(clock, index), pyxel.cos(turn) < 0, WIDE)
 
 
+def swan_keep(x: int, base: int, clock: int) -> None:
+    pyxel.rect(x - 16, base - 26, 32, 26, MIST)
+    for tower in (x - 22, x + 14):
+        pyxel.rect(tower, base - 38, 8, 38, MIST)
+        pyxel.tri(tower - 1, base - 38, tower + 8, base - 38, tower + 3, base - 46, RED)
+    for crenel in range(x - 16, x + 16, 6):
+        pyxel.rect(crenel, base - 30, 3, 4, MIST)
+    pyxel.rect(x - 4, base - 12, 8, 12, BARK)
+    pyxel.line(x, base - 26, x, base - 40, BARK)
+    wave = clock // 8 % 2
+    pyxel.rect(x + 1, base - 40 + wave, 7, 4, WHITE)
+
+
+def guarded(clock: int) -> None:
+    pond(SKY, clock)
+    swan_keep(KEEP_X, KEEP_BASE, clock)
+    riders(clock, (56, 112, 168))
+
+
 def millpond(clock: int) -> None:
     pond(SKY, clock)
-    riders(clock)
+    riders(clock, (150, 200))
     no_geese_bank(clock)
 
 

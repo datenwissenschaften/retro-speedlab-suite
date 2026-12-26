@@ -121,7 +121,7 @@ def crowned_goose(frame: int) -> None:
 def draw_win(ram: Memory) -> None:
     pyxel.cls(NIGHT)
     frame = ram[FRAME]
-    write_centered(FONT, 12, "THE KEEP IS YOURS", (GOLD, INK), 2)
+    write_centered(FONT, 12, "THE MILLPOND IS YOURS", (GOLD, INK), 2)
     write_centered(FONT, 34, stopwatch(triple(ram, TIMER)), (WHITE, INK), 2)
     write_centered(FONT, 56, f"SCORE {triple(ram, SCORE)}", (BEAK, INK), 1)
     stats = f"UNSEATED {word(ram, TOTAL_UNSEATED)}  EGGS {word(ram, TOTAL_EGGS)}  COMBO X{ram[BEST_CHAIN]}"

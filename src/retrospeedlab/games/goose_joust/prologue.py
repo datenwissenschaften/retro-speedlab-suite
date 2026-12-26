@@ -1,4 +1,4 @@
-from retrospeedlab.games.goose_joust.pond import joust, millpond
+from retrospeedlab.games.goose_joust.pond import guarded, joust, millpond
 from retrospeedlab.games.goose_joust.tub import room, row
 from retrospeedlab.games.goose_joust.yard import honk_line, promise, tub
 from retrospeedlab.games.shared.cutscene import CAPTIONS_BELOW, Cutscene, Shot
@@ -38,7 +38,7 @@ INTRO = Cutscene(
             190,
             millpond,
             (),
-            ("BUT THE MILLPOND HAS NEW OWNERS.", "THE SWAN QUEEN SAYS: NO GEESE."),
+            ("BUT THE SWAN QUEEN TOOK THE POND.", "HER SIGN SAYS: NO GEESE."),
             "T120 Q100 @1 V80 O3 L8 G E- C2",
         ),
         Shot(
@@ -50,9 +50,16 @@ INTRO = Cutscene(
         ),
         Shot(
             180,
+            guarded,
+            (),
+            ("HER RIDERS HOLD THE POND FOR HER.", "SHE RULES IT ALL FROM SWAN KEEP."),
+            "T150 Q100 @1 V64 O3 L8 G G R8 E- R8 C4",
+        ),
+        Shot(
+            180,
             joust,
             (),
-            ("TAP TO FLAP. LAND ON THEIR HEADS.", "ONE POND AT A TIME."),
+            ("TAP TO FLAP. LAND ON THEIR HEADS.", "CHASE HER HOME TO SWAN KEEP."),
             "T240 Q100 @3 V40 O6 @ENV1{90,5,0} L16 [C R]8 @2 V110 O5 @GLI1{-900,10} E",
         ),
     ),
