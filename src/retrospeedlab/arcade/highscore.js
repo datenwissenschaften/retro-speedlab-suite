@@ -376,7 +376,7 @@ import { winDialog } from './win_dialog.js'
       parts.toast.hidden = false
       history.replaceState(null, '', window.location.pathname)
       if ((outcome === 'saved' || outcome === 'kept') && result.has('run')) {
-        const stats = element('a', 'lab24-retry', 'My runs')
+        const stats = element('a', 'lab24-retry', 'Your runs')
         stats.href = STATS_URL
         parts.toast.append(' · ', stats)
         shareButton(result.get('run'), outcome).then((button) => stats.before(button, ' · '))

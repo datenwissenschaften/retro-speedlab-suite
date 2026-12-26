@@ -206,7 +206,7 @@ def test_a_signed_out_visitor_gets_a_discord_sign_in_that_returns_to_the_page() 
     }
     signed_in = node("accountLink({ name: 'Ada' }, 'https://games.retrospeedlab.com/')")
     assert signed_in == {
-        "text": "Ada · My runs",
+        "text": "Ada · Your runs",
         "href": "https://www.retrospeedlab.com/me?utm_source=games&utm_medium=site&utm_campaign=games&utm_content=account",
     }
 

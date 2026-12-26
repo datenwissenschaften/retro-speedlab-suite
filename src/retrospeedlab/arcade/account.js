@@ -18,7 +18,7 @@ export const signedInPlayer = async () => {
 export const accountLink = (profile, returnTo) =>
   profile === null
     ? { text: 'Sign in with Discord', href: signInLink(returnTo) }
-    : { text: `${profile.name} · My runs`, href: STATS_URL }
+    : { text: `${profile.name} · Your runs`, href: STATS_URL }
 
 const identifyWithin = (analyticsId, tries) => {
   if (tries === 0) return

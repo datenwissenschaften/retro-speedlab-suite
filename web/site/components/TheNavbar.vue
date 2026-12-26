@@ -19,7 +19,7 @@ const SITE_LINKS = [
   { to: '/progress', label: 'The run' },
   { to: '/blog', label: 'Blog' },
 ]
-const links = computed(() => [...SITE_LINKS, { to: '/me', label: player.value === null ? 'Sign in' : 'My runs' }])
+const links = computed(() => [...SITE_LINKS, { to: '/me', label: player.value === null ? 'Sign in' : 'Your runs' }])
 
 onMounted(() =>
   loadPlayer().catch((failure) => {
