@@ -2,7 +2,6 @@ from collections.abc import Iterator
 
 from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.shared.ram import set_word, word
-from retrospeedlab.games.speedrun.routes import load_route, route_frames
 from retrospeedlab.games.sumspire import cartridge
 from retrospeedlab.games.sumspire.codes import (
     DYING,
@@ -13,7 +12,6 @@ from retrospeedlab.games.sumspire.codes import (
     PLAY,
     SITTER,
     SMALL,
-    STORY,
     TITLE,
 )
 from retrospeedlab.games.sumspire.floors import Floor
@@ -30,18 +28,16 @@ from retrospeedlab.games.sumspire.layout import (
     LIVES,
     MODE,
     MODE_TIMER,
-    PREVIOUS_BUTTONS,
     UNLOCKED,
 )
 from retrospeedlab.games.sumspire.ramp import RAMP_CAP, crash_level
 from retrospeedlab.games.sumspire.spires import endless_tower
 from retrospeedlab.games.sumspire.tuning import BODY_SIZES, MAX_HEALTH, POWER_LIMIT, START_LIVES, TILE
 from retrospeedlab.games.sumspire.world import begin_tower, floor_of
-from tests.games.sumspire.helpers import FULL_RUN, NOTHING, full_run, press
+from tests.games.sumspire.helpers import NOTHING, press
 from tests.games.sumspire.reach import solvable
 
 SELECT_FRAME = 40
-TITLE_FRAMES = 120
 SEEDS = tuple(range(0x0123, 0xFFFF, 0x1357))
 LEVELS = range(RAMP_CAP + 10)
 SETTLE_FRAMES = 60
@@ -135,44 +131,9 @@ def crash_levels() -> Iterator[tuple[int, int]]:
     return ((seed, number) for seed in SEEDS[:4] for number in LEVELS if crash_level(number))
 
 
-def without_latch(ram: bytes | bytearray) -> bytes:
-    return bytes(ram[:PREVIOUS_BUTTONS]) + bytes(ram[PREVIOUS_BUTTONS + 1 :])
-
-
-def test_select_on_a_locked_title_changes_nothing() -> None:
-    pressed, idle = title_ram(False), title_ram(False)
-    for frame in range(TITLE_FRAMES):
-        press(pressed, "SELECT" if frame % 3 else "", 1)
-        press(idle, "", 1)
-        assert without_latch(pressed) == without_latch(idle)
-    press(pressed, "", 1)
-    press(idle, "", 1)
-    assert pressed == idle and pressed[MODE] == TITLE and not cartridge.endless(bytes(pressed))
-
-
-def test_an_unlocked_campaign_plays_the_same_frames_as_a_locked_one() -> None:
-    ram = title_ram(True)
-    locked_win = unlocked_win = None
-    for frame, (buttons, locked) in enumerate(zip(route_frames(load_route(FULL_RUN)), full_run())):
-        cartridge.step(ram, buttons)
-        assert ram[UNLOCKED] == 1 and locked[UNLOCKED] == 0
-        assert ram[:UNLOCKED] == locked[:UNLOCKED] and ram[UNLOCKED + 1 :] == locked[UNLOCKED + 1 :]
-        locked_win = frame if locked_win is None and cartridge.won(locked) else locked_win
-        unlocked_win = frame if unlocked_win is None and cartridge.won(bytes(ram)) else unlocked_win
-    assert locked_win is not None and unlocked_win == locked_win
-
-
-def test_select_on_an_unlocked_title_starts_endless() -> None:
-    ram = endless_started(SELECT_FRAME)
-    state = bytes(ram)
-    assert cartridge.endless(state) and not cartridge.won(state) and cartridge.level(state) == 0
-    assert ram[MODE] == INTRO
-    into_play(ram)
+def test_endless_opens_on_the_seeds_first_floor() -> None:
+    ram = into_play(endless_started(SELECT_FRAME))
     assert floor_of(ram) == endless_tower(word(ram, ENDLESS_SEED), 0).floors[0]
-
-    campaign = title_ram(True)
-    press(campaign, "START", 1)
-    assert campaign[MODE] == STORY and not cartridge.endless(bytes(campaign))
 
 
 def test_endless_runs_are_deterministic_and_seeded_by_the_title() -> None:

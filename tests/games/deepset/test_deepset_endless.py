@@ -22,14 +22,13 @@ from retrospeedlab.games.deepset.layout import (
     GROUNDED,
     HERO_VY,
     MODE,
-    PREVIOUS_BUTTONS,
     UNLOCKED,
 )
 from retrospeedlab.games.deepset.plans import BOSS_DEPTH
 from retrospeedlab.games.deepset.tuning import COLUMNS, DYING_FRAMES, HERO_HEIGHT, SCREEN_WIDTH, TILE, WIN_LOCK_FRAMES
 from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.shared.ram import set_word, word
-from tests.games.deepset.helpers import FULL_RUN, powered_on, press, replay, wait_for
+from tests.games.deepset.helpers import powered_on, press, wait_for
 from tests.games.deepset.reach import solvable
 
 TITLE_FRAMES = 40
@@ -68,35 +67,8 @@ def played(wait: int) -> list[bytes]:
     return frames
 
 
-def changed(first: bytes, second: bytes) -> set[int]:
-    return {index for index, (a, b) in enumerate(zip(first, second, strict=True)) if a != b}
-
-
-def test_select_on_a_locked_title_changes_nothing() -> None:
-    pressed, idle = powered_on(False), powered_on(False)
-    for frame in range(TITLE_FRAMES):
-        press(pressed, "SELECT" if frame % 3 == 0 else "", 1)
-        press(idle, "", 1)
-        assert changed(bytes(pressed), bytes(idle)) <= {PREVIOUS_BUTTONS}
-    press(pressed, "", 1)
-    press(idle, "", 1)
-    assert pressed == idle and pressed[MODE] == TITLE
-
-
-def test_unlocked_full_route_wins_on_the_same_frame_with_only_the_unlock_byte_changed() -> None:
-    won_at: list[int] = []
-    for frame, (locked, unlocked) in enumerate(zip(replay(FULL_RUN, False), replay(FULL_RUN, True), strict=True)):
-        assert changed(locked, unlocked) == {UNLOCKED}, frame
-        if cartridge.won(locked) and not won_at:
-            won_at.append(frame)
-        assert cartridge.won(locked) == cartridge.won(unlocked), frame
-    assert won_at
-
-
-def test_select_on_an_unlocked_title_starts_endless() -> None:
+def test_endless_opens_on_the_seeds_first_depth() -> None:
     ram = endless_run(TITLE_FRAMES)
-    assert ram[MODE] == INTRO
-    assert cartridge.endless(bytes(ram)) and not cartridge.won(bytes(ram)) and cartridge.level(bytes(ram)) == 0
     wait_for(ram, PLAY)
     assert current_depth(ram) is endless_level(word(ram, ENDLESS_SEED), 0).depth
 

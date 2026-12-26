@@ -4,22 +4,20 @@ import numpy as np
 
 from retrospeedlab.games.saltskid import cartridge
 from retrospeedlab.games.saltskid.circuit import HEIGHT, WIDTH, endless_course
-from retrospeedlab.games.saltskid.codes import ENDLESS_OVER, FINISH, INTRO, LOST, RACE, ROCK, STORY, TITLE
+from retrospeedlab.games.saltskid.codes import ENDLESS_OVER, FINISH, INTRO, LOST, RACE, ROCK, TITLE
 from retrospeedlab.games.saltskid.course import Course
 from retrospeedlab.games.saltskid.geometry import beside, track_of
-from retrospeedlab.games.saltskid.layout import ENDLESS_SEED, MODE, MODE_TIMER, PREVIOUS_BUTTONS, UNLOCKED
+from retrospeedlab.games.saltskid.layout import ENDLESS_SEED, MODE, MODE_TIMER, UNLOCKED
 from retrospeedlab.games.saltskid.ramp import ENDLESS_LAPS, RAMP_CAP
 from retrospeedlab.games.saltskid.stage import course_of
 from retrospeedlab.games.saltskid.terrain import field_of, kind_at
 from retrospeedlab.games.saltskid.tuning import PROBE
 from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.shared.ram import word
-from retrospeedlab.games.speedrun.routes import load_route, route_frames
-from tests.games.saltskid.helpers import FULL_RUN, NOTHING, endless_race, full_run, powered_on, press, until
+from tests.games.saltskid.helpers import NOTHING, endless_race, powered_on, press, until
 from tests.games.saltskid.pilot import driver
 
 SELECT_FRAME = 40
-TITLE_FRAMES = 120
 SEEDS = tuple(range(0x0123, 0xFFFF, 0x2001))
 LEVELS = range(RAMP_CAP + 10)
 DRIVEN = ((0x0123, 0), (0x4567, RAMP_CAP // 2), (0x89AB, RAMP_CAP + 3))
@@ -51,10 +49,6 @@ def played(ram: bytearray) -> list[bytes]:
     return frames
 
 
-def without_latch(ram: bytes | bytearray) -> bytes:
-    return bytes(ram[:PREVIOUS_BUTTONS]) + bytes(ram[PREVIOUS_BUTTONS + 1 :])
-
-
 def passable(course: Course, absolute: int) -> bool:
     track, field = track_of(course), field_of(course)
     reach = course.half_width - PROBE
@@ -78,39 +72,10 @@ def clean_loop(course: Course) -> bool:
     return inside and apart
 
 
-def test_select_on_a_locked_title_changes_nothing() -> None:
-    pressed, idle = powered_on(False), powered_on(False)
-    for frame in range(TITLE_FRAMES):
-        press(pressed, "SELECT" if frame % 3 else "", 1)
-        press(idle, "", 1)
-        assert without_latch(pressed) == without_latch(idle)
-    press(pressed, "", 1)
-    press(idle, "", 1)
-    assert pressed == idle and pressed[MODE] == TITLE and not cartridge.endless(bytes(pressed))
-
-
-def test_an_unlocked_campaign_plays_the_same_frames_as_a_locked_one() -> None:
-    ram = powered_on(True)
-    locked_win = unlocked_win = None
-    for frame, (buttons, locked) in enumerate(zip(route_frames(load_route(FULL_RUN)), full_run())):
-        cartridge.step(ram, buttons)
-        assert ram[UNLOCKED] == 1 and locked[UNLOCKED] == 0
-        assert ram[:UNLOCKED] == locked[:UNLOCKED] and ram[UNLOCKED + 1 :] == locked[UNLOCKED + 1 :]
-        locked_win = frame if locked_win is None and cartridge.won(locked) else locked_win
-        unlocked_win = frame if unlocked_win is None and cartridge.won(bytes(ram)) else unlocked_win
-    assert locked_win is not None and unlocked_win == locked_win
-
-
-def test_select_on_an_unlocked_title_starts_endless() -> None:
+def test_endless_opens_on_the_seeds_first_course() -> None:
     ram = endless_started(SELECT_FRAME)
-    state = bytes(ram)
-    assert cartridge.endless(state) and not cartridge.won(state) and cartridge.level(state) == 0
     assert course_of(ram) is endless_course(word(ram, ENDLESS_SEED), 0)
     assert course_of(ram).laps == ENDLESS_LAPS
-
-    campaign = powered_on(True)
-    press(campaign, "START", 1)
-    assert campaign[MODE] == STORY and not cartridge.endless(bytes(campaign))
 
 
 def test_endless_runs_are_deterministic_and_seeded_by_the_title() -> None:

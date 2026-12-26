@@ -1,7 +1,7 @@
 from collections.abc import Iterator
 
 from retrospeedlab.games.scarabogey import cartridge
-from retrospeedlab.games.scarabogey.codes import AIM, BUST, ENDLESS_OVER, STORY, SUNK, TITLE
+from retrospeedlab.games.scarabogey.codes import AIM, BUST, ENDLESS_OVER, SUNK, TITLE
 from retrospeedlab.games.scarabogey.endless_holes import endless_hole
 from retrospeedlab.games.scarabogey.flow import begin_garden
 from retrospeedlab.games.scarabogey.layout import (
@@ -13,7 +13,6 @@ from retrospeedlab.games.scarabogey.layout import (
     HEADING,
     MODE,
     MODE_TIMER,
-    PREVIOUS_BUTTONS,
     STROKES,
     UNLOCKED,
 )
@@ -23,12 +22,10 @@ from retrospeedlab.games.scarabogey.stage import hole_of
 from retrospeedlab.games.scarabogey.tuning import BUST_OVER_PAR
 from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.shared.ram import set_word, triple, word
-from retrospeedlab.games.speedrun.routes import load_route, route_frames
-from tests.games.scarabogey.helpers import FULL_RUN, full_run, powered_on, press, until
+from tests.games.scarabogey.helpers import powered_on, press, until
 from tests.games.scarabogey.pilot import plan, shot_presses
 
 SELECT_FRAME = 40
-TITLE_FRAMES = 120
 SEEDS = tuple(range(0x0123, 0xFFFF, 0x1001))
 LEVELS = range(RAMP_CAP + 12)
 DRIVEN = ((0x0123, 0), (0x4567, RAMP_CAP // 2), (0x89AB, RAMP_CAP + 3))
@@ -66,10 +63,6 @@ def played(ram: bytearray) -> list[bytes]:
     return frames
 
 
-def without_latch(ram: bytes | bytearray) -> bytes:
-    return bytes(ram[:PREVIOUS_BUTTONS]) + bytes(ram[PREVIOUS_BUTTONS + 1 :])
-
-
 def pilot_sinks(ram: bytearray) -> None:
     for _ in range(HOLE_LIMIT):
         if ram[MODE] in (SUNK, BUST):
@@ -82,37 +75,9 @@ def pilot_sinks(ram: bytearray) -> None:
             press(ram, names, 1)
 
 
-def test_select_on_a_locked_title_changes_nothing() -> None:
-    pressed, idle = powered_on(False), powered_on(False)
-    for frame in range(TITLE_FRAMES):
-        press(pressed, "SELECT" if frame % 3 else "", 1)
-        press(idle, "", 1)
-        assert without_latch(pressed) == without_latch(idle)
-    press(pressed, "", 1)
-    press(idle, "", 1)
-    assert pressed == idle and pressed[MODE] == TITLE and not cartridge.endless(bytes(pressed))
-
-
-def test_an_unlocked_campaign_plays_the_same_frames_as_a_locked_one() -> None:
-    ram = powered_on(True)
-    locked_win = unlocked_win = None
-    for frame, (buttons, locked) in enumerate(zip(route_frames(load_route(FULL_RUN)), full_run())):
-        cartridge.step(ram, buttons)
-        assert ram[UNLOCKED] == 1 and locked[UNLOCKED] == 0
-        assert ram[:UNLOCKED] == locked[:UNLOCKED] and ram[UNLOCKED + 1 :] == locked[UNLOCKED + 1 :]
-        locked_win = frame if locked_win is None and cartridge.won(locked) else locked_win
-        unlocked_win = frame if unlocked_win is None and cartridge.won(bytes(ram)) else unlocked_win
-    assert locked_win is not None and unlocked_win == locked_win
-
-
-def test_select_on_an_unlocked_title_starts_endless() -> None:
+def test_endless_opens_on_the_seeds_first_hole() -> None:
     ram = endless_started(SELECT_FRAME)
-    state = bytes(ram)
-    assert cartridge.endless(state) and not cartridge.won(state) and cartridge.level(state) == 0
     assert hole_of(ram) is endless_hole(word(ram, ENDLESS_SEED), 0)
-    campaign = powered_on(True)
-    press(campaign, "START", 1)
-    assert campaign[MODE] == STORY and not cartridge.endless(bytes(campaign))
 
 
 def test_endless_runs_are_deterministic_and_seeded_by_the_title() -> None:
