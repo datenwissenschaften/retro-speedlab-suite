@@ -53,11 +53,11 @@ def test_endless_opens_on_the_seeds_first_wave() -> None:
     assert current_wave(ram) == endless_wave(word(ram, ENDLESS_SEED), 0)
 
 
-def test_start_on_the_unlocked_title_still_starts_the_campaign() -> None:
+def test_start_on_the_unlocked_title_opens_the_first_campaign_wave() -> None:
     ram = booted(True)
     press(ram, "START", 1)
 
-    assert ram[MODE] == INTRO and not cartridge.endless(bytes(ram)) and current_wave(ram) == WAVES[0]
+    assert current_wave(ram) == WAVES[0]
 
 
 def test_the_same_seed_and_inputs_replay_the_same_run() -> None:

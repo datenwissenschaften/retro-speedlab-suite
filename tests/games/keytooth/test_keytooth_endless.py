@@ -57,13 +57,12 @@ def test_endless_starts_with_every_tooth() -> None:
     assert ram[TEETH] == START_TEETH
 
 
-def test_start_on_the_unlocked_title_still_starts_the_campaign_with_its_fixed_seed() -> None:
+def test_start_on_the_unlocked_title_keeps_the_campaigns_fixed_seed() -> None:
     early, late = powered_on(True), powered_on(True)
     press(late, "", TITLE_WAIT)
     press(early, "START", 1)
     press(late, "START", 1)
 
-    assert early[MODE] == INTRO and not cartridge.endless(bytes(early))
     assert word(early, RNG) == word(late, RNG) == CAMPAIGN_SEED
 
 

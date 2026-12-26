@@ -63,13 +63,6 @@ def test_endless_opens_on_the_seeds_first_room() -> None:
     assert current_room(ram) == endless_build(word(ram, RUN_SEED), 0)[0]
 
 
-def test_start_on_the_unlocked_title_still_starts_the_campaign() -> None:
-    ram = booted(True)
-    press(ram, "START", 1)
-
-    assert ram[MODE] == INTRO and not cartridge.endless(bytes(ram))
-
-
 def test_the_same_seed_and_inputs_replay_the_same_run() -> None:
     ram = endless_run(TITLE_WAIT)
     presses = fly(ram, lambda now: word(now, CLEARED) == 2, LEVEL_LIMIT)

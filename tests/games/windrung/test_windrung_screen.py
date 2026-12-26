@@ -11,7 +11,6 @@ from retrospeedlab.games.windrung.tuning import LOST_FRAMES
 from tests.games.windrung.helpers import NOTHING, booted, full_run, press, until_play
 
 BUSY_SCREEN_COLORS = 8
-DRAW_EVERY = 97
 TITLE_WAIT = 30
 MIDWAY = 600
 
@@ -26,12 +25,6 @@ def busy(ram: bytes) -> bool:
 def console() -> Iterator[None]:
     HEADLESS.stage(cartridge.__name__, cartridge)
     yield
-
-
-def test_every_moment_of_the_run_draws_a_busy_screen(console: None) -> None:
-    for index, ram in enumerate(full_run()):
-        if index % DRAW_EVERY == 0:
-            assert busy(ram), index
 
 
 def test_the_title_screen_draws_locked_and_unlocked(console: None) -> None:

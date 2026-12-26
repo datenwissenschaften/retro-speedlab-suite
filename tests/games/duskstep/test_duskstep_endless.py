@@ -2,7 +2,7 @@ import pytest
 
 from retrospeedlab.games.duskstep import cartridge, stage
 from retrospeedlab.games.duskstep.campaign import CAMPAIGN
-from retrospeedlab.games.duskstep.codes import FINALE, INTRO, OVER, PLAY, TITLE, WIN
+from retrospeedlab.games.duskstep.codes import FINALE, OVER, PLAY, TITLE, WIN
 from retrospeedlab.games.duskstep.endless_segments import CAPPED_FROM, FIRST, pool
 from retrospeedlab.games.duskstep.fox import fox_px
 from retrospeedlab.games.duskstep.layout import (
@@ -98,13 +98,6 @@ def test_endless_opens_on_the_seeds_first_segments() -> None:
     ram = endless_run(TITLE_WAIT)
 
     assert segment_at(ram, 0) == FIRST and segment_at(ram, 1) == generated(word(ram, RUN_SEED), 1)
-
-
-def test_start_on_the_unlocked_title_still_starts_the_campaign() -> None:
-    ram = booted(True)
-    press(ram, "START", 1)
-
-    assert ram[MODE] == INTRO and not cartridge.endless(bytes(ram))
 
 
 def test_the_same_seed_and_inputs_replay_the_same_run() -> None:

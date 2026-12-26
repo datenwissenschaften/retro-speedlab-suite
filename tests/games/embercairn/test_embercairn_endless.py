@@ -1,7 +1,7 @@
 from collections.abc import Callable
 
 from retrospeedlab.games.embercairn import cartridge
-from retrospeedlab.games.embercairn.codes import INTRO, OVER, PLAY, TITLE, WIN
+from retrospeedlab.games.embercairn.codes import OVER, PLAY, TITLE, WIN
 from retrospeedlab.games.embercairn.endless_run import quotas_banked
 from retrospeedlab.games.embercairn.endless_waves import CAPPED_FROM, HEARTH, endless_plan
 from retrospeedlab.games.embercairn.flow import CAMPAIGN_SEED
@@ -96,13 +96,12 @@ def test_endless_starts_with_full_warmth() -> None:
     assert ram[MAX_WARMTH] == START_WARMTH
 
 
-def test_start_on_the_unlocked_title_still_starts_the_campaign_with_its_fixed_seed() -> None:
+def test_start_on_the_unlocked_title_keeps_the_campaigns_fixed_seed() -> None:
     early, late = powered_on(True), powered_on(True)
     press(late, "", TITLE_WAIT)
     press(early, "START", 1)
     press(late, "START", 1)
 
-    assert early[MODE] == INTRO and not cartridge.endless(bytes(early))
     assert word(early, RNG) == word(late, RNG) == CAMPAIGN_SEED
 
 

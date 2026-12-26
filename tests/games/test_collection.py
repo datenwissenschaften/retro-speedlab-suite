@@ -1,4 +1,5 @@
 import random
+from importlib import import_module
 
 import pytest
 
@@ -6,6 +7,7 @@ from retrospeedlab.backend.releases.changelog import headline, read_notes
 from retrospeedlab.engine.cartridge import MODE_ADDRESS, Cartridge, load_cartridge, on_title
 from retrospeedlab.engine.collection import GAMES_COLLECTION, CollectionGame, cartridge_name, load_collection
 from retrospeedlab.games.shared.pad import buttons_of
+from tests.games.test_speedrun import FIRST_MODES
 
 GAMES = load_collection(GAMES_COLLECTION).games
 IMAGE_BANKS, BANK_SIZE = 3, 256
@@ -62,7 +64,9 @@ def test_select_on_the_unlocked_title_starts_endless(game: CollectionGame) -> No
     campaign = played(loaded, True, [""] * TITLE_WAIT + ["START"])[-1]
 
     assert loaded.endless(endless) and not loaded.won(endless) and loaded.level(endless) == 0
-    assert endless[MODE_ADDRESS] == campaign[MODE_ADDRESS] and not loaded.endless(campaign)
+    codes = import_module(f"retrospeedlab.games.{game.slug}.codes")
+    assert campaign[MODE_ADDRESS] == getattr(codes, FIRST_MODES[game.slug]) and not loaded.endless(campaign)
+    assert endless[MODE_ADDRESS] == campaign[MODE_ADDRESS]
 
 
 def mashed(seed: str, frames: int) -> list[str]:

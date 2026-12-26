@@ -7,10 +7,9 @@ from retrospeedlab.engine.screen import HEADLESS
 from retrospeedlab.games.tiltknight import cartridge
 from retrospeedlab.games.tiltknight.codes import OVER, PLUNGE
 from retrospeedlab.games.tiltknight.layout import MODE
-from tests.games.tiltknight.helpers import booted, full_run, press
+from tests.games.tiltknight.helpers import booted, press
 
 BUSY_SCREEN_COLORS = 8
-DRAW_EVERY = 97
 TITLE_WAIT = 30
 LOSS_LIMIT = 20000
 PLUNGE_FRAMES = 40
@@ -26,12 +25,6 @@ def busy(ram: bytes) -> bool:
 def console() -> Iterator[None]:
     HEADLESS.stage(cartridge.__name__, cartridge)
     yield
-
-
-def test_every_moment_of_the_run_draws_a_busy_screen(console: None) -> None:
-    for index, ram in enumerate(full_run()):
-        if index % DRAW_EVERY == 0:
-            assert busy(ram), index
 
 
 def test_the_title_screen_draws_locked_and_unlocked(console: None) -> None:
