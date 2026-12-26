@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 from retrospeedlab.games.deepset import art
 from retrospeedlab.games.deepset.art_boss import GRISTMOTHER, GRISTMOTHER_HIT
+from retrospeedlab.games.deepset.art_story import STORY_ARTS
 from retrospeedlab.games.deepset.palette import LEGEND
 from retrospeedlab.games.shared.font import FontSheet, install_font
 from retrospeedlab.games.shared.sprites import stamp
@@ -10,6 +11,7 @@ SPRITE_BANK, TILE_BANK = 0, 1
 FONT = FontSheet(TILE_BANK, 0, 128)
 FOE_ROW = 16
 BOSS_ROW = 32
+STORY_ROW = 80
 
 
 @dataclass(slots=True, frozen=True)
@@ -111,6 +113,7 @@ PLACEMENTS = (
     *strip(TAM_NAMES, art.TAM_FRAMES, SPRITE_BANK, (0, 0)),
     *strip(FOE_NAMES, FOE_FRAMES, SPRITE_BANK, (0, FOE_ROW)),
     *strip(("Gristmother", "Gristmother hit"), (GRISTMOTHER, GRISTMOTHER_HIT), SPRITE_BANK, (0, BOSS_ROW)),
+    *strip(tuple(name for name, _ in STORY_ARTS), tuple(rows for _, rows in STORY_ARTS), SPRITE_BANK, (0, STORY_ROW)),
     *strip(TILE_NAMES, TILE_FRAMES, TILE_BANK, (0, 0)),
 )
 BY_NAME = {placement.name: placement for placement in PLACEMENTS}

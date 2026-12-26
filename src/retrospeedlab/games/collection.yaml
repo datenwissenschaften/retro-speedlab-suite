@@ -98,7 +98,7 @@ games:
   - number: 7
     slug: cinderhook
     title: Cinderhook
-    version: 2.0.4
+    version: 3.0.0
     released: 2026-11-14
     genre: Grappling-hook swing platformer
     pitch: Flick swings across festival rooftops on a rope that is also her fuse. Hang around and it burns out.
@@ -123,10 +123,10 @@ games:
     hook: Tam goes down a bottomless hole so Ivy's house stands. Reach the bottom before me.
     controls:
       PAD: move
-      A: jump, and in the air fire mortar straight down, hold for rapid fire
+      A: jump, and in the air fire mortar straight down, hold for rapid fire; starts the game and skips the story
       B: hold to dive, smashing cracked floors and soft foes
       SELECT: endless mode from the title, once you have won
-      START: start
+      START: start, skip the story; after a win, back to the title
   - number: 9
     slug: hushbeat
     title: Hushbeat

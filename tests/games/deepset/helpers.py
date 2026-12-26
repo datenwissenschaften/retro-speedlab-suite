@@ -36,6 +36,7 @@ def wait_for(ram: bytearray, mode: int) -> None:
 def playing_depth(depth: int) -> bytearray:
     ram = powered_on(False)
     press(ram, "START", 1)
+    press(ram, "A", 1)
     ram[DEPTH] = depth
     wait_for(ram, PLAY)
     return ram
