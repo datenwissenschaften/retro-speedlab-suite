@@ -8,6 +8,7 @@ from retrospeedlab.search.speedrun.runner import SegmentRunner, Start
 from retrospeedlab.search.speedrun.search import Crossing, replay
 
 HINTS_FILE = "hints.json"
+NO_HINTS = "[]"
 
 
 class Press(msgspec.Struct, array_like=True, forbid_unknown_fields=True):

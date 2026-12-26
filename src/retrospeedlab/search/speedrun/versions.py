@@ -4,7 +4,7 @@ from loguru import logger
 
 from retrospeedlab.search.knowledge import knowledge_path
 from retrospeedlab.search.settings import SearchConfig
-from retrospeedlab.search.speedrun.hints import HINTS_FILE
+from retrospeedlab.search.speedrun.hints import HINTS_FILE, NO_HINTS
 from retrospeedlab.search.speedrun.paths import PROGRESS_FILE, tas_dir
 from retrospeedlab.search.speedrun.record import RECORD_FILE, stored_record
 from retrospeedlab.search.speedrun.routes import (
@@ -56,6 +56,7 @@ def retire_other_major(settings: SearchConfig, game_dir: Path) -> None:
     for path in learned_state(settings, game_dir):
         if path.exists():
             path.replace(retired / path.name)
+    (game_dir / HINTS_FILE).write_text(NO_HINTS, encoding="utf-8")
     logger.warning(
         f"{game.title} is version {game.version}, a new major after {', '.join(older)}: its record, routes,"
         f" progress, policy, archive, hints, knowledge and caches are retired to {retired} and the search starts fresh"
