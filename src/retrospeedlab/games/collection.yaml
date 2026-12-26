@@ -273,7 +273,7 @@ games:
   - number: 18
     slug: floeporter
     title: Floeporter
-    version: 2.0.3
+    version: 3.0.0
     released: 2026-11-16
     genre: Push-block puzzle
     pitch: Push crates home across drifting ice. Cargo slides until something stops it, and thin ice sinks the moment you step off.
