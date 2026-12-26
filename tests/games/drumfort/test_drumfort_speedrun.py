@@ -39,6 +39,8 @@ def test_the_menu_hands_over_to_stage_one_after_start() -> None:
     menu.reset(DrumfortRam.from_ram(ram))
     assert menu.step(DrumfortRam.from_ram(ram))[3] is None
     press(ram, "START", 1)
+    assert menu.step(DrumfortRam.from_ram(ram))[3] is None
+    press(ram, "A", 1)
     assert menu.step(DrumfortRam.from_ram(ram))[3] is BrassMeadow
 
 

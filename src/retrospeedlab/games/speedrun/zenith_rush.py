@@ -3,7 +3,7 @@ from typing import ClassVar
 
 from retrospeedlab.games.speedrun.common import CartridgeRam, Menu, Stage, action_table, held, tapped
 from retrospeedlab.games.zenith_rush.bosses import BOSSES
-from retrospeedlab.games.zenith_rush.codes import DYING, FIGHTING, GAME_OVER, TITLE, WON
+from retrospeedlab.games.zenith_rush.codes import DYING, FIGHTING, GAME_OVER, STORY, TITLE, WON
 from retrospeedlab.games.zenith_rush.layout import (
     BOSS_HP,
     BOSS_STATE,
@@ -97,7 +97,7 @@ class ZenithRam(CartridgeRam):
         return int(not self.parry_cooldown), min(self.chain, CHAIN_SCROLL_CAP) // CHAIN_BUCKET
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode in (DYING, GAME_OVER)

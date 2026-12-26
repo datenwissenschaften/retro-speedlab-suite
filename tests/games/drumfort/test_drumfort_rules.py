@@ -8,6 +8,7 @@ from retrospeedlab.games.drumfort.codes import (
     FERROX,
     GAME_OVER,
     NIBBLER,
+    OUTRO,
     PLAY,
     SKIPPER,
     WIN,
@@ -148,6 +149,8 @@ def test_felling_ferrox_wins_the_game() -> None:
     press(ram, "", 1)
     assert ram[at.MODE] == DEFEATED
     press(ram, "", DEFEATED_FRAMES)
+    assert ram[at.MODE] == OUTRO
+    press(ram, "A", 1)
     assert ram[at.MODE] == WIN
 
 

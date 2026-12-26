@@ -1,6 +1,7 @@
 import pyxel
 
 from retrospeedlab.games.drumfort import layout as at
+from retrospeedlab.games.drumfort import story
 from retrospeedlab.games.drumfort.assault import stage_of
 from retrospeedlab.games.drumfort.backdrop import draw_field, draw_gate, draw_weather
 from retrospeedlab.games.drumfort.cast import DEFENDERS
@@ -23,8 +24,10 @@ from retrospeedlab.games.drumfort.screens import (
 )
 from retrospeedlab.games.drumfort.sheet import install_sheet
 from retrospeedlab.games.drumfort.sprites import blit_foot, blit_foot_white
+from retrospeedlab.games.drumfort.stagehand import blit
 from retrospeedlab.games.drumfort.themes import THEMES
 from retrospeedlab.games.drumfort.tuning import FALL_FRAMES
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import word
 
@@ -95,6 +98,8 @@ def draw(ram: bytes) -> None:
     mode = ram[at.MODE]
     if mode == TITLE:
         draw_title(ram)
+    elif mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], blit, story.CAPTION_INK)
     elif mode == WIN:
         draw_win(ram)
     elif mode == GAME_OVER:

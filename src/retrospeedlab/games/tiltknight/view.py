@@ -2,10 +2,13 @@ from collections.abc import Callable
 
 import pyxel
 
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import Memory
 from retrospeedlab.games.tiltknight import layout as at
+from retrospeedlab.games.tiltknight import story
 from retrospeedlab.games.tiltknight.actorsview import draw_actors
+from retrospeedlab.games.tiltknight.cast import blit
 from retrospeedlab.games.tiltknight.codes import DROP, FINALE, INTRO, LIFT, OVER, PLAY, PLUNGE, TITLE, WIN
 from retrospeedlab.games.tiltknight.hud import draw_hud
 from retrospeedlab.games.tiltknight.overlays import (
@@ -52,6 +55,9 @@ def draw(ram: Memory) -> None:
     mode = ram[at.MODE]
     if mode in SCREENS:
         SCREENS[mode](ram)
+        return
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], blit, story.CAPTION_INK)
         return
     draw_world(ram)
     if mode in OVERLAYS:

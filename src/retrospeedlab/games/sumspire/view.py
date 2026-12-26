@@ -1,12 +1,15 @@
 import pyxel
 
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
+from retrospeedlab.games.sumspire import story
 from retrospeedlab.games.sumspire.actors import draw_actors, draw_popups, draw_sparks
+from retrospeedlab.games.sumspire.cast import blit
 from retrospeedlab.games.sumspire.codes import CLEAR, DEFEATED, ENDLESS_OVER, GAME_OVER, INTRO, TITLE, WIN
 from retrospeedlab.games.sumspire.glub import load_glub
 from retrospeedlab.games.sumspire.hero_view import draw_glub
 from retrospeedlab.games.sumspire.hud import draw_banner, draw_hud
-from retrospeedlab.games.sumspire.layout import FLASH, FRAME, MODE, SHAKE
+from retrospeedlab.games.sumspire.layout import FLASH, FRAME, MODE, MODE_TIMER, SHAKE, SHOT
 from retrospeedlab.games.sumspire.palette import PALETTE, WHITE
 from retrospeedlab.games.sumspire.scenery import draw_scenery
 from retrospeedlab.games.sumspire.screens import (
@@ -67,6 +70,9 @@ def draw_world(ram: bytes) -> None:
 
 def draw(ram: bytes) -> None:
     mode = ram[MODE]
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[SHOT], ram[MODE_TIMER], blit, story.CAPTION_INK)
+        return
     if mode in SCREENS:
         SCREENS[mode](ram)
         return

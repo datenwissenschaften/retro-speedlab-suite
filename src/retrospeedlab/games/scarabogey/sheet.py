@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from retrospeedlab.games.scarabogey import art
+from retrospeedlab.games.scarabogey import art, storyart
 from retrospeedlab.games.scarabogey.palette import LEGEND
 from retrospeedlab.games.shared.font import FontSheet, install_font
 from retrospeedlab.games.shared.sprites import stamp
@@ -44,7 +44,17 @@ PIECES = (
     ("Daisy", art.DAISY),
     ("Rosebud", art.ROSEBUD),
 )
-PLACEMENTS = tuple(strip(PIECES, SPRITE_BANK, 0))
+STORY_PIECES = (
+    ("Gran", storyart.GRAN),
+    ("Gran glad", storyart.GRAN_GLAD),
+    ("Gran sad", storyart.GRAN_SAD),
+    ("Ladybird", storyart.LADYBIRD),
+    ("Ladybird ha", storyart.LADYBIRD_HA),
+    ("Snail", storyart.SNAIL),
+    ("Kazoo", storyart.KAZOO),
+)
+STORY_TOP = 16
+PLACEMENTS = (*strip(PIECES, SPRITE_BANK, 0), *strip(STORY_PIECES, SPRITE_BANK, STORY_TOP))
 BY_NAME = {placement.name: placement for placement in PLACEMENTS}
 SPRITES = {
     placement.name: (placement.bank, placement.x, placement.y, placement.width, placement.height)

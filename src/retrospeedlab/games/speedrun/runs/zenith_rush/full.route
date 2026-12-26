@@ -1,5 +1,7 @@
 - 30
 START 1
+- 1
+A 1
 - 100
 B+UP 12
 B+UP+LEFT 6
@@ -1310,4 +1312,4 @@ B+UP+RIGHT 6
 A+B+UP+LEFT 6
 B+UP+LEFT 6
 B 6
-- 420
+- 1410

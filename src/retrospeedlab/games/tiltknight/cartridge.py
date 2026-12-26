@@ -9,7 +9,7 @@ from retrospeedlab.games.tiltknight.sheet import SPRITES as SHEET_SPRITES
 from retrospeedlab.games.tiltknight.stage import cleared, in_endless
 
 TITLE = "Tiltknight"
-VERSION = "1.0.4"
+VERSION = "2.0.0"
 RAM_SIZE = LAYOUT_RAM_SIZE
 SPRITES = SHEET_SPRITES
 

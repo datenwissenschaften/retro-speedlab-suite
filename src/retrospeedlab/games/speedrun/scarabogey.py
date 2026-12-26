@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-from retrospeedlab.games.scarabogey.codes import AIM, BUST, CROWNED, METER, ROLL, SPLASH, SUNK, TITLE, WON
+from retrospeedlab.games.scarabogey.codes import AIM, BUST, CROWNED, METER, ROLL, SPLASH, STORY, SUNK, TITLE, WON
 from retrospeedlab.games.scarabogey.course import GARDENS
 from retrospeedlab.games.scarabogey.hole import Hole
 from retrospeedlab.games.scarabogey.layout import (
@@ -148,7 +148,7 @@ class ScarabogeyRam(CartridgeRam):
         return phase, sector, power, self.rising & 1, self.hopped & 1, self.strokes
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode == BUST

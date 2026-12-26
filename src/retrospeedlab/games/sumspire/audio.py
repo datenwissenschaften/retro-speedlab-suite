@@ -1,8 +1,10 @@
 import pyxel
 
+from retrospeedlab.games.shared.cutscene import Shot, opens
 from retrospeedlab.games.shared.ram import Memory, word
-from retrospeedlab.games.sumspire import codes
-from retrospeedlab.games.sumspire.layout import MODE, SOUND_EVENTS
+from retrospeedlab.games.sumspire import codes, story
+from retrospeedlab.games.sumspire.epilogue import HOMECOMING, SUPPER_AGAIN
+from retrospeedlab.games.sumspire.layout import MODE, MODE_TIMER, SHOT, SOUND_EVENTS
 from retrospeedlab.games.sumspire.songs import THRONE_TRACK, TITLE_TRACK, TRACKS, Track
 from retrospeedlab.games.sumspire.world import floor_of, tower_of
 
@@ -35,12 +37,25 @@ JINGLES = {
 }
 JINGLE_SLOTS = {mode: len(EFFECTS) + index for index, mode in enumerate(JINGLES)}
 JINGLE_SOUNDS = {**JINGLE_SLOTS, codes.ENDLESS_OVER: JINGLE_SLOTS[codes.GAME_OVER]}
+# Crumb's thimble bell rings the opening of Glub's title tune, high and bright.
+BELL = "T120 Q60 @0 V112 @ENV1{127,16,40} R4 L8 O5 F4 A8 O6 C8 O5 A4 F4 G4 B-8 O6 D8 C2"
+FANFARE = Track(132, "O4 F4 A8 O5 C8 F4. E8 F2", "O2 F4 O3 C4 O2 F4 O3 C4 O2 F2", "O1 C4 O6 C4 O3 C4 O6 C4 O1 C2")
+BELL_SOUND = len(EFFECTS) + len(JINGLES)
+FANFARE_SOUND = BELL_SOUND + 1
+FIRST_CUE = {
+    codes.STORY: FIRST_TRACK_SOUND + len(TRACKS) * len(VOICES),
+    codes.OUTRO: FIRST_TRACK_SOUND + len(TRACKS) * len(VOICES) + len(story.INTRO.shots),
+}
+
+
+def load_voices(first: int, track: Track) -> None:
+    for offset, (voice, part) in enumerate(zip(VOICES, (track.lead, track.bass, track.drums))):
+        pyxel.sounds[first + offset].mml(f"T{track.tempo} {voice} L8 {part}")
 
 
 def load_track(number: int, track: Track) -> None:
     first = FIRST_TRACK_SOUND + number * len(VOICES)
-    for offset, (voice, part) in enumerate(zip(VOICES, (track.lead, track.bass, track.drums))):
-        pyxel.sounds[first + offset].mml(f"T{track.tempo} {voice} L8 {part}")
+    load_voices(first, track)
     pyxel.musics[number].set(*([first + offset] for offset in range(len(VOICES))))
 
 
@@ -51,6 +66,11 @@ def load_sounds() -> None:
         pyxel.sounds[JINGLE_SLOTS[mode]].mml(code)
     for number, track in enumerate(TRACKS):
         load_track(number, track)
+    pyxel.sounds[BELL_SOUND].mml(BELL)
+    load_voices(FANFARE_SOUND, FANFARE)
+    for mode, cutscene in story.CUTSCENES.items():
+        for offset, shot in enumerate(cutscene.shots):
+            pyxel.sounds[FIRST_CUE[mode] + offset].mml(shot.cue)
 
 
 def floor_track(ram: Memory) -> int:
@@ -69,10 +89,22 @@ def cue_music(ram: Memory) -> None:
         pyxel.play(EFFECT_CHANNEL, JINGLE_SOUNDS[mode])
 
 
+def score(shot: Shot) -> None:
+    if shot == SUPPER_AGAIN:
+        pyxel.play(MUSIC_CHANNELS[0], BELL_SOUND)
+    elif shot == HOMECOMING:
+        for channel in MUSIC_CHANNELS:
+            pyxel.play(channel, FANFARE_SOUND + channel)
+
+
 def play_sound(ram: bytes) -> None:
     events = word(ram, SOUND_EVENTS)
     if events & codes.MUSIC:
         cue_music(ram)
+    mode = ram[MODE]
+    if mode in story.CUTSCENES and opens(story.CUTSCENES[mode], ram[SHOT], ram[MODE_TIMER]):
+        pyxel.play(EFFECT_CHANNEL, FIRST_CUE[mode] + ram[SHOT])
+        score(story.CUTSCENES[mode].shots[ram[SHOT]])
     for slot, (event, _) in enumerate(EFFECTS):
         if events & event:
             pyxel.play(EFFECT_CHANNEL, slot)

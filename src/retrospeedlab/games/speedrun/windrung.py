@@ -3,7 +3,7 @@ from string import capwords
 from typing import ClassVar
 
 from retrospeedlab.games.speedrun.common import CartridgeRam, Menu, Press, Stage, action_table, held, tapped
-from retrospeedlab.games.windrung.codes import CLEAR, COLLAPSE, INTRO, LOST, PLAY, TITLE, WON
+from retrospeedlab.games.windrung.codes import CLEAR, COLLAPSE, INTRO, LOST, PLAY, STORY, TITLE, WON
 from retrospeedlab.games.windrung.courses import Course
 from retrospeedlab.games.windrung.drift import distance_at
 from retrospeedlab.games.windrung.field import layer_of
@@ -137,7 +137,7 @@ class WindrungRam(CartridgeRam):
         return signed(self.velocity_x) // SPEED_CELL, signed(self.velocity_y) // SPEED_CELL
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode in (LOST, COLLAPSE)

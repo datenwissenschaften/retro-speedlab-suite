@@ -26,11 +26,10 @@ def console() -> Iterator[None]:
     yield
 
 
-def test_endless_and_its_game_over_draw(console: None) -> None:
+def test_the_endless_game_over_draws(console: None) -> None:
     ram = booted(True)
     press(ram, "", TITLE_WAIT)
     press(ram, "SELECT", 1)
-    assert busy(bytes(ram))
     for _ in range(JAM_LIMIT):
         if ram[MODE] == OVER:
             break

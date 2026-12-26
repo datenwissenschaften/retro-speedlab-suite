@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0
+
+- Vesper's story: a magpie steals the lab's post on her first night, and she runs in socks.
+- The intro (7 shots) plays after START or A: Vesper moves into Room 24, sorts the post for 23 lodgers who do not know her yet, sings while she works, and a magpie learns her song, then steals the post bag and her new shoes. A fresh START or A skips it at once.
+- The outro (5 shots) plays after the catch: the last parcel is safe, Vesper waits alone on the steps at five, the magpie sings her song back and drops her shoes, 23 doors open at dawn with a welcome card, and the lab front lights window 24, then every window, to a fanfare on her song. A fresh press jumps to the time.
+- Endless mode (SELECT) skips both. Every input after START moves by one frame, so 1.x runs no longer replay; the new `full.route` wins on frame 17379 (4:49.65).
+
 ## 1.0.3
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.
