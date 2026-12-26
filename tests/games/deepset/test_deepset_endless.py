@@ -118,10 +118,6 @@ def test_start_on_an_unlocked_title_still_starts_the_campaign() -> None:
     assert ram[MODE] == INTRO and not cartridge.endless(bytes(ram)) and ram[DEPTH] == 0
 
 
-def test_the_same_seed_and_inputs_replay_the_same_run() -> None:
-    assert played(TITLE_FRAMES) == played(TITLE_FRAMES)
-
-
 def test_different_seeds_dig_different_levels() -> None:
     first, second = endless_run(TITLE_FRAMES), endless_run(TITLE_FRAMES + 1)
     seeds = word(first, ENDLESS_SEED), word(second, ENDLESS_SEED)

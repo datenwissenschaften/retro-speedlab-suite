@@ -1,3 +1,5 @@
+import random
+
 import pytest
 
 from retrospeedlab.backend.releases.changelog import headline, read_notes
@@ -8,6 +10,9 @@ from retrospeedlab.games.shared.pad import buttons_of
 GAMES = load_collection(GAMES_COLLECTION).games
 IMAGE_BANKS, BANK_SIZE = 3, 256
 TITLE_WAIT, SELECT_TAPS, WATCHED_FRAMES = 30, 5, 600
+# A minute of endless under a seeded pad: each press held for a few frames, as a player would.
+REPLAYED_FRAMES, MASHED_HOLD = 3600, (4, 40)
+MASHED_PRESSES = ("", "A", "B", "LEFT", "RIGHT", "UP", "DOWN", "RIGHT+A", "LEFT+A", "UP+A", "DOWN+B")
 
 
 def played(loaded: Cartridge, unlocked: bool, presses: list[str]) -> list[bytes]:
@@ -58,6 +63,24 @@ def test_select_on_the_unlocked_title_starts_endless(game: CollectionGame) -> No
 
     assert loaded.endless(endless) and not loaded.won(endless) and loaded.level(endless) == 0
     assert endless[MODE_ADDRESS] == campaign[MODE_ADDRESS] and not loaded.endless(campaign)
+
+
+def mashed(seed: str, frames: int) -> list[str]:
+    pad = random.Random(seed)
+    presses: list[str] = []
+    while len(presses) < frames:
+        presses += [pad.choice(MASHED_PRESSES)] * pad.randint(*MASHED_HOLD)
+    return presses[:frames]
+
+
+@pytest.mark.parametrize("game", GAMES, ids=[game.slug for game in GAMES])
+def test_the_same_seed_and_inputs_replay_the_same_run(game: CollectionGame) -> None:
+    loaded = load_cartridge(GAMES_COLLECTION, cartridge_name(GAMES_COLLECTION, game.slug))
+    presses = [""] * TITLE_WAIT + ["SELECT"] + mashed(game.slug, REPLAYED_FRAMES)
+    runs = [played(loaded, True, presses) for _ in range(3)]
+
+    assert runs[0] == runs[1] == runs[2]
+    assert all(loaded.endless(ram) for ram in runs[0][TITLE_WAIT:])
 
 
 def test_the_collection_numbers_its_games_in_order() -> None:

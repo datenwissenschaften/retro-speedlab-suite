@@ -97,12 +97,6 @@ def test_endless_starts_with_full_lives() -> None:
     assert ram[ENDLESS_LIVES] == LIVES_START
 
 
-def test_the_same_seed_and_inputs_replay_the_same_run() -> None:
-    script = [""] * TITLE_FRAMES + ["SELECT"] + ["RIGHT"] * 300 + ["RIGHT+A"] + ["RIGHT"] * 200
-
-    assert list(played(True, script)) == list(played(True, script))
-
-
 def test_different_seeds_give_different_levels() -> None:
     late = list(played(True, [""] * (TITLE_FRAMES + 1) + ["SELECT"]))[-1]
     early = list(played(True, [""] * TITLE_FRAMES + ["SELECT"]))[-1]
