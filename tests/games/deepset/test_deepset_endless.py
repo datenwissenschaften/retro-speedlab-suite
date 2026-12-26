@@ -8,7 +8,7 @@ import pytest
 from retrospeedlab.engine.screen import HEADLESS
 from retrospeedlab.games.deepset import cartridge
 from retrospeedlab.games.deepset.body import place_hero
-from retrospeedlab.games.deepset.codes import ALIVE, CLEAR, ENDED, INTRO, PLAY, STONE, TITLE, WIN
+from retrospeedlab.games.deepset.codes import ALIVE, CLEAR, ENDED, INTRO, PLAY, STONE, TITLE
 from retrospeedlab.games.deepset.depths import DEPTHS, current_depth
 from retrospeedlab.games.deepset.endless_levels import RAMP_CAP, endless_level
 from retrospeedlab.games.deepset.harm import die
@@ -29,7 +29,7 @@ from retrospeedlab.games.deepset.plans import BOSS_DEPTH
 from retrospeedlab.games.deepset.tuning import COLUMNS, DYING_FRAMES, HERO_HEIGHT, SCREEN_WIDTH, TILE, WIN_LOCK_FRAMES
 from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.shared.ram import set_word, word
-from tests.games.deepset.helpers import FULL_RUN, final_ram, powered_on, press, replay, wait_for
+from tests.games.deepset.helpers import FULL_RUN, powered_on, press, replay, wait_for
 from tests.games.deepset.reach import solvable
 
 TITLE_FRAMES = 40
@@ -91,17 +91,6 @@ def test_unlocked_full_route_wins_on_the_same_frame_with_only_the_unlock_byte_ch
             won_at.append(frame)
         assert cartridge.won(locked) == cartridge.won(unlocked), frame
     assert won_at
-
-
-def test_leaving_the_win_screen_unlocks_endless_mode() -> None:
-    ram = bytearray(final_ram(FULL_RUN))
-    assert ram[MODE] == WIN and not ram[UNLOCKED]
-    press(ram, "", WIN_LOCK_FRAMES)
-    press(ram, "START", 1)
-    assert ram[MODE] == TITLE and ram[UNLOCKED]
-    press(ram, "", 1)
-    press(ram, "SELECT", 1)
-    assert cartridge.endless(bytes(ram))
 
 
 def test_select_on_an_unlocked_title_starts_endless() -> None:

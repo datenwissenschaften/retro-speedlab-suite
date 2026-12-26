@@ -2,7 +2,7 @@ from hashlib import sha256
 
 from retrospeedlab.games.drumfort import cartridge
 from retrospeedlab.games.drumfort import layout as at
-from retrospeedlab.games.drumfort.codes import FERROX, GAME_OVER, INTRO, NIBBLER, TITLE, WIN
+from retrospeedlab.games.drumfort.codes import FERROX, GAME_OVER, INTRO, NIBBLER, TITLE
 from retrospeedlab.games.drumfort.endless import (
     COGS_FLOOR,
     DIFFICULTY_CAP,
@@ -15,7 +15,7 @@ from retrospeedlab.games.drumfort.endless import (
 from retrospeedlab.games.drumfort.flow import enter_stage
 from retrospeedlab.games.drumfort.grid import LANES
 from retrospeedlab.games.drumfort.stages import ALL_CARDS, Stage
-from retrospeedlab.games.drumfort.tuning import GAME_OVER_FRAMES, START_LOCKS, WIN_RETURN_FRAMES
+from retrospeedlab.games.drumfort.tuning import GAME_OVER_FRAMES, START_LOCKS
 from retrospeedlab.games.drumfort.waves import Wave
 from retrospeedlab.games.shared.ram import Memory, set_word, word
 from retrospeedlab.games.speedrun.routes import load_route, route_frames
@@ -89,20 +89,6 @@ def test_the_unlocked_full_run_wins_on_the_same_frame_and_differs_only_in_the_un
         assert without(locked, at.UNLOCK) == without(unlocked, at.UNLOCK)
         assert cartridge.won(bytes(locked)) == cartridge.won(bytes(unlocked))
     assert cartridge.won(bytes(unlocked)) and (locked[at.UNLOCK], unlocked[at.UNLOCK]) == (0, 1)
-
-
-def test_leaving_the_win_screen_unlocks_endless() -> None:
-    ram = booted(False)
-    for buttons in route_frames(load_route(FULL_RUN)):
-        cartridge.step(ram, buttons)
-        assert not ram[at.UNLOCK]
-    assert ram[at.MODE] == WIN
-    press(ram, "", WIN_RETURN_FRAMES)
-    press(ram, "START", 1)
-    assert (ram[at.MODE], ram[at.UNLOCK]) == (TITLE, 1)
-    press(ram, "", 1)
-    press(ram, "SELECT", 1)
-    assert cartridge.endless(ram)
 
 
 def test_endless_opens_on_the_seeds_first_stage_with_full_locks() -> None:

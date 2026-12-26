@@ -1,5 +1,5 @@
 from retrospeedlab.games.fusehop import cartridge
-from retrospeedlab.games.fusehop.codes import CLEAR, CRAWLER, FINALE, INTRO, OVER, TITLE, WIN
+from retrospeedlab.games.fusehop.codes import CLEAR, CRAWLER, FINALE, INTRO, OVER, TITLE
 from retrospeedlab.games.fusehop.endless_chambers import CAPPED_FROM, endless_chamber, ramp
 from retrospeedlab.games.fusehop.layout import (
     CLEARED,
@@ -17,9 +17,8 @@ from retrospeedlab.games.fusehop.layout import (
 )
 from retrospeedlab.games.fusehop.stage import current_chamber
 from retrospeedlab.games.fusehop.transitions import begin_chamber
-from retrospeedlab.games.fusehop.tuning import WIN_HOLD_FRAMES
 from retrospeedlab.games.shared.ram import Memory, set_word, word
-from tests.games.fusehop.helpers import NOTHING, booted, full_run, press, tap, until_play
+from tests.games.fusehop.helpers import booted, press, tap, until_play
 from tests.games.fusehop.pilot import clear_chamber
 from tests.games.fusehop.test_fusehop_chambers import fair
 
@@ -52,20 +51,6 @@ def endless_at(seed: int, number: int) -> bytearray:
     set_word(ram, CLEARED, number)
     begin_chamber(ram)
     return ram
-
-
-def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
-    frames = full_run()
-    ram = bytearray(frames[-1])
-
-    assert all(not frame[UNLOCKED] for frame in frames)
-    assert ram[MODE] == FINALE
-    while ram[MODE] != WIN:
-        cartridge.step(ram, NOTHING)
-    press(ram, "", WIN_HOLD_FRAMES)
-    assert not ram[UNLOCKED]
-    tap(ram, "START")
-    assert ram[MODE] == TITLE and ram[UNLOCKED] == 1
 
 
 def test_endless_opens_on_the_seeds_first_chamber() -> None:

@@ -2,7 +2,7 @@ import pytest
 
 from retrospeedlab.games.duskstep import cartridge, stage
 from retrospeedlab.games.duskstep.campaign import CAMPAIGN
-from retrospeedlab.games.duskstep.codes import FINALE, OVER, PLAY, TITLE, WIN
+from retrospeedlab.games.duskstep.codes import OVER, PLAY, TITLE
 from retrospeedlab.games.duskstep.endless_segments import CAPPED_FROM, FIRST, pool
 from retrospeedlab.games.duskstep.fox import fox_px
 from retrospeedlab.games.duskstep.layout import (
@@ -26,10 +26,9 @@ from retrospeedlab.games.duskstep.tuning import (
     LOST_FRAMES,
     SEGMENT_WIDTH,
     SUBPIXELS,
-    WIN_HOLD_FRAMES,
 )
 from retrospeedlab.games.shared.ram import set_triple, set_word, word
-from tests.games.duskstep.helpers import NOTHING, booted, full_run, playing, press, tap
+from tests.games.duskstep.helpers import booted, playing, press, tap
 from tests.games.duskstep.pilot import run_until
 
 SEEDS = (0x0000, 0x0001, 0x1D2B, 0x2F00, 0x4242, 0x5A5A, 0x7FFF, 0x8001, 0xA5A5, 0xC0DE, 0xF00D, 0xFFFF)
@@ -78,20 +77,6 @@ def fair(segment: Segment) -> bool:
         gap = gap + 1 if top in OPEN and bottom in OPEN else 0
         widest = max(widest, gap)
     return widest <= WIDEST_GAP
-
-
-def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
-    frames = full_run()
-    ram = bytearray(frames[-1])
-
-    assert all(not frame[UNLOCKED] for frame in frames)
-    assert ram[MODE] == FINALE
-    while ram[MODE] != WIN:
-        cartridge.step(ram, NOTHING)
-    press(ram, "", WIN_HOLD_FRAMES)
-    assert not ram[UNLOCKED]
-    tap(ram, "START")
-    assert ram[MODE] == TITLE and ram[UNLOCKED] == 1
 
 
 def test_endless_opens_on_the_seeds_first_segments() -> None:

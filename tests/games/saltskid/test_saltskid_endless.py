@@ -4,7 +4,7 @@ import numpy as np
 
 from retrospeedlab.games.saltskid import cartridge
 from retrospeedlab.games.saltskid.circuit import HEIGHT, WIDTH, endless_course
-from retrospeedlab.games.saltskid.codes import ENDLESS_OVER, FINISH, INTRO, LOST, RACE, ROCK, TITLE, WIN
+from retrospeedlab.games.saltskid.codes import ENDLESS_OVER, FINISH, INTRO, LOST, RACE, ROCK, TITLE
 from retrospeedlab.games.saltskid.course import Course
 from retrospeedlab.games.saltskid.geometry import beside, track_of
 from retrospeedlab.games.saltskid.layout import ENDLESS_SEED, MODE, MODE_TIMER, PREVIOUS_BUTTONS, UNLOCKED
@@ -99,18 +99,6 @@ def test_an_unlocked_campaign_plays_the_same_frames_as_a_locked_one() -> None:
         locked_win = frame if locked_win is None and cartridge.won(locked) else locked_win
         unlocked_win = frame if unlocked_win is None and cartridge.won(bytes(ram)) else unlocked_win
     assert locked_win is not None and unlocked_win == locked_win
-
-
-def test_winning_the_campaign_unlocks_endless_on_the_title() -> None:
-    ram = bytearray(full_run()[-1])
-    assert ram[MODE] == WIN and not ram[UNLOCKED]
-    while ram[MODE_TIMER]:
-        press(ram, "", 1)
-    press(ram, "START", 1)
-    assert ram[MODE] == TITLE and ram[UNLOCKED]
-    press(ram, "", 1)
-    press(ram, "SELECT", 1)
-    assert ram[MODE] == INTRO and cartridge.endless(bytes(ram))
 
 
 def test_select_on_an_unlocked_title_starts_endless() -> None:

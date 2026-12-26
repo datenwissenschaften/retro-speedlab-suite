@@ -4,7 +4,7 @@ from retrospeedlab.games.blinkwisp.codes import INTRO, OVER, PLAY, TITLE
 from retrospeedlab.games.blinkwisp.grid import current_room
 from retrospeedlab.games.blinkwisp.harm import fall
 from retrospeedlab.games.blinkwisp.layout import ENDLESS_SEED, MODE, UNLOCKED
-from retrospeedlab.games.blinkwisp.tuning import ENDLESS_LIVES, OVER_RETURN_FRAMES, WIN_RETURN_FRAMES
+from retrospeedlab.games.blinkwisp.tuning import ENDLESS_LIVES, OVER_RETURN_FRAMES
 from retrospeedlab.games.shared.pad import buttons_of
 from retrospeedlab.games.shared.ram import word
 from retrospeedlab.games.speedrun.routes import load_route, route_frames
@@ -49,18 +49,6 @@ def test_the_full_route_wins_on_the_same_frame_unlocked() -> None:
     assert all(without(a, UNLOCKED) == without(b, UNLOCKED) for a, b in zip(locked, unlocked))
     assert [cartridge.won(ram) for ram in locked] == [cartridge.won(ram) for ram in unlocked]
     assert any(cartridge.won(ram) for ram in unlocked)
-
-
-def test_a_campaign_win_unlocks_endless() -> None:
-    pilot = Pilot(cartridge.reset, cartridge.step, False)
-    for buttons in route_frames(load_route(FULL_RUN)):
-        cartridge.step(pilot.ram, buttons)
-    assert not pilot.ram[UNLOCKED]
-    pilot.press("", WIN_RETURN_FRAMES)
-    pilot.tap("START")
-    assert pilot.ram[MODE] == TITLE and pilot.ram[UNLOCKED]
-    pilot.tap("SELECT")
-    assert cartridge.endless(bytes(pilot.ram))
 
 
 def test_endless_opens_on_the_seeds_first_chamber() -> None:

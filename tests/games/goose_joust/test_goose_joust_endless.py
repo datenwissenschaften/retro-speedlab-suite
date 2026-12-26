@@ -1,6 +1,6 @@
 from retrospeedlab.games.goose_joust import cartridge
 from retrospeedlab.games.goose_joust.arenas import LAST_ARENA
-from retrospeedlab.games.goose_joust.codes import CROWN, HURT, OVER, TITLE, TUMBLE, WIN
+from retrospeedlab.games.goose_joust.codes import HURT, OVER, TITLE, TUMBLE
 from retrospeedlab.games.goose_joust.endless_arenas import DIFFICULTY_CAP, LAYOUTS, crowd, endless_arena, roster, tier
 from retrospeedlab.games.goose_joust.harm import tumble
 from retrospeedlab.games.goose_joust.layout import (
@@ -12,9 +12,8 @@ from retrospeedlab.games.goose_joust.layout import (
     UNLOCKED,
 )
 from retrospeedlab.games.goose_joust.stage import current_arena
-from retrospeedlab.games.goose_joust.tuning import WIN_RETURN_FRAMES
 from retrospeedlab.games.shared.ram import set_word, word
-from tests.games.goose_joust.helpers import booted, full_run, press, tap, until, until_play
+from tests.games.goose_joust.helpers import booted, press, tap, until, until_play
 from tests.games.goose_joust.pilot import Pilot
 
 SEEDS = (0x0000, 0x0001, 0x1D2B, 0x4242, 0x7FFF, 0xA5A5, 0xC0DE, 0xFFFF)
@@ -29,19 +28,6 @@ def endless_run(wait: int) -> bytearray:
     press(ram, "", wait)
     press(ram, "SELECT", 1)
     return ram
-
-
-def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
-    frames = full_run()
-    ram = bytearray(frames[-1])
-
-    assert all(not frame[UNLOCKED] for frame in frames)
-    assert ram[MODE] == CROWN
-    until(ram, "", lambda now: now[MODE] == WIN, WIN_RETURN_FRAMES * 3)
-    press(ram, "", WIN_RETURN_FRAMES)
-    assert not ram[UNLOCKED]
-    tap(ram, "START")
-    assert ram[MODE] == TITLE and ram[UNLOCKED] == 1
 
 
 def test_endless_opens_on_the_seeds_first_arena() -> None:

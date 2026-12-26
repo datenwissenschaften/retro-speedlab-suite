@@ -8,7 +8,7 @@ import pytest
 
 from retrospeedlab.arcade.console import cartridge as cartridge_of
 from retrospeedlab.arcade.console import frames
-from retrospeedlab.engine.cartridge import Cartridge, Sound
+from retrospeedlab.engine.cartridge import Cartridge, Sound, on_title
 from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name, load_collection
 from retrospeedlab.engine.console import Console
 from retrospeedlab.engine.screen import HEADLESS
@@ -42,6 +42,9 @@ FILLS = (0x00, 0xFF)
 # Embercairn's level card shows seven colours.
 BUSY_SCREEN_COLORS = {slug: 8 for slug in SLUGS} | {"embercairn": 7}
 DRAW_EVERY = 45
+# The longest win screen holds 120 frames before START leaves it; four times that is plenty.
+WIN_SCREEN_LIMIT = 480
+IDLE = buttons_of("")
 
 
 def speedrun(slug: str) -> ModuleType:
@@ -138,10 +141,37 @@ def test_the_full_route_wins_on_the_same_frame_when_unlocked(slug: str) -> None:
     route = load_route(RUNS / slug / "full.route")
     locked = list(frames(cartridge, False, route_frames(route)))
     unlocked = list(frames(cartridge, True, route_frames(route)))
-    unlock = next(address for address, (off, on) in enumerate(zip(locked[0], unlocked[0])) if off != on)
+    unlock = unlock_address(cartridge)
 
     assert len(locked) == len(unlocked)
     assert first_won(cartridge, locked) == first_won(cartridge, unlocked)
     for before, after in zip(locked, unlocked, strict=True):
         assert without(before, unlock) == without(after, unlock)
         assert (before[unlock], after[unlock]) == (0, 1)
+
+
+def unlock_address(cartridge: Cartridge) -> int:
+    locked, unlocked = bytearray(cartridge.RAM_SIZE), bytearray(cartridge.RAM_SIZE)
+    cartridge.reset(locked, False)
+    cartridge.reset(unlocked, True)
+    return next(address for address, (off, on) in enumerate(zip(locked, unlocked)) if off != on)
+
+
+def leave_the_win_screen(cartridge: Cartridge, ram: bytearray, unlock: int) -> bytes:
+    for _ in range(WIN_SCREEN_LIMIT):
+        left = bytearray(ram)
+        cartridge.step(left, buttons_of("START"))
+        if on_title(bytes(left)):
+            return bytes(left)
+        cartridge.step(ram, IDLE)
+        assert not on_title(bytes(ram)) and not ram[unlock]
+    raise AssertionError(f"START never left the win screen in {WIN_SCREEN_LIMIT} frames")
+
+
+@pytest.mark.parametrize("slug", SLUGS, ids=SLUGS)
+def test_the_win_unlocks_endless_only_when_leaving_the_win_screen(slug: str) -> None:
+    cartridge = cartridge_of(slug)
+    unlock = unlock_address(cartridge)
+    *_, last = frames(cartridge, False, route_frames(load_route(RUNS / slug / "full.route")))
+
+    assert leave_the_win_screen(cartridge, bytearray(last), unlock)[unlock] == 1

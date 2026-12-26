@@ -1,5 +1,5 @@
 from retrospeedlab.games.hushbeat import cartridge
-from retrospeedlab.games.hushbeat.codes import INTRO, OVER, SHIFT, TITLE, WIN
+from retrospeedlab.games.hushbeat.codes import INTRO, OVER, SHIFT, TITLE
 from retrospeedlab.games.hushbeat.endless_flow import OVER_HOLD_FRAMES, STRIKE_LIMIT
 from retrospeedlab.games.hushbeat.endless_levels import (
     CAPPED_FROM,
@@ -13,7 +13,6 @@ from retrospeedlab.games.hushbeat.layout import (
     CLEARED,
     ENDLESS_SEED,
     MODE,
-    MODE_TIMER,
     ROOM,
     STRIKES,
     UNLOCKED,
@@ -23,7 +22,6 @@ from retrospeedlab.games.hushbeat.stage import current_room
 from retrospeedlab.games.hushbeat.world_map import BOSS_ROOM, FINAL_HEIST, ROOMS
 from retrospeedlab.games.shared.ram import word
 from tests.games.hushbeat.endless_pilot import endless_run, fly, planned, press, reckless
-from tests.games.hushbeat.helpers import full_run
 from tests.games.hushbeat.solver import escapes, mirrored_plan
 
 SEEDS = (0x0000, 0x0001, 0x1D2B, 0x2F00, 0x4242, 0x5A5A, 0x7FFF, 0x8001, 0xA5A5, 0xBEA7, 0xC0DE, 0xFFFF)
@@ -38,17 +36,6 @@ SOURCES = {
     for flips in range(FLIPS)
     if (heist, index) != (FINAL_HEIST, BOSS_ROOM)
 }
-
-
-def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
-    frames = full_run()
-    ram = bytearray(frames[-1])
-
-    assert all(not frame[UNLOCKED] for frame in frames)
-    assert ram[MODE] == WIN
-    press(ram, "", ram[MODE_TIMER])
-    press(ram, "START", 1)
-    assert ram[MODE] == TITLE and ram[UNLOCKED] == 1
 
 
 def test_endless_starts_without_strikes() -> None:

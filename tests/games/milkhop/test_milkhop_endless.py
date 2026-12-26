@@ -1,5 +1,5 @@
 from retrospeedlab.games.milkhop import cartridge
-from retrospeedlab.games.milkhop.codes import BRIDGE, CANAL, FINALE, OVER, PATH, PLAY, QUAY, ROAD, TITLE, WIN
+from retrospeedlab.games.milkhop.codes import BRIDGE, CANAL, OVER, PATH, PLAY, QUAY, ROAD, TITLE
 from retrospeedlab.games.milkhop.endless_districts import (
     CAPPED_FROM,
     DOOR_COLUMNS,
@@ -27,10 +27,9 @@ from retrospeedlab.games.milkhop.tuning import (
     START_COLUMN,
     SUBPIXELS,
     TILE,
-    WIN_HOLD_FRAMES,
 )
 from retrospeedlab.games.shared.ram import set_word, word
-from tests.games.milkhop.helpers import NOTHING, booted, full_run, press, sink, tap
+from tests.games.milkhop.helpers import booted, press, sink, tap
 from tests.games.milkhop.pilot import deliver_next
 
 SEEDS = (0x0000, 0x0001, 0x1D2B, 0x2F00, 0x4242, 0x5A5A, 0x7FFF, 0x8001, 0xA5A5, 0xC0DE, 0xF00D, 0xFFFF)
@@ -87,20 +86,6 @@ def fair(district: District) -> bool:
     lanes_fair = all(fair_lane(lane) for lane in district.lanes[1:-1])
     quays = kinds[0] == kinds[-1] == QUAY and len(kinds) == ROWS
     return quays and door and lanes_fair and longest <= MOST_IN_A_ROW and BRIDGE not in kinds
-
-
-def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
-    frames = full_run()
-    ram = bytearray(frames[-1])
-
-    assert all(not frame[UNLOCKED] for frame in frames)
-    assert ram[MODE] == FINALE
-    while ram[MODE] != WIN:
-        cartridge.step(ram, NOTHING)
-    press(ram, "", WIN_HOLD_FRAMES)
-    assert not ram[UNLOCKED]
-    tap(ram, "START")
-    assert ram[MODE] == TITLE and ram[UNLOCKED] == 1
 
 
 def test_endless_opens_on_the_seeds_first_district() -> None:

@@ -1,6 +1,6 @@
 from retrospeedlab.games.shared.ram import Memory, set_word, word
 from retrospeedlab.games.windrung import cartridge
-from retrospeedlab.games.windrung.codes import CLEAR, INTRO, OVER, THORN, TITLE, WIN
+from retrospeedlab.games.windrung.codes import CLEAR, INTRO, OVER, THORN, TITLE
 from retrospeedlab.games.windrung.drift import reachable
 from retrospeedlab.games.windrung.endless_courses import CAPPED_FROM, endless_course, ramp
 from retrospeedlab.games.windrung.layout import (
@@ -15,8 +15,8 @@ from retrospeedlab.games.windrung.layout import (
 )
 from retrospeedlab.games.windrung.stage import current_course
 from retrospeedlab.games.windrung.transitions import begin_course
-from retrospeedlab.games.windrung.tuning import SUBPIXELS, TILE, WIN_HOLD_FRAMES
-from tests.games.windrung.helpers import NOTHING, booted, full_run, press, tap, until_play
+from retrospeedlab.games.windrung.tuning import SUBPIXELS, TILE
+from tests.games.windrung.helpers import booted, press, tap, until_play
 from tests.games.windrung.pilot import fly_course
 from tests.games.windrung.test_windrung_courses import traps
 
@@ -48,19 +48,6 @@ def endless_at(seed: int, number: int) -> bytearray:
     set_word(ram, CLEARED, number)
     begin_course(ram)
     return ram
-
-
-def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
-    frames = full_run()
-    ram = bytearray(frames[-1])
-
-    assert all(not frame[UNLOCKED] for frame in frames)
-    while ram[MODE] != WIN:
-        cartridge.step(ram, NOTHING)
-    press(ram, "", WIN_HOLD_FRAMES)
-    assert not ram[UNLOCKED]
-    tap(ram, "START")
-    assert ram[MODE] == TITLE and ram[UNLOCKED] == 1
 
 
 def test_endless_opens_on_the_seeds_first_course() -> None:

@@ -1,17 +1,17 @@
 from collections.abc import Callable
 
 from retrospeedlab.games.keytooth import cartridge
-from retrospeedlab.games.keytooth.codes import INTRO, LOCKED, OVER, PLAY, STAIRS, TITLE, WIN
+from retrospeedlab.games.keytooth.codes import INTRO, LOCKED, OVER, PLAY, STAIRS, TITLE
 from retrospeedlab.games.keytooth.endless_floors import CAPPED_FROM, FIRST_ROOMS, MAX_ROOMS, endless_floor
 from retrospeedlab.games.keytooth.endless_run import floors_cleared
 from retrospeedlab.games.keytooth.flow import CAMPAIGN_SEED
 from retrospeedlab.games.keytooth.harm import hero_point, hurt
-from retrospeedlab.games.keytooth.layout import ENDLESS_SEED, MODE, MODE_TIMER, RNG, TEETH, UNLOCKED
+from retrospeedlab.games.keytooth.layout import ENDLESS_SEED, MODE, RNG, TEETH, UNLOCKED
 from retrospeedlab.games.keytooth.plans import FloorPlan
 from retrospeedlab.games.keytooth.stage import floor_plan
 from retrospeedlab.games.keytooth.tuning import FLOOR_BONUS, MAX_TEETH, OVER_RETURN_FRAMES, START_TEETH
 from retrospeedlab.games.shared.ram import word
-from tests.games.keytooth.helpers import full_run, powered_on, press, until
+from tests.games.keytooth.helpers import powered_on, press, until
 from tests.games.keytooth.maps import locks_on_cheapest_route, map_problems
 from tests.games.keytooth.pilot import Pilot
 
@@ -21,7 +21,6 @@ TITLE_WAIT = 30
 FLOOR_LIMIT = 9000
 PILOT_SEEDS = (0x1D2B, 0xC0DE)
 PILOT_FLOORS = 3
-WIN_LIMIT = 2000
 
 
 def endless_run(wait: int) -> bytearray:
@@ -38,17 +37,6 @@ def fly(ram: bytearray, done: Callable[[bytearray], bool], limit: int) -> list[s
             return pilot.presses
         pilot.fly(ram)
     raise AssertionError(f"The pilot did not get there in {limit} frames")
-
-
-def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
-    frames = full_run()
-    ram = bytearray(frames[-1])
-
-    assert all(not frame[UNLOCKED] for frame in frames)
-    until(ram, "", lambda now: now[MODE] == WIN and not now[MODE_TIMER], WIN_LIMIT)
-    assert not ram[UNLOCKED]
-    press(ram, "START", 1)
-    assert ram[MODE] == TITLE and ram[UNLOCKED] == 1
 
 
 def test_endless_starts_with_every_tooth() -> None:

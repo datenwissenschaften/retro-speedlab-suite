@@ -1,5 +1,5 @@
 from retrospeedlab.games.caromfist import cartridge
-from retrospeedlab.games.caromfist.codes import FINALE, KIND_LETTERS, OVER, PLAY, TITLE, WIN
+from retrospeedlab.games.caromfist.codes import KIND_LETTERS, OVER, PLAY, TITLE
 from retrospeedlab.games.caromfist.endless_locks import (
     ACTIVE_CAP,
     CAPPED_FROM,
@@ -22,9 +22,9 @@ from retrospeedlab.games.caromfist.layout import (
     UNLOCKED,
 )
 from retrospeedlab.games.caromfist.stage import current_lock
-from retrospeedlab.games.caromfist.tuning import BELT_BOTTOM, BELT_TOP, LEFT_WALL, RIGHT_WALL, WIN_HOLD_FRAMES
+from retrospeedlab.games.caromfist.tuning import BELT_BOTTOM, BELT_TOP, LEFT_WALL, RIGHT_WALL
 from retrospeedlab.games.shared.ram import set_word, word
-from tests.games.caromfist.helpers import NOTHING, booted, full_run, press, tap, until_play
+from tests.games.caromfist.helpers import booted, press, tap, until_play
 from tests.games.caromfist.pilot import fight
 
 SEEDS = (0x0000, 0x0001, 0x1D2B, 0x2F00, 0x4242, 0x5A5A, 0x7FFF, 0x8001, 0xA5A5, 0xC0DE, 0xF00D, 0xFFFF)
@@ -63,20 +63,6 @@ def fair(seed: int, number: int) -> bool:
     )
     crew = 0 < len(lock.crew) <= CREW_CAP and set(lock.crew) <= set(KIND_LETTERS)
     return crew and 0 < lock.cap <= FOE_SLOTS and len(lock.cargo) <= CARGO_SLOTS and spaced and inside
-
-
-def test_the_win_unlocks_endless_only_when_leaving_the_win_screen() -> None:
-    frames = full_run()
-    ram = bytearray(frames[-1])
-
-    assert all(not frame[UNLOCKED] for frame in frames)
-    assert ram[MODE] == FINALE
-    while ram[MODE] != WIN:
-        cartridge.step(ram, NOTHING)
-    press(ram, "", WIN_HOLD_FRAMES)
-    assert not ram[UNLOCKED]
-    tap(ram, "START")
-    assert ram[MODE] == TITLE and ram[UNLOCKED] == 1
 
 
 def test_endless_opens_on_the_seeds_first_lock() -> None:
