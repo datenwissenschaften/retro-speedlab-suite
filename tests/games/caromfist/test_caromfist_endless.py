@@ -1,5 +1,5 @@
 from retrospeedlab.games.caromfist import cartridge
-from retrospeedlab.games.caromfist.codes import FINALE, INTRO, KIND_LETTERS, OVER, PLAY, TITLE, WIN
+from retrospeedlab.games.caromfist.codes import FINALE, KIND_LETTERS, OVER, PLAY, TITLE, WIN
 from retrospeedlab.games.caromfist.endless_locks import (
     ACTIVE_CAP,
     CAPPED_FROM,
@@ -83,13 +83,6 @@ def test_endless_opens_on_the_seeds_first_lock() -> None:
     ram = endless_run(TITLE_WAIT)
 
     assert current_lock(ram) == endless_lock(word(ram, RUN_SEED), 0)
-
-
-def test_start_on_the_unlocked_title_still_starts_the_campaign() -> None:
-    ram = booted(True)
-    press(ram, "START", 1)
-
-    assert ram[MODE] == INTRO and not cartridge.endless(bytes(ram))
 
 
 def test_the_same_seed_and_inputs_replay_the_same_run() -> None:

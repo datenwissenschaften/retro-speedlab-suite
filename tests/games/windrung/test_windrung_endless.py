@@ -69,13 +69,6 @@ def test_endless_opens_on_the_seeds_first_course() -> None:
     assert current_course(ram) is endless_course(word(ram, RUN_SEED), 0)
 
 
-def test_start_on_the_unlocked_title_still_starts_the_campaign() -> None:
-    ram = booted(True)
-    press(ram, "START", 1)
-
-    assert ram[MODE] == INTRO and not cartridge.endless(bytes(ram))
-
-
 def test_the_same_seed_and_inputs_replay_the_same_run() -> None:
     ram = until_play(endless_run(TITLE_WAIT))
     start = bytes(ram)

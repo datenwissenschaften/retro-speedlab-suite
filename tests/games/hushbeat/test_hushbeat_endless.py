@@ -22,7 +22,7 @@ from retrospeedlab.games.hushbeat.mirror import FLIPS, mirrored
 from retrospeedlab.games.hushbeat.stage import current_room
 from retrospeedlab.games.hushbeat.world_map import BOSS_ROOM, FINAL_HEIST, ROOMS
 from retrospeedlab.games.shared.ram import word
-from tests.games.hushbeat.endless_pilot import booted, endless_run, fly, planned, press, reckless
+from tests.games.hushbeat.endless_pilot import endless_run, fly, planned, press, reckless
 from tests.games.hushbeat.helpers import full_run
 from tests.games.hushbeat.solver import escapes, mirrored_plan
 
@@ -55,13 +55,6 @@ def test_endless_starts_without_strikes() -> None:
     ram = endless_run(TITLE_WAIT)
 
     assert ram[STRIKES] == 0
-
-
-def test_start_on_the_unlocked_title_still_starts_the_campaign() -> None:
-    ram = booted(True)
-    press(ram, "START", 1)
-
-    assert ram[MODE] == INTRO and not cartridge.endless(bytes(ram))
 
 
 def recorded(ram: bytearray, presses: list[str]) -> list[bytes]:

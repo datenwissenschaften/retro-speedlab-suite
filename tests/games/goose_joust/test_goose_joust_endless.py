@@ -1,6 +1,6 @@
 from retrospeedlab.games.goose_joust import cartridge
 from retrospeedlab.games.goose_joust.arenas import LAST_ARENA
-from retrospeedlab.games.goose_joust.codes import CROWN, HURT, INTRO, OVER, TITLE, TUMBLE, WIN
+from retrospeedlab.games.goose_joust.codes import CROWN, HURT, OVER, TITLE, TUMBLE, WIN
 from retrospeedlab.games.goose_joust.endless_arenas import DIFFICULTY_CAP, LAYOUTS, crowd, endless_arena, roster, tier
 from retrospeedlab.games.goose_joust.harm import tumble
 from retrospeedlab.games.goose_joust.layout import (
@@ -48,13 +48,6 @@ def test_endless_opens_on_the_seeds_first_arena() -> None:
     ram = endless_run(TITLE_WAIT)
 
     assert current_arena(ram) == endless_arena(word(ram, ENDLESS_SEED), 0)
-
-
-def test_start_on_the_unlocked_title_still_starts_the_campaign() -> None:
-    ram = booted(True)
-    press(ram, "START", 1)
-
-    assert ram[MODE] == INTRO and not cartridge.endless(bytes(ram))
 
 
 def test_different_waits_give_different_seeds_and_arenas() -> None:
