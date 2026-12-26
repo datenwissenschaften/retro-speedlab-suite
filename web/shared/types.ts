@@ -74,6 +74,7 @@ export interface Compare {
 interface Game {
   id: string
   title: string
+  version: string
   collection: string
   category?: string | null
 }

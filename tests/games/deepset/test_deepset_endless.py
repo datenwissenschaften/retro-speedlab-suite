@@ -8,7 +8,7 @@ import pytest
 from retrospeedlab.engine.screen import HEADLESS
 from retrospeedlab.games.deepset import cartridge
 from retrospeedlab.games.deepset.body import place_hero
-from retrospeedlab.games.deepset.codes import ALIVE, CLEAR, ENDED, INTRO, PLAY, STONE, TITLE
+from retrospeedlab.games.deepset.codes import ALIVE, CLEAR, ENDED, INTRO, PLAY, STONE, STORY, TITLE
 from retrospeedlab.games.deepset.depths import DEPTHS, current_depth
 from retrospeedlab.games.deepset.endless_levels import RAMP_CAP, endless_level
 from retrospeedlab.games.deepset.harm import die
@@ -104,7 +104,7 @@ def test_select_on_an_unlocked_title_starts_endless() -> None:
 def test_start_on_an_unlocked_title_still_starts_the_campaign() -> None:
     ram = powered_on(True)
     press(ram, "START+SELECT", 1)
-    assert ram[MODE] == INTRO and not cartridge.endless(bytes(ram)) and ram[DEPTH] == 0
+    assert ram[MODE] == STORY and not cartridge.endless(bytes(ram)) and ram[DEPTH] == 0
 
 
 def test_different_seeds_dig_different_levels() -> None:
