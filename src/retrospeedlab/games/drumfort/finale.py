@@ -14,7 +14,7 @@ HOMECOMING = Shot(
     180,
     homecoming,
     (),
-    ("FIVE GARDENS. FOUR HOGLETS.", "PIM OILS THE DRUM. BEDTIME."),
+    ("SIX FIELDS. FOUR HOGLETS.", "PIM OILS THE DRUM. BEDTIME."),
     "T120 Q100 @1 V40 O6 R2 R4 R8 L32 C",
 )
 OUTRO = Cutscene(
