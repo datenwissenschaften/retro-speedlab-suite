@@ -14,6 +14,7 @@ from retrospeedlab.games.embercairn.codes import (
     PICK,
     PLAY,
     POCKETS,
+    STORY,
     STRIDE,
     TITLE,
     WIDEN,
@@ -112,7 +113,7 @@ class Pilot:
 
     def decide(self, ram: bytearray) -> str:
         mode = ram[MODE]
-        if mode == TITLE:
+        if mode in (TITLE, STORY):
             return "" if self.previous == "START" else "START"
         if mode == PICK:
             return self.pick(ram)

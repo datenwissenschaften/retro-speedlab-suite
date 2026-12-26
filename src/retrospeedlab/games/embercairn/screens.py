@@ -114,7 +114,7 @@ def draw_intro(ram: Memory) -> None:
     accent = THEMES[plan.theme].accent
     pyxel.cls(INK)
     draw_band(plan.theme)
-    tag = "THE FINALE" if ram[at.NIGHT] == LAST_NIGHT else f"NIGHT {ram[at.NIGHT] + 1} OF {LAST_NIGHT}"
+    tag = "THE FINALE" if ram[at.NIGHT] == LAST_NIGHT else f"MOOR {ram[at.NIGHT] + 1} OF {len(NIGHTS)}"
     write_centered(FONT, 44, tag, (FLAME, DUSK), 2)
     write_centered(FONT, 70, plan.name, (accent, INK), 2)
     write_centered(FONT, 100, goal_line(plan), (BONE, INK), 1)
@@ -131,7 +131,7 @@ def draw_clear(ram: Memory) -> None:
     pyxel.dither(0.75)
     pyxel.rect(0, top - 10, SCREEN_WIDTH, 58, INK)
     pyxel.dither(1.0)
-    write_centered(FONT, top, "NIGHT CLEAR!", (FLAME, INK), 2)
+    write_centered(FONT, top, "MOOR CLEAR!", (FLAME, INK), 2)
     name = plan.boss.name if plan.boss is not None else plan.name
     write_centered(FONT, top + 22, f"{name} BURNS", (BONE, INK), 1)
     write_centered(FONT, top + 34, f"SPLIT {stopwatch(triple(ram, at.SPLIT))}", (MIST, INK), 1)
