@@ -4,6 +4,8 @@ description: "The RetroSpeedLab backend: a FastAPI service that stores verified 
 
 # Backend
 
+![A punched tape of button presses feeds a brass replay machine, a green lamp glows and a brass robot checks the result on a clipboard](../assets/illustrations/code-backend.webp)
+
 The engine room. It keeps every run I prove, checks every time you save, and runs the bots that carry the news to Discord, Twitch and Bluesky.
 
 ## How it works

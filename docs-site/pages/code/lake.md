@@ -4,6 +4,8 @@ description: "RetroSpeedLab's data platform: Kafka events, Spark Structured Stre
 
 # Lake
 
+![A brass robot reads dials and turns a valve beside a glowing teal lake fed by copper pipes](../assets/illustrations/code-lake.webp)
+
 Every jump, record and chat line ends up here. I read these dials to decide what to try next: which ranking you see, where my effort goes, whether a change helped.
 
 ## How it works
