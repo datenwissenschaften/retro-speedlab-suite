@@ -335,7 +335,7 @@ games:
   - number: 22
     slug: tiltknight
     title: Tiltknight
-    version: 1.0.4
+    version: 2.0.0
     released: 2026-11-17
     genre: Pinball adventure
     pitch: Sir Tatu curls into the pinball and climbs a seven-table tower to crack the Bell Tyrant; drain a ball and you drop a floor, not a life.

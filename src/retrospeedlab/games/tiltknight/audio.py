@@ -1,6 +1,8 @@
 import pyxel
 
+from retrospeedlab.games.shared.cutscene import Shot, opens
 from retrospeedlab.games.shared.ram import Memory, word
+from retrospeedlab.games.tiltknight import codes, story
 from retrospeedlab.games.tiltknight import layout as at
 from retrospeedlab.games.tiltknight.codes import (
     BELL_HIT,
@@ -22,13 +24,17 @@ from retrospeedlab.games.tiltknight.codes import (
     TILTED,
     TITLE,
 )
-from retrospeedlab.games.tiltknight.songs import EFFECTS, SONGS, VICTORY
+from retrospeedlab.games.tiltknight.epilogue import HOMECOMING, SERENADE
+from retrospeedlab.games.tiltknight.songs import EFFECTS, LULLABY, OUTRO_FANFARE, SONGS, VICTORY
 from retrospeedlab.games.tiltknight.stage import cleared, floor_index, in_endless
 
 EFFECT_CHANNEL = 3
 VOICES = 3
 SONG_BASE = 16
 VICTORY_BASE = SONG_BASE + len(SONGS) * VOICES
+FIRST_CUE = {codes.STORY: VICTORY_BASE + VOICES, codes.OUTRO: VICTORY_BASE + VOICES + len(story.INTRO.shots)}
+LULLABY_SOUND = FIRST_CUE[codes.OUTRO] + len(story.OUTRO.shots)
+FANFARE_BASE = LULLABY_SOUND + 1
 TITLE_SONG = 0
 FLOOR_SONGS = len(SONGS) - 1
 EFFECT_ORDER = (BUMP, KICK, LIGHT, FLIP, KNOCK, PLUNGED, NUDGED, TILTED, OPENED, LIFTED, FELL, BELL_HIT, CHARGE)
@@ -48,6 +54,12 @@ def load_sounds() -> None:
         pyxel.musics[number].set(*([first + offset] for offset in range(VOICES)))
     for offset, code in enumerate(VICTORY):
         pyxel.sounds[VICTORY_BASE + offset].mml(code)
+    for mode, cutscene in story.CUTSCENES.items():
+        for offset, shot in enumerate(cutscene.shots):
+            pyxel.sounds[FIRST_CUE[mode] + offset].mml(shot.cue)
+    pyxel.sounds[LULLABY_SOUND].mml(LULLABY)
+    for offset, code in enumerate(OUTRO_FANFARE):
+        pyxel.sounds[FANFARE_BASE + offset].mml(code)
 
 
 def floor_song(ram: Memory) -> int:
@@ -71,6 +83,14 @@ def change_music(ram: Memory) -> None:
         pyxel.stop()
 
 
+def score(shot: Shot) -> None:
+    if shot == SERENADE:
+        pyxel.play(0, LULLABY_SOUND)
+    elif shot == HOMECOMING:
+        for channel in range(VOICES):
+            pyxel.play(channel, FANFARE_BASE + channel)
+
+
 def play_sound(ram: bytes) -> None:
     events = word(ram, at.SOUND_EVENTS)
     if events & SILENCING:
@@ -79,6 +99,10 @@ def play_sound(ram: bytes) -> None:
         play_victory()
     if events & MUSIC:
         change_music(ram)
+    mode = ram[at.MODE]
+    if mode in story.CUTSCENES and opens(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER]):
+        pyxel.play(EFFECT_CHANNEL, FIRST_CUE[mode] + ram[at.SHOT])
+        score(story.CUTSCENES[mode].shots[ram[at.SHOT]])
     for event in PRIORITY:
         if events & event:
             pyxel.play(EFFECT_CHANNEL, EFFECT_SLOTS[event])
