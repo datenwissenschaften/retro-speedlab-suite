@@ -351,7 +351,7 @@ games:
   - number: 23
     slug: windrung
     title: Windrung
-    version: 1.0.4
+    version: 2.0.0
     released: 2026-11-17
     genre: Physics flyer
     pitch: Brisa's balloon only goes up or down, so she reads which way each altitude blows and rides the right wind to every mailbox.

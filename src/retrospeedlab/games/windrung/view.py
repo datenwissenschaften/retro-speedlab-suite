@@ -2,11 +2,14 @@ from collections.abc import Callable
 
 import pyxel
 
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import Memory, word
 from retrospeedlab.games.windrung import layout as at
+from retrospeedlab.games.windrung import story
 from retrospeedlab.games.windrung.actorsview import draw_balloon, draw_particles
 from retrospeedlab.games.windrung.balloon import balloon_point, wind_at
+from retrospeedlab.games.windrung.cast import blit
 from retrospeedlab.games.windrung.codes import CLEAR, COLLAPSE, FINALE, INTRO, LOST, OVER, TITLE, WIN
 from retrospeedlab.games.windrung.field import camera_x, mailbox_tile
 from retrospeedlab.games.windrung.fieldview import draw_backdrop, draw_course, draw_streaks, draw_stripes
@@ -74,6 +77,9 @@ def draw_world(ram: Memory) -> None:
 
 def draw(ram: Memory) -> None:
     mode = ram[at.MODE]
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], blit, story.CAPTION_INK)
+        return
     if mode in SCREENS:
         SCREENS[mode](ram)
         return

@@ -23,7 +23,8 @@ def delivered(ram: Memory) -> bool:
 def pilot() -> list[str]:
     ram = booted(False)
     press(ram, "START", 1)
-    presses = ["START"]
+    press(ram, "A", 1)
+    presses = ["START", "A"]
     while not cartridge.won(bytes(ram)):
         if ram[MODE] != PLAY:
             cartridge.step(ram, NOTHING)
