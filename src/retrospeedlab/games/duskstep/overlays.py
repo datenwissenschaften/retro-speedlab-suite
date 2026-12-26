@@ -59,7 +59,7 @@ def draw_intro(ram: Memory) -> None:
 
 def draw_clear(ram: Memory) -> None:
     split = triple(ram, at.ROUTE_SPLITS + route_index(ram) * at.SPLIT_SIZE)
-    two_lines(("PARCEL POSTED!", LEAF), (f"SPLIT {stopwatch(split)}   ONE LIFE MORE", CREAM))
+    two_lines(("LETTER POSTED!", LEAF), (f"SPLIT {stopwatch(split)}   ONE LIFE MORE", CREAM))
 
 
 def draw_lost(ram: Memory) -> None:
@@ -69,7 +69,7 @@ def draw_lost(ram: Memory) -> None:
 
 
 def draw_drop(ram: Memory) -> None:
-    two_lines(("PARCEL DROPPED!", ROSE), ("THE ROUTE STARTS OVER", CREAM))
+    two_lines(("THE MAGPIE GOT AWAY!" if at_finale(ram) else "LETTER DROPPED!", ROSE), ("THE ROUTE STARTS OVER", CREAM))
 
 
 def draw_finale(ram: Memory) -> None:

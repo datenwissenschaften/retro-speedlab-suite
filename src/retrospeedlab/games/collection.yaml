@@ -367,7 +367,7 @@ games:
   - number: 24
     slug: duskstep
     title: Duskstep
-    version: 2.0.0
+    version: 2.0.1
     released: 2026-11-17
     genre: Auto-runner
     pitch: Vesper sprints one street at noon in front and midnight behind, stepping between the two to keep pace with a parcel-stealing magpie.
