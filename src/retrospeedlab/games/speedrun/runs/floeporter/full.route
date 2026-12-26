@@ -1,4 +1,5 @@
 START 1
+A 1
 - 70
 LEFT 1
 DOWN 8
@@ -1099,4 +1100,4 @@ UP 8
 LEFT 8
 RIGHT 32
 DOWN 8
-- 8
+- 408
