@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.1
+
+- The keep now lights once, when Fen sees it from his window.
+- The outro opens on the moth flying off while Nell climbs to the dark lamp.
+- Gameplay is unchanged and START or A still skips at once, so every 4.0.0 run replays frame for frame.
+
 ## 4.0.0
 
 - Nell has a story now: she lights the keep so her little brother Fen can sleep.
