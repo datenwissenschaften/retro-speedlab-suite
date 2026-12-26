@@ -44,6 +44,10 @@ readonly RUNNER_STAMP="${HOME_DIR}/.runner-deployed"
 readonly RUNNER_EVERY_MINUTES=180
 readonly RUNNER_CONFIG="src/retrospeedlab/runner/config.yaml"
 readonly RUNNER_DEPLOY_MINUTES=30
+readonly WHEELHOUSE_INPUTS=(uv.lock deploy/lake/jars.lock deploy/lake/java.lock deploy/runner/Dockerfile
+    deploy/wheelhouse.sh)
+readonly WHEELHOUSE_STAMP="${HOME_DIR}/.wheelhouse.filled"
+readonly WHEELHOUSE_LOG="${HOME_DIR}/wheelhouse.log"
 readonly LAKEHOUSE_APP="retro-speedlab-lakehouse"
 readonly AIRFLOW_CONTAINER="retro-speedlab-lakehouse.airflow.1"
 readonly DAGS=(lakehouse_hourly lakehouse_nightly lakehouse_mining)
@@ -85,6 +89,8 @@ readonly COVERAGE_ARTIFACT="coverage-site"
 readonly COVERAGE_BUILD="${HOME_DIR}/coverage"
 readonly COVERAGE_STAMP="${HOME_DIR}/.${COVERAGE_APP}.deployed"
 CI_STATE=""
+# cron's PATH lacks the uv that setup.sh installs for the wheelhouse
+export PATH="${HOME}/.local/bin:${PATH}"
 
 source "${HOME_DIR}/report.sh"
 
@@ -366,6 +372,22 @@ deploy_runner() {
     ship "${RUNNER_APP}" "${deployed}" "${wanted}" from_suite "${wanted}" deploy/runner/deploy.sh
 }
 
+# the runner builds offline, so the wheelhouse first gets what the wanted commit pins; it only ever adds files
+refresh_wheelhouse() {
+    local wanted="$1" inputs
+    if ! inputs="$(git -C "${MIRROR}" rev-parse "${WHEELHOUSE_INPUTS[@]/#/${wanted}:}")"; then
+        log "wheelhouse: the pins of ${wanted:0:7} could not be read; the runner waits"
+        return 1
+    fi
+    [[ "${inputs}" != "$(read_stamp "${WHEELHOUSE_STAMP}")" ]] || return 0
+    if ! from_suite "${wanted}" deploy/wheelhouse.sh >>"${WHEELHOUSE_LOG}" 2>&1; then
+        log "wheelhouse: filling for ${wanted:0:7} failed, see wheelhouse.log; the runner waits"
+        return 1
+    fi
+    echo "${inputs}" >"${WHEELHOUSE_STAMP}"
+    log "wheelhouse: filled for ${wanted:0:7}, see wheelhouse.log"
+}
+
 airflow_task_running() {
     awk -v worker="${AIRFLOW_WORKER}" -v idle="${AIRFLOW_IDLE}" \
         '$0 ~ worker && $0 !~ idle { busy = 1 } END { exit !busy }' <<<"$1"
@@ -454,7 +476,8 @@ deploy_suite() {
         log "${SUITE}: no commit on main has a passed ${CI_WORKFLOW} run yet"
         return 0
     fi
-    if "${runner_on}"; then
+    # the lake's Java and Spark jars come from the wheelhouse too, so it fills even while Kamado is off
+    if refresh_wheelhouse "${wanted}" && "${runner_on}"; then
         deploy_runner "${wanted}"
     fi
     for app in "${MAIN_APPS[@]}"; do

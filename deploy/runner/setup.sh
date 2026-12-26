@@ -23,4 +23,3 @@ dokku network:set "${APP}" attach-post-create
 dokku proxy:disable "${APP}"
 dokku checks:disable "${APP}"
 echo "The secrets sync sets UPLOAD_API_KEY and CLAUDE_CODE_OAUTH_TOKEN within 15 minutes while Kamado answers"
-echo "Fill the wheelhouse on Kura once from WSL: bash deploy/wheelhouse.sh"

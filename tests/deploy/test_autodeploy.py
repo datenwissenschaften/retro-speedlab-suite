@@ -186,6 +186,7 @@ git() {
 newest_passed() { echo "${PASSED}"; }
 ci_passed() { echo "ci $2" >>"${CALLS}"; [[ -n "${PASSED}" && "$2" == "${PASSED}" ]]; }
 mirror_signals() { [[ "${KAMADO}" == on ]]; }
+refresh_wheelhouse() { echo "wheelhouse $1" >>"${CALLS}"; [[ "${WHEELS}" == ok ]]; }
 deploy_runner() { echo "runner $1" >>"${CALLS}"; }
 deploy_lakehouse() { echo "lakehouse $1" >>"${CALLS}"; }
 deploy_maintainer() { echo "maintainer $1" >>"${CALLS}"; }
@@ -196,29 +197,48 @@ PUSHES = [f"push {{{{DOKKU}}}}:{app}" for app in MAIN_APPS]
 DENIED = "git@github.com: Permission denied (publickey)."
 
 
-def deploy_suite(host: Host, fetch: str, main: str, passed: str, failing: str, kamado: str) -> str:
-    environment = {"MAIN": main, "PASSED": passed, "FETCH": fetch, "FAILING": failing, "KAMADO": kamado}
+def deploy_suite(host: Host, fetch: str, main: str, passed: str, failing: str, kamado: str, wheels: str) -> str:
+    environment = {
+        "MAIN": main,
+        "PASSED": passed,
+        "FETCH": fetch,
+        "FAILING": failing,
+        "KAMADO": kamado,
+        "WHEELS": wheels,
+    }
     return host.run(f"{PASSING_CI}{SUITE_FAKES}\ndeploy_suite", environment)
 
 
 def test_every_app_deploys_main_one_at_a_time_after_its_ci_run_passed(host: Host) -> None:
-    said = deploy_suite(host, "ok", GOOD, GOOD, "none", "on")
-    assert host.calls() == [f"runner {GOOD}", f"ci {GOOD}", *PUSHES, f"lakehouse {GOOD}", f"maintainer {GOOD}"]
+    said = deploy_suite(host, "ok", GOOD, GOOD, "none", "on", "ok")
+    assert host.calls() == [
+        f"wheelhouse {GOOD}",
+        f"runner {GOOD}",
+        f"ci {GOOD}",
+        *PUSHES,
+        f"lakehouse {GOOD}",
+        f"maintainer {GOOD}",
+    ]
     assert all(f"{app}: {GOOD[:7]} deployed" in said for app in MAIN_APPS)
     assert all(host.stamp(app, "deployed").read_text(encoding="utf-8").strip() == GOOD for app in MAIN_APPS)
 
 
 # waiting for main itself never ended while merges came faster than CI ran (24 Dec)
 def test_a_newer_main_still_in_ci_deploys_the_newest_commit_whose_ci_passed(host: Host) -> None:
-    deploy_suite(host, "ok", NEWER, GOOD, "none", "off")
-    assert host.calls() == [f"ci {GOOD}", *PUSHES, f"lakehouse {GOOD}", f"maintainer {GOOD}"]
+    deploy_suite(host, "ok", NEWER, GOOD, "none", "off", "ok")
+    assert host.calls() == [f"wheelhouse {GOOD}", f"ci {GOOD}", *PUSHES, f"lakehouse {GOOD}", f"maintainer {GOOD}"]
     assert all(host.stamp(app, "deployed").read_text(encoding="utf-8").strip() == GOOD for app in MAIN_APPS)
 
 
 def test_a_switched_off_kamado_skips_the_runner_quietly_and_the_other_apps_deploy(host: Host) -> None:
-    said = deploy_suite(host, "ok", GOOD, GOOD, "none", "off")
-    assert host.calls() == [f"ci {GOOD}", *PUSHES, f"lakehouse {GOOD}", f"maintainer {GOOD}"]
+    said = deploy_suite(host, "ok", GOOD, GOOD, "none", "off", "ok")
+    assert host.calls() == [f"wheelhouse {GOOD}", f"ci {GOOD}", *PUSHES, f"lakehouse {GOOD}", f"maintainer {GOOD}"]
     assert RUNNER not in said
+
+
+def test_a_wheelhouse_that_could_not_be_filled_holds_the_runner_and_the_other_apps_deploy(host: Host) -> None:
+    deploy_suite(host, "ok", GOOD, GOOD, "none", "on", "failing")
+    assert host.calls() == [f"wheelhouse {GOOD}", f"ci {GOOD}", *PUSHES, f"lakehouse {GOOD}", f"maintainer {GOOD}"]
 
 
 SIGNAL_FILES = {
@@ -307,25 +327,70 @@ def test_a_failed_read_keeps_kura_s_copy(host: Host, status: int, files: set[str
 
 
 def test_without_any_passed_ci_run_on_main_nothing_deploys(host: Host) -> None:
-    said = deploy_suite(host, "ok", GOOD, "", "none", "on")
+    said = deploy_suite(host, "ok", GOOD, "", "none", "on", "ok")
     assert host.calls() == []
     assert "retro-speedlab-suite: no commit on main has a passed CI run yet" in said
 
 
 def test_a_failed_push_is_retried_at_the_next_poll_and_the_others_are_not_pushed_again(host: Host) -> None:
-    said = deploy_suite(host, "ok", GOOD, GOOD, STREAM, "on")
+    said = deploy_suite(host, "ok", GOOD, GOOD, STREAM, "on", "ok")
     assert f"{STREAM}: deploy of {GOOD[:7]} failed, see {STREAM}.deploy.log" in said
     assert not host.stamp(STREAM, "deployed").exists()
     (host.home / "calls").unlink()
-    deploy_suite(host, "ok", GOOD, GOOD, "none", "on")
+    deploy_suite(host, "ok", GOOD, GOOD, "none", "on", "ok")
     assert [call for call in host.calls() if call.startswith("push")] == [f"push {{{{DOKKU}}}}:{STREAM}"]
 
 
 def test_a_failed_fetch_skips_every_suite_app_and_says_why(host: Host) -> None:
-    said = deploy_suite(host, DENIED, GOOD, GOOD, "none", "on")
+    said = deploy_suite(host, DENIED, GOOD, GOOD, "none", "on", "ok")
     assert f"retro-speedlab-suite: fetch 3 of 3 from GitHub failed: {DENIED}" in said
     assert "retro-speedlab-suite: skipped until the next run" in said
     assert host.calls() == []
+
+
+FILL_FAKES = """
+bash() { echo "fill ${1#"${TMPDIR}"/*/} ${WHEELHOUSE_DIR}" >>"${CALLS}"; [[ "${FILL}" == ok ]]; }
+"""
+FILLED = "fill deploy/wheelhouse.sh {{WHEELHOUSE_DIR}}"
+WHEELHOUSE_INPUTS = [
+    "uv.lock",
+    "deploy/lake/jars.lock",
+    "deploy/lake/java.lock",
+    "deploy/runner/Dockerfile",
+    "deploy/wheelhouse.sh",
+]
+
+
+def pin(mirror: Path, pins: str) -> str:
+    (mirror / "uv.lock").write_text(pins, encoding="utf-8")
+    git(mirror, "commit", "--quiet", "--all", "--message", pins)
+    return git(mirror, "rev-parse", "HEAD")
+
+
+def refresh_wheelhouse(host: Host, wanted: str, fill: str) -> str:
+    return host.run(f"{FILL_FAKES}\nrefresh_wheelhouse {wanted} || echo held", {"FILL": fill})
+
+
+def test_the_wheelhouse_fills_once_for_each_set_of_pins_and_not_for_other_commits(host: Host, mirror: Path) -> None:
+    for path in WHEELHOUSE_INPUTS:
+        commit(mirror, path)
+    first = pin(mirror, "pyyaml==6.0.3")
+    assert f"wheelhouse: filled for {first[:7]}" in refresh_wheelhouse(host, first, "ok")
+    assert refresh_wheelhouse(host, commit(mirror, "README.md"), "ok") == ""
+    moved = pin(mirror, "pyyaml==6.0.5")
+    refresh_wheelhouse(host, moved, "ok")
+    assert host.calls() == [FILLED, FILLED]
+
+
+def test_a_failed_fill_holds_the_runner_says_so_and_is_tried_again_at_the_next_run(host: Host, mirror: Path) -> None:
+    for path in WHEELHOUSE_INPUTS:
+        commit(mirror, path)
+    wanted = pin(mirror, "pyyaml==6.0.5")
+    said = refresh_wheelhouse(host, wanted, "failing")
+    assert f"wheelhouse: filling for {wanted[:7]} failed, see wheelhouse.log; the runner waits" in said
+    assert said.strip().endswith("held")
+    assert "filled" in refresh_wheelhouse(host, wanted, "ok")
+    assert host.calls() == [FILLED, FILLED]
 
 
 RUNNER_FAKES = """

@@ -21,7 +21,6 @@ The autodeploy does not update itself. Run from WSL:
 
 ```bash
 deploy/autodeploy/setup.sh   # after autodeploy.sh, secrets.py or secrets.yaml changed
-deploy/wheelhouse.sh         # after uv.lock changed a package of the search, or the lake's Java or Spark jars
 ```
 
 ## Level 3: Set up a server
@@ -38,6 +37,7 @@ deploy/hardening/setup.sh <server>          # firewall and ban rules
 The search runs on Kamado, my GPU server, which gives the data server Dokku and nothing else, over WireGuard:
 
 - The autodeploy reads the runner's signal files out of its container with `dokku enter`, or a one-off `dokku run` while it is stopped.
+- The runner builds offline from the wheelhouse, a folder of packages on the data server. Whenever `uv.lock`, the lake's Java or Spark jars or the Claude Code pin change, the autodeploy runs `deploy/wheelhouse.sh` there first: it downloads only what is missing and deletes nothing. A failed download holds the runner build and is logged in `wheelhouse.log`; the other apps still ship.
 - `deploy/runner/deploy.sh` serves the wheelhouse on the data server's WireGuard address while the runner builds, and gives the runner `KAFKA_BOOTSTRAP` (port 9094) and `TEMPO_OTLP` (port 4318) on that address.
 - `deploy/lake/dokku/wireguard-setup.sh` lets only `wg0` and the data server itself reach that address; run it before `kafka-setup.sh` and `grafana-setup.sh`.
 - One step stays with the owner, on Kamado: the working folder that `deploy/runner/setup.sh` names.
