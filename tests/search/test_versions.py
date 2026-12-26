@@ -5,6 +5,7 @@ import pytest
 from loguru import logger
 
 from retrospeedlab.search.settings import load_config
+from retrospeedlab.search.speedrun.hints import load_hints
 from retrospeedlab.search.speedrun.movie import Segment
 from retrospeedlab.search.speedrun.paths import tas_dir
 from retrospeedlab.search.speedrun.record import RECORD_FILE, StoredRecord
@@ -103,6 +104,15 @@ def test_a_new_major_version_retires_every_learned_piece_of_the_game_and_the_sea
     assert (retired / "cache" / "tas" / RECORD_FILE).is_file()
     assert not (tmp_path / "cache").exists() and not (tmp_path / "models").exists()
     assert len(messages) == 1 and f"a new major after {OLD_VERSION}" in messages[0]
+
+
+def test_the_fresh_search_after_a_new_major_starts_without_hints(tmp_path: Path):
+    learned_game(tmp_path, OLD_VERSION)
+    (tmp_path / "hints.json").write_text('[{"state": "Survive", "presses": [[2, ["A"]]]}]')
+
+    retire_other_major(load_config(tmp_path / "config.yaml"), tmp_path)
+
+    assert load_hints(tmp_path / "hints.json") == []
 
 
 def test_a_minor_or_patch_version_keeps_everything_the_game_learned(tmp_path: Path):
