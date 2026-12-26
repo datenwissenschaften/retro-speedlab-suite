@@ -349,6 +349,7 @@ const speedrun = (stuck, seconds) => {
     game: {
       id: 'pixel_pilgrim',
       title: 'Pixel Pilgrim',
+      version: GAME_VERSION,
       collection: 'RetroSpeedLab24',
       category: 'Any%',
     },
@@ -663,6 +664,7 @@ const raceHour = (name) => ({
 })
 
 const STORED_AT = iso(600)
+const GAME_VERSION = '1.0.0'
 const GAMES = [
   {
     slug: 'pixel_pilgrim',
@@ -737,6 +739,7 @@ const rotation = (name) => ({
 const games = (name) =>
   GAMES.map(({ seconds, ...game }) => ({
     ...game,
+    version: GAME_VERSION,
     live: game.slug === GAMES[0].slug && !OFF_STREAM_SCENARIOS.includes(name),
     searching: false,
     run: { won: true, seconds, levels_cleared: LEVELS.length, levels: LEVELS.length, updated_at: STORED_AT },
