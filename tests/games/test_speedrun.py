@@ -43,8 +43,8 @@ FILLS = (0x00, 0xFF)
 # Embercairn's level card shows seven colours.
 BUSY_SCREEN_COLORS = {slug: 8 for slug in SLUGS} | {"embercairn": 7}
 DRAW_EVERY = 45
-# The longest win screen holds 120 frames before START leaves it; four times that is plenty.
-WIN_SCREEN_LIMIT = 480
+# A route may end early in an outro of up to 1080 frames; the win screen then holds 120, so 480 more is plenty.
+WIN_SCREEN_LIMIT = 1080 + 480
 IDLE = buttons_of("")
 
 
