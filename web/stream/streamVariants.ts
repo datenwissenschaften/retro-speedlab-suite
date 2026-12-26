@@ -32,6 +32,8 @@ export const refetchDelay = (until: number | null, now: number) =>
 
 export const emphasizesHighscore = (variants: Variants) => variants.overlay_emphasis === 'highscore'
 
+export const showsStory = (variants: Variants) => variants.story_intro === 'on'
+
 const fetchStreamVariants = async (): Promise<StreamVariants> => {
   try {
     return parseStreamVariants(await getJson<unknown>('/engagement/variants/stream', ENGAGEMENT_TIMEOUT_MS))

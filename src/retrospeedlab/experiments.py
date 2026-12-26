@@ -36,6 +36,7 @@ EXPERIMENTS = {
     "title_style": Experiment(Scope.TIME, ("facts", "challenge"), STREAM_GOALS),
     "commentary_style": Experiment(Scope.TIME, ("current", "explainer"), STREAM_GOALS),
     "overlay_emphasis": Experiment(Scope.TIME, ("balanced", "highscore"), STREAM_GOALS),
+    "story_intro": Experiment(Scope.TIME, ("off", "on"), STREAM_GOALS),
 }
 
 
@@ -108,5 +109,10 @@ PLAIN_NAMES = {
         "My stream overlay now shows {}",
         STREAM_WHY,
         {"balanced": "everything evenly", "highscore": "the highscore up front"},
+    ),
+    "story_intro": PlainName(
+        "Before a game's run my stream now {}",
+        STREAM_WHY,
+        {"off": "goes straight to the run", "on": "plays the hero's story intro"},
     ),
 }

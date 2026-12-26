@@ -37,7 +37,7 @@ import { memoryAt } from './movieMemory'
 import { createMoviePlayer } from './moviePlayer'
 import { stopwatch } from '@shared/runtime'
 import { waitingCard } from '@shared/gameStory'
-import { useIntermission } from './intermission'
+import { storyVideo, useIntermission } from './intermission'
 import { useRanking } from './ranking'
 import { racingGame, useRaceHour } from './raceHour'
 import { upNext } from './replayQueue'
@@ -46,7 +46,7 @@ import { beatenLine, useGames } from './collection'
 import { currentShow, useSchedule } from './schedule'
 import { levelsBeaten } from '@shared/speedrun'
 import { statusLine } from './speedrun'
-import { emphasizesHighscore, useStreamVariants } from './streamVariants'
+import { emphasizesHighscore, showsStory, useStreamVariants } from './streamVariants'
 import { SUPPORT_NOTE, supportNoteShown } from './support'
 import { useWatchdog } from './watchdog'
 import type { Commentary, CompareClip, MovieMemory, Perks, Questions, Snapshot } from './types'
@@ -145,6 +145,9 @@ const inIntermission = computed(() => scene.value === 'intermission')
 const shownRun = computed(() => (inIntermission.value ? (replay.value?.run ?? null) : speedrun.value))
 const shownGame = computed(() => (inIntermission.value ? (replay.value?.game ?? '') : game.value))
 const replayedGame = computed(() => games.value.find((entry) => entry.slug === shownGame.value) ?? null)
+const replayStory = computed(() =>
+  replay.value !== null && showsStory(variants.value) ? storyVideo(replay.value) : null,
+)
 const nextReplays = computed(() =>
   replay.value === null ? [] : upNext(replayReel.value, replay.value.game, games.value),
 )
@@ -410,6 +413,7 @@ const mood = computed(() =>
             ref="intermissionScreen"
             :title="replay?.run.game?.title ?? null"
             :video="replayVideo"
+            :story="replayStory"
             :loop="replayLoop"
             :best-runs="bestRuns"
             :paused="searchPaused"

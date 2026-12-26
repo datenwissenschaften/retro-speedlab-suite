@@ -26,3 +26,10 @@ def test_no_call_publishes_nothing() -> None:
     record_usage(EVENT, [], [])
     with Session(engine) as session:
         assert len(session.scalars(select(LakeEvent).where(LakeEvent.topic == USAGE_TOPIC)).all()) == before
+
+
+def test_a_short_written_without_the_model_counts_at_no_cost() -> None:
+    record_usage(EVENT, ["youtube"], [])
+    with Session(engine) as session:
+        payload = session.scalars(select(LakeEvent).where(LakeEvent.topic == USAGE_TOPIC)).all()[-1].payload
+    assert (payload["channels"], payload["calls"], payload["cost_usd"]) == (["youtube"], 0, 0)

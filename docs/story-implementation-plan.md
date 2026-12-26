@@ -18,6 +18,7 @@ Every RetroSpeedLab24 hero gets a story: who they are, why they are in the game,
 - Won frame → `OUTRO` (≤ 1080 frames in ≤ 6 shots, the last on the lab front with window N lit, captions at the top, nothing in the bottom quarter) → the `WIN` time panel. `OUTRO` is in `WON`; a fresh press jumps to the panel.
 - Determinism: `step` reads only RAM and the pressed buttons; one RAM byte for the shot plus the game's mode timer; sprite positions and typed captions (one glyph per frame, then at least 90 frames to read) come from the clock in `draw`.
 - Emotion: the hero acts for someone who would be hurt if they failed, the stake is stated early, a quiet lonely moment comes before the payoff, the payoff shows the other person's joy and a small gesture back, and the hero's motif appears inside the story as an object or a sound.
+- The backend renders every intro into the game's story video for the stream and the Shorts (growth plan step 19).
 - `collection.yaml` gains `hero`, `story` (how they ended up in my lab, ≤ 90 characters) and `hook` (my narrator line, ≤ 90 characters); `CollectionGame` reads them, and the www game page, the cast page `/cast`, the games site, itch and the docs show them.
 
 ## Steps
