@@ -100,8 +100,6 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Bring your own AI: own-ai.md
-  - Play: https://games.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=nav
-  - Watch: https://www.twitch.tv/retrospeedlab
   - Project:
       - Getting started: getting-started.md
       - Contributing: contributing.md
