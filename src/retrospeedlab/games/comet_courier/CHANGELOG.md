@@ -1,5 +1,13 @@
 # Pip Express changelog
 
+## 3.0.2
+
+- Pip's story adds up now: five minutes to keep her promise, and Ironmaw in the way.
+- A new intro shot shows Mrs Odd's house behind the Forge Works: the only way there runs through it.
+- Ironmaw's fiery tongue snatches letters from the post chute. The promise is a sepia flashback.
+- Every clock agrees: the alarm says 6:55, the tower 6:57, and the knock comes at 7:00, before she pours her tea.
+- START or A still skips at once, so every 3.0.1 run replays frame for frame.
+
 ## 3.0.1
 
 - Pip's story is longer and more moving: a promise to Mrs Odd, kept at 7:00 sharp.

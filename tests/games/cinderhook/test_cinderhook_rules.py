@@ -1,7 +1,8 @@
+from retrospeedlab.games.cinderhook import cartridge
 from retrospeedlab.games.cinderhook.anchors import broken
 from retrospeedlab.games.cinderhook.boss import HIT_SPEED, MAX_HP, boss_center
 from retrospeedlab.games.cinderhook.checkpoints import place_hero
-from retrospeedlab.games.cinderhook.codes import DYING, PLAY, ROPE_IDLE, ROPE_TAUT, ROPE_WHIFF, WIN
+from retrospeedlab.games.cinderhook.codes import DYING, PLAY, ROPE_IDLE, ROPE_TAUT, ROPE_WHIFF
 from retrospeedlab.games.cinderhook.layout import (
     BOSS_HP,
     CHECK_X,
@@ -150,7 +151,7 @@ def test_a_slow_touch_only_bounces_off_the_douser() -> None:
 
 
 def test_the_full_route_beats_the_game() -> None:
-    assert final_ram(FULL_RUN)[MODE] == WIN
+    assert cartridge.won(final_ram(FULL_RUN))
 
 
 def test_every_rooftop_stage_runs_on_through_its_own_roofs_mirrored() -> None:

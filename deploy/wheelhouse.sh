@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# the runner builds offline on Kamado; the lakehouse on Kura takes only Java and the Spark jars from here
+# the runner builds offline on Kamado from Kura's wheelhouse; the lakehouse takes only Java and the Spark jars from it
 readonly DATA="${DATA_SERVER:?set DATA_SERVER, the ssh alias of Kura, the data server}"
-readonly RUNNER="${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of Kamado, the GPU server}"
-readonly WHEELHOUSE="${WHEELHOUSE_DIR:?set WHEELHOUSE_DIR, the wheelhouse folder on Kura and Kamado}"
+readonly WHEELHOUSE="${WHEELHOUSE_DIR:?set WHEELHOUSE_DIR, the wheelhouse folder on Kura}"
 readonly EXTRAS=(runner)
 readonly MAVEN=https://repo1.maven.org/maven2
 readonly JAVA=https://api.adoptium.net/v3/binary/version/jdk-21.0.13%2B9/linux/x64/jre/hotspot/normal/eclipse
@@ -44,5 +43,4 @@ if ! echo "${java_sum}  ${wheels}/java/${java_file}" | sha256sum --check --quiet
     echo "${java_sum}  ${wheels}/java/${java_file}" | sha256sum --check --quiet
 fi
 curl --fail --silent --show-error --location --output "${wheels}/$(basename "${CLAUDE_CODE}")" "${CLAUDE_CODE}"
-rsync --archive --partial --whole-file "${wheels}/" "${RUNNER}:${WHEELHOUSE}/"
-rsync --archive --partial --whole-file --include 'java/***' --include 'spark-jars/***' --exclude '*'     "${wheels}/" "${DATA}:${WHEELHOUSE}/"
+rsync --archive --partial --whole-file "${wheels}/" "${DATA}:${WHEELHOUSE}/"

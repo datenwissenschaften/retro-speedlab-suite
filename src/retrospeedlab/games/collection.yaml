@@ -3,13 +3,13 @@ games:
   - number: 1
     slug: comet_courier
     title: Pip Express
-    version: 3.0.1
+    version: 3.0.2
     released: 2026-11-14
     genre: Momentum platformer
     pitch: Pip runs parcels over the rooftops with no brakes; run hot enough and her comet tail smashes through rock, bots and the furnace boss.
     hero: Pip
     story: Pip took Room 1 to be next to the post chute, and she has never once used the brakes.
-    hook: Pip left the lab at 6:58. Think you can beat her to the furnace?
+    hook: Pip has five minutes to keep a promise to Mrs Odd. Think you can beat her there?
     controls:
       PAD: run, and aim the dash
       A: jump, hold to jump higher; starts the game and skips the story
@@ -98,7 +98,7 @@ games:
   - number: 7
     slug: cinderhook
     title: Cinderhook
-    version: 2.0.4
+    version: 3.0.0
     released: 2026-11-14
     genre: Grappling-hook swing platformer
     pitch: Flick swings across festival rooftops on a rope that is also her fuse. Hang around and it burns out.
@@ -107,14 +107,14 @@ games:
     hook: Flick promised the new kid a green rocket at midnight. I made it. Can you beat me?
     controls:
       PAD: run, and aim the hook (UP steeper, DOWN flatter)
-      A: fire the hook, hold to swing, let go to fling
+      A: fire the hook, hold to swing, let go to fling; starts the game and skips the story
       B: jump
       SELECT: endless mode from the title, once you have won
-      START: start
+      START: start, skip the story; after a win, back to the title
   - number: 8
     slug: deepset
     title: Deepset
-    version: 2.0.4
+    version: 3.0.0
     released: 2026-11-14
     genre: Descent shooter
     pitch: Tam fires wet mortar down a bottomless bore. Whatever it hits sets solid, spikes and monsters included, and becomes her next step.
@@ -123,14 +123,14 @@ games:
     hook: Tam goes down a bottomless hole so Ivy's house stands. Reach the bottom before me.
     controls:
       PAD: move
-      A: jump, and in the air fire mortar straight down, hold for rapid fire
+      A: jump, and in the air fire mortar straight down, hold for rapid fire; starts the game and skips the story
       B: hold to dive, smashing cracked floors and soft foes
       SELECT: endless mode from the title, once you have won
-      START: start
+      START: start, skip the story; after a win, back to the title
   - number: 9
     slug: hushbeat
     title: Hushbeat
-    version: 2.0.3
+    version: 3.0.0
     released: 2026-11-14
     genre: Rhythm-stealth heist
     pitch: Juno robs a city that moves to one song. Each thing she steals makes the song faster, guards and spotlights too.
@@ -139,9 +139,9 @@ games:
     hook: Juno steals the city's songs back so baby Leo can sleep. Keep the beat faster than me.
     controls:
       PAD: step one tile, on the beat
-      A: hold while stepping to dash two tiles
+      A: hold while stepping to dash two tiles; starts the game and skips the story
       SELECT: endless mode from the title, once you have won
-      START: start
+      START: start, skip the story; after a win, back to the title
   - number: 10
     slug: sluicewell
     title: Lockkeeper Wren

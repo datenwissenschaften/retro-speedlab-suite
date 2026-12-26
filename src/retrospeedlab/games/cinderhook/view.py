@@ -1,9 +1,11 @@
 import pyxel
 
 from retrospeedlab.games.cinderhook import layout as at
+from retrospeedlab.games.cinderhook import story
 from retrospeedlab.games.cinderhook.actors import draw_flick, draw_rope, draw_trail
 from retrospeedlab.games.cinderhook.backdrop import draw_backdrop, draw_rain, install_backdrop
 from retrospeedlab.games.cinderhook.boss_art import draw_boss, draw_drops
+from retrospeedlab.games.cinderhook.cast import blit
 from retrospeedlab.games.cinderhook.codes import CLEAR, INTRO, OVER, TITLE, WIN
 from retrospeedlab.games.cinderhook.courses import current_course
 from retrospeedlab.games.cinderhook.endless_screens import draw_over
@@ -18,6 +20,7 @@ from retrospeedlab.games.cinderhook.sparks import draw_particles, draw_popups
 from retrospeedlab.games.cinderhook.stages import in_boss_stage
 from retrospeedlab.games.cinderhook.themes import THEMES
 from retrospeedlab.games.cinderhook.tuning import PLAYFIELD_TOP, SCREEN_WIDTH, VIEW_HEIGHT
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import word
 
@@ -73,7 +76,9 @@ def draw_world(ram: bytes) -> None:
 
 def draw(ram: bytes) -> None:
     mode = ram[at.MODE]
-    if mode == TITLE:
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], blit, story.CAPTION_INK)
+    elif mode == TITLE:
         draw_title(ram)
     elif mode == INTRO:
         draw_intro(ram)

@@ -1,5 +1,6 @@
 from collections.abc import Callable
 
+from retrospeedlab.games.deepset import story
 from retrospeedlab.games.deepset.body import place_hero
 from retrospeedlab.games.deepset.boss import boss_center, wake_boss
 from retrospeedlab.games.deepset.codes import (
@@ -11,8 +12,10 @@ from retrospeedlab.games.deepset.codes import (
     FINALE,
     INTRO,
     MUSIC,
+    OUTRO,
     PLAY,
     SPARK,
+    STORY,
     TIMED,
     TITLE,
     WIN,
@@ -58,6 +61,7 @@ from retrospeedlab.games.deepset.layout import (
     PAVED_BYTES,
     PAVES,
     RNG,
+    SHOT,
     SHOTS,
     SOUND_EVENTS,
     SPLIT,
@@ -79,8 +83,9 @@ from retrospeedlab.games.deepset.tuning import (
     WIN_LOCK_FRAMES,
 )
 from retrospeedlab.games.deepset.world import update_play
+from retrospeedlab.games.shared.cutscene import Cutscene, next_shot
 from retrospeedlab.games.shared.endless import ENDLESS_BUTTON
-from retrospeedlab.games.shared.pad import START
+from retrospeedlab.games.shared.pad import BEGIN, START
 from retrospeedlab.games.shared.ram import set_triple, set_word, triple, word
 
 TITLE_SEED = 0xDEE5
@@ -106,14 +111,18 @@ def cue(ram: bytearray, mode: int, frames: int) -> None:
     signal(ram, MUSIC)
 
 
-def new_game(ram: bytearray) -> None:
+def new_run(ram: bytearray) -> None:
     ram[DEPTH], ram[BEST_COMBO] = 0, 0
     for counter in COUNTERS:
         set_word(ram, counter, 0)
     set_triple(ram, TIMER, 0)
     zero(ram, DEPTH_SPLITS, SPLITS_SIZE)
     zero(ram, DEPTH_DEATHS, len(PLANS))
-    cue(ram, INTRO, INTRO_FRAMES)
+
+
+# No music cue here, so the title theme plays on under the intro.
+def roll(ram: bytearray, mode: int, cutscene: Cutscene) -> None:
+    ram[MODE], ram[MODE_TIMER], ram[SHOT] = mode, cutscene.shots[0].frames, 0
 
 
 def respawn(ram: bytearray) -> None:
@@ -147,12 +156,19 @@ def begin_depth(ram: bytearray) -> None:
 def title(ram: bytearray, held: int, pressed: int) -> None:
     if ram[MODE_TIMER] == TITLE_CUE:
         signal(ram, MUSIC)
-    if pressed & START:
-        new_game(ram)
+    if pressed & BEGIN:
+        new_run(ram)
+        roll(ram, STORY, story.INTRO)
     elif pressed & ENDLESS_BUTTON and ram[UNLOCKED]:
         seed = run_seed(ram)
-        new_game(ram)
+        new_run(ram)
+        cue(ram, INTRO, INTRO_FRAMES)
         enter_endless(ram, seed)
+
+
+def telling(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.INTRO):
+        cue(ram, INTRO, INTRO_FRAMES)
 
 
 def intro(ram: bytearray, held: int, pressed: int) -> None:
@@ -190,6 +206,11 @@ def finale(ram: bytearray, held: int, pressed: int) -> None:
         shake(ram, BLAST_SHAKE)
         signal(ram, BOSS_HIT)
     if not ram[MODE_TIMER]:
+        roll(ram, OUTRO, story.OUTRO)
+
+
+def ending(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.OUTRO):
         cue(ram, WIN, WIN_LOCK_FRAMES)
 
 
@@ -207,11 +228,13 @@ def ended(ram: bytearray, held: int, pressed: int) -> None:
 
 HANDLERS: dict[int, Callable[[bytearray, int, int], None]] = {
     TITLE: title,
+    STORY: telling,
     INTRO: intro,
     PLAY: update_play,
     DYING: dying,
     CLEAR: clear,
     FINALE: finale,
+    OUTRO: ending,
     WIN: finished,
     ENDED: ended,
 }

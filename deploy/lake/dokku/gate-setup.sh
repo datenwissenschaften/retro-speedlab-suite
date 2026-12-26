@@ -16,7 +16,7 @@ readonly TOOLS_DOKKU="${DATA_DOKKU:?set DATA_DOKKU, the ssh alias of the dokku o
 # These run on Kura, whose gate asks the sign-in on Mado over HTTPS; every other gated app runs on Mado.
 readonly TOOLS_APPS=" bugs tracking uptime retro-speedlab-tools retro-speedlab-grafana "
 # Owner tools on other machines that use this sign-in through their own nginx gate.
-readonly OTHER_OWNER_HOSTS=(finance.datenwissenschaften.com security.datenwissenschaften.com)
+readonly OTHER_OWNER_HOSTS=(finance.datenwissenschaften.com)
 
 source "$(dirname "${BASH_SOURCE[0]}")/apps.sh"
 readonly GATE_FILES="${APPS_SCRIPTS}/../gate"
