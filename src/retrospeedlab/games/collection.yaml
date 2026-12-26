@@ -19,7 +19,7 @@ games:
   - number: 2
     slug: blinkwisp
     title: Blinkwisp
-    version: 4.0.0
+    version: 4.0.1
     released: 2026-11-14
     genre: Top-down action puzzle
     pitch: Nell throws her wisp of light across the dark keep and blinks to wherever it lands. No jumps, no swords, just aim.

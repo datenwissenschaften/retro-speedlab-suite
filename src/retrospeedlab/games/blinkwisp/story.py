@@ -85,7 +85,7 @@ OUTRO = Cutscene(
             170,
             blaze,
             BLAZE_MOVES,
-            ("THE KEEP IS LIT.", "THE GLOAM MOTH GOES HOME HUNGRY."),
+            ("THE GLOAM MOTH GOES HOME HUNGRY.", "NELL CLIMBS TO THE BIG LAMP."),
             "T240 Q100 @1 V80 O5 L32 CEG>CEG>C4",
         ),
         Shot(

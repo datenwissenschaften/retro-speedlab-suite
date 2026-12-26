@@ -8,10 +8,13 @@ from retrospeedlab.games.blinkwisp.prologue import ROOM
 from retrospeedlab.games.shared.cutscene import Move
 from retrospeedlab.games.shared.lab import FRONT_DOOR_WIDTH, FRONT_DOOR_X, FRONT_DOOR_Y, QUAY_Y, draw_lab_front
 
-LAMP_X, LAMP_TOP, LEDGE_Y, BLAZES = 140, 92, 122, 40
+LAMP_X, LAMP_TOP, LEDGE_Y = 140, 92, 122
 LEDGE_LEFT, LEDGE_RIGHT = 76, 200
+TURNS, AT_LAMP, LAMP_STEP = 50, 100, (126, LEDGE_Y)
 BLAZE_MOVES = (
-    Move(("Nell down",), 4, (100, LEDGE_Y), (100, LEDGE_Y), 0, 170, 0, False, 2),
+    Move(("Nell down",), 4, (100, LEDGE_Y), (100, LEDGE_Y), 0, TURNS, 0, False, 2),
+    Move(WALK, 6, (100, LEDGE_Y), LAMP_STEP, TURNS, AT_LAMP, 0, False, 2),
+    Move(("Nell up", "Nell up step"), 10, LAMP_STEP, (LAMP_STEP[0], LEDGE_Y - 6), AT_LAMP, 170, 0, False, 2),
     Move(("Gloam Moth open", "Gloam Moth closed"), 6, (184, 132), (300, 76), 24, 170, 30, False, 2),
 )
 DARK_WINDOW, DARK_SIZE = (64, 56), (128, 100)
@@ -25,7 +28,7 @@ DOOR_OPENS, LIGHT_ON, POCKET = 84, 109, 76
 
 def blaze(clock: int) -> None:
     night_sky(clock, 200)
-    keep(LAMP_X, LAMP_TOP, 260, min(1.0, 0.2 + clock / BLAZES), clock)
+    keep(LAMP_X, LAMP_TOP, 260, 0, clock)
     for side in (LEDGE_LEFT, LEDGE_RIGHT):
         pyxel.line(side + 4, LEDGE_Y + 6, LAMP_X, LEDGE_Y + 34, STONE)
     for post in range(LEDGE_LEFT, LEDGE_RIGHT + 1, 13):
