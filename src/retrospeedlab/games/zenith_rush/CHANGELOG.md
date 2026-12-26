@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0
+
+- Parry has a story now: an intro shows why she climbs, an outro shows who was listening.
+- The intro opens in Room 3 of my lab, the roof hangar: the Swiftlet was Captain Ada's once, and Parry promised to reach the Zenith and whistle Ada's tune over the radio.
+- The outro waits with Ada on her quiet porch until the radio plays her tin whistle from the top of the sky, then ends on the lab front with Parry's window lit, to a fanfare on her theme.
+- START or A skips the intro at once, and a fresh START or A in the outro jumps straight to your time.
+- The clock starts with the intro, so every input after START moves: 1.x runs no longer replay, and a fresh board opens.
+
 ## 1.2.6
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.
