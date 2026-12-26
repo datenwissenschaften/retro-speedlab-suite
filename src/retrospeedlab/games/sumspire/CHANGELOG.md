@@ -1,5 +1,18 @@
 # Sumspire changelog
 
+## 3.0.1
+
+- The intro shows what the thief left behind: bare shelves and a trail of crumbs.
+- Only a caption changed. START or A still skips at once, so every 3.0.0 run replays frame for frame.
+
+## 3.0.0
+
+- Glub has a story now: she climbs to win back Crumb's winter seeds, and not eat one.
+- The intro opens in Room 5 of my lab, the pantry: Crumb the mouse saved seeds all autumn, rang her thimble bell for supper, and woke to bare shelves. The Hoard King took it all.
+- The outro brings the hoard home: Crumb waits by one candle, the door creaks, the shelves fill, and her bell rings Glub's theme. It ends on the lab front with window 5 lit.
+- START or A skips the intro at once, and a fresh START or A in the outro jumps straight to your time. SELECT for endless skips the story.
+- The clock starts with the intro, so every input after START moves: 2.x runs no longer replay, and a fresh board opens.
+
 ## 2.0.4
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.

@@ -23,9 +23,14 @@ def press(ram: bytearray, names: str, frames: int) -> None:
         cartridge.step(ram, buttons)
 
 
+def skip_story(ram: bytearray) -> None:
+    press(ram, "START", 1)
+    press(ram, "A", 1)
+
+
 def playing() -> bytearray:
     ram = powered_on()
-    press(ram, "START", 1)
+    skip_story(ram)
     for _ in range(INTRO_LIMIT):
         if ram[MODE] == PLAY:
             return ram

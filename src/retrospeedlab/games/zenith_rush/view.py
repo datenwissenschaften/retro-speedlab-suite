@@ -1,8 +1,10 @@
 import pyxel
 
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import word
 from retrospeedlab.games.zenith_rush import layout as at
+from retrospeedlab.games.zenith_rush import story
 from retrospeedlab.games.zenith_rush.actors import (
     draw_bullets,
     draw_parry,
@@ -12,6 +14,7 @@ from retrospeedlab.games.zenith_rush.actors import (
     draw_sparks,
 )
 from retrospeedlab.games.zenith_rush.backdrop import draw_backdrop
+from retrospeedlab.games.zenith_rush.cast import blit
 from retrospeedlab.games.zenith_rush.codes import CLEAR, DEFEATED, DYING, GAME_OVER, INTRO, TITLE, WIN
 from retrospeedlab.games.zenith_rush.course import current_stage
 from retrospeedlab.games.zenith_rush.hostiles import draw_boss, draw_foes, draw_lanes
@@ -70,6 +73,8 @@ def draw(ram: bytes) -> None:
     mode = ram[at.MODE]
     if mode == TITLE:
         draw_title(ram)
+    elif mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], blit, story.CAPTION_INK)
     elif mode == WIN:
         draw_win(ram)
     elif mode == GAME_OVER:

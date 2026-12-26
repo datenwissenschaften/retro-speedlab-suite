@@ -60,6 +60,14 @@ export const replayVideo = (replay: Replay): ReplayVideo | null => {
   return null
 }
 
+export const storyVideo = (replay: Replay) =>
+  replay.run.story_video === null
+    ? null
+    : `${API_BASE_URL}${gamePath(replay.game, 'story.mp4')}?v=${replay.run.story_video}`
+
+export const onScreen = (video: ReplayVideo, story: string | null, telling: boolean) =>
+  telling && story !== null ? story : video.source
+
 export const restartReplay = (video: Pick<HTMLVideoElement, 'load' | 'play'>) => {
   video.load()
   return video.play()
@@ -84,6 +92,9 @@ export const intermissionCopy = (paused: boolean) =>
   paused
     ? `${searchState(paused)}. The live search returns here by itself once it resumes.`
     : `${searchState(paused)}. The stream switches back to the live search by itself as soon as it reports again.`
+
+export const storyLine = (title: string | null) =>
+  title === null ? 'First the story, then my run' : `First the story, then my run of ${title}`
 
 export const bestRunsLine = (title: string | null, kind: ReplayKind | null) => {
   const game = title === null ? '' : ` of ${title}`

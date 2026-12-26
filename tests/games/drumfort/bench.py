@@ -33,6 +33,7 @@ def tap(ram: bytearray, names: str) -> None:
 def started() -> bytearray:
     ram = powered_on()
     press(ram, "START", 1)
+    press(ram, "A", 1)
     while ram[at.MODE] == INTRO:
         press(ram, "", 1)
     return ram

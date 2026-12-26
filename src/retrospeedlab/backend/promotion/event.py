@@ -7,6 +7,7 @@ NEW_GAME = "new_game"
 LAB = "lab"
 WEEKLY = "weekly"
 SPOTLIGHT = "spotlight"
+STORY = "story"
 
 
 @dataclass(slots=True, frozen=True)

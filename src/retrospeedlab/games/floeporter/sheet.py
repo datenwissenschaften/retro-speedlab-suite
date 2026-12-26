@@ -12,6 +12,21 @@ from retrospeedlab.games.floeporter.art import (
     THIN_TILE,
     Rows,
 )
+from retrospeedlab.games.floeporter.folk import (
+    FIDDLE,
+    HEART,
+    ILKA_CHEER,
+    ILKA_PROMISE,
+    ILKA_WALK,
+    JAR,
+    JAR_SHAKE,
+    NOTE,
+    NOTES,
+    SAMI,
+    SAMI_BACK,
+    SAMI_GLAD,
+    SAMI_SAD,
+)
 from retrospeedlab.games.floeporter.palette import LEGEND
 from retrospeedlab.games.shared.font import FontSheet, install_font
 from retrospeedlab.games.shared.sprites import stamp
@@ -55,7 +70,26 @@ ARTS = (
     ("Ilka back", ILKA_BACK),
     ("Ilka side", ILKA_SIDE),
 )
-PLACEMENTS = tuple(Placement(name, SPRITE_BANK, index * TILE, 0, rows) for index, (name, rows) in enumerate(ARTS))
+STORY_ARTS = (
+    ("Ilka walk", ILKA_WALK),
+    ("Ilka cheer", ILKA_CHEER),
+    ("Ilka promise", ILKA_PROMISE),
+    ("Sami", SAMI),
+    ("Sami sad", SAMI_SAD),
+    ("Sami glad", SAMI_GLAD),
+    ("Sami back", SAMI_BACK),
+    ("Jar", JAR),
+    ("Jar shake", JAR_SHAKE),
+    ("Fiddle", FIDDLE),
+    ("Note", NOTE),
+    ("Notes", NOTES),
+    ("Heart", HEART),
+)
+PLACEMENTS = tuple(
+    Placement(name, SPRITE_BANK, index * TILE, row * TILE, rows)
+    for row, arts in enumerate((ARTS, STORY_ARTS))
+    for index, (name, rows) in enumerate(arts)
+)
 BY_NAME = {placement.name: placement for placement in PLACEMENTS}
 SPRITES = {
     placement.name: (placement.bank, placement.x, placement.y, placement.width, placement.height)

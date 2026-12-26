@@ -11,7 +11,7 @@ from retrospeedlab.games.speedrun.windrung import (
 )
 from retrospeedlab.games.windrung import cartridge
 from retrospeedlab.games.windrung.balloon import balloon_point, blocked, box, covered
-from retrospeedlab.games.windrung.codes import CLEAR, COLLAPSE, FINALE, INTRO, LOST, MAILBOX, PLAY
+from retrospeedlab.games.windrung.codes import CLEAR, COLLAPSE, FINALE, INTRO, LOST, MAILBOX, OUTRO, PLAY
 from retrospeedlab.games.windrung.layout import BALLOON_X, BALLOON_Y, COURSE_CLOCK, DELIVERY, MODE, SKY, VELOCITY_X
 from retrospeedlab.games.windrung.skies import LAST_SKY
 from retrospeedlab.games.windrung.stage import current_course
@@ -49,6 +49,8 @@ def test_the_menu_hands_over_to_the_first_sky() -> None:
     menu.reset(info(ram))
     assert menu.step(info(ram))[3] is None
     press(ram, "START", 1)
+    assert menu.step(info(ram))[3] is None
+    press(ram, "A", 1)
 
     assert menu.step(info(ram))[3] is MeadowHills
 
@@ -120,8 +122,9 @@ def test_only_a_pop_counts_as_a_lost_life() -> None:
 
 def test_the_full_route_wins_from_power_on_without_a_pop() -> None:
     frames = full_run()
+    first = next(index for index, ram in enumerate(frames) if cartridge.won(ram))
 
-    assert cartridge.won(frames[-1]) and not any(cartridge.won(ram) for ram in frames[:-1])
+    assert all(cartridge.won(ram) for ram in frames[first:]) and frames[-1][MODE] == OUTRO
     assert not any(ram[MODE] in (LOST, COLLAPSE) for ram in frames)
 
 

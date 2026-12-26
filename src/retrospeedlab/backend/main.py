@@ -61,6 +61,7 @@ from .engagement.router import router as engagement_router
 from .engagement.settings import ENGAGEMENT
 from .engagement.shipped import ship_regularly
 from .games.router import router as games_router
+from .games.story import render_intros_regularly
 from .games.videos import prune_regularly
 from .ghosts.router import router as ghosts_router
 from .ghosts.store import forget_regularly
@@ -294,7 +295,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         else []
     )
     runs += [predictions.watch()] if predictions is not None else []
-    runs += [prune_regularly(), forget_regularly(), prune_events_regularly()]
+    runs += [prune_regularly(), render_intros_regularly(), forget_regularly(), prune_events_regularly()]
     runs += [measure_articles(ARTICLE_KEYS)] if ARTICLE_KEYS is not None else []
     runs += [recap_daily(store, DISCORD, OPENROUTER)]
     runs += [watch_stalls(StallWatch(store, utc_now()))]

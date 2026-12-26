@@ -15,15 +15,16 @@ from ..engagement.promotion import draft_dimensions, draft_order
 from ..engagement.settings import EngagementSettings
 from ..lakehouse.outbox import publish
 from ..narration.line import Refusal
-from .dimensions import IMAGE, MEDIA, SHORT_CHOICES, VIDEO, choices
+from .dimensions import IMAGE, MEDIA, SHORT_CHOICES, STORY_CHOICES, VIDEO, choices
 from .drafts import APPROVED, OWED, REJECTED, WAITING, PromotionDraft, PromotionRedraft, has_room
-from .event import LAB, NEW_GAME, RECORD, SPOTLIGHT, WEEKLY, WON, PromotionEvent
+from .event import LAB, NEW_GAME, RECORD, SPOTLIGHT, STORY, WEEKLY, WON, PromotionEvent
 from .payloads import DRAFTS_TOPIC, draft_payload
 from .schedule import schedule
 from .settings import BLUESKY, YOUTUBE, PromotionSettings
 from .short.render import has_effects
-from .shorts import Short, make_short, recorded, short_parts, shows_record
+from .shorts import Short, make_short, make_story_short, recorded, short_parts, shows_record
 from .slot import suggest_slot
+from .story import story_copy_of
 from .usage import record_usage
 from .writer import Writer
 
@@ -35,6 +36,7 @@ NETWORKS = {
     RECORD: (YOUTUBE, *SOCIAL),
     WON: (YOUTUBE, *SOCIAL),
     SPOTLIGHT: (YOUTUBE,),
+    STORY: (YOUTUBE, *SOCIAL),
     NEW_GAME: SOCIAL,
     LAB: SOCIAL,
     WEEKLY: SOCIAL,
@@ -176,6 +178,8 @@ class PromotionDesk:
         return {"text": written.bluesky, "dimensions": dimensions}
 
     async def short(self, event: PromotionEvent) -> Short | None:
+        if event.kind == STORY:
+            return await self.story_short(event)
         if event.footage is None or not await recorded(event.footage):
             return None
         directory = self.media / event.key.replace(":", "-")
@@ -188,6 +192,13 @@ class PromotionDesk:
         except Refusal as refusal:
             logger.warning(f"Promotion: {event.key} gets no Short: {refusal!r}")
             return None
+
+    async def story_short(self, event: PromotionEvent) -> Short:
+        if event.footage is None or event.game is None:
+            raise ValueError(f"{event.key} names no game or intro clip for its Short")
+        dimensions = draft_dimensions(self.engagement, YOUTUBE, event.kind, STORY_CHOICES, event.key, utc_now())
+        directory = self.media / event.key.replace(":", "-")
+        return await make_story_short(event, event.footage, story_copy_of(event.game), directory, dimensions)
 
     async def draft(
         self, event: PromotionEvent, channel: str, post: dict[str, Any] | None, short: Short | None

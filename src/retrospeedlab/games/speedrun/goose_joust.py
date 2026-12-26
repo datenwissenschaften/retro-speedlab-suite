@@ -4,7 +4,7 @@ from typing import ClassVar
 
 from retrospeedlab.games.goose_joust.arenas import ARENA_NAMES, ARENAS, LAST_ARENA
 from retrospeedlab.games.goose_joust.body import wrapped
-from retrospeedlab.games.goose_joust.codes import CLEAR, GONE, HATCHING, KEEP, PLAY, TITLE, TUMBLE, WON
+from retrospeedlab.games.goose_joust.codes import CLEAR, GONE, HATCHING, KEEP, PLAY, STORY, TITLE, TUMBLE, WON
 from retrospeedlab.games.goose_joust.layout import (
     ARENA,
     BODY_GROUND,
@@ -158,7 +158,7 @@ class GooseJoustRam(CartridgeRam):
         return self.hero[BODY_GROUND], len(riders_in(self.rivals)), len(eggs_in(self.eggs)), self.boss_hp
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode == TUMBLE

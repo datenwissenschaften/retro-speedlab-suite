@@ -48,7 +48,7 @@ VISITS = [f"visit-{number:05d}" for number in range(4000)]
 GAMES = ["comet_courier", "drumfort", "sumspire"]
 MUSIC_ROUND = "music_comet_courier_r1"
 SITE_TESTS = ("cta_copy", "hero_text", "win_dialog", MUSIC_ROUND)
-STREAM_TESTS = ("title_style", "commentary_style", "overlay_emphasis")
+STREAM_TESTS = ("title_style", "commentary_style", "overlay_emphasis", "story_intro")
 
 client = TestClient(app)
 

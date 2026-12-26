@@ -115,5 +115,12 @@ SWAN_GALOP = Song(
     ),
     "L8 [O1C O6C O3C O6C]32",
 )
+# Mabel's three-note honk is the jig's opening, and the outro fanfare grows the jig from it.
+HONK_MOTIF = "T120 Q85 @2 V100 O4 L8 R8 G B >D4 R4 <G B >D2"
+REPRISE = (
+    "T112 Q90 @1 V80 O4 L8 G B >D< G4. B A F+ D4. G B >D G2",
+    "T112 Q95 @0 V100 O2 L4 G. D. G. D. G D G2",
+    "T112 Q50 @3 V36 L8 [O1C O6C O6C O3C O6C O6C]4",
+)
 SONGS = (FAIR_DAY, POND_WALTZ, CHANGE_RINGING, MILL_REEL, ROOFTOP_SHUFFLE, STORM_SHANTY, SWAN_GALOP)
 TITLE_SONG = 0

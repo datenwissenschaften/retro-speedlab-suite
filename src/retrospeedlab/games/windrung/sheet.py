@@ -22,7 +22,10 @@ from retrospeedlab.games.windrung.art import (
     WAVE,
     Rows,
 )
+from retrospeedlab.games.windrung.castart import BRISA, BRISA_STEP, BRISA_WAVE, NINA, NINA_BOW
+from retrospeedlab.games.windrung.dadart import DAD, DAD_LAUGH, DAD_PHOTO, DAD_SIT
 from retrospeedlab.games.windrung.palette import LEGEND
+from retrospeedlab.games.windrung.propart import HARP, NINA_MOON, NINA_MOON_UP
 
 SPRITE_BANK, FONT_BANK = 0, 1
 FONT = FontSheet(FONT_BANK, 0, 0)
@@ -69,6 +72,18 @@ PLACEMENTS = (
     Placement("Spike", SPRITE_BANK, 32, 32, SPIKE),
     Placement("Ice", SPRITE_BANK, 48, 32, ICE),
     Placement("Wave", SPRITE_BANK, 64, 32, WAVE),
+    Placement("Brisa", SPRITE_BANK, 0, 96, BRISA),
+    Placement("Brisa step", SPRITE_BANK, 16, 96, BRISA_STEP),
+    Placement("Brisa wave", SPRITE_BANK, 32, 96, BRISA_WAVE),
+    Placement("Nina", SPRITE_BANK, 48, 96, NINA),
+    Placement("Nina bow", SPRITE_BANK, 64, 96, NINA_BOW),
+    Placement("Nina moon", SPRITE_BANK, 80, 96, NINA_MOON),
+    Placement("Nina moon up", SPRITE_BANK, 96, 96, NINA_MOON_UP),
+    Placement("Harp", SPRITE_BANK, 112, 96, HARP),
+    Placement("Dad", SPRITE_BANK, 0, 120, DAD),
+    Placement("Dad photo", SPRITE_BANK, 16, 120, DAD_PHOTO),
+    Placement("Dad laugh", SPRITE_BANK, 32, 120, DAD_LAUGH),
+    Placement("Dad sit", SPRITE_BANK, 48, 120, DAD_SIT),
 )
 BY_NAME = {placement.name: placement for placement in PLACEMENTS}
 SPRITES = {

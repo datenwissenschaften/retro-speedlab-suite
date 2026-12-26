@@ -35,9 +35,14 @@ def until(ram: bytearray, mode: int) -> bytearray:
     raise RuntimeError(f"Waited for mode {mode}, stuck in {ram[MODE]}")
 
 
+def skip_story(ram: bytearray) -> None:
+    press(ram, "START", 1)
+    press(ram, "A", 1)
+
+
 def teed(garden: int, hole: int) -> bytearray:
     ram = powered_on(False)
-    press(ram, "START", 1)
+    skip_story(ram)
     ram[GARDEN], ram[HOLE] = garden, hole
     return until(ram, AIM)
 

@@ -19,6 +19,7 @@ from .desk import PromotionDesk
 from .event import PromotionEvent
 from .facts import lab_event, moment_events, new_game_event, weekly_event
 from .spotlight import spotlight_short
+from .story import story_short
 
 RECAP_WEEKDAY = 6
 RECAP_HOUR_UTC = 17
@@ -89,6 +90,9 @@ class PromotionScout:
         owed = owed_short(self.games, versions, utc_now())
         if owed is not None:
             return owed
+        story = story_short(self.games, game_page, utc_now())
+        if story is not None:
+            return story
         runs = {slug: run for slug, run in game_runs().items() if slug in versions}
         return spotlight_short(runs, self.games, game_page, self.desk.engagement, utc_now())
 

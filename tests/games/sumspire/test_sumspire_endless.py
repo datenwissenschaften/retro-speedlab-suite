@@ -13,6 +13,7 @@ from retrospeedlab.games.sumspire.codes import (
     PLAY,
     SITTER,
     SMALL,
+    STORY,
     TITLE,
 )
 from retrospeedlab.games.sumspire.floors import Floor
@@ -171,7 +172,7 @@ def test_select_on_an_unlocked_title_starts_endless() -> None:
 
     campaign = title_ram(True)
     press(campaign, "START", 1)
-    assert campaign[MODE] == INTRO and not cartridge.endless(bytes(campaign))
+    assert campaign[MODE] == STORY and not cartridge.endless(bytes(campaign))
 
 
 def test_endless_runs_are_deterministic_and_seeded_by_the_title() -> None:

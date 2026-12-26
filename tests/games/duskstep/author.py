@@ -8,7 +8,7 @@ from retrospeedlab.games.duskstep.codes import CLEAR, FINALE, PLAY
 from retrospeedlab.games.duskstep.layout import MODE, ROUTE, STUMBLES, TIMER
 from retrospeedlab.games.shared.ram import Memory, triple, word
 from retrospeedlab.games.speedrun.routes import compressed, format_route
-from tests.games.duskstep.helpers import NOTHING, booted, press
+from tests.games.duskstep.helpers import NOTHING, booted, skip_story
 from tests.games.duskstep.pilot import run_until
 
 ROUTE_STEPS = 1500
@@ -23,8 +23,8 @@ def route_done(ram: Memory) -> bool:
 
 def pilot() -> list[str]:
     ram = booted(False)
-    press(ram, "START", 1)
-    presses = ["START"]
+    skip_story(ram)
+    presses = ["START", "A"]
     while not cartridge.won(bytes(ram)):
         if ram[MODE] != PLAY:
             cartridge.step(ram, NOTHING)

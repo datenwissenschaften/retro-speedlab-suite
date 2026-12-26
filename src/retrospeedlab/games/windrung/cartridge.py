@@ -13,7 +13,7 @@ from retrospeedlab.games.windrung.stage import cleared, current_course, delivery
 from retrospeedlab.games.windrung.tuning import FIELD_TOP
 
 TITLE = "Windrung"
-VERSION = "1.0.4"
+VERSION = "2.0.0"
 RAM_SIZE = LAYOUT_RAM_SIZE
 SPRITES = SHEET_SPRITES
 

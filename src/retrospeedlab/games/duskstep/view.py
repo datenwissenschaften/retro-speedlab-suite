@@ -3,8 +3,10 @@ from collections.abc import Callable
 import pyxel
 
 from retrospeedlab.games.duskstep import layout as at
+from retrospeedlab.games.duskstep import story
 from retrospeedlab.games.duskstep.actorsview import draw_fox, draw_ghost, draw_magpie, draw_particles
 from retrospeedlab.games.duskstep.bandview import draw_band
+from retrospeedlab.games.duskstep.cast import blit
 from retrospeedlab.games.duskstep.codes import CLEAR, DROP, FINALE, INTRO, LAYERS, LOST, OVER, TITLE, WIN
 from retrospeedlab.games.duskstep.fox import camera
 from retrospeedlab.games.duskstep.hud import draw_hud
@@ -14,6 +16,7 @@ from retrospeedlab.games.duskstep.screens import draw_over, draw_title, draw_win
 from retrospeedlab.games.duskstep.sheet import install_sheet
 from retrospeedlab.games.duskstep.stage import at_finale, in_endless, route_end
 from retrospeedlab.games.duskstep.tuning import CHECKPOINT_EVERY, FOX_WIDTH, SCREEN_WIDTH, SEGMENT_WIDTH
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import Memory, triple
 
@@ -69,6 +72,9 @@ def draw(ram: Memory) -> None:
     mode = ram[at.MODE]
     if mode in SCREENS:
         SCREENS[mode](ram)
+        return
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], blit, story.CAPTION_INK)
         return
     draw_world(ram)
     if mode in OVERLAYS:

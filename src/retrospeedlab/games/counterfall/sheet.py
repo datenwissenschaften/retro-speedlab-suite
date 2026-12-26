@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 from retrospeedlab.games.counterfall import art
 from retrospeedlab.games.counterfall.palette import LEGEND
+from retrospeedlab.games.counterfall.story_art import STORY_FRAMES, STORY_NAMES
 from retrospeedlab.games.shared.font import FontSheet, install_font
 from retrospeedlab.games.shared.sprites import stamp
 
@@ -78,6 +79,7 @@ TILE_FRAMES = (
 PLACEMENTS = (
     *strip(KIT_NAMES, art.KIT_FRAMES, SPRITE_BANK, (0, 0)),
     *strip(("Ballast", "Ballast hot"), (art.BALLAST, art.BALLAST_HOT), SPRITE_BANK, (0, WIDE)),
+    *strip(STORY_NAMES, STORY_FRAMES, SPRITE_BANK, (0, 2 * WIDE)),
     *strip(TILE_NAMES, TILE_FRAMES, TILE_BANK, (0, 0)),
 )
 BY_NAME = {placement.name: placement for placement in PLACEMENTS}

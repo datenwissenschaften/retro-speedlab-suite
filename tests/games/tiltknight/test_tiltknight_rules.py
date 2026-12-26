@@ -47,7 +47,7 @@ from retrospeedlab.games.tiltknight.tuning import (
     TILT_LOCK_FRAMES,
 )
 from tests.games.tiltknight.clearance import open_around_every_shield, open_lift
-from tests.games.tiltknight.helpers import booted, press, tap
+from tests.games.tiltknight.helpers import booted, press, skip_story, tap
 
 RANDOM_FRAMES = 2400
 RANDOM_SEED = 7
@@ -218,7 +218,7 @@ def test_a_held_flipper_cradles_the_ball() -> None:
 
 def test_a_weak_plunge_rolls_back_to_the_launcher() -> None:
     ram = booted(False)
-    press(ram, "START", 1)
+    skip_story(ram)
     press(ram, "DOWN", 2)
     press(ram, "", 1)
     assert ram[MODE] == PLAY

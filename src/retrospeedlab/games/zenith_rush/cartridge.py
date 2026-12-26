@@ -9,7 +9,7 @@ from retrospeedlab.games.zenith_rush.layout import RAM_SIZE as LAYOUT_RAM_SIZE
 from retrospeedlab.games.zenith_rush.sheet import SPRITES as SHEET_SPRITES
 
 TITLE = "Parry Swift"
-VERSION = "1.2.6"
+VERSION = "2.0.0"
 RAM_SIZE = LAYOUT_RAM_SIZE
 SPRITES = SHEET_SPRITES
 

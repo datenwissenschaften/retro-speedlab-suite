@@ -18,7 +18,7 @@ from .drafts import APPROVED, PUBLISHING, PromotionDraft, next_variant
 from .event import Footage, PromotionEvent, Soundtrack
 from .settings import YOUTUBE
 from .short.hud import Hud, hud_of
-from .short.render import Rendered, render_short, seconds_of
+from .short.render import Rendered, render_short, render_story, seconds_of
 from .writer import Writer
 
 FRAME_TOLERANCE_SECONDS = 0.05
@@ -86,6 +86,19 @@ async def make_short(
     ending = ENDINGS[dimensions[ENDING]]
     video = await asyncio.to_thread(rendered, footage, parts, copy, variant, ending, directory)
     logger.info(f"Promotion: rendered the Short of {event.key} with hook variant {variant}, {dimensions}")
+    return Short(copy, variant, video, dimensions)
+
+
+async def make_story_short(
+    event: PromotionEvent, footage: Footage, copy: ShortCopy, directory: Path, dimensions: dict[str, str]
+) -> Short:
+    with Session(engine) as session:
+        variant = next_variant(session, YOUTUBE, VARIANTS)
+    ending = ENDINGS[dimensions[ENDING]]
+    video = await asyncio.to_thread(
+        render_story, footage.video, footage.title, copy.variants[variant], ending, directory
+    )
+    logger.info(f"Promotion: rendered the story Short of {event.key} with title variant {variant}, {dimensions}")
     return Short(copy, variant, video, dimensions)
 
 

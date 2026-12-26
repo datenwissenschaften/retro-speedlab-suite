@@ -8,11 +8,14 @@ import {
   intermissionCopy,
   intermissionLine,
   lastSearchedGame,
+  onScreen,
   releaseReplay,
   replayVideo,
   restartReplay,
   rotated,
   silent,
+  storyLine,
+  storyVideo,
   type GameEntry,
 } from './intermission'
 import { type GameSpeedrun } from '@shared/types'
@@ -29,6 +32,24 @@ const entry = (slug: string, live: boolean, at: string | null): GameEntry => ({
 })
 const run = (runVideo: string | null, movieVideo: string | null) =>
   ({ run_video: runVideo, movie_video: movieVideo }) as GameSpeedrun
+
+test('a game with a rendered intro has a story clip, every other game has none', () => {
+  const told = { ...run('r1', null), story_video: 's1' }
+  assert.equal(
+    storyVideo({ game: 'comet_courier', run: told }),
+    'https://api.retrospeedlab.com/games/comet_courier/story.mp4?v=s1',
+  )
+  assert.equal(storyVideo({ game: 'blinkwisp', run: { ...run('r1', null), story_video: null } }), null)
+})
+
+test('the story plays first while it is told, then the run takes the screen', () => {
+  const video = { kind: 'run' as const, source: 'run.mp4' }
+  assert.equal(onScreen(video, 'story.mp4', true), 'story.mp4')
+  assert.equal(onScreen(video, 'story.mp4', false), 'run.mp4')
+  assert.equal(onScreen(video, null, true), 'run.mp4')
+  assert.equal(storyLine('Pip Express'), 'First the story, then my run of Pip Express')
+  assert.equal(storyLine(null), 'First the story, then my run')
+})
 
 test('the stream goes to intermission once the search has been silent for the whole wait', () => {
   assert.equal(silent(0, INTERMISSION_AFTER_MS - 1), false)

@@ -1,6 +1,7 @@
 import pyxel
 
 from retrospeedlab.games.counterfall import layout as at
+from retrospeedlab.games.counterfall import story
 from retrospeedlab.games.counterfall.actors import (
     draw_ballast,
     draw_boss,
@@ -10,6 +11,7 @@ from retrospeedlab.games.counterfall.actors import (
     draw_saws,
     draw_trail,
 )
+from retrospeedlab.games.counterfall.cast import blit
 from retrospeedlab.games.counterfall.codes import CLEAR, INTRO, OVER, TITLE, WIN
 from retrospeedlab.games.counterfall.endless_screens import draw_endless_clear, draw_endless_intro, draw_over
 from retrospeedlab.games.counterfall.hud import draw_banner, draw_boss_bar, draw_hud, draw_lesson
@@ -18,6 +20,7 @@ from retrospeedlab.games.counterfall.scenery import draw_room
 from retrospeedlab.games.counterfall.screens import draw_clear, draw_intro, draw_title, draw_win
 from retrospeedlab.games.counterfall.sheet import install_sheet
 from retrospeedlab.games.counterfall.tuning import PLAYFIELD_TOP, ROOM_HEIGHT, ROOM_WIDTH
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 
 SHAKE_STEP = 2
@@ -74,6 +77,9 @@ SCREENS = {TITLE: draw_title, INTRO: draw_intro_screen, WIN: draw_win, OVER: dra
 
 def draw(ram: bytes) -> None:
     mode = ram[at.MODE]
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], blit, story.CAPTION_INK)
+        return
     if mode in SCREENS:
         SCREENS[mode](ram)
         return
