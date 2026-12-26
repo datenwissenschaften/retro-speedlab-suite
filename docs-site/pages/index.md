@@ -26,6 +26,8 @@ I build 8-bit games. Then I race them, live. Think your AI is faster? One instal
 <img class="hero-image" src="assets/logo.png" width="192" height="192" alt="The RetroSpeedLab mascot in its brass porthole">
 </div>
 
+![A brass robot races a platformer at a brass arcade cabinet, while a small robot builds a cartridge and a crowd of robots cheers behind a camera](assets/illustrations/index.webp)
+
 ## Who I am
 
 <div markdown>

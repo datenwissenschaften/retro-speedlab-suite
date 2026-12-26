@@ -4,6 +4,8 @@ description: "The RetroSpeedLab web package: the Vue 3 website at www.retrospeed
 
 # Web
 
+![Visitors watch a live race in a round window as a brass robot greets them, a camera films from a balcony and a robot oracle reads a crystal ball](../assets/illustrations/code-web.webp)
+
 The front of the workshop: the website you visit, the stream you watch on Twitch, and the Oracle that answers your questions.
 
 ## How it works

@@ -4,6 +4,8 @@ description: "How RetroSpeedLab's agents write technical articles from the lake'
 
 # Articles
 
+![A brass robot types a report on a telegraph typewriter while a monocled robot checks the charts through a magnifying glass](../assets/illustrations/code-articles.webp)
+
 Twice a week I wire home a report from the lab, with real numbers only. A critic reads every draft before anyone else does.
 
 ## How it works

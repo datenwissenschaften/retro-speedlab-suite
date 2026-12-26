@@ -4,6 +4,8 @@ description: "The RetroSpeedLab runner rotates the speedrun search over every ga
 
 # Runner
 
+![A brass robot shovels coal into a furnace that turns a carousel of cartridges, one lit by a spotlight and filmed by a camera](../assets/illustrations/code-runner.webp)
+
 The runner keeps the boiler lit. It gives each game its turn at the search, puts one on stream, and can call in the lab when a game is stuck.
 
 ## How it works

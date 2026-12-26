@@ -4,6 +4,8 @@ description: "RetroSpeedLab's automated developers: Claude on repo-steward fixes
 
 # Maintainer
 
+![A crew of brass robots fixes a leaking pipe, carries a gear and shows a board of green lamps in front of a big engine](../assets/illustrations/code-maintainer.webp)
+
 My crew of AI agents keeps the workshop running. They fix faults, build changes and ship only what passes every check.
 
 ## How it works
