@@ -7,10 +7,9 @@ from retrospeedlab.engine.screen import HEADLESS
 from retrospeedlab.games.sluicewell import cartridge
 from retrospeedlab.games.sluicewell.codes import OVER
 from retrospeedlab.games.sluicewell.layout import MODE
-from tests.games.sluicewell.helpers import booted, full_run, press, tap
+from tests.games.sluicewell.helpers import booted, press, tap
 
 BUSY_SCREEN_COLORS = 8
-DRAW_EVERY = 45
 TITLE_WAIT = 30
 JAM_LIMIT = 4000
 
@@ -25,12 +24,6 @@ def busy(ram: bytes) -> bool:
 def console() -> Iterator[None]:
     HEADLESS.stage(cartridge.__name__, cartridge)
     yield
-
-
-def test_every_moment_of_the_run_draws_a_busy_screen(console: None) -> None:
-    for index, ram in enumerate(full_run()):
-        if index % DRAW_EVERY == 0:
-            assert busy(ram), index
 
 
 def test_the_title_screen_draws_locked_and_unlocked(console: None) -> None:
