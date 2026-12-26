@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from retrospeedlab.games.saltskid import art
+from retrospeedlab.games.saltskid import art, figures
 from retrospeedlab.games.saltskid.palette import LEGEND
 from retrospeedlab.games.shared.font import FontSheet, install_font
 from retrospeedlab.games.shared.sprites import stamp
@@ -45,7 +45,23 @@ PIECES = (
     ("Flag", art.FLAG),
     ("Gust", art.GUST),
 )
-PLACEMENTS = tuple(strip(PIECES, SPRITE_BANK, 0))
+CAST_NAMES = (
+    ("Pell stand", "Pell blink", "Pell walk 1", "Pell walk 2", "Pell sit", "Pell stitch", "Pell cheer", "Pell down"),
+    ("Rosa", "Rosa sing", "Rosa sad", "Rosa glad"),
+    ("Marshal stand", "Marshal walk", "Marshal laugh 1", "Marshal laugh 2"),
+)
+CAST = tuple(
+    (name, rows)
+    for names, frames in zip(CAST_NAMES, (figures.PELL_ROWS, figures.ROSA_ROWS, figures.MARSHAL_ROWS), strict=True)
+    for name, rows in zip(names, frames, strict=True)
+)
+CLOSE_UPS = (
+    ("Pell bare", figures.PELL_BARE),
+    ("Pell downcast", figures.PELL_DOWNCAST),
+    ("Note", figures.NOTE),
+    ("Heart", figures.HEART),
+)
+PLACEMENTS = (*strip(PIECES, SPRITE_BANK, 0), *strip(CAST, SPRITE_BANK, 16), *strip(CLOSE_UPS, SPRITE_BANK, 32))
 BY_NAME = {placement.name: placement for placement in PLACEMENTS}
 SPRITES = {
     placement.name: (placement.bank, placement.x, placement.y, placement.width, placement.height)

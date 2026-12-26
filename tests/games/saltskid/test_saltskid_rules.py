@@ -36,7 +36,7 @@ from retrospeedlab.games.saltskid.tuning import (
     TOP_SPEED,
 )
 from retrospeedlab.games.shared.ram import triple, word
-from tests.games.saltskid.helpers import NOTHING, cruising, full_run, powered_on, press, racing, until
+from tests.games.saltskid.helpers import NOTHING, cruising, full_run, powered_on, press, racing, skip_story, until
 
 GYPSUM, MIRAGE, DUNES = 2, 3, 4
 CLEARANCE_NODES = 16
@@ -54,7 +54,7 @@ def events_while(ram: bytearray, names: str, frames: int) -> int:
 
 def test_start_puts_pell_last_on_the_grid() -> None:
     ram = powered_on(False)
-    press(ram, "START", 1)
+    skip_story(ram)
     assert ram[MODE] == INTRO
     until(ram, COUNTDOWN)
     progress = load_skiff(ram).progress
@@ -86,7 +86,7 @@ def test_a_drift_fills_the_sail_and_letting_go_fires_it() -> None:
 
 def test_a_sail_start_needs_a_press_right_before_go() -> None:
     timed = powered_on(False)
-    press(timed, "START", 1)
+    skip_story(timed)
     until(timed, COUNTDOWN)
     while timed[MODE_TIMER] > START_WINDOW // 2:
         press(timed, "", 1)
@@ -95,7 +95,7 @@ def test_a_sail_start_needs_a_press_right_before_go() -> None:
     assert timed[BOOST]
 
     early = powered_on(False)
-    press(early, "START", 1)
+    skip_story(early)
     until(early, COUNTDOWN)
     while early[MODE] == COUNTDOWN:
         press(early, "A", 1)

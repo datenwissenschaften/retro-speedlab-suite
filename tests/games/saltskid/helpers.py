@@ -31,6 +31,11 @@ def press(ram: bytearray, names: str, frames: int) -> None:
         cartridge.step(ram, buttons)
 
 
+def skip_story(ram: bytearray) -> None:
+    press(ram, "START", 1)
+    press(ram, "A", 1)
+
+
 def until(ram: bytearray, mode: int) -> bytearray:
     while ram[MODE] != mode:
         if ram[MODE] not in (INTRO, COUNTDOWN, mode):
@@ -41,7 +46,7 @@ def until(ram: bytearray, mode: int) -> bytearray:
 
 def racing(level: int) -> bytearray:
     ram = powered_on(False)
-    press(ram, "START", 1)
+    skip_story(ram)
     ram[LEVEL] = level
     return until(ram, RACE)
 

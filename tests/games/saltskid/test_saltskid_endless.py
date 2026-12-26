@@ -4,7 +4,7 @@ import numpy as np
 
 from retrospeedlab.games.saltskid import cartridge
 from retrospeedlab.games.saltskid.circuit import HEIGHT, WIDTH, endless_course
-from retrospeedlab.games.saltskid.codes import ENDLESS_OVER, FINISH, INTRO, LOST, RACE, ROCK, TITLE
+from retrospeedlab.games.saltskid.codes import ENDLESS_OVER, FINISH, INTRO, LOST, RACE, ROCK, STORY, TITLE
 from retrospeedlab.games.saltskid.course import Course
 from retrospeedlab.games.saltskid.geometry import beside, track_of
 from retrospeedlab.games.saltskid.layout import ENDLESS_SEED, MODE, MODE_TIMER, PREVIOUS_BUTTONS, UNLOCKED
@@ -110,7 +110,7 @@ def test_select_on_an_unlocked_title_starts_endless() -> None:
 
     campaign = powered_on(True)
     press(campaign, "START", 1)
-    assert campaign[MODE] == INTRO and not cartridge.endless(bytes(campaign))
+    assert campaign[MODE] == STORY and not cartridge.endless(bytes(campaign))
 
 
 def test_endless_runs_are_deterministic_and_seeded_by_the_title() -> None:
