@@ -1,7 +1,7 @@
 from pytest_bdd import given, scenarios, then, when
 
 from retrospeedlab.games.drumfort import layout as at
-from retrospeedlab.games.drumfort.codes import DEFEATED, FERROX, FUSE, NIBBLER, PLAY, SPARKER, WIN
+from retrospeedlab.games.drumfort.codes import DEFEATED, FERROX, FUSE, NIBBLER, OUTRO, PLAY, SPARKER
 from retrospeedlab.games.drumfort.drum import post
 from retrospeedlab.games.drumfort.flow import enter_stage
 from retrospeedlab.games.drumfort.modes import switch
@@ -59,4 +59,4 @@ def won(ram: bytearray) -> None:
     press(ram, "", 1)
     assert ram[at.MODE] == DEFEATED
     press(ram, "", DEFEATED_FRAMES)
-    assert ram[at.MODE] == WIN
+    assert ram[at.MODE] == OUTRO

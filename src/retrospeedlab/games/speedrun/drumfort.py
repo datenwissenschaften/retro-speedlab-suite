@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-from retrospeedlab.games.drumfort.codes import GAME_OVER, TITLE, WON
+from retrospeedlab.games.drumfort.codes import GAME_OVER, STORY, TITLE, WON
 from retrospeedlab.games.drumfort.grid import LANE_HEIGHT, TILE_WIDTH
 from retrospeedlab.games.drumfort.layout import (
     CARD,
@@ -87,7 +87,7 @@ class DrumfortRam(CartridgeRam):
         return self.turn, int(self.turning > 0), self.card, min(COG_BUCKETS, self.purse() // COG_BUCKET)
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode == GAME_OVER

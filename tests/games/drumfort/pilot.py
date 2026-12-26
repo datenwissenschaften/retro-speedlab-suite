@@ -173,6 +173,7 @@ def start_pilot() -> Pilot:
     pilot = Pilot(ram, [], 0)
     pilot.press("", INTRO_WAIT)
     pilot.press("START", 1)
+    pilot.press("A", 1)
     return pilot
 
 

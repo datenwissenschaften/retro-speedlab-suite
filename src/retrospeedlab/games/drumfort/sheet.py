@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from retrospeedlab.games.drumfort import art_bits, art_garrison, art_rust
+from retrospeedlab.games.drumfort import art_bits, art_folk, art_garrison, art_rust
 from retrospeedlab.games.drumfort.palette import LEGEND
 from retrospeedlab.games.drumfort.pixels import Rows
 from retrospeedlab.games.shared.font import FontSheet, install_font
@@ -95,7 +95,21 @@ EFFECT_SHELF = shelf(
         *frames("Dust", art_bits.DUST_FRAMES),
     ],
 )
-PLACEMENTS = (*GARRISON_SHELF, *RUST_SHELF, *BOSS_SHELF, *BITS_SHELF, *EFFECT_SHELF)
+PIM_STORY_NAMES = ("Pim nightcap", "Pim oiling", "Pim yawn", "Pim tune 1", "Pim tune 2")
+PIM_SIT_NAMES = ("Pim sit", "Pim sit low", "Pim sit tune 1", "Pim sit tune 2")
+HEDGEHOG_NAMES = ("Bristle 1", "Bristle 2", "Bristle asleep", "Hoglet 1", "Hoglet 2", "Hoglet asleep")
+STORY_SHELF = shelf(
+    BITS_BANK,
+    48,
+    [
+        *zip((*PIM_STORY_NAMES, *PIM_SIT_NAMES), art_folk.PIM_STORY, strict=True),
+        *zip(HEDGEHOG_NAMES, art_folk.HEDGEHOGS, strict=True),
+        ("Apple", art_folk.APPLE),
+        ("Note", art_folk.NOTE),
+        ("Nightcap", art_folk.NIGHTCAP),
+    ],
+)
+PLACEMENTS = (*GARRISON_SHELF, *RUST_SHELF, *BOSS_SHELF, *BITS_SHELF, *EFFECT_SHELF, *STORY_SHELF)
 BY_NAME = {placement.name: placement for placement in PLACEMENTS}
 SPRITES = {
     placement.name: (placement.bank, placement.x, placement.y, placement.width, placement.height)
