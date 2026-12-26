@@ -35,7 +35,7 @@ games:
   - number: 3
     slug: zenith_rush
     title: Parry Swift
-    version: 1.2.6
+    version: 2.0.0
     released: 2026-11-14
     genre: Vertical shooter
     pitch: Your gun is a peashooter. Your parry ring is not. Catch the sky's bullets and fling them home, and the kill chain speeds the whole climb.

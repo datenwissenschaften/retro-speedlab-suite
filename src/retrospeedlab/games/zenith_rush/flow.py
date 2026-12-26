@@ -1,9 +1,11 @@
 from collections.abc import Callable
 
+from retrospeedlab.games.shared.cutscene import Cutscene, next_shot
 from retrospeedlab.games.shared.endless import ENDLESS_BUTTON
 from retrospeedlab.games.shared.lcg import next_random
 from retrospeedlab.games.shared.pad import BEGIN, START
 from retrospeedlab.games.shared.ram import set_triple, set_word, triple, word
+from retrospeedlab.games.zenith_rush import story
 from retrospeedlab.games.zenith_rush.boss import boss_x, boss_y
 from retrospeedlab.games.zenith_rush.codes import (
     BIG_BOOM,
@@ -13,14 +15,17 @@ from retrospeedlab.games.zenith_rush.codes import (
     DYING,
     GAME_OVER,
     INTRO,
+    MUSIC,
+    OUTRO,
     PLAY,
+    STORY,
     TIMED,
     TITLE,
     WIN,
     WORLD,
 )
 from retrospeedlab.games.zenith_rush.course import begin_endless, count_clear, endless_on, leave_endless
-from retrospeedlab.games.zenith_rush.effects import shake, spark, tick_effects
+from retrospeedlab.games.zenith_rush.effects import shake, signal, spark, tick_effects
 from retrospeedlab.games.zenith_rush.harm import ship_hit
 from retrospeedlab.games.zenith_rush.layout import (
     BEST_CHAIN,
@@ -32,6 +37,7 @@ from retrospeedlab.games.zenith_rush.layout import (
     PARRIES,
     RNG,
     SCORE,
+    SHOT,
     SOUND_EVENTS,
     SPLIT,
     SPLIT_SIZE,
@@ -52,13 +58,17 @@ DEBRIS_SHAKE = 6
 SEED_FRAME_SHIFT = 8
 
 
-def new_game(ram: bytearray) -> None:
+# No music cue here, so the title theme plays on under the intro.
+def roll(ram: bytearray, mode: int, cutscene: Cutscene) -> None:
+    ram[MODE], ram[MODE_TIMER], ram[SHOT] = mode, cutscene.shots[0].frames, 0
+
+
+def new_run(ram: bytearray) -> None:
     ram[LIVES], ram[LEVEL], ram[BEST_CHAIN] = START_LIVES, 0, 0
     set_word(ram, PARRIES, 0)
     set_triple(ram, SCORE, 0)
     set_triple(ram, TIMER, 0)
     ram[SPLITS : SPLITS + len(STAGES) * SPLIT_SIZE] = bytes(len(STAGES) * SPLIT_SIZE)
-    enter_stage(ram)
 
 
 def enter_stage(ram: bytearray) -> None:
@@ -69,10 +79,17 @@ def enter_stage(ram: bytearray) -> None:
 
 def title(ram: bytearray, held: int, pressed: int) -> None:
     if pressed & BEGIN:
-        new_game(ram)
+        new_run(ram)
+        roll(ram, STORY, story.INTRO)
     elif ram[UNLOCKED] and pressed & ENDLESS_BUTTON:
         begin_endless(ram, word(ram, RNG) ^ ram[FRAME] << SEED_FRAME_SHIFT)
-        new_game(ram)
+        new_run(ram)
+        enter_stage(ram)
+
+
+def telling(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.INTRO):
+        enter_stage(ram)
 
 
 def intro(ram: bytearray, held: int, pressed: int) -> None:
@@ -131,6 +148,12 @@ def defeated(ram: bytearray, held: int, pressed: int) -> None:
     debris(ram)
     if not ram[MODE_TIMER]:
         record_split(ram)
+        roll(ram, OUTRO, story.OUTRO)
+        signal(ram, MUSIC)
+
+
+def ending(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.OUTRO):
         switch(ram, WIN, WIN_RETURN_FRAMES)
 
 
@@ -148,11 +171,13 @@ def game_over(ram: bytearray, held: int, pressed: int) -> None:
 
 HANDLERS: dict[int, Callable[[bytearray, int, int], None]] = {
     TITLE: title,
+    STORY: telling,
     INTRO: intro,
     PLAY: play,
     DYING: dying,
     CLEAR: clear,
     DEFEATED: defeated,
+    OUTRO: ending,
     WIN: finished,
     GAME_OVER: game_over,
 }
