@@ -17,7 +17,6 @@ from retrospeedlab.games.counterfall.cast import (
 )
 from retrospeedlab.games.counterfall.corridor import FLOOR, KIT_TALL, iron, kit_flipping, strips
 from retrospeedlab.games.counterfall.mill import (
-    CROWN_FALLEN,
     CROWN_HOME,
     DAWN,
     DAY,
@@ -205,7 +204,7 @@ def notice() -> None:
 
 def stopped(clock: int) -> None:
     mill_room(DAWN)
-    gears(0, (CROWN_FALLEN[0], CROWN_FALLEN[1] + round(pyxel.sin(clock * 6))))
+    gears(0, None)
     notice()
     for index, x in enumerate((150, 176)):
         blit("Sack empty" if index or clock >= POKE else "Sack", x, GROUND_Y, False, HERO)
@@ -266,7 +265,7 @@ def sunrise_bubble(clock: int) -> None:
 def vow(clock: int) -> None:
     mill_room((NIGHT, NIGHT, NIGHT, NIGHT))
     pyxel.circ(46, 52, 4, BONE)
-    gears(0, CROWN_FALLEN)
+    gears(0, None)
     blit("Sack", 172, GROUND_Y, False, HERO)
     if clock < STANDS_UP:
         blit("Hob sit", 172, GROUND_Y - 18, True, HERO)
@@ -326,14 +325,14 @@ INTRO = Cutscene(
             200,
             stopped,
             (),
-            ("TOMORROW IS HARVEST BREAD DAY.", "AND THE CROWN GEAR HAS SLIPPED."),
+            ("TOMORROW IS HARVEST BREAD DAY.", "BUT THE CROWN GEAR IS GONE."),
             "T120 Q100 @3 V90 O2 @ENV1{127,40,0} L8 C R C+4",
         ),
         Shot(
             190,
             gnawing,
             (),
-            ("THE MAWSPROCKET CHEWED IT LOOSE.", "NO WHEEL. NO FLOUR. NO BREAD."),
+            ("THE MAWSPROCKET CHEWED IT LOOSE.", "IT HIDES THE GEAR UNDER THE MILL."),
             "T120 Q100 @2 V110 O2 @ENV1{127,60,20} L16 CC+DD+E4",
         ),
         Shot(
