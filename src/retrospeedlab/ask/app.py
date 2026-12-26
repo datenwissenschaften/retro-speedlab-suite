@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict
 from retrospeedlab.addresses import DOCS_URL, WWW_URL
 from retrospeedlab.ask.desk import Desk
 from retrospeedlab.ask.feed import StreamFeed
+from retrospeedlab.ask.games import Starters, starters
 from retrospeedlab.ask.proof import ProofOfWork
 from retrospeedlab.ask.reply import ReplyShown, shown
 
@@ -76,7 +77,12 @@ def create_app(desk: Desk, proof: ProofOfWork, feed: StreamFeed, files: Path) ->
         reply = await desk.guarded.ask(question.question, desk.visitors, address, network_key(address))
         logger.info(f"Ask me anything: a question was {reply.outcome}")
         background.add_task(feed.tell, question.question, reply)
-        return shown(reply)
+        return shown(reply, desk.records)
+
+    async def today(response: Response) -> Starters:
+        # Today's daily turns at midnight UTC; an hour's cache keeps the starters at most an hour behind.
+        response.headers["Cache-Control"] = f"public, max-age={REFRESH_SECONDS}"
+        return starters(desk.now().date())
 
     # The jar lives inline on the website and the docs; the app's own address only serves its files.
     async def website() -> RedirectResponse:
@@ -86,5 +92,6 @@ def create_app(desk: Desk, proof: ProofOfWork, feed: StreamFeed, files: Path) ->
     app.add_api_route("/health", health, methods=["GET"])
     app.add_api_route("/api/challenge", challenge, methods=["GET"])
     app.add_api_route("/api/ask", ask, methods=["POST"])
+    app.add_api_route("/api/starters", today, methods=["GET"])
     app.mount("/", StaticFiles(directory=files), name="files")
     return app

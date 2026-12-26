@@ -87,12 +87,48 @@ def reply(response: httpx2.Response) -> dict[str, Any]:
 
 @then("the reply shows no query")
 def shows_no_query(replies: list[httpx2.Response]) -> None:
-    assert set(reply(replies[-1])) == {"text", "outcome", "pages"}
+    assert set(reply(replies[-1])) == {"text", "outcome", "pages", "games"}
 
 
 @then(parsers.parse('the reply cites the page "{title}" at "{url}" once'))
 def cites_page(replies: list[httpx2.Response], title: str, url: str) -> None:
     assert reply(replies[-1])["pages"] == [{"title": title, "url": url}]
+
+
+def game_shown(replies: list[httpx2.Response], title: str) -> dict[str, Any]:
+    return next(game for game in reply(replies[-1])["games"] if game["title"] == title)
+
+
+@then(parsers.parse('the reply shows "{title}" with my record of {seconds:f} seconds'))
+def shows_record(replies: list[httpx2.Response], title: str, seconds: float) -> None:
+    assert game_shown(replies, title) == {"slug": "comet_courier", "title": title, "record_seconds": seconds}
+
+
+@then(parsers.parse('the reply shows the games "{titles}"'))
+def shows_games(replies: list[httpx2.Response], titles: str) -> None:
+    assert [game["title"] for game in reply(replies[-1])["games"]] == titles.split(", ")
+
+
+@then(parsers.parse('the reply shows "{title}" without a record'))
+def shows_no_record(replies: list[httpx2.Response], title: str) -> None:
+    assert game_shown(replies, title)["record_seconds"] is None
+
+
+@when("the jar asks for its starter questions", target_fixture="starters")
+def asks_starters(client: TestClient) -> dict[str, Any]:
+    response = client.get("/api/starters")
+    assert response.status_code == HTTPStatus.OK
+    return response.json()
+
+
+@then(parsers.parse('today\'s daily is "{title}"'))
+def daily_is(starters: dict[str, Any], title: str) -> None:
+    assert starters["daily"] == title
+
+
+@then(parsers.parse("the starters name all {count:d} of my games"))
+def names_games(starters: dict[str, Any], count: int) -> None:
+    assert len(set(starters["titles"])) == count
 
 
 @then(parsers.parse('they are sent to "{url}"'))

@@ -3,7 +3,7 @@ import type { Reply } from './ask'
 import { announcement, speech } from './exchange'
 import { voiceOf } from './voice'
 
-const reply = (text: string, outcome: Reply['outcome']): Reply => ({ text, outcome, pages: [] })
+const reply = (text: string, outcome: Reply['outcome']): Reply => ({ text, outcome, pages: [], games: [] })
 
 describe('What the Oracle says to a reply', () => {
   it('types an answer in plain words and announces the same', () => {

@@ -7,11 +7,7 @@ from ..tech_stack.model import CollectionGame
 from .boards import period_boards
 from .model import Challenge, Winner
 from .periods import WEEK, Period, challenge_number, week_of
-
-
-def challenge_game(games: list[CollectionGame], week: Period) -> CollectionGame:
-    ordered = sorted(games, key=lambda game: game.number)
-    return ordered[challenge_number(week) % len(ordered)]
+from .picks import challenge_game
 
 
 def week_board(session: Session, games: list[CollectionGame], week: Period) -> Board:

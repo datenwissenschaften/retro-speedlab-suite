@@ -1,11 +1,13 @@
 <script lang="ts" setup>
 import { nextTick, useTemplateRef, watch } from 'vue'
+import GameCards from './GameCards.vue'
 import SourceCards from './SourceCards.vue'
 import type { Exchange } from './exchange'
 import { speech } from './exchange'
 import { voiceOf } from './voice'
 
 const props = defineProps<{ exchanges: Exchange[]; typed: string; typing: boolean }>()
+defineEmits<{ another: [] }>()
 
 const screen = useTemplateRef<HTMLDivElement>('screen')
 
@@ -35,7 +37,11 @@ const latest = (index: number) => index === props.exchanges.length - 1
           </p>
           <template v-if="!latest(index) || !typing">
             <p v-if="!voiceOf(exchange.reply.outcome).answered" class="fact">{{ exchange.reply.text }}</p>
+            <GameCards :games="exchange.reply.games" />
             <SourceCards :pages="exchange.reply.pages" />
+            <button v-if="latest(index)" class="card another" type="button" @click="$emit('another')">
+              Ask another
+            </button>
           </template>
         </template>
       </section>
@@ -45,3 +51,4 @@ const latest = (index: number) => index === props.exchanges.length - 1
 </template>
 
 <style scoped src="./OracleScreen.css"></style>
+<style scoped src="./cards.css"></style>

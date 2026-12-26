@@ -66,3 +66,19 @@ Feature: Ask me anything
   Scenario: The app does not start without its secrets
     When the app reads an environment without ASK_ALTCHA_KEY
     Then it refuses to start and names ASK_ALTCHA_KEY
+
+  Scenario: An answer about a game brings my record in it
+    Given the analyst answers "Pip Express is my fastest. Beat 5:01.50, if you can." to every question
+    When a visitor asks "Which game should I play?" on the page
+    Then the reply shows "Pip Express" with my record of 301.5 seconds
+
+  Scenario: The reply shows the games in the order the answer names them, unbeaten ones without a record
+    Given the analyst answers "Start with blinkwisp, then race me in Pip Express." to every question
+    When a visitor asks "Which game should I play?" on the page
+    Then the reply shows the games "Blinkwisp, Pip Express"
+    And the reply shows "Blinkwisp" without a record
+
+  Scenario: The starter questions name today's daily and every game of mine
+    When the jar asks for its starter questions
+    Then today's daily is "Counterfall"
+    And the starters name all 24 of my games

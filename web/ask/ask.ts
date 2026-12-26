@@ -6,7 +6,6 @@ import { ProofFailed } from './proof'
 export const MAX_QUESTION_CHARS = 300
 // The counter shows only when a question nears the limit.
 export const WARN_CHARS = 50
-export const EXAMPLES = ["What's your fastest run?", 'Which of your games is the hardest?', 'How do I beat you?']
 export const UNAVAILABLE = "I can't answer right now. Try again in a moment."
 export const UNPROVEN = "Your browser's check did not pass. Ask again."
 const FORBIDDEN = 403
@@ -29,15 +28,23 @@ export interface PageShown {
   url: string
 }
 
+// A game the answer names, with my record in it; null until I beat it.
+export interface GameShown {
+  slug: string
+  title: string
+  record_seconds: number | null
+}
+
 export interface Reply {
   text: string
   outcome: Outcome
   pages: PageShown[]
+  games: GameShown[]
 }
 
 export const askApi: AxiosInstance = axios.create({ baseURL: `${ASK_ORIGIN}/api` })
 
-const failed = (text: string, outcome: Outcome): Reply => ({ text, outcome, pages: [] })
+const failed = (text: string, outcome: Outcome): Reply => ({ text, outcome, pages: [], games: [] })
 
 export function charactersLeft(question: string): number {
   return MAX_QUESTION_CHARS - question.length

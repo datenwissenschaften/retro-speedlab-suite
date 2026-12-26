@@ -20,9 +20,9 @@ from retrospeedlab.backend.players.store import chosen, forgotten
 from retrospeedlab.backend.seasons import herald
 from retrospeedlab.backend.seasons.archive import archive_finished_season
 from retrospeedlab.backend.seasons.boards import period_boards
-from retrospeedlab.backend.seasons.challenge import challenge_game
 from retrospeedlab.backend.seasons.model import AnnouncedChallenge, ArchivedBoard, CrownedSeason, SeasonRun, SeasonTheme
 from retrospeedlab.backend.seasons.periods import month_of, named_season, week_of
+from retrospeedlab.backend.seasons.picks import challenge_game
 from retrospeedlab.backend.tech_stack.model import CollectionGame
 
 from .test_highscores import ai_won, client, published

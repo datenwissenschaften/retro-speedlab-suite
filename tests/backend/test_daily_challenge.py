@@ -6,9 +6,8 @@ from pytest_bdd import given, parsers, scenarios, then, when
 
 from retrospeedlab.backend.database import utc_now
 from retrospeedlab.backend.games import collection as collection_module
-from retrospeedlab.backend.seasons.challenge import challenge_game
-from retrospeedlab.backend.seasons.daily import daily_game
 from retrospeedlab.backend.seasons.periods import FIRST_DAILY, daily_number, week_of
+from retrospeedlab.backend.seasons.picks import challenge_game, daily_game
 from retrospeedlab.backend.tech_stack.model import CollectionGame
 
 from .test_highscores import client, published

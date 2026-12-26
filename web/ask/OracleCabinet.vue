@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import 'altcha'
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import CabinetDecor from './CabinetDecor.vue'
 import MusicToggle from './MusicToggle.vue'
 import OracleAsk from './OracleAsk.vue'
@@ -12,6 +12,7 @@ import { blipper, type Blip } from './blips'
 import { announcement, speech, type Exchange } from './exchange'
 import { ProofFailed, proofOf, type ProofWidget } from './proof'
 import type { Mood } from './jar'
+import { loadStarters, startersOf, type Starters } from './starters'
 import { useTypewriter } from './useTypewriter'
 
 const FACE = `${ASK_ORIGIN}/images/branding/oracle-384.webp`
@@ -23,7 +24,11 @@ defineProps<{ open: boolean }>()
 defineEmits<{ close: [] }>()
 
 const widget = useTemplateRef<ProofWidget>('altcha')
+const form = useTemplateRef<InstanceType<typeof OracleAsk>>('form')
 const exchanges = ref<Exchange[]>([])
+// Starters show on opening and after "Ask another", never under a question in flight.
+const starters = ref<string[]>([])
+let found: Starters | null = null
 let voice: Blip | null = null
 
 const latest = computed(() => exchanges.value.at(-1) ?? null)
@@ -43,10 +48,21 @@ function prove(): Promise<string> {
 async function put(question: string): Promise<void> {
   // Browsers allow sound only after a click; the question is one.
   voice ??= blipper(new AudioContext())
+  starters.value = []
   exchanges.value.push({ id: exchanges.value.length, question, reply: null })
   const exchange = exchanges.value[exchanges.value.length - 1]
   exchange.reply = await ask(askApi, question, prove)
 }
+
+function another(): void {
+  starters.value = startersOf(found, Math.random)
+  form.value?.focus()
+}
+
+onMounted(async () => {
+  found = await loadStarters(askApi)
+  if (exchanges.value.length === 0) starters.value = startersOf(found, Math.random)
+})
 </script>
 
 <template>
@@ -62,9 +78,9 @@ async function put(question: string): Promise<void> {
       <div class="face"><OracleJar :src="FACE" :mood="mood" :beat="shown" /></div>
       <p class="tagline">Ask me about my games, my records, or how to beat me.</p>
     </header>
-    <OracleScreen :exchanges="exchanges" :typed="typed" :typing="typing" />
+    <OracleScreen :exchanges="exchanges" :typed="typed" :typing="typing" @another="another" />
     <p class="sr-only" aria-live="polite">{{ reply === null ? '' : announcement(reply) }}</p>
-    <OracleAsk :asking="asking" :first="exchanges.length === 0" @ask="put" />
+    <OracleAsk ref="form" :asking="asking" :starters="starters" @ask="put" />
     <p class="footnote">I know everything up to last night. A few questions an hour, so make them count.</p>
     <altcha-widget ref="altcha" :challenge="CHALLENGE" :configuration="ALTCHA" auto="off" display="invisible" />
   </article>
