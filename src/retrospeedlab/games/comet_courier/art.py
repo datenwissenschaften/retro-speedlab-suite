@@ -407,12 +407,12 @@ PARCEL = (
 )
 CLOCK_FACE = (
     "..kkkwwwwwwkkk..",
-    "..kwwwwwkwwwwk..",
-    ".kwwwwwwkwwwwwk.",
-    ".kwwwwwwkwwwwwk.",
+    "..kwwwbwgwwwwk..",
+    ".kwwwwwbwwwwwwk.",
+    ".kwwwwwbwwwwwwk.",
+    ".kwwwwwwrwwwwwk.",
     ".kwwwwwkkwwwwwk.",
-    ".kwwwwkwwwwwwwk.",
-    ".kwwwkwwwwwwwwk.",
+    ".kwwwwwkwwwwwwk.",
     "..kwwwwwwwwwwk..",
     "...kkkkkkkkkk...",
 )
