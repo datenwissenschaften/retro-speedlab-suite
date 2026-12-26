@@ -1,6 +1,7 @@
 import pyxel
 
 from retrospeedlab.games.embercairn import layout as at
+from retrospeedlab.games.embercairn import story
 from retrospeedlab.games.embercairn.actors import draw_embers, draw_foes, draw_popups, draw_sparks, draw_wick
 from retrospeedlab.games.embercairn.arena import (
     draw_cairn,
@@ -11,6 +12,7 @@ from retrospeedlab.games.embercairn.arena import (
     draw_scenery,
 )
 from retrospeedlab.games.embercairn.bossview import draw_boss, draw_boss_bar
+from retrospeedlab.games.embercairn.cast import blit
 from retrospeedlab.games.embercairn.codes import CLEAR, INTRO, OVER, PICK, TITLE, WIN
 from retrospeedlab.games.embercairn.endless_screens import draw_endless_intro, draw_endless_over
 from retrospeedlab.games.embercairn.hud import draw_banner, draw_hud, draw_lesson
@@ -20,6 +22,7 @@ from retrospeedlab.games.embercairn.screens import draw_clear, draw_intro, draw_
 from retrospeedlab.games.embercairn.sheet import install_sheet
 from retrospeedlab.games.embercairn.stage import in_endless, night_plan
 from retrospeedlab.games.embercairn.tuning import ARENA_HEIGHT, ARENA_WIDTH, PLAYFIELD_TOP
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import Memory
 
@@ -74,6 +77,9 @@ def draw_screen(ram: Memory, mode: int) -> None:
 
 def draw(ram: bytes) -> None:
     mode = ram[at.MODE]
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], blit, story.CAPTION_INK)
+        return
     if mode in (TITLE, INTRO, WIN, OVER):
         draw_screen(ram, mode)
         return

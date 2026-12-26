@@ -101,7 +101,7 @@ def banner_offset(left: int) -> int:
 def banner_text(ram: Memory, plan: NightPlan) -> tuple[str, str]:
     kind = ram[at.BANNER_KIND]
     if kind == NIGHT_BANNER:
-        tag = f"ENDLESS QUOTA {quotas_banked(ram) + 1}" if in_endless(ram) else f"NIGHT {ram[at.NIGHT] + 1}"
+        tag = f"ENDLESS QUOTA {quotas_banked(ram) + 1}" if in_endless(ram) else f"MOOR {ram[at.NIGHT] + 1}"
         return tag, plan.name
     if kind == BOSS_BANNER and plan.boss is not None:
         return ("THE QUOTA IS BANKED. SOMETHING STIRS" if plan.quota else "THE LAST DARK RISES"), plan.boss.name

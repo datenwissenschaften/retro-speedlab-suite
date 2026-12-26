@@ -193,7 +193,7 @@ games:
   - number: 13
     slug: embercairn
     title: Embercairn
-    version: 2.0.4
+    version: 3.0.0
     released: 2026-11-16
     genre: Survivor-lite arena
     pitch: Wick lights cairns on the night moors and lures the dark into their circling fire, then carries the embers home before dawn.
@@ -202,10 +202,10 @@ games:
     hook: Wick walks the night moors so Old Sol comes home to a warm stove. Beat me back.
     controls:
       PAD: walk in eight directions; on a level-up, UP and DOWN choose an upgrade
-      A: light a cairn where you stand, free once the last one burns out; take the chosen upgrade; starts the game
+      A: light a cairn where you stand, free once the last one burns out; take the chosen upgrade; starts the game and skips the story
       B: dash, untouchable for a moment
       SELECT: endless mode from the title, once you have won
-      START: start; after a win, back to the title
+      START: start, skip the story; after a win, back to the title
   - number: 14
     slug: scarabogey
     title: Scarabogey
