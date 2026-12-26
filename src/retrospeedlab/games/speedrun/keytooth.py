@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import ClassVar
 
 from retrospeedlab.games.keytooth.boss import BOSS_MAX_HP
-from retrospeedlab.games.keytooth.codes import SHATTER, STAIRS, TITLE, WON, WORLD
+from retrospeedlab.games.keytooth.codes import SHATTER, STAIRS, STORY, TITLE, WON, WORLD
 from retrospeedlab.games.keytooth.doors import door_center
 from retrospeedlab.games.keytooth.floors import FLOORS
 from retrospeedlab.games.keytooth.graph import exit_distances, toward_exit
@@ -186,7 +186,7 @@ class KeytoothRam(CartridgeRam):
         return self.dash, int(self.bite_rest > 0), int(self.dash_rest > 0), int(self.knock > 0)
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode == SHATTER

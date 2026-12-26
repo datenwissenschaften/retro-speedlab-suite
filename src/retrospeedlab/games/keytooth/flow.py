@@ -1,5 +1,6 @@
 from collections.abc import Callable
 
+from retrospeedlab.games.keytooth import story
 from retrospeedlab.games.keytooth.boss import boss_point
 from retrospeedlab.games.keytooth.codes import (
     BREAK,
@@ -8,11 +9,13 @@ from retrospeedlab.games.keytooth.codes import (
     EMBER,
     INTRO,
     MUSIC,
+    OUTRO,
     OVER,
     PLAY,
     SHATTER,
     SHIFT,
     SPARK,
+    STORY,
     TIMED,
     TITLE,
     WIN,
@@ -35,6 +38,7 @@ from retrospeedlab.games.keytooth.layout import (
     RELICS,
     RNG,
     SHATTERS,
+    SHOT,
     SOUND_EVENTS,
     SPLIT,
     SPLIT_SIZE,
@@ -53,6 +57,7 @@ from retrospeedlab.games.keytooth.tuning import (
     WIN_RETURN_FRAMES,
 )
 from retrospeedlab.games.keytooth.world import update_play
+from retrospeedlab.games.shared.cutscene import Cutscene, next_shot
 from retrospeedlab.games.shared.endless import ENDLESS_BUTTON
 from retrospeedlab.games.shared.lcg import next_random
 from retrospeedlab.games.shared.pad import BEGIN, START
@@ -80,8 +85,17 @@ def new_run(ram: bytearray) -> None:
     set_word(ram, KILLS, 0)
     set_triple(ram, TIMER, 0)
     ram[FLOOR_SPLITS : FLOOR_SPLITS + SPLIT_BYTES] = bytes(SPLIT_BYTES)
+
+
+# Seeding as the floor card opens keeps the campaign's randomness the same however long the intro ran.
+def first_floor(ram: bytearray) -> None:
     set_word(ram, RNG, word(ram, ENDLESS_SEED) if in_endless(ram) else CAMPAIGN_SEED)
     cue(ram, INTRO, INTRO_FRAMES)
+
+
+# No music cue here, so the title theme plays on under the intro.
+def roll(ram: bytearray, mode: int, cutscene: Cutscene) -> None:
+    ram[MODE], ram[MODE_TIMER], ram[SHOT] = mode, cutscene.shots[0].frames, 0
 
 
 def title(ram: bytearray, held: int, pressed: int) -> None:
@@ -89,9 +103,16 @@ def title(ram: bytearray, held: int, pressed: int) -> None:
         signal(ram, MUSIC)
     if pressed & BEGIN:
         new_run(ram)
+        roll(ram, STORY, story.INTRO)
     elif pressed & ENDLESS_BUTTON and ram[UNLOCKED]:
         open_endless(ram)
         new_run(ram)
+        first_floor(ram)
+
+
+def telling(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.INTRO):
+        first_floor(ram)
 
 
 def intro(ram: bytearray, held: int, pressed: int) -> None:
@@ -133,6 +154,11 @@ def defeat(ram: bytearray, held: int, pressed: int) -> None:
         shake(ram, BLAST_SHAKE)
         signal(ram, BREAK)
     if not ram[MODE_TIMER]:
+        roll(ram, OUTRO, story.OUTRO)
+
+
+def ending(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.OUTRO):
         cue(ram, WIN, WIN_RETURN_FRAMES)
 
 
@@ -150,12 +176,14 @@ def over(ram: bytearray, held: int, pressed: int) -> None:
 
 HANDLERS: dict[int, Callable[[bytearray, int, int], None]] = {
     TITLE: title,
+    STORY: telling,
     INTRO: intro,
     PLAY: update_play,
     SHIFT: shift,
     SHATTER: shattered,
     CLEAR: clear,
     DEFEAT: defeat,
+    OUTRO: ending,
     WIN: finished,
     OVER: over,
 }

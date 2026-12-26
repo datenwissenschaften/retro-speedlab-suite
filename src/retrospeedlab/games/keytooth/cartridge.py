@@ -13,7 +13,7 @@ from retrospeedlab.games.keytooth.view import slide
 from retrospeedlab.games.shared.pad import pad_bits
 
 TITLE = "Keytooth"
-VERSION = "2.0.4"
+VERSION = "3.0.0"
 RAM_SIZE = LAYOUT_RAM_SIZE
 SPRITES = SHEET_SPRITES
 

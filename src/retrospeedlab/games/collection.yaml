@@ -177,7 +177,7 @@ games:
   - number: 12
     slug: keytooth
     title: Keytooth
-    version: 2.0.4
+    version: 3.0.0
     released: 2026-11-16
     genre: Roguelite dungeon run
     pitch: A living key in a locked keep, where each door she opens costs a tooth, and her teeth are all the health she has.
