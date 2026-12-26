@@ -16,7 +16,7 @@ import { useTypewriter } from './useTypewriter'
 
 const FACE = `${ASK_ORIGIN}/images/branding/oracle-384.webp`
 const CHALLENGE = `${ASK_ORIGIN}/api/challenge`
-// Invisible: the browser solves the proof of work while the spirit thinks; no checkbox, logo or footer.
+// Invisible: the browser solves the proof of work while I think; no checkbox, logo or footer.
 const ALTCHA = JSON.stringify({ hideLogo: true, hideFooter: true, humanInteractionSignature: false })
 
 defineProps<{ open: boolean }>()
@@ -60,14 +60,12 @@ async function put(question: string): Promise<void> {
         </svg>
       </button>
       <div class="face"><OracleJar :src="FACE" :mood="mood" :beat="shown" /></div>
-      <p class="tagline">Ask me anything about RetroSpeedLab's runs, records, games, highscores and docs.</p>
+      <p class="tagline">Ask me about my games, my records, or how to beat me.</p>
     </header>
     <OracleScreen :exchanges="exchanges" :typed="typed" :typing="typing" />
     <p class="sr-only" aria-live="polite">{{ reply === null ? '' : announcement(reply) }}</p>
     <OracleAsk :asking="asking" :first="exchanges.length === 0" @ask="put" />
-    <p class="footnote">
-      From a nightly snapshot of RetroSpeedLab's public data and its docs. A few questions an hour.
-    </p>
+    <p class="footnote">I know everything up to last night. A few questions an hour, so make them count.</p>
     <altcha-widget ref="altcha" :challenge="CHALLENGE" :configuration="ALTCHA" auto="off" display="invisible" />
   </article>
 </template>

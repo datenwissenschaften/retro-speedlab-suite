@@ -85,11 +85,9 @@ def reply(response: httpx2.Response) -> dict[str, Any]:
     return response.json()
 
 
-@then(parsers.parse('the reply shows the query with the row "{row}"'))
-def shows_query(replies: list[httpx2.Response], row: str) -> None:
-    [query] = reply(replies[-1])["queries"]
-    assert query["sql"].startswith("SELECT g.title")
-    assert [str(value) for value in query["rows"][0]] == row.split(", ")
+@then("the reply shows no query")
+def shows_no_query(replies: list[httpx2.Response]) -> None:
+    assert set(reply(replies[-1])) == {"text", "outcome", "pages"}
 
 
 @then(parsers.parse('the reply cites the page "{title}" at "{url}" once'))

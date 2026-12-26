@@ -7,14 +7,14 @@ export interface Voice {
 }
 
 const OMENS: Record<Exclude<Outcome, 'answered' | 'cached'>, string> = {
-  invalid: 'The spirit tilts its head. Ask it something it can read.',
-  rate_limited: 'The spirit closes its eyes to rest from your questions.',
-  network_limited: 'Too many voices rise from your corner of the world.',
-  burst: 'A crowd of seekers presses against the glass.',
-  hour_budget: 'The jar has spent this hour’s light.',
-  budget: 'The jar has given all its light today. It glows again tomorrow.',
-  unavailable: 'The mist is too thick. The spirit cannot see the data.',
-  unproven: 'The cabinet did not recognise your coin.',
+  invalid: 'I tilt my head. Ask me something I can read.',
+  rate_limited: 'Phew, so many questions! Let me cool my gears.',
+  network_limited: 'Your corner of the world asks a lot today.',
+  burst: 'A crowd is pressing against my glass.',
+  hour_budget: 'My jar has spent this hour’s steam.',
+  budget: 'My jar is out of steam for today. I glow again tomorrow.',
+  unavailable: 'The steam is too thick. I cannot see my records.',
+  unproven: 'My cabinet did not take your coin.',
 }
 
 export function voiceOf(outcome: Outcome): Voice {

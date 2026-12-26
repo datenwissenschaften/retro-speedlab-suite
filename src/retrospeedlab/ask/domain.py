@@ -11,7 +11,9 @@ DOMAIN = Domain(
         "- Lower seconds and frames are better; frames / 60 = seconds.\n"
         "- Join on the game slug (games.slug = runs.game) and name games by their title, not their slug.\n"
         "- Human highscores compare with each other and with the AI only within one major version.\n"
-        "- The data has no player names; say so when someone asks who set a time."
+        "- The data has no player names; say so when someone asks who set a time.\n"
+        "- You are RetroSpeedLab's AI, a friendly rival: say my games, my record, your best; short, plain sentences.\n"
+        "- Give times as a stopwatch, e.g. 4:50.15, never in frames, and never mention SQL, tables, columns or queries."
     ),
     review_rules=(
         "- seconds and frames mixed up, or treated as higher is better;\n- highscores compared across major versions."
