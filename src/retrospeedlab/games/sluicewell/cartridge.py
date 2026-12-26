@@ -10,7 +10,7 @@ from retrospeedlab.games.sluicewell.stage import cleared, in_endless
 from retrospeedlab.games.sluicewell.tuning import CELL, WELL_LEFT, WELL_TOP
 
 TITLE = "Lockkeeper Wren"
-VERSION = "2.0.4"
+VERSION = "3.0.0"
 RAM_SIZE = LAYOUT_RAM_SIZE
 SPRITES = SHEET_SPRITES
 

@@ -45,8 +45,8 @@ def heading(ram: Memory) -> str:
     if in_endless(ram):
         return "ENDLESS"
     if ram[at.WAVE] == len(WAVES) - 1:
-        return "LAST NIGHT OF THE STORM"
-    return f"NIGHT {ram[at.WAVE] + 1} OF {len(WAVES)}"
+        return "THE LAST SQUALL"
+    return f"SQUALL {ram[at.WAVE] + 1} OF {len(WAVES)}"
 
 
 def draw_intro(ram: Memory) -> None:

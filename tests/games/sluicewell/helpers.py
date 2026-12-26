@@ -33,9 +33,14 @@ def wait_for_stone(ram: bytearray) -> bytearray:
     raise RuntimeError("No stone became controllable")
 
 
+def skip_story(ram: bytearray) -> None:
+    press(ram, "START", 1)
+    press(ram, "A", 1)
+
+
 def playing() -> bytearray:
     ram = booted(False)
-    press(ram, "START", 1)
+    skip_story(ram)
     return wait_for_stone(ram)
 
 

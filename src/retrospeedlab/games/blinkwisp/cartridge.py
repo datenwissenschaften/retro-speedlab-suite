@@ -13,7 +13,7 @@ from retrospeedlab.games.blinkwisp.tuning import PLAYFIELD_TOP
 from retrospeedlab.games.shared.pad import pad_bits
 
 TITLE = "Blinkwisp"
-VERSION = "4.0.0"
+VERSION = "4.0.1"
 RAM_SIZE = LAYOUT_RAM_SIZE
 SPRITES = SHEET_SPRITES
 ROOM_BITS = 8

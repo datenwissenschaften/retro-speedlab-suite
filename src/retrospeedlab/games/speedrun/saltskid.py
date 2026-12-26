@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-from retrospeedlab.games.saltskid.codes import COUNTDOWN, CROWNED, FINISH, LOST, RACE, TITLE, WON, WORLD
+from retrospeedlab.games.saltskid.codes import COUNTDOWN, CROWNED, FINISH, LOST, RACE, STORY, TITLE, WON, WORLD
 from retrospeedlab.games.saltskid.courses import COURSES
 from retrospeedlab.games.saltskid.layout import (
     AIR,
@@ -128,7 +128,7 @@ class SaltskidRam(CartridgeRam):
         return self.start_ready, min(self.mode_timer, START_WINDOW + 1)
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode == LOST

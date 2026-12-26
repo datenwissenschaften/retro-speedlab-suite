@@ -11,7 +11,7 @@ from retrospeedlab.games.keytooth.plans import FloorPlan
 from retrospeedlab.games.keytooth.stage import floor_plan
 from retrospeedlab.games.keytooth.tuning import FLOOR_BONUS, MAX_TEETH, OVER_RETURN_FRAMES, START_TEETH
 from retrospeedlab.games.shared.ram import word
-from tests.games.keytooth.helpers import powered_on, press, until
+from tests.games.keytooth.helpers import powered_on, press, skip_story, until
 from tests.games.keytooth.maps import locks_on_cheapest_route, map_problems
 from tests.games.keytooth.pilot import Pilot
 
@@ -48,8 +48,8 @@ def test_endless_starts_with_every_tooth() -> None:
 def test_start_on_the_unlocked_title_keeps_the_campaigns_fixed_seed() -> None:
     early, late = powered_on(True), powered_on(True)
     press(late, "", TITLE_WAIT)
-    press(early, "START", 1)
-    press(late, "START", 1)
+    skip_story(early)
+    skip_story(late)
 
     assert word(early, RNG) == word(late, RNG) == CAMPAIGN_SEED
 

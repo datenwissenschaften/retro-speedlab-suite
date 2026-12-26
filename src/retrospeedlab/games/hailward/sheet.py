@@ -19,6 +19,7 @@ from retrospeedlab.games.hailward.art import (
     WINDOW_LIT,
     Rows,
 )
+from retrospeedlab.games.hailward.art_story import HERRING, MAUD, MAUD_POLISH, MAUD_WAVE, MEG, MEG_STEP
 from retrospeedlab.games.hailward.palette import LEGEND
 from retrospeedlab.games.shared.font import FontSheet, install_font
 from retrospeedlab.games.shared.sprites import stamp
@@ -42,6 +43,12 @@ DRAWN: tuple[tuple[str, Rows], ...] = (
     ("Window lit", WINDOW_LIT),
     ("Window dark", WINDOW_DARK),
     ("Lamp icon", LAMP_ICON),
+    ("Maud", MAUD),
+    ("Maud polish", MAUD_POLISH),
+    ("Maud wave", MAUD_WAVE),
+    ("Meg", MEG),
+    ("Meg step", MEG_STEP),
+    ("Herring", HERRING),
 )
 
 

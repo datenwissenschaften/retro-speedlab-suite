@@ -12,7 +12,7 @@ from retrospeedlab.games.saltskid.tuning import HUD_HEIGHT
 from retrospeedlab.games.shared.pad import pad_bits
 
 TITLE = "Saltskid"
-VERSION = "1.1.3"
+VERSION = "2.0.0"
 RAM_SIZE = LAYOUT_RAM_SIZE
 SPRITES = SHEET_SPRITES
 

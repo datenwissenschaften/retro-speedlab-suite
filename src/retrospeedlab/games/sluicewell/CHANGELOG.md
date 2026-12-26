@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0
+
+- Wren has a story now: an intro shows why she races the flood, an outro brings Dot home.
+- The intro opens in Room 10 of my lab: Wren puts the kettle on, the rain comes, and Skipper Dot's barge, her only home, is stuck at the millrace. Wren shouts a promise: when her kettle sings, come through.
+- The outro opens the flood gate, waits with Dot and Biscuit in the dark rain, then Wren's kettle whistles her title tune across the water. The barge comes through, Dot tosses up a tin of the good tea, and it ends on the lab front with window 10 lit, to a fanfare on Wren's motif.
+- START or A starts a run and skips the intro at once; a fresh START or A in the outro jumps straight to your time.
+- The clock starts with the intro, so every input after START moves: 2.x runs no longer replay, and a fresh board opens.
+
 ## 2.0.4
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.

@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-from retrospeedlab.games.embercairn.codes import SHOWN_WORLD, SNUFF, TITLE, WON
+from retrospeedlab.games.embercairn.codes import SHOWN_WORLD, SNUFF, STORY, TITLE, WON
 from retrospeedlab.games.embercairn.layout import (
     BANKED,
     BOSS_CALLED,
@@ -53,7 +53,7 @@ def pair(values: list[int]) -> int:
 @dataclass(frozen=True)
 class EmbercairnRam(CartridgeRam):
     shown: ClassVar[dict[str, Shown]] = {
-        "night": Shown("Night", True),
+        "night": Shown("Moor", True),
         "warmth": Shown("Warmth", False),
         "carried": Shown("Embers carried", False),
         "banked": Shown("Embers banked", False),
@@ -129,7 +129,7 @@ class EmbercairnRam(CartridgeRam):
         return self.night
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode == SNUFF

@@ -19,7 +19,7 @@ games:
   - number: 2
     slug: blinkwisp
     title: Blinkwisp
-    version: 4.0.0
+    version: 4.0.1
     released: 2026-11-14
     genre: Top-down action puzzle
     pitch: Nell throws her wisp of light across the dark keep and blinks to wherever it lands. No jumps, no swords, just aim.
@@ -145,7 +145,7 @@ games:
   - number: 10
     slug: sluicewell
     title: Lockkeeper Wren
-    version: 2.0.4
+    version: 3.0.0
     released: 2026-11-16
     genre: Falling-block puzzle
     pitch: Wren stacks stone into a canal lock as the water climbs; stone that lands wet sinks slow, and three rows at once open the sluice.
@@ -154,14 +154,14 @@ games:
     hook: Dot's barge is her home, and the flood is rising. Stack six locks faster than I did.
     controls:
       PAD: LEFT and RIGHT shift the stone, DOWN drops it faster, UP plunges it
-      A: turn the stone clockwise
+      A: turn the stone clockwise; starts the game and skips the story
       B: turn the stone counter-clockwise
       SELECT: endless mode from the title, once you have won
-      START: start; after a win, back to the title
+      START: start, skip the story; after a win, back to the title
   - number: 11
     slug: saltskid
     title: Saltskid
-    version: 1.1.3
+    version: 2.0.0
     released: 2026-11-16
     genre: Top-down drift racer
     pitch: Salt-flat skiff racing where the sail only fills while you slide sideways. Drift the bend, straighten up, let it rip.
@@ -177,7 +177,7 @@ games:
   - number: 12
     slug: keytooth
     title: Keytooth
-    version: 2.0.4
+    version: 3.0.0
     released: 2026-11-16
     genre: Roguelite dungeon run
     pitch: A living key in a locked keep, where each door she opens costs a tooth, and her teeth are all the health she has.
@@ -193,7 +193,7 @@ games:
   - number: 13
     slug: embercairn
     title: Embercairn
-    version: 2.0.4
+    version: 3.0.0
     released: 2026-11-16
     genre: Survivor-lite arena
     pitch: Wick lights cairns on the night moors and lures the dark into their circling fire, then carries the embers home before dawn.
@@ -202,14 +202,14 @@ games:
     hook: Wick walks the night moors so Old Sol comes home to a warm stove. Beat me back.
     controls:
       PAD: walk in eight directions; on a level-up, UP and DOWN choose an upgrade
-      A: light a cairn where you stand, free once the last one burns out; take the chosen upgrade; starts the game
+      A: light a cairn where you stand, free once the last one burns out; take the chosen upgrade; starts the game and skips the story
       B: dash, untouchable for a moment
       SELECT: endless mode from the title, once you have won
-      START: start; after a win, back to the title
+      START: start, skip the story; after a win, back to the title
   - number: 14
     slug: scarabogey
     title: Scarabogey
-    version: 3.0.0
+    version: 3.0.1
     released: 2026-11-16
     genre: Top-down mini golf
     pitch: Mini golf where the beetle rides the ball, and once per shot she can hop it over a hedge, a puddle or a pond.
@@ -225,7 +225,7 @@ games:
   - number: 15
     slug: hailward
     title: Hailward
-    version: 1.0.2
+    version: 2.0.0
     released: 2026-11-19
     genre: Lighthouse defense
     pitch: One lighthouse beam melts the hail and steers the herring boats home through the storm, and it can only point one way at a time.
@@ -367,7 +367,7 @@ games:
   - number: 24
     slug: duskstep
     title: Duskstep
-    version: 2.0.0
+    version: 2.0.1
     released: 2026-11-17
     genre: Auto-runner
     pitch: Vesper sprints one street at noon in front and midnight behind, stepping between the two to keep pace with a parcel-stealing magpie.

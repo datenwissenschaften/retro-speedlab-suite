@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.0
+
+- Tumbler has a story now: an intro shows why she bites through every lock in the keep.
+- The intro opens by Room 12 of my lab: the Lockwarden steals her key ring and locks every door, and Smudge the cat is left out in the snow while her kittens wait inside. Only the whole ring opens Smudge's door, so Tumbler bites her way to the Lockwarden. The outro brings the ring home, opens the door for Smudge and ends on the lab front with window 12 lit, to a fanfare on the title theme.
+- START or A skips the intro at once, and a fresh START or A in the outro jumps straight to your time.
+- The clock starts with the intro, so every input after START moves: 2.x runs no longer replay, and a fresh board opens.
+
 ## 2.0.4
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.

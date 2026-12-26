@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.0
+
+- Maud's story: why the light stays on all night, and who sails home at dawn.
+- The intro opens in Room 15 of my lab, the roof lamp: Maud's daughter Meg sails on her first trip as skipper, toots their old three-note tune goodbye, and Maud promises the light will be on, whatever comes. Then the ice, the hail and the Hailcrown.
+- The outro counts eleven boats home in near silence, until Meg's horn plays the tune out in the fog. Meg runs up all 90 steps with the first herring, and window 15 lights up on my lab to a fanfare on the same tune.
+- The squall card now reads SQUALL 1 OF 7 to THE LAST SQUALL, so the story and the stages count the same seven squalls.
+- START or A skips the intro at once, and a fresh START or A in the outro jumps straight to your time. Endless mode (SELECT) skips both.
+- Inputs after START shift by one frame, so 1.x runs no longer replay and a fresh board opens.
+
 ## 1.0.2
 
 - Ghost runs and death markers now show on games.retrospeedlab.com.

@@ -16,6 +16,7 @@ GRAB_BAG, GRAB_BOX, GONE, SHOCK = 34, 70, 108, 40
 WINDOW_GAP = (WINDOW_X + WINDOW_WIDTH // 2, WINDOW_Y + 26)
 UNDER_BAG, UNDER_BOX = (0, 12), (0, 24)
 STREET_LIFT, STREET_FLOOR = 40, 160
+LETTER_EVERY, LETTER_FLIGHT, LETTER_DROP_Y, CATCH_AT = 36, 24, 84, (104, 128)
 
 
 def flight(start: tuple[int, int], end: tuple[int, int], span: tuple[int, int], hop: int) -> Move:
@@ -70,6 +71,10 @@ def thief(x: int, y: int, clock: int, load: str) -> None:
     blit(load, x + 8, y + 10 + spot(load).height + round(pyxel.sin(clock * 6) * 4), False, PROP)
 
 
+def thief_x(clock: int) -> int:
+    return 196 + clock // 8
+
+
 def socks(clock: int) -> None:
     pyxel.cls(NIGHT)
     pyxel.camera(0, -STREET_LIFT)
@@ -81,4 +86,16 @@ def socks(clock: int) -> None:
     if front > -90:
         draw_bricks(LAB_INK, front, 40, front + 90, STREET_FLOOR)
         pyxel.rect(front + 34, STREET_FLOOR - 40, 22, 40, INK)
-    thief(196 + clock // 8, 56, clock, "Post bag")
+    thief(thief_x(clock), 56, clock, "Post bag")
+
+
+def trail(clock: int) -> None:
+    socks(clock)
+    for dropped in range(LETTER_EVERY // 2, clock + 1, LETTER_EVERY):
+        since = clock - dropped
+        if since >= LETTER_FLIGHT:
+            continue
+        start = thief_x(dropped) + 8
+        x = start + (CATCH_AT[0] - start) * since // LETTER_FLIGHT
+        y = LETTER_DROP_Y + (CATCH_AT[1] - LETTER_DROP_Y) * since // LETTER_FLIGHT
+        blit("Letter", x, y + round(pyxel.sin(since * 40) * 3), since // 4 % 2 == 1, HERO)

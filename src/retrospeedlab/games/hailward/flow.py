@@ -1,5 +1,6 @@
 from collections.abc import Callable
 
+from retrospeedlab.games.hailward import story
 from retrospeedlab.games.hailward.begin import begin_wave
 from retrospeedlab.games.hailward.codes import (
     CLEAR,
@@ -7,9 +8,11 @@ from retrospeedlab.games.hailward.codes import (
     INTRO,
     LOST,
     MUSIC,
+    OUTRO,
     OVER,
     PLAY,
     SNOW,
+    STORY,
     TIMED,
     TITLE,
     WIN,
@@ -28,6 +31,7 @@ from retrospeedlab.games.hailward.layout import (
     MODE_TIMER,
     RETRIES,
     SAVED,
+    SHOT,
     SOUND_EVENTS,
     SPLIT,
     SPLIT_SIZE,
@@ -42,8 +46,9 @@ from retrospeedlab.games.hailward.play import update_play
 from retrospeedlab.games.hailward.stage import cleared, in_endless
 from retrospeedlab.games.hailward.tuning import COUNT_LIMIT, OVER_HOLD_FRAMES, TIMER_LIMIT, WIN_HOLD_FRAMES
 from retrospeedlab.games.hailward.waves import LAST_WAVE, WAVES
+from retrospeedlab.games.shared.cutscene import Cutscene, next_shot
 from retrospeedlab.games.shared.endless import ENDLESS_BUTTON, level_seed
-from retrospeedlab.games.shared.pad import START
+from retrospeedlab.games.shared.pad import BEGIN, START
 from retrospeedlab.games.shared.ram import set_triple, set_word, triple, word
 
 FX_SEED = 0x51D3
@@ -56,14 +61,23 @@ SNOW_STEP = 37
 BYTE = 0xFF
 
 
-def new_game(ram: bytearray) -> None:
+def new_run(ram: bytearray) -> None:
     ram[WAVE], ram[RETRIES], ram[SUNK] = 0, 0, 0
     for stat in STATS:
         set_word(ram, stat, 0)
     set_triple(ram, TIMER, 0)
     set_triple(ram, SPLIT, 0)
     ram[WAVE_SPLITS : WAVE_SPLITS + SPLIT_BYTES] = bytes(SPLIT_BYTES)
+
+
+def new_game(ram: bytearray) -> None:
+    new_run(ram)
     begin_wave(ram)
+
+
+# No music cue here, so the title theme plays on under the intro.
+def roll(ram: bytearray, mode: int, cutscene: Cutscene) -> None:
+    ram[MODE], ram[MODE_TIMER], ram[SHOT] = mode, cutscene.shots[0].frames, 0
 
 
 def open_endless(ram: bytearray) -> None:
@@ -76,11 +90,17 @@ def title(ram: bytearray, held: int, pressed: int) -> None:
     set_word(ram, TITLE_CLOCK, (word(ram, TITLE_CLOCK) + 1) & COUNT_LIMIT)
     if ram[MODE_TIMER] == TITLE_CUE:
         signal(ram, MUSIC)
-    if pressed & START:
-        new_game(ram)
+    if pressed & BEGIN:
+        new_run(ram)
+        roll(ram, STORY, story.INTRO)
     elif ram[UNLOCKED] and pressed & ENDLESS_BUTTON:
         open_endless(ram)
         new_game(ram)
+
+
+def telling(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.INTRO):
+        begin_wave(ram)
 
 
 def intro(ram: bytearray, held: int, pressed: int) -> None:
@@ -114,6 +134,12 @@ def finale(ram: bytearray, held: int, pressed: int) -> None:
         x = 96 + ram[MODE_TIMER] * SNOW_STEP % 150
         burst(ram, SNOW, (x, 30 + ram[MODE_TIMER] % 40), 3, 4)
     if not ram[MODE_TIMER]:
+        roll(ram, OUTRO, story.OUTRO)
+        signal(ram, MUSIC)
+
+
+def ending(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.OUTRO):
         cue(ram, WIN, WIN_HOLD_FRAMES)
 
 
@@ -131,11 +157,13 @@ def endless_over(ram: bytearray, held: int, pressed: int) -> None:
 
 HANDLERS: dict[int, Callable[[bytearray, int, int], None]] = {
     TITLE: title,
+    STORY: telling,
     INTRO: intro,
     PLAY: update_play,
     CLEAR: next_wave,
     LOST: lost,
     FINALE: finale,
+    OUTRO: ending,
     WIN: finished,
     OVER: endless_over,
 }

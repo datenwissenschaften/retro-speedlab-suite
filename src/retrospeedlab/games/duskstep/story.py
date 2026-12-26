@@ -1,5 +1,5 @@
 from retrospeedlab.games.duskstep import codes
-from retrospeedlab.games.duskstep.chase import SOCK_MOVES, THEFT_MOVES, socks, theft
+from retrospeedlab.games.duskstep.chase import SOCK_MOVES, THEFT_MOVES, socks, theft, trail
 from retrospeedlab.games.duskstep.crossing import split
 from retrospeedlab.games.duskstep.epilogue import CATCH_MOVES, HOME_MOVES, catch, home
 from retrospeedlab.games.duskstep.palette import CREAM, INK, NIGHT, STONE, SUN
@@ -31,10 +31,17 @@ INTRO = Cutscene(
             "T240 Q100 @3 V40 O4 L32 [C R16]6",
         ),
         Shot(
+            170,
+            trail,
+            SOCK_MOVES,
+            ("THE MAGPIE DROPS LETTERS AS IT GOES.", "POST EACH ONE. THEN GET THE PARCEL."),
+            "T200 Q100 @1 V40 O6 @GLI1{-1200,16} L16 G R G R G",
+        ),
+        Shot(
             190,
             split,
             (),
-            ("NOON IN FRONT. MIDNIGHT BEHIND.", "STEP BETWEEN THEM. KEEP UP."),
+            ("THE STREET RUNS AT NOON AND MIDNIGHT.", "A WALL IN ONE IS AIR IN THE OTHER."),
             "T220 Q80 @2 V56 O5 @GLI1{-1600,8} L32 G>C",
         ),
     ),
@@ -44,14 +51,14 @@ SONG_BACK = Shot(
     240,
     returned,
     RETURN_MOVES,
-    ("THE MAGPIE SINGS HER SONG BACK.", "IT DROPS HER SHOES, AND A BUTTON."),
+    ("THE MAGPIE SINGS HER SONG BACK.", "IT DROPS HER SHOES. AND A BUTTON."),
     "T240 Q100 @3 V30 O5 L64 [C R]6",
 )
 HOMECOMING = Shot(
     200,
     home,
     HOME_MOVES,
-    ("NEW SHOES. FIRST NIGHT: DONE.", "THE MAGPIE PAYS THE POSTAGE."),
+    ("NEW SHOES. FIRST NIGHT: DONE.", "THE BUTTON? THE MAGPIE'S POSTAGE."),
     "T120 Q100 @1 V30 O6 L32 E",
 )
 OUTRO = Cutscene(

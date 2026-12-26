@@ -1,8 +1,10 @@
 import pyxel
 
 from retrospeedlab.games.keytooth import layout as at
+from retrospeedlab.games.keytooth import story
 from retrospeedlab.games.keytooth.actors import draw_foes, draw_loose, draw_pins, draw_popups, draw_sparks, draw_tine
 from retrospeedlab.games.keytooth.bossview import draw_boss, draw_boss_bar
+from retrospeedlab.games.keytooth.cast import blit
 from retrospeedlab.games.keytooth.codes import CLEAR, EAST, INTRO, NORTH, OVER, SHIFT, TITLE, WEST, WIN
 from retrospeedlab.games.keytooth.endless_screens import draw_endless_intro, draw_endless_over
 from retrospeedlab.games.keytooth.hud import draw_banner, draw_hud, draw_lesson
@@ -12,6 +14,7 @@ from retrospeedlab.games.keytooth.screens import draw_clear, draw_intro, draw_ti
 from retrospeedlab.games.keytooth.sheet import install_sheet
 from retrospeedlab.games.keytooth.stage import floor_plan, in_endless
 from retrospeedlab.games.keytooth.tuning import PLAYFIELD_TOP, ROOM_HEIGHT, ROOM_WIDTH, SHIFT_FRAMES
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import Memory
 
@@ -89,6 +92,9 @@ def draw_screen(ram: Memory, mode: int) -> None:
 
 def draw(ram: bytes) -> None:
     mode = ram[at.MODE]
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], blit, story.CAPTION_INK)
+        return
     if mode in (TITLE, INTRO, WIN, OVER):
         draw_screen(ram, mode)
         return

@@ -1,5 +1,6 @@
 from collections.abc import Callable
 
+from retrospeedlab.games.embercairn import story
 from retrospeedlab.games.embercairn.boss import boss_point
 from retrospeedlab.games.embercairn.codes import (
     BREAK,
@@ -8,11 +9,13 @@ from retrospeedlab.games.embercairn.codes import (
     DEFEAT,
     INTRO,
     MUSIC,
+    OUTRO,
     OVER,
     PICK,
     PLAY,
     SNUFF,
     SPARK,
+    STORY,
     TIMED,
     TITLE,
     WIN,
@@ -32,6 +35,7 @@ from retrospeedlab.games.embercairn.layout import (
     PENDING,
     RANK,
     RNG,
+    SHOT,
     SNUFFS,
     SOUND_EVENTS,
     SPLIT,
@@ -53,6 +57,7 @@ from retrospeedlab.games.embercairn.tuning import (
 )
 from retrospeedlab.games.embercairn.upgrades import update_pick
 from retrospeedlab.games.embercairn.world import update_play
+from retrospeedlab.games.shared.cutscene import Cutscene, next_shot
 from retrospeedlab.games.shared.endless import ENDLESS_BUTTON
 from retrospeedlab.games.shared.lcg import next_random
 from retrospeedlab.games.shared.pad import BEGIN, START
@@ -81,20 +86,32 @@ def new_run(ram: bytearray) -> None:
     set_word(ram, TOTAL, 0)
     ram[UPGRADES : UPGRADES + RUN_BYTES] = bytes(RUN_BYTES)
     set_word(ram, KILLS, 0)
-    set_triple(ram, TIMER, 0)
     ram[NIGHT_SPLITS : NIGHT_SPLITS + SPLIT_BYTES] = bytes(SPLIT_BYTES)
     set_word(ram, RNG, word(ram, ENDLESS_SEED) if in_endless(ram) else CAMPAIGN_SEED)
     save_entry(ram)
     cue(ram, INTRO, INTRO_FRAMES)
 
 
+# No music cue here, so the title theme plays on under the intro.
+def roll(ram: bytearray, mode: int, cutscene: Cutscene) -> None:
+    ram[MODE], ram[MODE_TIMER], ram[SHOT] = mode, cutscene.shots[0].frames, 0
+
+
 def title(ram: bytearray, held: int, pressed: int) -> None:
     if ram[MODE_TIMER] == TITLE_CUE:
         signal(ram, MUSIC)
     if pressed & BEGIN:
-        new_run(ram)
+        set_triple(ram, TIMER, 0)
+        roll(ram, STORY, story.INTRO)
     elif pressed & ENDLESS_BUTTON and ram[UNLOCKED]:
         open_endless(ram)
+        set_triple(ram, TIMER, 0)
+        new_run(ram)
+
+
+# The run is seeded as the intro ends, so a watched and a skipped intro lead to the same night.
+def telling(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.INTRO):
         new_run(ram)
 
 
@@ -136,6 +153,12 @@ def clear(ram: bytearray, held: int, pressed: int) -> None:
 def defeat(ram: bytearray, held: int, pressed: int) -> None:
     blast(ram)
     if not ram[MODE_TIMER]:
+        roll(ram, OUTRO, story.OUTRO)
+        signal(ram, MUSIC)
+
+
+def ending(ram: bytearray, held: int, pressed: int) -> None:
+    if pressed & BEGIN or next_shot(ram, MODE_TIMER, SHOT, story.OUTRO):
         cue(ram, WIN, WIN_RETURN_FRAMES)
 
 
@@ -153,12 +176,14 @@ def over(ram: bytearray, held: int, pressed: int) -> None:
 
 HANDLERS: dict[int, Callable[[bytearray, int, int], None]] = {
     TITLE: title,
+    STORY: telling,
     INTRO: intro,
     PLAY: update_play,
     PICK: update_pick,
     SNUFF: snuffed,
     CLEAR: clear,
     DEFEAT: defeat,
+    OUTRO: ending,
     WIN: finished,
     OVER: over,
 }

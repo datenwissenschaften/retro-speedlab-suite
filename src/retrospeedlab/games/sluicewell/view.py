@@ -2,9 +2,12 @@ from collections.abc import Callable
 
 import pyxel
 
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import Memory
 from retrospeedlab.games.sluicewell import layout as at
+from retrospeedlab.games.sluicewell import story
+from retrospeedlab.games.sluicewell.cast import blit
 from retrospeedlab.games.sluicewell.codes import (
     BUBBLE,
     CLEAR,
@@ -86,6 +89,9 @@ def draw_world(ram: Memory) -> None:
 
 def draw(ram: bytes) -> None:
     mode = ram[at.MODE]
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], blit, story.CAPTION_INK)
+        return
     if mode in SCREENS:
         SCREENS[mode](ram)
         return

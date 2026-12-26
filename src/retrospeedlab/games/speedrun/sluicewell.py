@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from string import capwords
 from typing import ClassVar
 
-from retrospeedlab.games.sluicewell.codes import INTRO, JAM, PLAY, TITLE, WON
+from retrospeedlab.games.sluicewell.codes import INTRO, JAM, PLAY, STORY, TITLE, WON
 from retrospeedlab.games.sluicewell.layout import BUMPS, ENDLESS, HOLES, LOCK, MODE, ROWS_CLEARED, STACK, TIMER, WATER
 from retrospeedlab.games.sluicewell.locks import LOCKS
 from retrospeedlab.games.sluicewell.tuning import NOTCHES_PER_ROW
@@ -112,7 +112,7 @@ class SluicewellRam(CartridgeRam):
         return (self.water_rows(),)
 
     def playing(self) -> bool:
-        return self.mode != TITLE
+        return self.mode not in (TITLE, STORY)
 
     def failed(self) -> bool:
         return self.mode == JAM
