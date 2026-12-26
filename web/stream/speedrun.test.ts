@@ -118,7 +118,7 @@ test('a status line stuck for over a day names the day it got stuck, not the hou
 test('an own game run without category, timing, search, practice or records still fills every panel', () => {
   const now = new Date('2026-10-29T12:30:00+00:00')
   const bare = run(100, false, [LEVEL_1], {
-    game: { id: 'pixel-pilgrim', title: 'Pixel Pilgrim', collection: 'RetroSpeedLab24' },
+    game: { id: 'pixel-pilgrim', title: 'Pixel Pilgrim', version: '1.0.0', collection: 'RetroSpeedLab24' },
   })
   assert.deepEqual(
     objectives(bare).map((row) => row.text),
@@ -147,8 +147,8 @@ test('a level names the time the search cut from it', () => {
 })
 
 test('a game is beaten the moment its run first reaches the ending, not when the next game on stream is already won', () => {
-  const game = { id: 'goose_joust', title: 'Goose Joust', collection: 'RetroSpeedLab24' }
-  const other = { id: 'fusehop', title: 'Fusehop', collection: 'RetroSpeedLab24' }
+  const game = { id: 'goose_joust', title: 'Goose Joust', version: '1.0.0', collection: 'RetroSpeedLab24' }
+  const other = { id: 'fusehop', title: 'Fusehop', version: '1.0.0', collection: 'RetroSpeedLab24' }
   const furthest = run(69.63, false, [LEVEL_1], { game })
   const full = run(160.82, true, [LEVEL_1, LEVEL_2], { game })
   assert.equal(beatenText(furthest, full), 'Goose Joust beaten from power-on in 2:40.82')
