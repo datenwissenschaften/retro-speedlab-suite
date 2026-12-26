@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from retrospeedlab.games.fusehop import aviary
 from retrospeedlab.games.fusehop.art import (
     CRATE,
     CRAWLER,
@@ -88,6 +89,25 @@ PLACEMENTS = (
     *actor("Crawler step", CRAWLER_STEP, (64, 32)),
     *actor("Darter", DARTER, (128, 32)),
     *actor("Darter step", DARTER_STEP, (192, 32)),
+    *(
+        Placement(name, SPRITE_BANK, index * ACTOR_GAP, 48, rows)
+        for index, (name, rows) in enumerate(
+            (
+                ("Ottie stand", aviary.OTTIE),
+                ("Ottie walk", aviary.OTTIE_STEP),
+                ("Ottie sooty", aviary.OTTIE_SOOT),
+                ("Ottie cheer", aviary.OTTIE_CHEER),
+                ("Ottie blasted", aviary.OTTIE_FLY),
+                ("Sunny", aviary.SUNNY),
+                ("Sunny sing", aviary.SUNNY_SING),
+                ("Sunny hide", aviary.SUNNY_HIDE),
+                ("Sunny peek", aviary.SUNNY_PEEK),
+                ("Teacup", aviary.TEACUP),
+                ("Note", aviary.NOTE),
+                ("Heart", aviary.HEART),
+            )
+        )
+    ),
 )
 BY_NAME = {placement.name: placement for placement in PLACEMENTS}
 SPRITES = {

@@ -3,7 +3,9 @@ from collections.abc import Callable
 import pyxel
 
 from retrospeedlab.games.fusehop import layout as at
+from retrospeedlab.games.fusehop import story
 from retrospeedlab.games.fusehop.actorsview import draw_actors
+from retrospeedlab.games.fusehop.cast import blit
 from retrospeedlab.games.fusehop.codes import CLEAR, COLLAPSE, FINALE, INTRO, LOST, OVER, TITLE, WIN
 from retrospeedlab.games.fusehop.draw import cavern
 from retrospeedlab.games.fusehop.fieldview import draw_field
@@ -12,6 +14,7 @@ from retrospeedlab.games.fusehop.overlays import draw_banner, draw_clear, draw_c
 from retrospeedlab.games.fusehop.palette import PALETTE
 from retrospeedlab.games.fusehop.screens import draw_finale, draw_over, draw_title, draw_win
 from retrospeedlab.games.fusehop.sheet import install_sheet
+from retrospeedlab.games.shared.cutscene import draw_cutscene
 from retrospeedlab.games.shared.palette import apply_palette
 from retrospeedlab.games.shared.ram import Memory
 
@@ -44,6 +47,9 @@ def draw(ram: Memory) -> None:
     mode = ram[at.MODE]
     if mode in SCREENS:
         SCREENS[mode](ram)
+        return
+    if mode in story.CUTSCENES:
+        draw_cutscene(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER], blit, story.CAPTION_INK)
         return
     draw_world(ram)
     if mode in OVERLAYS:
