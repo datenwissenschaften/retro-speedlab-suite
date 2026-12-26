@@ -39,9 +39,14 @@ def until(ram: bytearray, names: str, done: Callable[[bytearray], bool], limit: 
     raise AssertionError(f"Holding {names!r} for {limit} frames never got there")
 
 
+def skip_story(ram: bytearray) -> None:
+    press(ram, "START", 1)
+    press(ram, "A", 1)
+
+
 def playing() -> bytearray:
     ram = powered_on(False)
-    press(ram, "START", 1)
+    skip_story(ram)
     until(ram, "", lambda now: now[MODE] == PLAY, START_LIMIT)
     return ram
 

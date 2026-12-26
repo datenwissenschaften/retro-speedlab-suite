@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from retrospeedlab.games.keytooth import art
+from retrospeedlab.games.keytooth import art, art_story
 from retrospeedlab.games.keytooth import art_tiles as tiles
 from retrospeedlab.games.keytooth.palette import LEGEND
 from retrospeedlab.games.shared.font import FontSheet, install_font
@@ -76,9 +76,21 @@ TILES = (
     ("Bell", tiles.BELL),
     ("Safe", tiles.SAFE),
 )
+STORY_CAST = (
+    ("Tine asleep", art_story.TINE_ASLEEP),
+    ("Tine wink", art_story.TINE_WINK),
+    ("Smudge", art_story.SMUDGE),
+    ("Smudge flick", art_story.SMUDGE_FLICK),
+    ("Smudge purr", art_story.SMUDGE_PURR),
+    ("Smudge curl", art_story.SMUDGE_CURL),
+    ("Kitten", art_story.KITTEN),
+    ("Kitten hop", art_story.KITTEN_HOP),
+    ("Ring key", art_story.RING_KEY),
+)
 PLACEMENTS = (
     *strip(CAST, SPRITE_BANK, 0),
     *strip(ICONS, SPRITE_BANK, 64),
+    *strip(STORY_CAST, SPRITE_BANK, 80),
     *strip(TILES, TILE_BANK, 0),
     *strip((("Lockwarden", art.LOCKWARDEN),), BOSS_BANK, 0),
 )
