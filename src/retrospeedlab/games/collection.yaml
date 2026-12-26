@@ -289,7 +289,7 @@ games:
   - number: 19
     slug: goose_joust
     title: Goose Joust
-    version: 1.0.2
+    version: 2.0.0
     released: 2026-11-19
     genre: Single-screen flap arena
     pitch: Tap to flap and come down on top. Knock a rider off and they drop an egg; grab it before it hatches another rider.

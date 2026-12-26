@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from retrospeedlab.games.goose_joust import art
+from retrospeedlab.games.goose_joust import art, brood
 from retrospeedlab.games.goose_joust.palette import LEGEND
 from retrospeedlab.games.shared.font import FontSheet, install_font
 from retrospeedlab.games.shared.sprites import stamp
@@ -66,7 +66,19 @@ BOSSES = (
     ("Queen up", art.QUEEN_UP),
     ("Queen down", art.QUEEN_DOWN),
 )
-PLACEMENTS = (*strip(CAST, SPRITE_BANK, 0), *strip(BOSSES, SPRITE_BANK, 64))
+STORY = (
+    ("Mabel", brood.MABEL_STAND),
+    ("Mabel walk", brood.MABEL_WALK),
+    ("Mabel honk", brood.MABEL_HONK),
+    ("Mabel flap", brood.MABEL_FLAP),
+    ("Lily pad", brood.LILY_PAD),
+    ("Gosling", brood.GOSLING),
+    ("Gosling peep", brood.GOSLING_PEEP),
+    ("Gosling hop", brood.GOSLING_HOP),
+    ("Note", brood.NOTE),
+    ("Heart", brood.HEART),
+)
+PLACEMENTS = (*strip(CAST, SPRITE_BANK, 0), *strip(BOSSES, SPRITE_BANK, 64), *strip(STORY, SPRITE_BANK, 160))
 BY_NAME = {placement.name: placement for placement in PLACEMENTS}
 SPRITES = {
     placement.name: (placement.bank, placement.x, placement.y, placement.width, placement.height)
