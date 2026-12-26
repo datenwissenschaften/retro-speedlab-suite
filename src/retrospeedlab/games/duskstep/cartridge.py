@@ -10,7 +10,7 @@ from retrospeedlab.games.duskstep.stage import cleared, in_endless, route_index
 from retrospeedlab.games.shared.pad import pad_bits
 
 TITLE = "Duskstep"
-VERSION = "1.0.3"
+VERSION = "2.0.0"
 RAM_SIZE = LAYOUT_RAM_SIZE
 SPRITES = SHEET_SPRITES
 
