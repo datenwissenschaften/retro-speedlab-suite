@@ -225,7 +225,7 @@ games:
   - number: 15
     slug: hailward
     title: Hailward
-    version: 1.0.2
+    version: 2.0.0
     released: 2026-11-19
     genre: Lighthouse defense
     pitch: One lighthouse beam melts the hail and steers the herring boats home through the storm, and it can only point one way at a time.

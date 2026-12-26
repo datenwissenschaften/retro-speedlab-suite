@@ -1,5 +1,5 @@
 from retrospeedlab.games.hailward import cartridge
-from retrospeedlab.games.hailward.codes import CLEAR, INTRO, LOST, PLAY
+from retrospeedlab.games.hailward.codes import CLEAR, INTRO, LOST, OUTRO, PLAY
 from retrospeedlab.games.hailward.layout import HOME, LIGHT_MASK, MODE, WAVE
 from retrospeedlab.games.hailward.waves import WAVES
 from retrospeedlab.games.speedrun.hailward import (
@@ -43,6 +43,8 @@ def test_the_menu_hands_over_to_the_first_night() -> None:
     menu.reset(info(ram))
     assert menu.step(info(ram))[3] is None
     press(ram, "START", 1)
+    assert menu.step(info(ram))[3] is None
+    press(ram, "A", 1)
 
     assert menu.step(info(ram))[3] is GullhavenNight
 
@@ -81,13 +83,14 @@ def test_the_ram_reports_position_level_and_story_values() -> None:
     assert reading.playing() and not reading.failed() and not reading.finished()
     assert reading.position() is not None and reading.level() == 0 and reading.remaining_lives() is None
     shown = viewed(HailwardRam.shown_fields(), dict(reading.describe()))
-    assert shown == {"Night": 1, "Boats home": 0, "Village lights": 8, "Flash charge": 0, "Crown melted": 0}
+    assert shown == {"Squall": 1, "Boats home": 0, "Village lights": 8, "Flash charge": 0, "Crown melted": 0}
     assert len(reading.dynamics()) == 2
 
 
 def test_the_full_route_wins_from_power_on_in_five_minutes() -> None:
     frames = full_run()
+    first = next(index for index, ram in enumerate(frames) if cartridge.won(ram))
 
-    assert cartridge.won(frames[-1]) and not any(cartridge.won(ram) for ram in frames[:-1])
+    assert all(cartridge.won(ram) for ram in frames[first:]) and frames[-1][MODE] == OUTRO
     assert not any(ram[MODE] == LOST for ram in frames)
-    assert 270 * 60 <= len(frames) <= 330 * 60
+    assert 270 * 60 <= first + 1 <= 330 * 60

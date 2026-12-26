@@ -163,3 +163,11 @@ CLEAR_BELLS = "T160 Q90 @1 V90 O4 L16 D F A O5 D8 O4 A8 O5 D4"
 DARK_FALL = "T90 Q90 @2 V90 O3 L8 A G F E D2"
 DAWN_SONG = "T110 Q90 @1 V86 O4 L8 D4 F8 A4 O5 D8 C+4 O4 A8 O5 E4. D2."
 OVER_TOLL = "T80 Q90 @2 V90 O4 L8 E D C O3 A2"
+# Meg's horn: the first three notes of the lamp room theme, Maud's motif.
+HORN = "T150 Q90 @2 V100 O3 L4 R4 D F A2"
+# The motif again, but it climbs on to the high D instead of stopping at A.
+HOMECOMING_FANFARE = (
+    "T120 Q90 @1 V80 O4 L8 D4 F A4 O5 D2. R4",
+    "T120 Q95 @0 V100 O2 L4 D A G A D2. R4",
+    "T120 Q60 @3 V50 L4 O1C O6C O3C O6C O1C2. R4",
+)

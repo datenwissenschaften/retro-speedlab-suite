@@ -1,6 +1,7 @@
 import pyxel
 
 from retrospeedlab.games.hailward import layout as at
+from retrospeedlab.games.hailward import story
 from retrospeedlab.games.hailward.codes import (
     BELL,
     BURST,
@@ -17,27 +18,34 @@ from retrospeedlab.games.hailward.codes import (
     LOST,
     MELT,
     MUSIC,
+    OUTRO,
     OVER,
     PLAY,
     READY,
     SHATTER,
     SINK,
     SPLASH,
+    STORY,
     THUNDER,
     TITLE,
     WIN,
 )
+from retrospeedlab.games.hailward.epilogue import HORN_SHOT
+from retrospeedlab.games.hailward.homecoming import HOMECOMING
 from retrospeedlab.games.hailward.songs import (
     CLEAR_BELLS,
     DARK_FALL,
     DAWN_SONG,
     EFFECTS,
+    HOMECOMING_FANFARE,
+    HORN,
     NIGHT_HORN,
     OVER_TOLL,
     SONGS,
     Shanty,
 )
 from retrospeedlab.games.hailward.stage import current_wave
+from retrospeedlab.games.shared.cutscene import Shot, opens
 from retrospeedlab.games.shared.ram import Memory, word
 
 EFFECT_CHANNEL = 3
@@ -81,6 +89,10 @@ PRIORITY = (
 JINGLES = {INTRO: NIGHT_HORN, CLEAR: CLEAR_BELLS, LOST: DARK_FALL, FINALE: DAWN_SONG, OVER: OVER_TOLL}
 JINGLE_SLOTS = {mode: len(EFFECTS) + index for index, mode in enumerate(JINGLES)}
 SONG_BASE = len(EFFECTS) + len(JINGLES)
+CUE_BASE = SONG_BASE + len(SONGS) * VOICES
+FIRST_CUE = {STORY: CUE_BASE, OUTRO: CUE_BASE + len(story.INTRO.shots)}
+HORN_SOUND = FIRST_CUE[OUTRO] + len(story.OUTRO.shots)
+FANFARE_BASE = HORN_SOUND + 1
 BASS = "@0 V92 Q85"
 DRUMS = "@3 V34 Q40"
 
@@ -108,6 +120,12 @@ def load_sounds() -> None:
         for offset, code in enumerate(song_voices(song)):
             pyxel.sounds[first + offset].mml(code)
         pyxel.musics[number].set(*([first + offset] for offset in range(VOICES)))
+    for mode, cutscene in story.CUTSCENES.items():
+        for offset, shot in enumerate(cutscene.shots):
+            pyxel.sounds[FIRST_CUE[mode] + offset].mml(shot.cue)
+    pyxel.sounds[HORN_SOUND].mml(HORN)
+    for offset, code in enumerate(HOMECOMING_FANFARE):
+        pyxel.sounds[FANFARE_BASE + offset].mml(code)
 
 
 def change_music(ram: Memory) -> None:
@@ -122,10 +140,22 @@ def change_music(ram: Memory) -> None:
         pyxel.play(0 if mode == FINALE else EFFECT_CHANNEL, JINGLE_SLOTS[mode])
 
 
+def score(shot: Shot) -> None:
+    if shot == HORN_SHOT:
+        pyxel.play(0, HORN_SOUND)
+    elif shot == HOMECOMING:
+        for channel in range(VOICES):
+            pyxel.play(channel, FANFARE_BASE + channel)
+
+
 def play_sound(ram: bytes) -> None:
     events = word(ram, at.SOUND_EVENTS)
     if events & MUSIC:
         change_music(ram)
+    mode = ram[at.MODE]
+    if mode in story.CUTSCENES and opens(story.CUTSCENES[mode], ram[at.SHOT], ram[at.MODE_TIMER]):
+        pyxel.play(EFFECT_CHANNEL, FIRST_CUE[mode] + ram[at.SHOT])
+        score(story.CUTSCENES[mode].shots[ram[at.SHOT]])
     for event in PRIORITY:
         if events & event:
             pyxel.play(EFFECT_CHANNEL, EFFECT_SLOTS[event])
