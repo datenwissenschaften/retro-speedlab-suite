@@ -1,12 +1,11 @@
 import axios from 'axios'
 import { describe, expect, it } from 'vitest'
-import { MAX_QUESTION_CHARS, UNAVAILABLE, UNPROVEN, ask, askable, cell, charactersLeft, type Reply } from './ask'
+import { MAX_QUESTION_CHARS, UNAVAILABLE, UNPROVEN, ask, askable, charactersLeft, type Reply } from './ask'
 import { ProofFailed } from './proof'
 
 const ANSWER: Reply = {
   text: 'Pip Express: 301.5 s.',
   outcome: 'answered',
-  queries: [{ sql: 'SELECT 1', columns: ['title'], rows: [['Pip Express']], truncated: false }],
   pages: [{ title: 'Search', url: 'https://docs.retrospeedlab.com/code/search.html' }],
 }
 
@@ -41,7 +40,7 @@ describe('Asking the Oracle', () => {
   it('says plainly when the analyst cannot be reached', async () => {
     const reply = await ask(client(502, null, []), 'How many games are there?', proven)
 
-    expect(reply).toEqual({ text: UNAVAILABLE, outcome: 'unavailable', queries: [], pages: [] })
+    expect(reply).toEqual({ text: UNAVAILABLE, outcome: 'unavailable', pages: [] })
   })
 
   it('asks again later when the proof of work fails in the browser or at the app', async () => {
@@ -53,7 +52,6 @@ describe('Asking the Oracle', () => {
     expect(await ask(client(200, ANSWER, sent), 'How many games are there?', failed)).toEqual({
       text: UNPROVEN,
       outcome: 'unproven',
-      queries: [],
       pages: [],
     })
     expect(sent).toEqual([])
@@ -65,12 +63,5 @@ describe('Asking the Oracle', () => {
     expect(askable('How many games are there?')).toBe(true)
     expect(askable('a'.repeat(MAX_QUESTION_CHARS + 1))).toBe(false)
     expect(charactersLeft('a'.repeat(100))).toBe(MAX_QUESTION_CHARS - 100)
-  })
-
-  it('shows numbers readably and missing values as a dash', () => {
-    expect(cell(18090)).toBe('18,090')
-    expect(cell(301.456)).toBe('301.46')
-    expect(cell(null)).toBe('–')
-    expect(cell(true)).toBe('true')
   })
 })

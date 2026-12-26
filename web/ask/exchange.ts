@@ -5,7 +5,7 @@ import { voiceOf } from './voice'
 export interface Exchange {
   id: number
   question: string
-  // null while the spirit reads the data.
+  // null while I think.
   reply: Reply | null
 }
 

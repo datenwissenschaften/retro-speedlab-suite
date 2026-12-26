@@ -1,16 +1,16 @@
 Feature: Ask me anything
   As a RetroSpeedLab visitor
   I want to ask about RetroSpeedLab's public data in plain language
-  So that I get answers with the SQL and the docs pages behind them, while the owner's costs stay capped
+  So that I get short, plain answers with the docs pages behind them, while the owner's costs stay capped
 
   The analyst's model is scripted; the snapshot is a small DuckDB file in the shape the lake exports, with one
   docs page of two sections indexed for search.
 
-  Scenario: A visitor gets an answer with the query behind it
+  Scenario: A visitor gets a plain answer from the data
     Given the analyst queries "SELECT g.title, r.record_seconds FROM runs r JOIN games g ON g.slug = r.game" and answers "Pip Express: 301.5 s."
     When a visitor asks "What is the AI's record in Pip Express?" on the page
     Then the reply is "Pip Express: 301.5 s."
-    And the reply shows the query with the row "Pip Express, 301.5"
+    And the reply shows no query
 
   Scenario: A visitor gets an answer from the docs with the page behind it
     Given the analyst searches the docs for "search save states power-on" and answers "It searches from save states."

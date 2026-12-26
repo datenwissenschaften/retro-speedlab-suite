@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref, useTemplateRef } from 'vue'
-import { EXAMPLES, MAX_QUESTION_CHARS, askable, charactersLeft } from './ask'
+import { EXAMPLES, MAX_QUESTION_CHARS, WARN_CHARS, askable, charactersLeft } from './ask'
 
 const props = defineProps<{ asking: boolean; first: boolean }>()
 const emit = defineEmits<{ ask: [question: string] }>()
@@ -34,13 +34,13 @@ onMounted(() => field.value?.focus())
         v-model="question"
         :maxlength="MAX_QUESTION_CHARS"
         aria-describedby="oracle-left"
-        placeholder="What is the AI's record in Pip Express?"
+        placeholder="Ask me anything. Go on, I don't bite."
         rows="2"
         @keydown.enter.exact.prevent="submit"
       ></textarea>
       <button :disabled="!ready" class="coin" type="submit">{{ asking ? '…' : 'Ask' }}</button>
     </div>
-    <span id="oracle-left" class="left">{{ left }} characters left</span>
+    <span v-show="left <= WARN_CHARS" id="oracle-left" class="left">{{ left }} characters left</span>
     <div v-if="first" class="examples">
       <button v-for="text in EXAMPLES" :key="text" :disabled="asking" type="button" @click="example(text)">
         {{ text }}

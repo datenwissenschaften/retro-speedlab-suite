@@ -4,15 +4,12 @@ import { ProofFailed } from './proof'
 
 // The ask app refuses longer questions too; the Oracle says so before anything is sent.
 export const MAX_QUESTION_CHARS = 300
-export const EXAMPLES = [
-  "What is the AI's record in Pip Express?",
-  'How does the speedrun search work?',
-  'Which game took the AI the longest to finish?',
-]
-export const UNAVAILABLE = 'The analyst cannot answer right now. Please try again in a moment.'
-export const UNPROVEN = "Your browser's check did not pass. Please ask again."
+// The counter shows only when a question nears the limit.
+export const WARN_CHARS = 50
+export const EXAMPLES = ["What's your fastest run?", 'Which of your games is the hardest?', 'How do I beat you?']
+export const UNAVAILABLE = "I can't answer right now. Try again in a moment."
+export const UNPROVEN = "Your browser's check did not pass. Ask again."
 const FORBIDDEN = 403
-const DECIMALS = 2
 
 // The ask app's outcomes, and two of the page's own: the app was unreachable, or the proof of work failed.
 export type Outcome =
@@ -27,15 +24,6 @@ export type Outcome =
   | 'unavailable'
   | 'unproven'
 
-export type Cell = string | number | boolean | null
-
-export interface QueryShown {
-  sql: string
-  columns: string[]
-  rows: Cell[][]
-  truncated: boolean
-}
-
 export interface PageShown {
   title: string
   url: string
@@ -44,13 +32,12 @@ export interface PageShown {
 export interface Reply {
   text: string
   outcome: Outcome
-  queries: QueryShown[]
   pages: PageShown[]
 }
 
 export const askApi: AxiosInstance = axios.create({ baseURL: `${ASK_ORIGIN}/api` })
 
-const failed = (text: string, outcome: Outcome): Reply => ({ text, outcome, queries: [], pages: [] })
+const failed = (text: string, outcome: Outcome): Reply => ({ text, outcome, pages: [] })
 
 export function charactersLeft(question: string): number {
   return MAX_QUESTION_CHARS - question.length
@@ -72,10 +59,4 @@ export async function ask(client: AxiosInstance, question: string, prove: () => 
     if (error.response?.status === FORBIDDEN) return failed(UNPROVEN, 'unproven')
     return failed(UNAVAILABLE, 'unavailable')
   }
-}
-
-export function cell(value: Cell): string {
-  if (value === null) return '–'
-  if (typeof value === 'number') return value.toLocaleString('en-US', { maximumFractionDigits: DECIMALS })
-  return String(value)
 }
