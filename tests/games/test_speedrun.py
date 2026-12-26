@@ -39,6 +39,9 @@ NOISY_SLUGS = [
 ]
 NOISE_SAMPLES = 600
 FILLS = (0x00, 0xFF)
+# Embercairn's level card shows seven colours.
+BUSY_SCREEN_COLORS = {slug: 8 for slug in SLUGS} | {"embercairn": 7}
+DRAW_EVERY = 45
 
 
 def speedrun(slug: str) -> ModuleType:
@@ -104,6 +107,21 @@ def test_play_sound_handles_every_frame_of_the_run(slug: str) -> None:
     HEADLESS.stage(slug, cartridge)
     for ram in frames(cartridge, False, route_frames(load_route(RUNS / slug / "full.route"))):
         cartridge.play_sound(ram)
+
+
+@pytest.mark.parametrize("slug", SLUGS, ids=SLUGS)
+def test_every_moment_of_the_run_draws_a_busy_screen(slug: str) -> None:
+    cartridge = cartridge_of(slug)
+    HEADLESS.stage(slug, cartridge)
+    run = frames(cartridge, False, route_frames(load_route(RUNS / slug / "full.route")))
+    for index, ram in enumerate(run):
+        if index % DRAW_EVERY:
+            continue
+        cartridge.draw(ram)
+        screen = HEADLESS.screen().astype(np.uint32)
+        assert screen.shape == (240, 256, 3)
+        colors = screen[..., 0] << 16 | screen[..., 1] << 8 | screen[..., 2]
+        assert len(np.unique(colors)) >= BUSY_SCREEN_COLORS[slug], index
 
 
 def first_won(cartridge: Cartridge, run: list[bytes]) -> int:

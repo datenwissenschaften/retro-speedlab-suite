@@ -8,10 +8,9 @@ from retrospeedlab.games.goose_joust import cartridge
 from retrospeedlab.games.goose_joust.codes import HURT, OVER, PLAY
 from retrospeedlab.games.goose_joust.harm import tumble
 from retrospeedlab.games.goose_joust.layout import LIVES, MODE
-from tests.games.goose_joust.helpers import booted, full_run, press, until, until_play
+from tests.games.goose_joust.helpers import booted, press, until, until_play
 
 BUSY_SCREEN_COLORS = 8
-DRAW_EVERY = 197
 TITLE_WAIT = 30
 OVER_LIMIT = 300
 
@@ -36,12 +35,6 @@ def endless_game_over() -> bytearray:
     ram[LIVES] = 1
     assert tumble(ram, None) == HURT
     return until(ram, "", lambda now: now[MODE] == OVER, OVER_LIMIT)
-
-
-def test_every_moment_of_the_run_draws_a_busy_screen(console: None) -> None:
-    for index, ram in enumerate(full_run()):
-        if index % DRAW_EVERY == 0:
-            assert busy(ram), index
 
 
 def test_the_title_screen_draws_locked_and_unlocked(console: None) -> None:
