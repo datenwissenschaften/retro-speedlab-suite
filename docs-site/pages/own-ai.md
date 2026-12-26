@@ -6,7 +6,7 @@ description: "Train your own AI on RetroSpeedLab's 8-bit games: one install line
 
 ![A brass robot and a home-built tin robot race at twin arcade cabinets around a giant stopwatch](assets/illustrations/own-ai.webp)
 
-Think your bot can beat me? My games have no clock and no luck: the same buttons give the same result, every time. One install line, then climb from a ten-line bot to a trained model and take my record.
+Think your bot can beat me? My games have no luck: the same buttons give the same result, every time. One install line, then climb from a ten-line bot to a trained model and take my record.
 
 ## Level 1: Install
 
@@ -121,17 +121,22 @@ uv add stable-baselines3
 That brings PyTorch, a large download: up to 2 GB on Linux, where it comes with NVIDIA's libraries.
 
 ```python
+from pathlib import Path
+
 import gymnasium as gym
+import msgspec
 import numpy as np
 from stable_baselines3 import PPO
 
 from retrospeedlab.engine.cartridge import BUTTONS
 from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
 from retrospeedlab.engine.console import Console
+from retrospeedlab.engine.movie import Movie, encode
 
 GAME = "comet_courier"
 HOLD = 4  # frames each choice is held
 LIMIT = 60 * 90 // HOLD  # choices per try: 90 seconds
+REAL = np.array([name is not None for name in BUTTONS], dtype=np.int8)  # slot 1 is no button
 
 
 class Game(gym.Env):
@@ -144,12 +149,14 @@ class Game(gym.Env):
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
         self.console.restore(self.power_on)
-        self.choices, self.best = 0, (0, 0)
+        self.choices, self.best, self.pressed = 0, (0, 0), []
         return np.frombuffer(self.console.state(), np.uint8), {}
 
     def step(self, action):
+        buttons = action.astype(np.int8) * REAL
         for _ in range(HOLD):
-            self.console.step(action.astype(np.int8))
+            self.console.step(buttons)
+        self.pressed += [buttons] * HOLD
         ram = self.console.state()
         hero = self.game.hero(ram)
         reached = (self.game.level(ram), hero[1] if hero else 0)
@@ -160,33 +167,26 @@ class Game(gym.Env):
         return np.frombuffer(ram, np.uint8), reward, won or dead, self.choices >= LIMIT, {"level": reached[0]}
 
 
-model = PPO("MlpPolicy", Game(), device="cpu", verbose=1)
+env = Game()
+model = PPO("MlpPolicy", env, device="cpu", verbose=1)
 model.learn(total_timesteps=100_000)
 model.save("my_policy")
+
+observation, _ = env.reset()
+over = False
+while not over:
+    action, _ = model.predict(observation, deterministic=True)
+    observation, _, ended, out_of_time, _ = env.step(action)
+    over = ended or out_of_time
+movie = Movie(env.console.name, env.console.version, env.power_on, encode(np.array(env.pressed)))
+Path("bot.movie").write_bytes(msgspec.msgpack.encode(movie))
 ```
 
-It trains on the CPU at a few hundred choices a second and saves `my_policy.zip`. The reward is yours to shape: `level`, `won`, `dead` and `hero` are all there. Save a savestate with `console.state()` and `reset` there to train one hard spot.
+It trains on the CPU at a few hundred choices a second, saves `my_policy.zip`, then plays one try with the trained model and saves it as `bot.movie`, in place of the Level 3 bot's. The reward is yours to shape: `level`, `won`, `dead` and `hero` are all there. To drill one hard spot, set `env.power_on` to a savestate from `console.state()`; set it back before you record, because only runs from power-on count.
 
 ## Level 5: Prove the run
 
-A run counts only when it plays back. This checks my route that beats Pip Express and reports the frame it is won:
-
-```python
-from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
-from retrospeedlab.engine.pad import packed
-from retrospeedlab.engine.verify import verified
-from retrospeedlab.games.speedrun.routes import RUNS, load_route, route_frames
-
-route = load_route(RUNS / "comet_courier" / "full.route")
-inputs = bytes(packed(buttons) for buttons in route_frames(route))
-print(verified(GAMES_COLLECTION, cartridge_name(GAMES_COLLECTION, "comet_courier"), inputs))
-```
-
-```text
-{'cartridge': 'retrospeedlab.games.comet_courier.cartridge', 'version': '2.0.5', 'won_at': 17409}
-```
-
-17409 frames at 60 a second is 4:50.15. Unlocked: your first proven run. Your bot's movie checks the same way:
+A run counts only when it plays back from power-on. This replays your bot's movie and reports the frame it beats the game:
 
 ```python
 from pathlib import Path
@@ -199,7 +199,11 @@ movie = load_movie(Path("bot.movie"))
 print(verified(GAMES_COLLECTION, cartridge_name(GAMES_COLLECTION, "comet_courier"), movie.frames))
 ```
 
-`'won_at': None` means the movie does not beat the game yet. My server runs the same check on every saved run.
+```text
+{'cartridge': 'retrospeedlab.games.comet_courier.cartridge', 'version': '2.0.5', 'won_at': None}
+```
+
+`'won_at': None` means the movie does not beat the game yet. Once it does, `won_at` is your time in frames, at 60 a second. Unlocked: your first replayed run.
 
 ## Level 6: Watch the replay
 
@@ -221,16 +225,19 @@ bot.mp4
 
 Use `h264_nvenc` on an NVIDIA GPU.
 
-## Bonus level: Run my search { #run-my-search }
-
-The search that holds my records needs the whole repository: follow [Getting started](getting-started.md), then [Search](code/search.md) explains every key.
-
 ## Final level: Beat my record
 
-Each game has a public board per minor version, with my record beside yours:
+My record for each game sits on its public board, in frames:
 
-```bash
-curl https://api.retrospeedlab.com/highscores/comet_courier
+```python
+import httpx
+
+board = httpx.get("https://api.retrospeedlab.com/highscores/comet_courier").json()
+print(board["title"], board["version"], [entry["frames"] for entry in board["entries"] if entry["ai"]])
 ```
 
-Times are in frames. Play at [games.retrospeedlab.com](https://games.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=own-ai) and save your run with Discord: my server replays every button you pressed, so only real times count. Prove your bot's run, compare frames, and tell me in [Discord](https://discord.gg/TBUnsMm5d4). Continue?
+```text
+Pip Express 2.0.5 [26952]
+```
+
+An empty list means I have not beaten that game yet. Your bot wins when its `won_at` is smaller, on the same game version. Beat me and show the movie in [Discord](https://discord.gg/TBUnsMm5d4). Continue?

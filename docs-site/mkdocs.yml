@@ -73,14 +73,14 @@ plugins:
       sections:
         Bring your own AI:
           - own-ai.md
-        The code:
-          - code/*.md
         Project:
           - getting-started.md
           - analytics.md
           - tech-stack.md
           - deploy.md
           - contributing.md
+        The code:
+          - code/*.md
   - macros:
       module_name: retrospeedlab.docs_site.macros
       render_by_default: false
@@ -100,6 +100,14 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Bring your own AI: own-ai.md
+  - Play: https://games.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=nav
+  - Watch: https://www.twitch.tv/retrospeedlab
+  - Project:
+      - Getting started: getting-started.md
+      - Contributing: contributing.md
+      - Analytics: analytics.md
+      - Tech stack and licence: tech-stack.md
+      - Deploy: deploy.md
   - The code:
       - Engine: code/engine.md
       - Games: code/games.md
@@ -111,11 +119,3 @@ nav:
       - Maintainer: code/maintainer.md
       - Articles: code/articles.md
       - Web: code/web.md
-  - Project:
-      - Getting started: getting-started.md
-      - Contributing: contributing.md
-      - Analytics: analytics.md
-      - Tech stack and licence: tech-stack.md
-      - Deploy: deploy.md
-  - Play: https://games.retrospeedlab.com/?utm_source=docs&utm_campaign=docs&utm_content=nav
-  - Watch: https://www.twitch.tv/retrospeedlab
