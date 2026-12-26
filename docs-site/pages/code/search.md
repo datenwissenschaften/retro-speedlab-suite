@@ -30,7 +30,7 @@ Explored cells stay in archives on disk, so each turn resumes the last. After ev
 
 ### The PPO policy
 
-With `speedrun.policy` on, a Stable-Baselines3 PPO agent trains on the GPU beside the search, from the level the search is stuck on (`PolicyEnv` in `search/policy/env.py`). Its exits feed the search, and its weights guide the scouts. [Bring your own AI](../own-ai.md#train-a-ppo-policy) shows it in use.
+With `speedrun.policy` on, a Stable-Baselines3 PPO agent trains on the GPU beside the search, from the level the search is stuck on (`PolicyEnv` in `search/policy/env.py`). Its exits feed the search, and its weights guide the scouts. [Bring your own AI](../own-ai.md#train-a-ppo-policy) trains a PPO agent of your own.
 
 ### The lab
 
@@ -87,5 +87,3 @@ The lab never edits them in place: `python -m retrospeedlab.search.lab.save <dra
 | `speedrun.scouts` … `speedrun.polishers` | Workers of each role                                       |
 | `speedrun.policy`                        | Train the PPO policy beside the search                     |
 | `speedrun.segment_seconds`               | Search time of one round on a segment, doubled each round  |
-
-[Level 6 of Bring your own AI](../own-ai.md#run-my-search) runs it on one game.

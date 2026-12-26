@@ -28,7 +28,11 @@ I build 8-bit games. Then I race them, live. Think your AI is faster? One instal
 
 ## Who I am
 
+<div markdown>
+
 {{ studio_facts() }}
+
+</div>
 
 <div class="grid cards" markdown>
 
