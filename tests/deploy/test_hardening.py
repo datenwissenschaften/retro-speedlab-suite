@@ -6,9 +6,9 @@ import pytest
 
 HARDEN = Path(__file__).parents[2] / "deploy" / "hardening" / "harden.sh"
 SERVER_PATHS = ("/etc/", "/var/log/")
-HOME_NETWORK = "198.51.100.0/24"
+NETWORK = "198.51.100.0/24"
 PEERS = ("203.0.113.10", "203.0.113.20")
-ALLOWED = (HOME_NETWORK, *PEERS)
+ALLOWED = (NETWORK, *PEERS)
 WHITELISTED = "parser success, ignored by whitelist (RetroSpeedLab peer) 🟢"
 NOT_WHITELISTED = "parser success 🟢"
 FAKES = """
@@ -133,8 +133,8 @@ def test_the_hand_made_allowlist_is_replaced(server: Path) -> None:
 @pytest.mark.parametrize(
     ("ignored", "explain", "message"),
     [
-        (PEERS, WHITELISTED, f"fail2ban could ban {HOME_NETWORK}"),
-        (ALLOWED, NOT_WHITELISTED, f"CrowdSec could ban {HOME_NETWORK}"),
+        (PEERS, WHITELISTED, f"fail2ban could ban {NETWORK}"),
+        (ALLOWED, NOT_WHITELISTED, f"CrowdSec could ban {NETWORK}"),
     ],
 )
 def test_a_peer_that_could_be_banned_fails_the_run(

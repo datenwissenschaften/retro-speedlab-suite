@@ -3,7 +3,6 @@ set -euo pipefail
 
 readonly HERE="$(cd "$(dirname "$0")" && pwd)"
 readonly SERVER="${1:?pass the ssh alias of the server to harden}"
-readonly HOME_NETWORK="${HOME_NETWORK:?set HOME_NETWORK, the owner home network in CIDR form}"
 readonly PEERS=(
     "${MAIN_SERVER:?set MAIN_SERVER, the ssh alias of Mado, the web server}"
     "${RUNNER_SERVER:?set RUNNER_SERVER, the ssh alias of Kamado, the GPU server}"
@@ -15,9 +14,9 @@ address() {
     ssh -G "$1" | awk '$1 == "hostname" { print $2 }'
 }
 
-[[ "${HOME_NETWORK}" == */* ]] || { echo "HOME_NETWORK must be a network in CIDR form" >&2; exit 1; }
 # The servers ssh into each other for deploys, secrets and backups, so none may ban another.
-allowed=("${HOME_NETWORK}")
+# A home connection's range is shared with strangers, so it is never on this list.
+allowed=()
 for peer in "${PEERS[@]}"; do
     allowed+=("$(address "${peer}")")
 done
