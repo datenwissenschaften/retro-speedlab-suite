@@ -7,11 +7,12 @@ import httpx
 import pytest
 import respx
 from PIL import Image
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, delete
 from sqlalchemy.orm import Session
 
 from retrospeedlab.backend import database
 from retrospeedlab.backend.database import engine
+from retrospeedlab.backend.engagement.shipped import ExperimentWinner
 from retrospeedlab.backend.highscores.model import Highscore
 from retrospeedlab.backend.share import router as share
 from retrospeedlab.backend.share.facts import record_verdict, run_key, versus_ai
@@ -96,6 +97,38 @@ def test_a_saved_highscore_is_shared_by_its_run_and_compared_with_the_ai() -> No
         f"0; url={GAME_URL}/?vs={run}&utm_source=share&utm_campaign=highscore&utm_content=comet_courier%3A{run}"
     )
     assert card_size(f"/share/comet_courier/highscores/{run}/card.png") == (1200, 630)
+
+
+def test_a_highscore_shared_in_the_share_text_test_dares_the_friend_and_tags_their_visit() -> None:
+    ai_won(3600)
+    run = saved("Speedy", 3000, "1.0.0")
+
+    page = client.get(f"/share/comet_courier/highscores/{run}?share_text=dare")
+
+    assert meta(page.text, "og:title") == "Can you beat Speedy's 0:50.00 on Comet Courier?"
+    assert meta(page.text, "og:image") == f"{SHARE}/highscores/{run}/card.png"
+    assert meta(page.text, "refresh") == (
+        f"0; url={GAME_URL}/?vs={run}&share_text=dare"
+        f"&utm_source=share&utm_campaign=highscore&utm_content=comet_courier%3A{run}"
+    )
+    assert client.get(f"/share/comet_courier/highscores/{run}?share_text=unknown").status_code == 422
+
+
+def test_a_shipped_share_text_names_every_shared_highscore_without_tagging_the_visit() -> None:
+    ai_won(3600)
+    run = saved("Speedy", 3000, "1.0.0")
+    with Session(engine) as session:
+        session.add(ExperimentWinner(experiment="share_text", winner="dare"))
+        session.commit()
+    try:
+        page = client.get(f"/share/comet_courier/highscores/{run}")
+    finally:
+        with Session(engine) as session:
+            session.execute(delete(ExperimentWinner))
+            session.commit()
+
+    assert meta(page.text, "og:title") == "Can you beat Speedy's 0:50.00 on Comet Courier?"
+    assert "share_text" not in meta(page.text, "refresh")
 
 
 @pytest.mark.parametrize("human", [False, True])

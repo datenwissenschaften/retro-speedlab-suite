@@ -98,7 +98,7 @@ def node(script: str) -> object:
         f"import {{ isNew }} from '{RELEASE.as_uri()}';"
         f"import {{ accountLink, signedInPlayer }} from '{ACCOUNT.as_uri()}';"
         f"import {{ hasBest, routeInputs }} from '{GHOST.as_uri()}';"
-        f"import {{ PLAY_PROMPT, abTest, challengeLine, playPrompt, sharedRun, shareText }} "
+        f"import {{ PLAY_PROMPT, SHARE_TEXT, abTest, challengeLine, playPrompt, sharedRun, shareText }} "
         f"from '{CHALLENGE.as_uri()}';"
         f"import {{ NO_RUN, complete, firstAsk, followed, keepsKeys, leaving, sent }} from '{RATING.as_uri()}';"
         f"import {{ showRace, startsLine }} from '{RACE_HOUR.as_uri()}';"
@@ -287,6 +287,19 @@ def test_a_shipped_play_prompt_shows_its_winner_but_no_longer_watches_for_views(
     watcher = "class { constructor() { throw new Error('a view was watched') } }"
     script = "abTest(PLAY_PROMPT).then((test) => (test.view({}), test.variant))"
     assert node(f"(globalThis.fetch = {fetch}, globalThis.IntersectionObserver = {watcher}, {script})") == "dare"
+
+
+@pytest.mark.parametrize(
+    ("served", "url"),
+    [
+        ({"variants": {"share_text": "dare"}, "shipped": {}}, "https://x.test/share?share_text=dare"),
+        ({"variants": {}, "shipped": {"share_text": "dare"}}, "https://x.test/share"),
+    ],
+)
+def test_a_shared_link_names_the_share_text_only_while_it_is_tested(served: dict[str, object], url: str) -> None:
+    fetch = f"async () => ({{ ok: true, json: async () => ({json.dumps(served)}) }})"
+    script = "abTest(SHARE_TEXT).then((test) => test.tag('https://x.test/share'))"
+    assert node(f"(globalThis.fetch = {fetch}, {script})") == url
 
 
 def records(script: str) -> list[dict[str, str]]:

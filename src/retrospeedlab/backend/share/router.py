@@ -12,11 +12,12 @@ from loguru import logger
 from sqlalchemy.orm import Session
 
 from retrospeedlab.addresses import API_URL, GAMES_URL
+from retrospeedlab.experiments import EXPERIMENTS
 
 from ..database import get_session
 from ..games.collection import KnownGame
 from .card import Card, card_png
-from .facts import Shared, highscore, record
+from .facts import SHARE_TEXT, Shared, highscore, record
 
 SHARE_URL = f"{API_URL}/share"
 PAGE = Template(Path(__file__).with_name("page.html").read_text(encoding="utf-8"))
@@ -77,9 +78,11 @@ def shared_record(session: Session, game: KnownGame) -> Shared:
         return found(record(session, game), f"The AI has no record on {game.slug} yet")
 
 
-def shared_highscore(session: Session, game: KnownGame, run: str) -> Shared:
+def shared_highscore(session: Session, game: KnownGame, run: str, tested: str | None) -> Shared:
+    if tested is not None and tested not in EXPERIMENTS[SHARE_TEXT].variants:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=f"No share text {tested}")
     with session:
-        return found(highscore(session, game, run), f"No highscore on {game.slug} is shared as {run}")
+        return found(highscore(session, game, run, tested), f"No highscore on {game.slug} is shared as {run}")
 
 
 @router.get("/{slug}/record")
@@ -93,10 +96,12 @@ async def record_card(game: KnownGame, session: SessionDependency) -> Response:
 
 
 @router.get("/{slug}/highscores/{run}")
-def highscore_page(game: KnownGame, run: str, session: SessionDependency) -> HTMLResponse:
-    return page(shared_highscore(session, game, run), f"{SHARE_URL}/{game.slug}/highscores/{run}")
+def highscore_page(
+    game: KnownGame, run: str, session: SessionDependency, share_text: str | None = None
+) -> HTMLResponse:
+    return page(shared_highscore(session, game, run, share_text), f"{SHARE_URL}/{game.slug}/highscores/{run}")
 
 
 @router.get(f"/{{slug}}/highscores/{{run}}/{CARD_FILE}")
 async def highscore_card(game: KnownGame, run: str, session: SessionDependency) -> Response:
-    return await png(await asyncio.to_thread(shared_highscore, session, game, run), game.slug)
+    return await png(await asyncio.to_thread(shared_highscore, session, game, run, None), game.slug)

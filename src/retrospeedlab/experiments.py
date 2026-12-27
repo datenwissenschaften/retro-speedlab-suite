@@ -31,7 +31,7 @@ EXPERIMENTS = {
     "music_comet_courier_r1": Experiment(Scope.VISIT, ("current", "express_lane"), MUSIC_GOALS),
     "play_button": Experiment(Scope.VISIT, ("current", "race"), ("play", "started", "saved")),
     "board_cta": Experiment(Scope.VISIT, ("current", "beat"), ("play", "started", "saved")),
-    "share_text": Experiment(Scope.VISIT, ("result", "dare"), ("share",)),
+    "share_text": Experiment(Scope.VISIT, ("result", "dare"), ("share", "started", "saved")),
     "challenge_line": Experiment(Scope.VISIT, ("beat_it", "race_ghost"), ("play", "won")),
     "play_prompt": Experiment(Scope.VISIT, ("beat_ai", "dare"), ("play", "won")),
     "title_style": Experiment(Scope.TIME, ("facts", "challenge"), STREAM_GOALS),

@@ -357,7 +357,7 @@ import { winDialog } from './win_dialog.js'
       button.dataset.umamiEventGame = game
       button.addEventListener('click', async () => {
         test.goal('share')
-        await shareRun(button, `${API}/share/${game}/highscores/${run}`, text)
+        await shareRun(button, test.tag(`${API}/share/${game}/highscores/${run}`), text)
         setTimeout(() => (parts.toast.hidden = true), 8000)
       })
       test.view(button)
