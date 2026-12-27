@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { getJson } from './liveApi'
 import { ENGAGEMENT_REFRESH_MS, ENGAGEMENT_TIMEOUT_MS } from './ranking'
 
@@ -6,6 +6,7 @@ export type Variants = Readonly<Record<string, string>>
 
 export interface StreamVariants {
   variants: Variants
+  shipped: Variants
   until: number | null
 }
 
@@ -18,14 +19,16 @@ const isVariants = (value: unknown): value is Variants =>
   Object.values(value).every((variant) => typeof variant === 'string')
 
 export const parseStreamVariants = (body: unknown): StreamVariants => {
-  if (typeof body !== 'object' || body === null || !('variants' in body) || !('until' in body))
-    throw new Error('Stream variants need variants and an until')
-  const { variants, until } = body
+  if (typeof body !== 'object' || body === null || !('variants' in body) || !('shipped' in body) || !('until' in body))
+    throw new Error('Stream variants need variants, shipped winners and an until')
+  const { variants, shipped, until } = body
   const untilMs = typeof until === 'string' ? Date.parse(until) : Number.NaN
-  if (!isVariants(variants) || Number.isNaN(untilMs))
+  if (!isVariants(variants) || !isVariants(shipped) || Number.isNaN(untilMs))
     throw new Error(`The stream variants answer has an unknown shape: ${JSON.stringify(body)}`)
-  return { variants, until: untilMs }
+  return { variants, shipped, until: untilMs }
 }
+
+export const shownVariants = (answer: StreamVariants): Variants => ({ ...answer.shipped, ...answer.variants })
 
 export const refetchDelay = (until: number | null, now: number) =>
   until === null ? ENGAGEMENT_REFRESH_MS : Math.min(ENGAGEMENT_REFRESH_MS, Math.max(MIN_REFETCH_MS, until - now))
@@ -39,19 +42,19 @@ const fetchStreamVariants = async (): Promise<StreamVariants> => {
     return parseStreamVariants(await getJson<unknown>('/engagement/variants/stream', ENGAGEMENT_TIMEOUT_MS))
   } catch (error) {
     console.info('The stream variants are unavailable, the overlay keeps its current layout', error)
-    return { variants: {}, until: null }
+    return { variants: {}, shipped: {}, until: null }
   }
 }
 
+// exposures report only the tested variants, so a shipped winner's blocks never count as a test's
 export const useStreamVariants = () => {
-  const variants = ref<Variants>({})
+  const answer = ref<StreamVariants>({ variants: {}, shipped: {}, until: null })
   let timer: number | undefined
   const load = async () => {
-    const answer = await fetchStreamVariants()
-    variants.value = answer.variants
-    timer = window.setTimeout(load, refetchDelay(answer.until, Date.now()))
+    answer.value = await fetchStreamVariants()
+    timer = window.setTimeout(load, refetchDelay(answer.value.until, Date.now()))
   }
   onMounted(load)
   onBeforeUnmount(() => window.clearTimeout(timer))
-  return variants
+  return { tested: computed(() => answer.value.variants), shown: computed(() => shownVariants(answer.value)) }
 }
