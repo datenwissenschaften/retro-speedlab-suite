@@ -69,8 +69,8 @@ def check(store: LiveStore, minute: int) -> None:
     asyncio.run(StallWatch(store, started).check(now))
 
 
-@given(parsers.parse("the GPU server last listed the runner with {processes:d} processes"))
-def runner_listed(processes: int) -> None:
+@given(parsers.parse("the GPU server listed the runner with {processes:d} processes {minutes:d} minutes ago"))
+def runner_listed(processes: int, minutes: int) -> None:
     runner = {
         "name": gather.RUNNER_APP,
         "running": processes > 0,
@@ -80,7 +80,7 @@ def runner_listed(processes: int) -> None:
         "domains": [],
     }
     with Session(engine) as session:
-        session.add(HostApps(host=gather.RUNNER_HOST, received_at=NOW - timedelta(hours=5), apps=[runner]))
+        session.add(HostApps(host=gather.RUNNER_HOST, received_at=NOW - timedelta(minutes=minutes), apps=[runner]))
         session.commit()
 
 
