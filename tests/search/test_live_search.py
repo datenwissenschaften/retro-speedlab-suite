@@ -40,7 +40,13 @@ class StopsAfterTwo(threading.Event):
 
 
 def recording(published: list[dict[str, Any]]) -> Callable[[str, dict[str, Any]], None]:
-    return lambda section, values: published.append(values)
+    test = threading.current_thread()
+
+    def record(section: str, values: dict[str, Any]) -> None:
+        if threading.current_thread() is test:
+            published.append(values)
+
+    return record
 
 
 def composed(folder: Path) -> Mosaic:
@@ -289,6 +295,10 @@ def test_the_feed_publishes_the_movie_with_the_live_search_and_notices_a_lab_run
     feed.show(segments, "Level2")
     feed.begin(SearchRound("Level2", 0, 2, STARTED, 120.0, None))
     searching = published[-1]
+    # a feed thread that an earlier test's search left running publishes through the same patched function
+    leaked = threading.Thread(target=feed_module.publish_metadata, args=("speedrun", {}))
+    leaked.start()
+    leaked.join()
     marker.write_text("{}", encoding="utf-8")
     feed_module.publish_every(feed, StopsAfterTwo(published), False)
     feed.end()
