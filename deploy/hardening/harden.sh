@@ -53,7 +53,7 @@ missing_collections() {
 
 whitelist() {
     local entry
-    printf 'name: retrospeedlab/allowlist\ndescription: RetroSpeedLab servers and the owner home network\n'
+    printf 'name: retrospeedlab/allowlist\ndescription: RetroSpeedLab servers\n'
     printf 'whitelist:\n  reason: RetroSpeedLab peer\n  ip:\n'
     for entry in "$@"; do [[ "${entry}" == */* ]] || echo "    - \"${entry}\""; done
     echo "  cidr:"
