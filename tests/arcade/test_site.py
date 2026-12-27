@@ -98,7 +98,8 @@ def node(script: str) -> object:
         f"import {{ isNew }} from '{RELEASE.as_uri()}';"
         f"import {{ accountLink, signedInPlayer }} from '{ACCOUNT.as_uri()}';"
         f"import {{ hasBest, routeInputs }} from '{GHOST.as_uri()}';"
-        f"import {{ PLAY_PROMPT, challengeLine, playPrompt, sharedRun, shareText }} from '{CHALLENGE.as_uri()}';"
+        f"import {{ PLAY_PROMPT, abTest, challengeLine, playPrompt, sharedRun, shareText }} "
+        f"from '{CHALLENGE.as_uri()}';"
         f"import {{ NO_RUN, complete, firstAsk, followed, keepsKeys, leaving, sent }} from '{RATING.as_uri()}';"
         f"import {{ showRace, startsLine }} from '{RACE_HOUR.as_uri()}';"
         f"import {{ myTime, tickerItems }} from '{TICKER.as_uri()}';"
@@ -278,6 +279,14 @@ def test_a_first_timer_is_prompted_to_play_by_the_play_prompt_tests_variant() ->
         "Beat the AI's 4:53.67",
         "My record: 4:53.67. Think you're faster?",
     ]
+
+
+def test_a_shipped_play_prompt_shows_its_winner_but_no_longer_watches_for_views() -> None:
+    served = {"variants": {}, "shipped": {"play_prompt": "dare"}}
+    fetch = f"async () => ({{ ok: true, json: async () => ({json.dumps(served)}) }})"
+    watcher = "class { constructor() { throw new Error('a view was watched') } }"
+    script = "abTest(PLAY_PROMPT).then((test) => (test.view({}), test.variant))"
+    assert node(f"(globalThis.fetch = {fetch}, globalThis.IntersectionObserver = {watcher}, {script})") == "dare"
 
 
 def records(script: str) -> list[dict[str, str]]:

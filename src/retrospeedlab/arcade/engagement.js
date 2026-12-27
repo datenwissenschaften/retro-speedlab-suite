@@ -34,14 +34,17 @@ export const ranking = async (surface) => {
   }
 }
 
+const isMap = (value) => typeof value === 'object' && value !== null
+
+// a shipped winner shows to everyone but is no longer a test, so it sends no views or goals
 export const variants = async () => {
   try {
     const served = await answer(`/engagement/variants/visits/${visit()}`)
-    if (typeof served.variants !== 'object' || served.variants === null) throw new Error('no variants in the answer')
-    return served.variants
+    if (!isMap(served.variants) || !isMap(served.shipped)) throw new Error('no variants in the answer')
+    return { tested: served.variants, shipped: served.shipped }
   } catch (error) {
     console.info(`variants unavailable, every experiment shows its control (${error.message})`)
-    return {}
+    return { tested: {}, shipped: {} }
   }
 }
 

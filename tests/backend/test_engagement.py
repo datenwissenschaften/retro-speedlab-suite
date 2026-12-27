@@ -119,7 +119,7 @@ def test_switched_off_every_surface_keeps_its_current_order() -> None:
             continue
         assert client.get(path).json() == {"surface": surface, "mode": "fixed", "reason": "switched off", "items": []}
     assert client.get("/engagement/featured", params={"games": GAMES}).json()["featured"] == GAMES[0]
-    assert client.get("/engagement/variants/visits/visit-00001").json() == {"variants": {}}
+    assert client.get("/engagement/variants/visits/visit-00001").json() == {"variants": {}, "shipped": {}}
     assert client.get("/engagement/variants/stream").json()["variants"] == {}
     events = [promotion_event(LAB), promotion_event(RECORD)]
     assert draft_order(SWITCHED_OFF, events, NOW) == events
@@ -267,7 +267,19 @@ def test_visits_split_evenly_and_a_shipped_winner_stays_after_the_lake_forgets_i
     planned({"cta_copy": "running"})
 
     assert line == "🧪 The main button now says 'Beat me': more people clicked it."
-    assert {visit_variants(switched_on(), visit).variants["cta_copy"] for visit in VISITS[:50]} == {"beat_the_ai"}
+    assert {visit_variants(switched_on(), visit).shipped["cta_copy"] for visit in VISITS[:50]} == {"beat_the_ai"}
+
+
+def test_a_shipped_site_winner_is_shown_but_no_longer_reported_as_tested() -> None:
+    planned({"cta_copy": "running", "hero_text": "running"})
+    with Session(engine) as session:
+        session.add(ExperimentWinner(experiment="cta_copy", winner="beat_the_ai"))
+        session.commit()
+
+    answer = visit_variants(switched_on(), VISITS[0])
+
+    assert set(answer.variants) == {"hero_text"}
+    assert answer.shipped == {"cta_copy": "beat_the_ai"}
 
 
 def test_a_shipped_stream_winner_is_shown_but_no_longer_reported_as_tested() -> None:
@@ -292,7 +304,7 @@ def test_a_music_round_splits_its_takes_and_then_serves_everyone_the_winner_the_
         [{"experiment": MUSIC_ROUND, "metric": "kept_rate", "primary": True, "winner": "express_lane"}],
     )
     shipped_lines()
-    assert {visit_variants(switched_on(), visit).variants[MUSIC_ROUND] for visit in VISITS} == {"express_lane"}
+    assert {visit_variants(switched_on(), visit).shipped[MUSIC_ROUND] for visit in VISITS} == {"express_lane"}
 
 
 def test_a_winner_rolls_back_when_the_lake_turns_and_the_pause_holds_shipping() -> None:

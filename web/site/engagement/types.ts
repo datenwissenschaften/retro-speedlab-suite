@@ -3,4 +3,5 @@ export type Goal = 'click' | 'play'
 
 export interface VisitVariants {
   variants: Record<string, string>
+  shipped: Record<string, string>
 }

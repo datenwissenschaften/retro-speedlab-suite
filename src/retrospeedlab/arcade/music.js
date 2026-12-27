@@ -48,6 +48,7 @@ export const votes = (round, take, send) => {
 
 const music = (round) => {
   let take = null
+  let tested = false
   let title = false
   let vote = null
 
@@ -55,7 +56,7 @@ const music = (round) => {
     if (take === null || !title || vote !== null) return
     playing = { round, take }
     window.dispatchEvent(new CustomEvent(MUSIC_EVENT, { detail: { take } }))
-    vote = votes(round, take, track)
+    vote = votes(round, take, tested ? track : () => {})
   }
 
   window.addEventListener(PROGRESS_EVENT, (event) => {
@@ -67,8 +68,8 @@ const music = (round) => {
     if (vote !== null && document.visibilityState === 'visible') vote.tick()
   }, SECOND_MS)
   variants().then((served) => {
-    if (!(round in served)) return
-    take = served[round]
+    tested = round in served.tested
+    take = served.tested[round] ?? served.shipped[round] ?? null
     hand()
   })
 }

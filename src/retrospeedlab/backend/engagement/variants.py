@@ -15,12 +15,13 @@ from .shipped import shipped
 QUEUED = "queued"
 
 
+# only the tested variants go out with views and goals; a shipped winner shows but is no longer a test
 class VisitVariants(BaseModel):
     variants: dict[str, str]
+    shipped: dict[str, str]
 
 
 class StreamVariants(BaseModel):
-    # only the tested variants go out with exposures; a shipped winner shows but is no longer a test
     variants: dict[str, str]
     shipped: dict[str, str]
     until: datetime
@@ -51,7 +52,7 @@ def visit_variants(settings: EngagementSettings, visit: str) -> VisitVariants:
         Scope.VISIT,
         lambda name, experiment: hashed_variant(experiment=name, variants=experiment.variants, unit=visit),
     )
-    return VisitVariants(variants=tested | won)
+    return VisitVariants(variants=tested, shipped=won)
 
 
 def stream_variants(settings: EngagementSettings, now: datetime) -> StreamVariants:
