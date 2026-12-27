@@ -21,7 +21,7 @@ ARRIVAL = ARCADE / "arrival.js"
 STARTED = "started"
 SAVED = "saved"
 WWW_TESTS = {"cta_copy", "hero_play", "play_button", "board_cta"}
-CARRIED_TESTS = {"hero_text"}
+CARRIED_TESTS = {"hero_text", "share_text"}
 
 
 def link(experiment: str, variant: str) -> str:
@@ -108,6 +108,11 @@ def test_a_game_started_and_a_run_saved_after_the_hero_count_for_the_hero_text_a
 
 def test_a_hero_text_variant_alone_counts_for_the_hero_text() -> None:
     assert arrived(keep("?hero_text=current"), "start()") == ["hero_text|current|started"]
+
+
+def test_a_friend_who_plays_from_a_shared_run_counts_for_the_share_text_it_was_shared_with() -> None:
+    shared = "?vs=12-0123456789abcdef&utm_source=share&utm_campaign=highscore&share_text=dare"
+    assert arrived(keep(shared), "start()", "save()") == ["share_text|dare|started", "share_text|dare|saved"]
 
 
 def test_an_unknown_hero_text_variant_counts_nothing() -> None:

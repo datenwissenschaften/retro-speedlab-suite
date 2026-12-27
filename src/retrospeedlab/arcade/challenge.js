@@ -44,10 +44,11 @@ export const abTest = async ({ experiment, choices }) => {
   const { tested, shipped } = await served
   const variant = tested[experiment] ?? shipped[experiment] ?? choices[0]
   if (!choices.includes(variant)) throw new Error(`${experiment} has no variant ${variant}`)
-  if (!(experiment in tested)) return { variant, view: () => {}, goal: () => {} }
+  if (!(experiment in tested)) return { variant, view: () => {}, goal: () => {}, tag: (url) => url }
   const cell = `${experiment}|${variant}`
   return {
     variant,
+    tag: (url) => `${url}?${new URLSearchParams({ [experiment]: variant })}`,
     view: (element) => seen(element, () => track('variant-view', { experiment, variant, cell })),
     goal: (goal) => track('variant-goal', { experiment, variant, goal, cell: `${cell}|${goal}` }),
   }

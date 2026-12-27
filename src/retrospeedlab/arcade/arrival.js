@@ -30,8 +30,12 @@ const promotionArrival = (source, content) => {
   return promotion.variants.includes(variant) ? { experiment: promotion.experiment, variant } : null
 }
 
-// the hero's text links only to www pages, so a visit that saw it adds its variant to every games link
-const CARRIED = new Map([['hero_text', ['current', 'challenge']]])
+// the hero's text links only to www pages, so a visit that saw it adds its variant to every games link;
+// a shared run's link carries the wording it was shared with
+const CARRIED = new Map([
+  ['hero_text', ['current', 'challenge']],
+  ['share_text', ['result', 'dare']],
+])
 
 const carriedArrivals = (params) =>
   [...CARRIED].flatMap(([experiment, variants]) => {

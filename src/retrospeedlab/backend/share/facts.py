@@ -8,8 +8,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from retrospeedlab.addresses import GAMES_URL, WWW_URL
+from retrospeedlab.experiments import EXPERIMENTS
 from retrospeedlab.utm import utm_link
 
+from ..engagement.shipped import shipped
 from ..games.collection import board_line
 from ..games.model import run_summary
 from ..games.runs import stored_run
@@ -25,6 +27,8 @@ DIGEST_LENGTH = 16
 RUN = re.compile(rf"(\d{{1,9}})-([0-9a-f]{{{DIGEST_LENGTH}}})")
 REPLAYED = "Every time replays from power-on"
 SOURCE = "share"
+SHARE_TEXT = "share_text"
+DARE = "dare"
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,7 +114,8 @@ def human_facts(session: Session, game: CollectionGame, highscore: Highscore) ->
     return kicker, versus_ai(highscore.frames, ai.frames), f"AI record {clock(ai.seconds)}"
 
 
-def highscore(session: Session, game: CollectionGame, run: str) -> Shared | None:
+# a link shared in the share_text test names its wording, so the friend's plays count for it
+def highscore(session: Session, game: CollectionGame, run: str, tested: str | None) -> Shared | None:
     found = shared_highscore(session, game, run)
     if found is None:
         return None
@@ -119,5 +124,12 @@ def highscore(session: Session, game: CollectionGame, run: str) -> Shared | None
     footer = f"V{found.version} - Replayed by the server"
     card = Card(kicker, game.title, found.name, time, verdict, detail, footer, SITE)
     description = f"{verdict}. {detail}. {REPLAYED}. Race the AI yourself."
-    link = utm_link(f"{GAMES_URL}/{game.slug}/?vs={run}", SOURCE, "highscore", f"{game.slug}:{run}")
-    return Shared(card, f"{found.name} won {game.title} in {time}", description, link)
+    wording = tested if tested is not None else shipped(session).get(SHARE_TEXT, EXPERIMENTS[SHARE_TEXT].control)
+    title = (
+        f"Can you beat {found.name}'s {time} on {game.title}?"
+        if wording == DARE
+        else f"{found.name} won {game.title} in {time}"
+    )
+    target = f"{GAMES_URL}/{game.slug}/?vs={run}" + ("" if tested is None else f"&{SHARE_TEXT}={tested}")
+    link = utm_link(target, SOURCE, "highscore", f"{game.slug}:{run}")
+    return Shared(card, title, description, link)
