@@ -17,6 +17,7 @@ UP = 1
 # The steward works only on RetroSpeedLab, so another project's monitor on the shared Uptime Kuma is never its alert.
 STATUS_PAGE_PREFIX = "retrospeedlab - "
 DOMAIN = "retrospeedlab.com"
+PUSH = "push"
 OPS_HOSTS = frozenset(
     f"{name}.datenwissenschaften.com" for name in ("speedlab", "coverage", "bugs", "tracking", "uptime")
 )
@@ -29,21 +30,23 @@ class Heartbeat(BaseModel):
 
 class Monitor(BaseModel):
     name: str
-    url: str | None = None
+    type: str
+    url: str | None
+    hostname: str | None
 
 
 def ours_host(host: str) -> bool:
     return host in OPS_HOSTS or host == DOMAIN or host.endswith(f".{DOMAIN}")
 
 
-# an HTTP monitor is judged by the host it watches, whatever its name: another project's may be named without a dot;
-# a push monitor, named without a dot, watches the base RetroSpeedLab stands on: a disk, a heartbeat, the backups
+# a monitor is judged by the host it watches, whatever its name: another project's may be named without a dot;
+# only a push monitor, named without a dot, watches the base RetroSpeedLab stands on: a disk, a heartbeat, the backups
 def ours(monitor: Monitor) -> bool:
     if monitor.name.startswith(STATUS_PAGE_PREFIX):
         return True
-    if host := urlsplit(monitor.url or "").hostname:
+    if host := urlsplit(monitor.url or "").hostname or monitor.hostname:
         return ours_host(host)
-    return "." not in monitor.name or ours_host(monitor.name)
+    return monitor.type == PUSH and ("." not in monitor.name or ours_host(monitor.name))
 
 
 class KumaMessage(BaseModel):

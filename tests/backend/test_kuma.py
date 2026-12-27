@@ -21,9 +21,14 @@ app.include_router(kuma_router(TOKEN, BugsinkAlerts(API, "token", "https://alert
 client = TestClient(app)
 
 
-def beat(status: int, name: str, url: str | None = None) -> dict[str, object]:
-    monitor = {"name": name} if url is None else {"name": name, "url": url}
+# Uptime Kuma sends a URL of only "https://" and no hostname for a monitor that has none, as a push monitor
+def beat(status: int, name: str, kind: str, url: str, hostname: str | None) -> dict[str, object]:
+    monitor = {"name": name, "type": kind, "url": url, "hostname": hostname}
     return {"heartbeat": {"status": status, "msg": "timeout", "time": "2026-11-25 10:00:00"}, "monitor": monitor}
+
+
+def push(status: int, name: str) -> dict[str, object]:
+    return beat(status, name, "push", "https://", None)
 
 
 def deliver(body: dict[str, object], token: str) -> httpx.Response:
@@ -33,7 +38,7 @@ def deliver(body: dict[str, object], token: str) -> httpx.Response:
 @respx.mock
 def test_a_down_monitor_is_one_bugsink_issue_per_monitor() -> None:
     stored = respx.post(f"{API}/12/store/").mock(return_value=httpx.Response(200, json={}))
-    assert deliver(beat(0, "Backup nightly"), TOKEN).status_code == 204
+    assert deliver(push(0, "Backup nightly"), TOKEN).status_code == 204
     event = stored.calls.last.request.read().decode()
     assert "kuma_alert" in event
     assert "Backup nightly" in event
@@ -47,14 +52,14 @@ def test_an_up_heartbeat_resolves_the_monitors_issue() -> None:
         return_value=httpx.Response(200, json={"results": [issue], "next": None})
     )
     resolved = respx.post(f"{API}/issues/k1/resolve/").mock(return_value=httpx.Response(200, json={}))
-    assert deliver(beat(1, "Website"), TOKEN).status_code == 204
+    assert deliver(push(1, "Website"), TOKEN).status_code == 204
     assert resolved.called
 
 
 @respx.mock
 def test_a_wrong_token_and_a_message_without_a_heartbeat_do_nothing() -> None:
     stored = respx.post(f"{API}/12/store/")
-    assert deliver(beat(0, "Website"), "wrong").status_code == 401
+    assert deliver(push(0, "Website"), "wrong").status_code == 401
     assert deliver({"msg": "Testing"}, TOKEN).status_code == 204
     assert not stored.called
 
@@ -68,14 +73,23 @@ def bugsink() -> Iterator[MockRouter]:
         yield router
 
 
-@when(parsers.parse("Uptime Kuma reports {monitor} {state:w}"))
-def kuma_reports(bugsink: MockRouter, monitor: str, state: str) -> None:
-    assert deliver(beat(0 if state == "down" else 1, monitor), TOKEN).status_code == 204
+def heartbeat_status(state: str) -> int:
+    return 0 if state == "down" else 1
+
+
+@when(parsers.parse("Uptime Kuma's push monitor {monitor} goes {state:w}"))
+def kuma_push_goes(bugsink: MockRouter, monitor: str, state: str) -> None:
+    assert deliver(push(heartbeat_status(state), monitor), TOKEN).status_code == 204
 
 
 @when(parsers.parse("Uptime Kuma's monitor {monitor} of {url} goes {state:w}"))
 def kuma_monitor_goes(bugsink: MockRouter, monitor: str, url: str, state: str) -> None:
-    assert deliver(beat(0 if state == "down" else 1, monitor, url), TOKEN).status_code == 204
+    assert deliver(beat(heartbeat_status(state), monitor, "http", url, None), TOKEN).status_code == 204
+
+
+@when(parsers.parse("Uptime Kuma's {kind:w} monitor {monitor} watches {host} and goes {state:w}"))
+def kuma_host_goes(bugsink: MockRouter, kind: str, monitor: str, host: str, state: str) -> None:
+    assert deliver(beat(heartbeat_status(state), monitor, kind, "https://", host), TOKEN).status_code == 204
 
 
 @then(parsers.parse("Bugsink gets the issue of {monitor}"))
