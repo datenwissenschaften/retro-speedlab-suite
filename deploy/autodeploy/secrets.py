@@ -20,6 +20,7 @@ SECRETS_FILE = AUTODEPLOY_DIR / "secrets.yaml"
 AUTODEPLOY_SCRIPT = AUTODEPLOY_DIR / "autodeploy.sh"
 AUTODEPLOY_LOCK = AUTODEPLOY_DIR / ".lock"
 PENDING_FILE = AUTODEPLOY_DIR / ".secrets.pending"
+FAILED_FILE = AUTODEPLOY_DIR / ".secrets.failed"
 LOG_FILE = AUTODEPLOY_DIR / "secrets.log"
 SYNC_ENV = SECRETS_DIR / "sync.env"
 SYNC_BW = SECRETS_DIR / "bw"
@@ -438,12 +439,20 @@ def locked_sync(secrets: Secrets, dokku: Dokku) -> None:
             logger.info("the autodeploy is running, syncing at the next run")
             return
         sync(secrets, dokku, SYNC_ENV, PENDING_FILE, False)
+        FAILED_FILE.unlink(missing_ok=True)
 
 
 def report(cause: str) -> None:
     command = ["bash", "-c", REPORT, "report", str(AUTODEPLOY_SCRIPT), REPORT_RULE, REPORT_SUBJECT, REPORT_TITLE, cause]
     if run(command, "", dict(os.environ)).returncode != 0:
         logger.error("the failure was not reported to Bugsink")
+
+
+def report_repeated(cause: str, failed: Path) -> None:
+    # the next run heals a server that was away for a moment, such as Mado rebooting, so only a second failure reports
+    if failed.is_file():
+        report(cause)
+    failed.touch()
 
 
 def configure_logging(handler: logging.Handler) -> None:
@@ -476,7 +485,7 @@ def main() -> None:
     except (SyncError, *EXPECTED) as error:
         logger.error("%s: %s", type(error).__name__, error)
         if scheduled:
-            report(f"{type(error).__name__}: {error}")
+            report_repeated(f"{type(error).__name__}: {error}", FAILED_FILE)
         raise SystemExit(1) from None
 
 
