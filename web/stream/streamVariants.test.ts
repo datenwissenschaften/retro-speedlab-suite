@@ -1,17 +1,26 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
 import { ENGAGEMENT_REFRESH_MS } from './ranking'
-import { emphasizesHighscore, parseStreamVariants, refetchDelay, showsStory } from './streamVariants'
+import { emphasizesHighscore, parseStreamVariants, refetchDelay, shownVariants, showsStory } from './streamVariants'
 
 const UNTIL = '2026-11-16T20:30:00Z'
 
-test('the stream variants are read with the end of their time slice', () => {
-  assert.deepEqual(parseStreamVariants({ variants: { overlay_emphasis: 'highscore' }, until: UNTIL }), {
+test('the stream variants are read with the shipped winners and the end of their time slice', () => {
+  const body = { variants: { overlay_emphasis: 'highscore' }, shipped: { commentary_style: 'current' }, until: UNTIL }
+  assert.deepEqual(parseStreamVariants(body), {
     variants: { overlay_emphasis: 'highscore' },
+    shipped: { commentary_style: 'current' },
     until: Date.parse(UNTIL),
   })
-  assert.throws(() => parseStreamVariants({ variants: { overlay_emphasis: 1 }, until: UNTIL }))
-  assert.throws(() => parseStreamVariants({ variants: {}, until: 'later' }))
+  assert.throws(() => parseStreamVariants({ variants: { overlay_emphasis: 1 }, shipped: {}, until: UNTIL }))
+  assert.throws(() => parseStreamVariants({ variants: {}, shipped: { title_style: 2 }, until: UNTIL }))
+  assert.throws(() => parseStreamVariants({ variants: {}, until: UNTIL }))
+  assert.throws(() => parseStreamVariants({ variants: {}, shipped: {}, until: 'later' }))
+})
+
+test('the overlay shows a shipped winner next to the tested variants', () => {
+  const answer = { variants: { story_intro: 'on' }, shipped: { overlay_emphasis: 'highscore' }, until: null }
+  assert.deepEqual(shownVariants(answer), { story_intro: 'on', overlay_emphasis: 'highscore' })
 })
 
 test('the variants are fetched again when their slice ends, at least every ten minutes', () => {

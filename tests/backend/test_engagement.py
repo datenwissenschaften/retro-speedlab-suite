@@ -270,6 +270,19 @@ def test_visits_split_evenly_and_a_shipped_winner_stays_after_the_lake_forgets_i
     assert {visit_variants(switched_on(), visit).variants["cta_copy"] for visit in VISITS[:50]} == {"beat_the_ai"}
 
 
+def test_a_shipped_stream_winner_is_shown_but_no_longer_reported_as_tested() -> None:
+    planned(dict.fromkeys(STREAM_TESTS, "running"))
+    with Session(engine) as session:
+        session.add(ExperimentWinner(experiment="commentary_style", winner="current"))
+        session.commit()
+
+    answer = stream_variants(switched_on(), NOW)
+
+    assert set(answer.variants) == set(STREAM_TESTS) - {"commentary_style"}
+    assert answer.shipped == {"commentary_style": "current"}
+    assert stream_variant(switched_on(), "commentary_style", NOW) == "current"
+
+
 def test_a_music_round_splits_its_takes_and_then_serves_everyone_the_winner_the_lake_names() -> None:
     planned(dict.fromkeys(SITE_TESTS + STREAM_TESTS, "running"))
     split = Counter(visit_variants(switched_on(), visit).variants[MUSIC_ROUND] for visit in VISITS)

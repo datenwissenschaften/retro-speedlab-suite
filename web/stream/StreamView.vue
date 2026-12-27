@@ -118,7 +118,7 @@ const status = computed(() => (speedrun.value ? statusLine(speedrun.value, labRu
 const reel = computed(() => playlist(speedrun.value))
 const sceneRanking = useRanking('stream_scenes')
 const clipRanking = useRanking('stream_clips')
-const variants = useStreamVariants()
+const { tested: testedVariants, shown: variants } = useStreamVariants()
 const { shows, paused: searchPaused } = useSchedule()
 const freshGames = computed(() => newGames(games.value, now.value))
 const beaten = computed(() => (speedrun.value?.game ? beatenLine(speedrun.value.game.collection, games.value) : null))
@@ -245,7 +245,7 @@ useExposures(
   'stream_scenes',
   () => (twitch.value ? scene.value : null),
   gameOnScreen,
-  () => ({ arm: sceneRanking.value.mode, variants: variants.value }),
+  () => ({ arm: sceneRanking.value.mode, variants: testedVariants.value }),
 )
 useExposures(
   'stream_clips',
@@ -254,7 +254,7 @@ useExposures(
       ? replay.value.game
       : null,
   gameOnScreen,
-  () => ({ arm: clipRanking.value.mode, variants: variants.value }),
+  () => ({ arm: clipRanking.value.mode, variants: testedVariants.value }),
 )
 let streaming = false
 watch(twitch, (enabled) => {
