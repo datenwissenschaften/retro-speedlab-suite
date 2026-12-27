@@ -30,13 +30,15 @@ START = Start("Survive", b"", None)
 LEVELS = {"Level 1": ("Menu", "Play"), "Level 2": ("Level2",)}
 
 
-class StopsAfterTwo(threading.Event):
+class StopsAfterOneRound(threading.Event):
+    # Counts only what the loop publishes, so earlier publishes never skip the round that notices the lab.
     def __init__(self, published: list[dict[str, Any]]) -> None:
         super().__init__()
         self.published = published
+        self.before = len(published)
 
     def wait(self, timeout: float | None = None) -> bool:
-        return len(self.published) > 2
+        return len(self.published) > self.before
 
 
 def recording(published: list[dict[str, Any]]) -> Callable[[str, dict[str, Any]], None]:
@@ -290,7 +292,7 @@ def test_the_feed_publishes_the_movie_with_the_live_search_and_notices_a_lab_run
     feed.begin(SearchRound("Level2", 0, 2, STARTED, 120.0, None))
     searching = published[-1]
     marker.write_text("{}", encoding="utf-8")
-    feed_module.publish_every(feed, StopsAfterTwo(published), False)
+    feed_module.publish_every(feed, StopsAfterOneRound(published), False)
     feed.end()
     feed.shown("movie", {"version": "abc", "frames": 120})
     feed.shown("compare", {"version": "def"})
