@@ -294,6 +294,25 @@ def test_migrate_refuses_targets_that_disagree(
     assert servers.calls("create") == []
 
 
+def test_only_a_second_failure_in_a_row_is_reported_and_a_good_run_starts_over(
+    loaded: Secrets, servers: Servers, credentials: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    failed = tmp_path / "failed"
+    reported: list[str] = []
+    monkeypatch.setattr(secrets, "report", reported.append)
+    monkeypatch.setattr(secrets, "FAILED_FILE", failed)
+    monkeypatch.setattr(secrets, "AUTODEPLOY_LOCK", tmp_path / "lock")
+    monkeypatch.setattr(secrets, "SYNC_ENV", credentials)
+    monkeypatch.setattr(secrets, "PENDING_FILE", tmp_path / "pending")
+    secrets.report_repeated("SyncError: syncing the vault failed with exit code 1", failed)
+    assert reported == []
+    secrets.locked_sync(loaded, dokku())
+    secrets.report_repeated("SyncError: syncing the vault failed with exit code 1", failed)
+    assert reported == []
+    secrets.report_repeated("SyncError: the vault has no item X", failed)
+    assert reported == ["SyncError: the vault has no item X"]
+
+
 AIRFLOW_IDLE_TOP = """PID ARGS
 1 /usr/bin/tini -- airflow standalone
 42 airflow worker -- LocalExecutor: <idle>
