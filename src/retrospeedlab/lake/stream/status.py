@@ -53,15 +53,13 @@ class StreamStatus:
         self.settings = settings
         self.gate = gate
         self.batches: deque[BatchStats] = deque()
-        self.written_at = datetime.min.replace(tzinfo=UTC)
 
     def observe(self, events: DataFrame) -> None:
         stats = batch_stats(events)
         self.batches.append(stats)
         while self.batches[0].at < stats.at - WINDOW:
             self.batches.popleft()
-        if stats.at - self.written_at >= timedelta(seconds=self.settings.stream.status_seconds):
-            self.write(events, stats)
+        self.write(events, stats)
 
     def write(self, events: DataFrame, stats: BatchStats) -> None:
         row = {
@@ -74,4 +72,3 @@ class StreamStatus:
         }
         merge(STREAM_STATUS, self.settings.lake, events.sparkSession.createDataFrame([row], STATUS), self.gate)
         self.gate.flush(events.sparkSession, self.settings.lake)
-        self.written_at = stats.at

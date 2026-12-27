@@ -145,6 +145,16 @@ def test_an_older_event_never_replaces_a_newer_run(spark: SparkSession, settings
     assert read(spark, LIVE_RUN, settings.lake).first()["event_id"] == 6  # type: ignore[index]
 
 
+def test_the_status_keeps_the_last_batch_when_the_live_run_goes_quiet(spark: SparkSession, settings: Settings) -> None:
+    ensure_served(spark, settings)
+    status = StreamStatus(settings, stream_gate("live"))
+    for event_id, seconds in ((1, 3), (2, 6)):
+        streamed = [event(event_id, "runs.live", "comet_courier", run(144.0, True), START + timedelta(seconds=seconds))]
+        live_batch(settings, status, rows.parsed(kafka_rows(spark, streamed)))
+    written = read(spark, STREAM_STATUS, settings.lake).first()
+    assert written is not None and written["last_event_at"] == (START + timedelta(seconds=6)).replace(tzinfo=None)
+
+
 def test_silver_and_gold_answer_the_questions(spark: SparkSession, settings: Settings) -> None:
     stream_events(spark, settings, events())
     api_snapshots(spark, settings)

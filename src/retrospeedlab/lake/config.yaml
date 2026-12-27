@@ -23,7 +23,6 @@ stream:
   live_trigger_seconds: 30
   silver_trigger_seconds: 300
   search_trigger_seconds: 300
-  status_seconds: 60
   # a live query that finishes no batch for this long restarts the stream, before the 20 min lag alert
   live_stall_seconds: 600
 

@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 import yaml
-from pydantic import Field, NonNegativeInt, PositiveFloat, PositiveInt, model_validator
+from pydantic import Field, PositiveFloat, PositiveInt, model_validator
 
 from retrospeedlab.lake.environment import secret
 from retrospeedlab.lake.sources.settings import (
@@ -53,7 +53,6 @@ class StreamSettings(StrictSettings):
     live_trigger_seconds: PositiveInt
     silver_trigger_seconds: PositiveInt
     search_trigger_seconds: PositiveInt
-    status_seconds: NonNegativeInt
     live_stall_seconds: PositiveInt
 
 
