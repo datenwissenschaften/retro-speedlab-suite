@@ -41,10 +41,10 @@ let served = null
 
 export const abTest = async ({ experiment, choices }) => {
   if (served === null) served = variants()
-  const assigned = await served
-  if (!(experiment in assigned)) return { variant: choices[0], view: () => {}, goal: () => {} }
-  const variant = assigned[experiment]
+  const { tested, shipped } = await served
+  const variant = tested[experiment] ?? shipped[experiment] ?? choices[0]
   if (!choices.includes(variant)) throw new Error(`${experiment} has no variant ${variant}`)
+  if (!(experiment in tested)) return { variant, view: () => {}, goal: () => {} }
   const cell = `${experiment}|${variant}`
   return {
     variant,

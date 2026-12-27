@@ -30,6 +30,11 @@ export const useVariant = <E extends Experiment>(experiment: E) => {
   const served = ref<VariantOf<E> | null>(null)
   let viewed = false
 
+  // a shipped winner shows to everyone but is no longer a test, so it sends no views, goals or tags
+  void visitVariants().then((answer) => {
+    const shipped = variantOf(answer.shipped, experiment)
+    if (shipped !== null) variant.value = shipped
+  })
   whenShown(experiment, (shown) => {
     variant.value = shown
     served.value = shown

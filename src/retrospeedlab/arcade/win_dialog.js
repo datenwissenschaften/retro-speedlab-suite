@@ -11,11 +11,11 @@ const compact = (parts) => {
 }
 
 export const winDialog = async (parts, saved) => {
-  const served = await variants()
-  if (!(EXPERIMENT in served)) return
-  const variant = served[EXPERIMENT]
+  const { tested, shipped } = await variants()
+  const variant = tested[EXPERIMENT] ?? shipped[EXPERIMENT] ?? CURRENT
   if (![CURRENT, COMPACT].includes(variant)) throw new Error(`${EXPERIMENT} has no variant ${variant}`)
   if (variant === COMPACT) compact(parts)
+  if (!(EXPERIMENT in tested)) return
   const goal = (name) =>
     track('variant-goal', { experiment: EXPERIMENT, variant, goal: name, cell: `${EXPERIMENT}|${variant}|${name}` })
   seen(parts.win, () => track('variant-view', { experiment: EXPERIMENT, variant, cell: `${EXPERIMENT}|${variant}` }))

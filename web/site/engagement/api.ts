@@ -23,6 +23,6 @@ export const loadVariants = async (): Promise<VisitVariants> => {
     return (await api.get<VisitVariants>(`/engagement/variants/visits/${VISIT}`, { timeout: TIMEOUT_MS })).data
   } catch (error) {
     unavailable('variants', error)
-    return { variants: {} }
+    return { variants: {}, shipped: {} }
   }
 }

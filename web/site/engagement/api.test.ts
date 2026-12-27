@@ -8,7 +8,7 @@ vi.mock('@shared/api', () => ({ api: { get: vi.fn() } }))
 describe('an engagement request the browser fails without a message', () => {
   it('shows every control variant', async () => {
     vi.mocked(api.get).mockRejectedValueOnce(new Error())
-    await expect(loadVariants()).resolves.toEqual({ variants: {} })
+    await expect(loadVariants()).resolves.toEqual({ variants: {}, shipped: {} })
   })
 
   it('keeps the fixed order', async () => {
