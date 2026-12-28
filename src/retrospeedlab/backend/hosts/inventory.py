@@ -5,6 +5,7 @@ from pydantic import Field, NonNegativeFloat, NonNegativeInt
 from sqlalchemy import JSON, DateTime, String
 from sqlalchemy.orm import Mapped, mapped_column
 
+from ..config import STOPPED_ON_PURPOSE
 from ..database import Base, as_utc
 from .model import Domain, Frozen, HostMetrics, HostReport
 from .system import HostSystem, SystemReport
@@ -26,6 +27,10 @@ class App(Frozen):
     domains: list[Domain]
 
 
+class ListedApp(App):
+    stopped_on_purpose: bool
+
+
 class AppsReport(Frozen):
     apps: list[App]
 
@@ -41,7 +46,7 @@ class Server(Frozen):
     online: bool
     reported_at: datetime | None
     metrics: HostMetrics | None
-    apps: list[App]
+    apps: list[ListedApp]
     system: System | None
     monitors: list[Monitor]
     uptime: ServerUptime | None
@@ -85,7 +90,9 @@ def server(
             uptime=None,
         )
     received = as_utc(apps.received_at)
-    listed = [App.model_validate(app) for app in apps.apps]
+    listed = [
+        ListedApp.model_validate({**app, "stopped_on_purpose": app["name"] in STOPPED_ON_PURPOSE}) for app in apps.apps
+    ]
     watched = watching({domain for app in listed if app.running for domain in app.domains}, monitors)
     return Server(
         host=host,

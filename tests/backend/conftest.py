@@ -28,6 +28,7 @@ TEST_ENVIRONMENT = {
     "OPS_SIGNING_KEY": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
     "STREAM_ELEMENTS_JWT": "jwt",
     "CHAT_COMMAND_KEY": "chat-key",
+    "STOPPED_ON_PURPOSE": "old-shop, old-api",
     "DISCORD_GUILD_ID": "900",
     "DISCORD_BEAT_AI_ROLE": "901",
     "LAKE_URL": str(TEST_DIRECTORY / "lake"),

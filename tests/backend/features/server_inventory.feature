@@ -27,6 +27,17 @@ Feature: The owner sees every server and the apps running on it
     When the owner reads the inventory
     Then mado is online with the app retro-speedlab-backend stopped with 0 processes
 
+  Scenario Outline: An app says whether it is stopped on purpose, so the admin page tells it from a broken one
+    Given the owner stopped the app old-shop on purpose
+    And mado reports the app <app> stopped with 0 processes
+    When the owner reads the inventory
+    Then the app <app> on mado is <kind>
+
+    Examples:
+      | app                    | kind                   |
+      | old-shop               | stopped on purpose     |
+      | retro-speedlab-backend | not stopped on purpose |
+
   Scenario Outline: Only the owner reads the inventory
     Given a visitor <signed in>
     When the visitor reads the inventory
