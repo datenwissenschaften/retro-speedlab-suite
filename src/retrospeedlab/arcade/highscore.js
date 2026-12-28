@@ -9,6 +9,7 @@ import { winDialog } from './win_dialog.js'
 ;(() => {
   const PROGRESS_EVENT = 'speedlab:progress'
   const RESTART_EVENT = 'speedlab:restart'
+  const PAUSE_EVENT = 'speedlab:pause'
   const BOARDS_EVENT = 'lab24:boards'
   const TOP_PLACES = 10
   const REJECTED = 422
@@ -447,6 +448,7 @@ import { winDialog } from './win_dialog.js'
     parts.save.addEventListener('click', save)
     parts.again.addEventListener('click', tryAgain)
     parts.discard.addEventListener('click', discard)
+    parts.pause.addEventListener('click', () => window.dispatchEvent(new Event(PAUSE_EVENT)))
     window.addEventListener(PROGRESS_EVENT, progressed)
     const result = new URLSearchParams(window.location.hash.slice(1))
     winDialog(parts, result.get('highscore') === 'saved')

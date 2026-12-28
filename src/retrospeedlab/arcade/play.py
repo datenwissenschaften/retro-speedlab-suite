@@ -30,6 +30,9 @@ class DesktopPage:
     def restart_requested(self) -> bool:
         return False
 
+    def pause_requested(self) -> bool:
+        return False
+
     def unlocked(self, slug: str) -> bool:
         return self.save.unlocked(slug)
 

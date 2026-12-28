@@ -36,6 +36,9 @@
 .lab24-live{font-weight:600;color:#7ee08a}
 .lab24-live:not([hidden])~.lab24-target{display:none}
 html div#pyxel-screen{top:67px;height:calc(100% - 67px)}
+/* a phone has no P key, so touch screens get the pause button */
+.lab24-pause{display:none;position:absolute;top:10px;right:12px;min-width:44px;min-height:44px;padding:0 10px;border:2px solid #e6b85c;background:#14121a;color:#e6b85c;font:10px/1 "Press Start 2P",ui-monospace,monospace;text-transform:uppercase;cursor:pointer}
+@media (pointer:coarse){.lab24-pause{display:block}.lab24-race summary{padding-right:92px}}
 @media (min-aspect-ratio:8/5) and (min-width:1000px){
   .lab24-race{top:20px;left:auto;right:20px;width:calc(50vw - 53.4vh - 40px);max-width:300px;padding:0;background:none;border:0;font-size:13px}
   .lab24-race .loading{flex-direction:column;padding:16px 0;text-align:center}
@@ -89,6 +92,7 @@ html div#pyxel-screen{top:67px;height:calc(100% - 67px)}
 <p class="lab24-note"><a href="$record">The AI's record and splits on RetroSpeedLab →</a></p>
 <p class="lab24-note">Every time counts game frames from power-on, the same clock as the AI's verified record. A time joins the board only after the server replays its inputs. $restart restarts the clock. Starts, cleared levels, wins, the level and frame count where a campaign run ends without a win, which win-dialog wording was shown, and which music take a play started with and whether it stayed on for two minutes are counted with cookieless Umami, without personal data; signed-in players who opt in under Your runs are counted under a keyed hash of their Discord id, never the id itself. Every death and win sends the game, version, level, position and frame to show other players where runs end, with your player id only while you are signed in; it is kept 30 days, and your name shows on those markers only if you show it on the boards. A rating sends the game, its version, a random id of this browser tab and your stars, with your player id only while you are signed in; it is asked for once per visit.</p>
 </details>
+<button type="button" class="lab24-pause" data-lab24="pause" aria-label="Pause or resume">Pause</button>
 </section>
 <div class="lab24-win" role="dialog" aria-labelledby="lab24-win-title" data-lab24="win" hidden>
 <h2 id="lab24-win-title">You beat $title! Not bad at all.</h2>
