@@ -50,4 +50,4 @@ Built; each item waits for its numbers, so the plan runner skips this section. A
 - **Twitch panels (owner).** Twitch has no API for panels: paste what `uv run python -m retrospeedlab.backend.twitch.panels` prints into the channel's About section, and again whenever the panel texts change.
 - **Platform rules.** Publishing without caps must not look like spam: each publisher keeps to its platform's limits and rules.
 - **Small numbers.** At today's traffic most variants see few visits; scores need a prior and a minimum before they steer.
-- **Phone play.** Pyxel's virtual gamepad covers the D-pad, A, B, SELECT and START, but a phone has no pause (P only), and in landscape the highscore bar cuts a few pixels off the top and bottom of the game.
+- **Phone play.** Pyxel's virtual gamepad covers the D-pad, A, B, SELECT and START, and touch screens get a Pause button in the highscore bar (the same toggle as P); in landscape the highscore bar still cuts a few pixels off the top and bottom of the game.

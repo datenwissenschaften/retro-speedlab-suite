@@ -10,6 +10,7 @@ from retrospeedlab.engine.player import Progress
 
 PROGRESS_EVENT = "speedlab:progress"
 RESTART_EVENT = "speedlab:restart"
+PAUSE_EVENT = "speedlab:pause"
 GHOST_EVENT = "speedlab:ghost"
 DEATHS_EVENT = "speedlab:deaths"
 ATTEMPT_EVENT = "speedlab:attempt"
@@ -29,12 +30,14 @@ class BrowserPage:
         self.js = import_module("js")
         self.mouse = True
         self.restart = False
+        self.pause = False
         self.inputs = b""
         self.shown = NO_DEATHS
         self.named: str | None = None
         proxy = import_module("pyodide.ffi").create_proxy
         handlers = {
             RESTART_EVENT: self.request_restart,
+            PAUSE_EVENT: self.request_pause,
             GHOST_EVENT: self.show_ghost,
             DEATHS_EVENT: self.show_deaths,
             MUSIC_EVENT: self.name_take,
@@ -45,6 +48,9 @@ class BrowserPage:
 
     def request_restart(self, event: object) -> None:
         self.restart = True
+
+    def request_pause(self, event: object) -> None:
+        self.pause = True
 
     def detail(self, event: Any) -> Any:
         return json.loads(self.js.JSON.stringify(event.detail))
@@ -73,6 +79,10 @@ class BrowserPage:
 
     def restart_requested(self) -> bool:
         requested, self.restart = self.restart, False
+        return requested
+
+    def pause_requested(self) -> bool:
+        requested, self.pause = self.pause, False
         return requested
 
     def unlocked(self, slug: str) -> bool:

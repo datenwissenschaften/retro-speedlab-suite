@@ -48,6 +48,8 @@ class Page(Protocol):
 
     def restart_requested(self) -> bool: ...
 
+    def pause_requested(self) -> bool: ...
+
     def unlocked(self, slug: str) -> bool: ...
 
     def unlock(self, slug: str) -> None: ...
@@ -167,7 +169,7 @@ class Player:
         self.notice = max(0, self.notice - 1)
         if pyxel.btnp(MUTE_KEY):
             self.toggle_music()
-        if pyxel.btnp(PAUSE_KEY):
+        if pyxel.btnp(PAUSE_KEY) or self.page.pause_requested():
             self.paused = not self.paused
         if self.paused:
             return
