@@ -10,7 +10,7 @@ from ..tech_stack.model import CollectionGame
 from .model import FRAME_RATE, Board, BoardEntry, Highscore, HumanPlays
 
 TOP_PLACES = 10
-AI_NAME = "Retro Speedlab AI"
+AI_NAME = "RetroSpeedLab AI"
 
 
 @dataclass(frozen=True, slots=True)
