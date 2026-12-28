@@ -34,6 +34,7 @@ EXPERIMENTS = {
     "share_text": Experiment(Scope.VISIT, ("result", "dare"), ("share", "started", "saved")),
     "challenge_line": Experiment(Scope.VISIT, ("beat_it", "race_ghost"), ("play", "won")),
     "play_prompt": Experiment(Scope.VISIT, ("beat_ai", "dare"), ("play", "won")),
+    "weekly_line": Experiment(Scope.VISIT, ("my_time", "deadline"), ("play", "started", "saved")),
     "title_style": Experiment(Scope.TIME, ("facts", "challenge"), STREAM_GOALS),
     "commentary_style": Experiment(Scope.TIME, ("current", "explainer"), STREAM_GOALS),
     "overlay_emphasis": Experiment(Scope.TIME, ("balanced", "highscore"), STREAM_GOALS),
@@ -102,6 +103,11 @@ PLAIN_NAMES = {
         "The line above a game's board now says {}",
         SITE_PLAY,
         {"beat_ai": "'Beat the AI's <time>'", "dare": "'My record: <time>. Think you're faster?'"},
+    ),
+    "weekly_line": PlainName(
+        "The weekly challenge on my games site now says {}",
+        SITE_PLAY,
+        {"my_time": "'My time: <time>'", "deadline": "'Beat my <time> by Sunday'"},
     ),
     "title_style": PlainName(
         "My stream titles now {}", STREAM_WHY, {"facts": "state the facts", "challenge": "dare viewers to beat me"}
