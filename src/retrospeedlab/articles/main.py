@@ -77,7 +77,7 @@ def write_launch(launch: Launch, readme: str) -> str:
 @app.command()
 def article() -> None:
     logging_to(ARTICLE_LOG)
-    reported("The weekly article", lambda: draft_article(drafting(), random.random(), suggestions))
+    reported("The weekly article", lambda: draft_article(drafting(), random.random(), random.random(), suggestions))
 
 
 @app.command()
