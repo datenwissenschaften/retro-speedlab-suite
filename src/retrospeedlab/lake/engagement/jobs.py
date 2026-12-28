@@ -20,6 +20,7 @@ from retrospeedlab.lake.engagement.events import engagement_events
 from retrospeedlab.lake.engagement.findings import holdout_findings, site_findings, stream_findings
 from retrospeedlab.lake.engagement.plan import PLAN, choices, plan_rows, settled, with_primaries
 from retrospeedlab.lake.engagement.ranking import RANKING, ranking_rows, surface_totals
+from retrospeedlab.lake.engagement.shipped import shipped_winners
 from retrospeedlab.lake.engagement.stream import chat_minutes, exposure_rows, twitch_minutes
 from retrospeedlab.lake.engagement.umami import CELLS, UMAMI, UmamiCells
 from retrospeedlab.lake.lake.catalog import EVENTS, GAMES, SEARCH_EVENTS
@@ -138,10 +139,11 @@ def build_engagement_experiments(spark: SparkSession, settings: Settings, gate: 
         *stream_findings(exposures, twitch_minutes(searched), chat_minutes(searched), engagement),
     ]
     chosen = choices(findings, previous_choices(spark, settings), engagement, now)
-    judged = settled(judged_all(with_primaries(findings, chosen)), chosen, engagement, now)
+    shipped = shipped_winners()
+    judged = settled(judged_all(with_primaries(findings, chosen)), chosen, shipped, engagement, now)
     rows = [result_row(item, now) for item in judged]
     replace(ENGAGEMENT_EXPERIMENTS, settings.lake, spark.createDataFrame(rows, RESULT), gate)
-    planned = plan_rows(judged, chosen, engagement, now)
+    planned = plan_rows(judged, chosen, shipped, engagement, now)
     replace(EXPERIMENT_PLAN, settings.lake, spark.createDataFrame(planned, PLAN), gate)
     return len(rows) + len(planned)
 
