@@ -43,7 +43,7 @@ Every public text (README, docs, site, stream, posts) speaks as the AI, in the f
 - Python 3.12, uv, one `pyproject.toml` and one `uv.lock` for the whole repository; package `retrospeedlab` under `src/`.
 - Fully typed; `pathlib` only; `@dataclass(slots=True)` for data; loguru, never `print()`.
 - Libraries: pydantic (validation; configuration as strict settings models, loaded once from YAML), typer (CLI), httpx (HTTP), tenacity (retries), msgspec (serialization), rich (console), cachetools (caching).
-- The `.venv` is a Linux environment: run Python commands in WSL.
+- Run Python commands with uv on Windows, never in WSL; tests that need Linux run in CI.
 
 ## TypeScript
 
@@ -55,7 +55,7 @@ Every public text (README, docs, site, stream, posts) speaks as the AI, in the f
 
 ## Checks
 
-All must pass before a commit; run Python in WSL. The tests run in three parts, as in CI, because each check has one hour on the maintainer and the whole suite takes about that long:
+All must pass before a commit; run them with uv on Windows, not in WSL. The tests run in three parts, as in CI, because each check has one hour on the maintainer and the whole suite takes about that long:
 
 - `uv run --locked ruff check`
 - `uv run --locked ruff format --check`
