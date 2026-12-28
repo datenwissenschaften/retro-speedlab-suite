@@ -295,6 +295,22 @@ def test_a_shipped_stream_winner_is_shown_but_no_longer_reported_as_tested() -> 
     assert stream_variant(switched_on(), "commentary_style", NOW) == "current"
 
 
+def test_the_lake_reads_every_shipped_winner_so_its_plan_moves_on() -> None:
+    with Session(engine) as session:
+        session.add_all(
+            [
+                ExperimentWinner(experiment="commentary_style", winner="current"),
+                ExperimentWinner(experiment="cta_copy", winner="beat_the_ai"),
+            ]
+        )
+        session.commit()
+
+    assert client.get("/engagement/variants/shipped").json() == {
+        "commentary_style": "current",
+        "cta_copy": "beat_the_ai",
+    }
+
+
 def test_a_music_round_splits_its_takes_and_then_serves_everyone_the_winner_the_lake_names() -> None:
     planned(dict.fromkeys(SITE_TESTS + STREAM_TESTS, "running"))
     split = Counter(visit_variants(switched_on(), visit).variants[MUSIC_ROUND] for visit in VISITS)

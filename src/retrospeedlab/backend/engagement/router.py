@@ -12,6 +12,7 @@ from .featured import STREAM_GAMES, FeaturedAnswer, featured
 from .next_variant import NextVariant, next_variant
 from .ranking import RankingAnswer, ranking
 from .settings import ENGAGEMENT, SurfaceScope
+from .shipped import shipped
 from .variants import StreamVariants, VisitVariants, stream_variants, visit_variants
 
 VISIT_PATTERN = r"^[A-Za-z0-9-]{8,64}$"
@@ -61,6 +62,11 @@ def read_visit_variants(visit: Visit) -> VisitVariants:
 @router.get("/variants/stream")
 def read_stream_variants() -> StreamVariants:
     return stream_variants(ENGAGEMENT, utc_now())
+
+
+@router.get("/variants/shipped")
+def read_shipped(session: SessionDependency) -> dict[str, str]:
+    return shipped(session)
 
 
 @router.get("/variants/topics/{campaign}")

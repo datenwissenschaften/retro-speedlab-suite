@@ -143,12 +143,20 @@ def plan_row(planned: PlannedExperiment, now: datetime) -> tuple[object, ...]:
 
 
 def portfolio(
-    judged: list[Judged], chosen: dict[str, PrimaryMetric], settings: EngagementSettings, now: datetime
+    judged: list[Judged],
+    chosen: dict[str, PrimaryMetric],
+    shipped: dict[str, str],
+    settings: EngagementSettings,
+    now: datetime,
 ) -> PortfolioPlan:
     findings = [item.finding for item in judged]
-    winners = {item.finding.arms.experiment: item.winner for item in judged if item.finding.primary}
+    # a shipped test gathers no more blocks, so it never holds the surface even when its old blocks stay undecided
+    winners = shipped | {
+        item.finding.arms.experiment: item.winner for item in judged if item.finding.primary and item.winner is not None
+    }
     candidates = [
-        candidate(name, decisive(findings, name), chosen[name], winners[name], settings) for name in EXPERIMENTS
+        candidate(name, decisive(findings, name), chosen[name], winners[name] if name in winners else None, settings)
+        for name in EXPERIMENTS
     ]
     return plan_portfolio(candidates, assumptions=assumptions(settings), now=now)
 
@@ -158,10 +166,15 @@ def powered(planned: PlannedExperiment) -> bool:
 
 
 def settled(
-    judged: list[Judged], chosen: dict[str, PrimaryMetric], settings: EngagementSettings, now: datetime
+    judged: list[Judged],
+    chosen: dict[str, PrimaryMetric],
+    shipped: dict[str, str],
+    settings: EngagementSettings,
+    now: datetime,
 ) -> list[Judged]:
     # a balanced test that gathered its sample without a clear change keeps its control, so it finishes
-    done = {planned.name for planned in portfolio(judged, chosen, settings, now).experiments if powered(planned)}
+    planned = portfolio(judged, chosen, shipped, settings, now).experiments
+    done = {item.name for item in planned if powered(item)}
     return [
         replace(item, winner=item.finding.arms.control)
         if item.finding.primary
@@ -176,6 +189,10 @@ def settled(
 
 
 def plan_rows(
-    judged: list[Judged], chosen: dict[str, PrimaryMetric], settings: EngagementSettings, now: datetime
+    judged: list[Judged],
+    chosen: dict[str, PrimaryMetric],
+    shipped: dict[str, str],
+    settings: EngagementSettings,
+    now: datetime,
 ) -> list[tuple[object, ...]]:
-    return [plan_row(planned, now) for planned in portfolio(judged, chosen, settings, now).experiments]
+    return [plan_row(planned, now) for planned in portfolio(judged, chosen, shipped, settings, now).experiments]

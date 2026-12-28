@@ -6,11 +6,13 @@ from typing import Any
 
 import numpy as np
 import pytest
+import respx
 from experimentation_toolkit import PrimaryMetric, Verdict, in_holdout
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql.types import LongType, StringType, StructField, StructType, TimestampType
 from pytest_bdd import given, parsers, scenarios, then, when
 
+from retrospeedlab.addresses import API_URL
 from retrospeedlab.backend.engagement.assignment import period_of
 from retrospeedlab.experiments import HOLDOUT_SHARE, MUSIC_GOALS, Experiment, Scope
 from retrospeedlab.lake.engagement import plan
@@ -30,6 +32,7 @@ from retrospeedlab.lake.engagement.findings import holdout_findings, stream_find
 from retrospeedlab.lake.engagement.plan import choices, plan_rows, settled, with_primaries
 from retrospeedlab.lake.engagement.posterior import BETA, GAMMA, Totals, posteriors, ranked
 from retrospeedlab.lake.engagement.ranking import RANKING, ranking_rows, surface_totals
+from retrospeedlab.lake.engagement.shipped import SHIPPED, shipped_winners
 from retrospeedlab.lake.engagement.stream import chat_minutes, exposure_rows, twitch_minutes
 from retrospeedlab.lake.engagement.umami import hours_to_load
 from retrospeedlab.lake.settings import EngagementSettings, EngagementSurface, Settings
@@ -292,9 +295,32 @@ def stream_test(name: str, treatment: float) -> Finding:
     return mean_finding(Arms(name, AB, "a", "b", 0.5), "average_viewers", True, control, [treatment] * 330, 12)
 
 
+@respx.mock
+def test_the_plan_reads_the_winners_the_backend_shipped_and_skips_retired_tests() -> None:
+    answer = {"title_style": "facts", "retired_test": "old"}
+    respx.get(f"{API_URL}{SHIPPED}").respond(json=answer)
+
+    assert shipped_winners() == {"title_style": "facts"}
+
+
 def planned(findings: list[Finding], engagement: EngagementSettings, now: datetime) -> list[tuple[object, ...]]:
     chosen = choices(findings, {}, engagement, now)
-    return plan_rows(judged_all(with_primaries(findings, chosen)), chosen, engagement, now)
+    return plan_rows(judged_all(with_primaries(findings, chosen)), chosen, {}, engagement, now)
+
+
+def test_a_shipped_test_whose_blocks_are_skewed_no_longer_keeps_a_new_test_queued(
+    monkeypatch: pytest.MonkeyPatch, settings: Settings
+) -> None:
+    stream = {name: Experiment(Scope.TIME, ("a", "b"), ("average_viewers",)) for name in ("title", "story")}
+    monkeypatch.setattr(plan, "EXPERIMENTS", stream)
+    skewed = mean_finding(Arms("title", AB, "a", "b", 0.5), "average_viewers", True, [1.0, 1.2] * 260, [1.1] * 230, 12)
+    unseen = mean_finding(Arms("story", AB, "a", "b", 0.5), "average_viewers", True, [], [], 12)
+    findings = [skewed, unseen]
+    chosen = choices(findings, {}, settings.engagement, NOW)
+    judged = settled(judged_all(with_primaries(findings, chosen)), chosen, {"title": "a"}, settings.engagement, NOW)
+    rows = plan_rows(judged, chosen, {"title": "a"}, settings.engagement, NOW)
+
+    assert {row[0]: row[2] for row in rows} == {"title": "decided", "story": "running"}
 
 
 def test_the_plan_runs_what_decides_in_time_and_the_closest_test_when_nothing_does(
@@ -374,8 +400,8 @@ def given_muted_round(monkeypatch: pytest.MonkeyPatch, name: str, change: str) -
 def when_judged_and_planned(experiments: dict[str, Finding], settings: Settings) -> JudgedPlan:
     findings = list(experiments.values())
     chosen = choices(findings, {}, settings.engagement, NOW)
-    judged = settled(judged_all(with_primaries(findings, chosen)), chosen, settings.engagement, NOW)
-    rows = {row[0]: row for row in plan_rows(judged, chosen, settings.engagement, NOW)}
+    judged = settled(judged_all(with_primaries(findings, chosen)), chosen, {}, settings.engagement, NOW)
+    rows = {row[0]: row for row in plan_rows(judged, chosen, {}, settings.engagement, NOW)}
     winners = {item.finding.arms.experiment: item.winner for item in judged if item.finding.primary}
     return JudgedPlan(winners, rows)
 
