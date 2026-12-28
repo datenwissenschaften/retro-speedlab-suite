@@ -1,12 +1,14 @@
 <script lang="ts" setup>
 import 'altcha'
-import { computed, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, onMounted, provide, ref, useTemplateRef } from 'vue'
+import { useVariant } from '@/engagement/useVariant'
 import CabinetDecor from './CabinetDecor.vue'
 import MusicToggle from './MusicToggle.vue'
 import OracleAsk from './OracleAsk.vue'
 import OracleJar from './OracleJar.vue'
 import OracleScreen from './OracleScreen.vue'
 import { ask, askApi } from './ask'
+import { ANSWER_STYLE } from './answerStyle'
 import { ASK_ORIGIN } from './origin'
 import { blipper, type Blip } from './blips'
 import { announcement, speech, type Exchange } from './exchange'
@@ -14,6 +16,7 @@ import { ProofFailed, proofOf, type ProofWidget } from './proof'
 import type { Mood } from './jar'
 import { loadStarters, startersOf, type Starters } from './starters'
 import { useTypewriter } from './useTypewriter'
+import { voiceOf } from './voice'
 
 const FACE = `${ASK_ORIGIN}/images/branding/oracle-384.webp`
 const CHALLENGE = `${ASK_ORIGIN}/api/challenge`
@@ -30,6 +33,8 @@ const exchanges = ref<Exchange[]>([])
 const starters = ref<string[]>([])
 let found: Starters | null = null
 let voice: Blip | null = null
+const style = useVariant('answer_style')
+provide(ANSWER_STYLE, style)
 
 const latest = computed(() => exchanges.value.at(-1) ?? null)
 const reply = computed(() => (latest.value === null ? null : latest.value.reply))
@@ -51,7 +56,8 @@ async function put(question: string): Promise<void> {
   starters.value = []
   exchanges.value.push({ id: exchanges.value.length, question, reply: null })
   const exchange = exchanges.value[exchanges.value.length - 1]
-  exchange.reply = await ask(askApi, question, prove)
+  exchange.reply = await ask(askApi, question, style.variant.value, prove)
+  if (voiceOf(exchange.reply.outcome).answered) style.view()
 }
 
 function another(): void {

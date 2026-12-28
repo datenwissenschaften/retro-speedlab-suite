@@ -10,9 +10,11 @@ from pytest_bdd import given, parsers, scenarios, then, when
 
 from retrospeedlab.ask.app import refresh
 from retrospeedlab.ask.desk import BUDGET_FILE, Desk
+from retrospeedlab.ask.domain import STYLES
 from retrospeedlab.ask.environment import NAMES, ask_environment
+from retrospeedlab.experiments import EXPERIMENTS
 from tests.ask.claude import ScriptedClaude, text, tool_call
-from tests.ask.conftest import NOW, SCRIPT, ask, desk_for, export
+from tests.ask.conftest import NOW, RIVAL, SCRIPT, ask, desk_for, export
 
 scenarios("features/ask_app.feature")
 
@@ -40,7 +42,7 @@ def not_exported(exported: Path) -> None:
 
 @when(parsers.parse("a visitor asks {count:d} different questions on the page"))
 def visitor_asks_many(client: TestClient, replies: list[httpx2.Response], count: int) -> None:
-    replies.extend(ask(client, f"How many runs were there in month {number}?") for number in range(count))
+    replies.extend(ask(client, f"How many runs were there in month {number}?", RIVAL) for number in range(count))
 
 
 @when("a visitor opens the ask app's address", target_fixture="opened")
@@ -164,3 +166,18 @@ def refuses_without_snapshot(startup: Exception | Desk) -> None:
 def refuses_without_secret(startup: Exception | Any, name: str) -> None:
     assert isinstance(startup, RuntimeError)
     assert name in str(startup)
+
+
+@then(parsers.parse('the analyst was told to end on "{ending}"'))
+def told_to_end_on(claude: ScriptedClaude, ending: str) -> None:
+    assert ending in claude.systems[-1]
+    assert all(rule not in claude.systems[-1] for rule in STYLES.values() if ending not in rule)
+
+
+@then("the reply is refused")
+def refused(replies: list[httpx2.Response]) -> None:
+    assert replies[-1].status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+
+
+def test_the_ask_app_answers_in_exactly_the_answer_style_tests_variants() -> None:
+    assert tuple(STYLES) == EXPERIMENTS["answer_style"].variants

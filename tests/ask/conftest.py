@@ -23,6 +23,7 @@ NOW = datetime(2026, 12, 3, 12, tzinfo=UTC)
 VISITOR = ("203.0.113.7", 50000)
 ALTCHA_KEY = "altcha-test-key"
 FEED_KEY = "feed-test-key"
+RIVAL = "rival"
 SCRIPT = "customElements.define('rsl-oracle', class extends HTMLElement {})"
 SNAPSHOT_SQL = """
 CREATE TABLE games AS SELECT 'comet_courier' AS slug, 'Pip Express' AS title;
@@ -60,8 +61,8 @@ def solution_for(client: TestClient) -> str:
     return solved(Challenge.from_dict(response.json()))  # pyright: ignore[reportUnknownMemberType]
 
 
-def ask(client: TestClient, question: str) -> httpx2.Response:
-    return client.post("/api/ask", json={"question": question, "altcha": solution_for(client)})
+def ask(client: TestClient, question: str, style: str) -> httpx2.Response:
+    return client.post("/api/ask", json={"question": question, "altcha": solution_for(client), "style": style})
 
 
 class Stream:
@@ -135,12 +136,18 @@ def analyst_answers(reply: str) -> ScriptedClaude:
 @given(parsers.parse('a visitor asked "{question}" on the page'))
 @when(parsers.parse('a visitor asks "{question}" on the page'))
 def visitor_asks(client: TestClient, replies: list[httpx2.Response], question: str) -> None:
-    replies.append(ask(client, question))
+    replies.append(ask(client, question, RIVAL))
+
+
+@given(parsers.parse('a visitor in the "{style}" answer style asked "{question}" on the page'))
+@when(parsers.parse('a visitor in the "{style}" answer style asks "{question}" on the page'))
+def visitor_asks_in_style(client: TestClient, replies: list[httpx2.Response], style: str, question: str) -> None:
+    replies.append(ask(client, question, style))
 
 
 @when(parsers.parse("a visitor asks a question of {length:d} characters on the page"))
 def visitor_asks_long(client: TestClient, replies: list[httpx2.Response], length: int) -> None:
-    replies.append(ask(client, "a" * length))
+    replies.append(ask(client, "a" * length, RIVAL))
 
 
 @then(parsers.parse('the reply is "{expected}"'))

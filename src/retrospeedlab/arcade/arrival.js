@@ -12,6 +12,7 @@ const TESTS = new Map([
   ['hero_play', ['play_free', 'race_the_ai']],
   ['play_button', ['current', 'race']],
   ['board_cta', ['current', 'beat']],
+  ['answer_style', ['rival', 'coach']],
 ])
 
 // a promotion's link carries its post's dimensions in utm_content, the scored one last

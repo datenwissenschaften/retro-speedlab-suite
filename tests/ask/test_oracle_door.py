@@ -7,13 +7,13 @@ from fastapi.testclient import TestClient
 from pytest_bdd import given, parsers, scenarios, then, when
 
 from retrospeedlab.ask.proof import ALGORITHM, COST
-from tests.ask.conftest import ALTCHA_KEY, Stream, solved
+from tests.ask.conftest import ALTCHA_KEY, RIVAL, Stream, solved
 
 scenarios("features/oracle_door.feature")
 
 
 def send(client: TestClient, question: str, solution: str) -> httpx2.Response:
-    return client.post("/api/ask", json={"question": question, "altcha": solution})
+    return client.post("/api/ask", json={"question": question, "altcha": solution, "style": RIVAL})
 
 
 @given("the stream cannot be reached")
@@ -23,7 +23,7 @@ def stream_down(stream: Stream) -> None:
 
 @when(parsers.parse('a visitor asks "{question}" without a proof of work'))
 def without_proof(client: TestClient, replies: list[httpx2.Response], question: str) -> None:
-    replies.append(client.post("/api/ask", json={"question": question}))
+    replies.append(client.post("/api/ask", json={"question": question, "style": RIVAL}))
 
 
 @when(parsers.parse('a visitor asks "{question}" with a challenge signed by another key'))

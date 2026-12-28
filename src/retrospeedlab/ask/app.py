@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict
 
 from retrospeedlab.addresses import DOCS_URL, WWW_URL
 from retrospeedlab.ask.desk import Desk
+from retrospeedlab.ask.domain import AnswerStyle
 from retrospeedlab.ask.feed import StreamFeed
 from retrospeedlab.ask.games import Starters, starters
 from retrospeedlab.ask.proof import ProofOfWork
@@ -31,6 +32,8 @@ class Question(BaseModel):
     question: str
     # The visitor's ALTCHA solution, base64 as the widget hands it over.
     altcha: str
+    # The visit's answer_style variant, or the shipped one.
+    style: AnswerStyle
 
 
 async def refresh(desk: Desk) -> None:
@@ -74,7 +77,7 @@ def create_app(desk: Desk, proof: ProofOfWork, feed: StreamFeed, files: Path) ->
         if refusal is not None:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=refusal)
         address = request.client.host
-        reply = await desk.guarded.ask(question.question, desk.visitors, address, network_key(address))
+        reply = await desk.guarded[question.style].ask(question.question, desk.visitors, address, network_key(address))
         logger.info(f"Ask me anything: a question was {reply.outcome}")
         background.add_task(feed.tell, question.question, reply)
         return shown(reply, desk.records)

@@ -1,5 +1,5 @@
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import anthropic
@@ -36,6 +36,8 @@ class ScriptedClaude:
 
     turns: list[dict[str, Any]]
     analyst_calls: int = 0
+    # The system prompt of each analyst call, in order.
+    systems: list[str] = field(default_factory=list[str])
     reviewer_calls: int = 0
 
     def client(self) -> anthropic.AsyncAnthropic:
@@ -50,5 +52,6 @@ class ScriptedClaude:
             self.reviewer_calls += 1
             return httpx2.Response(200, json=message([{"type": "text", "text": json.dumps(APPROVED)}], "end_turn"))
         self.analyst_calls += 1
+        self.systems.append("".join(block["text"] for block in body["system"]))
         turn = self.turns[(self.analyst_calls - 1) % len(self.turns)]
         return httpx2.Response(200, json=turn)
