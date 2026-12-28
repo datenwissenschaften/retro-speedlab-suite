@@ -31,10 +31,11 @@ const promotionArrival = (source, content) => {
 }
 
 // the hero's text links only to www pages, so a visit that saw it adds its variant to every games link;
-// a shared run's link carries the wording it was shared with
+// a shared run's link carries the wording it was shared with, the ticker's weekly challenge link its line
 const CARRIED = new Map([
   ['hero_text', ['current', 'challenge']],
   ['share_text', ['result', 'dare']],
+  ['weekly_line', ['my_time', 'deadline']],
 ])
 
 const carriedArrivals = (params) =>

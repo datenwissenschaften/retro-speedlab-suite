@@ -102,7 +102,7 @@ def node(script: str) -> object:
         f"from '{CHALLENGE.as_uri()}';"
         f"import {{ NO_RUN, complete, firstAsk, followed, keepsKeys, leaving, sent }} from '{RATING.as_uri()}';"
         f"import {{ showRace, startsLine }} from '{RACE_HOUR.as_uri()}';"
-        f"import {{ myTime, tickerItems }} from '{TICKER.as_uri()}';"
+        f"import {{ WEEKLY_LINE, myTime, tickerItems, weeklyLine }} from '{TICKER.as_uri()}';"
         f"import {{ tableRows }} from '{TABLE.as_uri()}';"
         f"console.info = () => {{}}; {STORAGE}"
     )
@@ -320,6 +320,22 @@ def test_the_ticker_names_my_time_for_the_daily_and_weekly_and_the_race_hour_slo
         "No time from me yet",
         "Race hour live now, race the AI",
     ]
+
+
+def test_the_tickers_weekly_challenge_reads_the_weekly_line_tests_variant() -> None:
+    variants = node("WEEKLY_LINE.choices")
+    assert variants == list(EXPERIMENTS["weekly_line"].variants)
+    board = "{ title: 'Drumfort', entries: [{ ai: true, seconds: 100 }] }"
+    assert node(f"{json.dumps(variants)}.map((wording) => weeklyLine(wording, {board}))") == [
+        "My time: 1:40.00",
+        "Beat my 1:40.00 by Sunday",
+    ]
+    assert node(f"{json.dumps(variants)}.map((wording) => weeklyLine(wording, {{ entries: [] }}))") == [
+        "No time from me yet",
+        "Fastest by Sunday gets a shout-out",
+    ]
+    items = records(f"tickerItems(null, {{ board: {board} }}, null, null, 'deadline')")
+    assert [(item["key"], item["line"]) for item in items] == [("weekly", "Beat my 1:40.00 by Sunday")]
 
 
 def test_the_board_puts_my_record_among_real_players_and_fills_five_rows_with_open_slots() -> None:
