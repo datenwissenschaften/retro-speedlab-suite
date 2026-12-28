@@ -1,9 +1,11 @@
+from contextlib import nullcontext
 from typing import Any
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
+from uptime_kuma_api import UptimeKumaApi
 
-from deploy.hosts.uptime.kuma import MONITORS_FILE, load, missing, report, retired, stale
+from deploy.hosts.uptime.kuma import MONITORS_FILE, Kuma, add, load, missing, report, retired, stale
 
 scenarios("features/kuma_uptime.feature")
 
@@ -107,3 +109,25 @@ def retired_not_listed(listed: dict[str, int]) -> None:
 @then(parsers.parse("{url} is retired"))
 def url_retired(url: str) -> None:
     assert url in retired(MONITORS_FILE)
+
+
+@when(parsers.parse("the reader adds {url} to Kuma"), target_fixture="sent")
+def reader_adds(monkeypatch: pytest.MonkeyPatch, url: str) -> list[dict[str, Any]]:
+    sent: list[dict[str, Any]] = []
+
+    def call(_api: UptimeKumaApi, _event: str, data: dict[str, Any]) -> None:
+        sent.append(data)
+
+    def wait(_api: Kuma, _event: str) -> nullcontext[None]:
+        return nullcontext()
+
+    monkeypatch.setattr(Kuma, "version", "2.5.13")
+    monkeypatch.setattr(Kuma, "wait_for_event", wait)
+    monkeypatch.setattr(UptimeKumaApi, "_call", call)
+    add(Kuma.__new__(Kuma), {url: INTERVAL_SECONDS}, [1])
+    return sent
+
+
+@then(parsers.parse("Kuma receives {url} with an empty list of conditions"))
+def kuma_receives(sent: list[dict[str, Any]], url: str) -> None:
+    assert [(monitor["url"], monitor["conditions"]) for monitor in sent] == [(url, [])]
