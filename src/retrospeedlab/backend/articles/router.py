@@ -14,8 +14,18 @@ from retrospeedlab.addresses import API_URL
 from ..database import get_session, utc_now
 from ..sso.gate import Gate
 from ..upload_key import require_upload_key
-from . import linkedin
-from .model import DRAFT, REPLACEABLE, Article, ArticleState, ArticleUpload, LinkedInGrant, LinkedInState, Slug
+from . import devto, linkedin
+from .model import (
+    DRAFT,
+    PUBLISHED,
+    REPLACEABLE,
+    Article,
+    ArticleState,
+    ArticleUpload,
+    LinkedInGrant,
+    LinkedInState,
+    Slug,
+)
 from .settings import ArticleKeys
 
 STATE_BYTES = 32
@@ -88,6 +98,16 @@ def articles_router(gate: Gate | None, keys: ArticleKeys | None, sso_url: str | 
         session.commit()
         logger.info(f"Articles: LinkedIn is connected until {expires:%Y-%m-%d}")
         return HTMLResponse(f"<p>LinkedIn is connected until {expires:%d %B %Y}. You can close this tab.</p>")
+
+    # each published article's dev.to views, which the drafting job's title learner reads
+    @router.get("/views", dependencies=UploadKey)
+    async def views(session: SessionDependency) -> dict[str, int]:
+        query = select(Article).where(Article.status == PUBLISHED, Article.devto_id.is_not(None))
+        posted = {article.devto_id: article.slug for article in session.scalars(query)}
+        if keys is None or not posted:
+            return {}
+        reach = await devto.reach(keys.devto_key)
+        return {slug: reach[devto_id].views for devto_id, slug in posted.items() if devto_id in reach}
 
     @router.get("/{slug}", dependencies=UploadKey)
     def read(slug: Slug, session: SessionDependency) -> ArticleState:

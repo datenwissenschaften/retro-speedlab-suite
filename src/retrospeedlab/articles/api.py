@@ -6,6 +6,7 @@ from retrospeedlab.addresses import API_URL
 
 ARTICLES = "/articles"
 LINKEDIN = "/articles/linkedin"
+VIEWS = "/articles/views"
 CONNECT_URL = f"{API_URL}/articles/linkedin/connect"
 TIMEOUT_SECONDS = 60.0
 REFUSED = 422
@@ -34,6 +35,10 @@ class ArticleApi:
         with self.client() as backend:
             listed = backend.get(ARTICLES).raise_for_status().json()
         return [article["title"] for article in listed]
+
+    def views(self) -> dict[str, int]:
+        with self.client() as backend:
+            return backend.get(VIEWS).raise_for_status().json()
 
     def linkedin(self) -> dict[str, Any]:
         with self.client() as backend:

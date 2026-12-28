@@ -14,6 +14,8 @@ from retrospeedlab.articles.facts import facts_text, gathered, history, known, s
 from retrospeedlab.articles.figures import rendered
 from retrospeedlab.articles.preview import preview
 from retrospeedlab.articles.settings import ArticleSettings
+from retrospeedlab.articles.titles import STYLES, title_style
+from retrospeedlab.articles.titles import record as record_style
 from retrospeedlab.articles.topics import Suggest, record, searched_topic, topic_text
 from retrospeedlab.articles.writer import COVER, Draft, cover, prompt, written
 
@@ -45,14 +47,17 @@ def checked_text(draft: Draft) -> str:
     )
 
 
-def draft_article(drafting: Drafting, draw: float, suggest: Suggest) -> str:
+def draft_article(drafting: Drafting, draw: float, style_draw: float, suggest: Suggest) -> str:
     articles = drafting.articles
     facts = gathered(API_URL, articles.facts)
     log = history(drafting.mirror, articles.history_days)
     picked = searched_topic(drafting.folder, draw, suggest)
-    request = prompt(drafting.api.titles(), facts_text(facts), log, articles.history_days, topic_text(picked))
+    style = title_style(drafting.folder, style_draw, drafting.api.views())
+    topic = f"{topic_text(picked)} {STYLES[style]}"
+    request = prompt(drafting.api.titles(), facts_text(facts), log, articles.history_days, topic)
     slug = upload_draft(drafting, request, facts, log)
     record(drafting.folder, slug, None if picked is None else picked[0])
+    record_style(drafting.folder, slug, style)
     return slug
 
 

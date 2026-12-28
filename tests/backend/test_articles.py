@@ -16,7 +16,7 @@ from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from retrospeedlab.backend.articles.linkedin import TOKEN_URL, USERINFO_URL, little_text
-from retrospeedlab.backend.articles.model import Article, LinkedInGrant
+from retrospeedlab.backend.articles.model import PUBLISHED, Article, LinkedInGrant
 from retrospeedlab.backend.articles.publisher import publish_round
 from retrospeedlab.backend.articles.router import articles_router
 from retrospeedlab.backend.articles.settings import ArticleKeys
@@ -495,3 +495,19 @@ def devto_canonical() -> None:
     assert (sent["canonical_url"], sent["main_image"]) == (post, f"{post}/cover.jpg")
     assert sent["body_markdown"].endswith(f"*First published on [www.retrospeedlab.com]({post}).*\n")
     assert state()["status"] == "published"
+
+
+@respx.mock
+def test_the_views_name_each_published_articles_dev_to_views() -> None:
+    uploaded()
+    with Session(engine) as session:
+        article = session.get_one(Article, SLUG)
+        article.status, article.devto_id = PUBLISHED, 5
+        session.commit()
+    viewed = FastAPI()
+    viewed.include_router(articles_router(None, KEYS, None))
+    published = [{"id": 5, "page_views_count": 120, "public_reactions_count": 3, "comments_count": 1}]
+    respx.get("https://dev.to/api/articles/me/published").respond(json=published)
+
+    assert TestClient(viewed).get("/articles/views", headers=UPLOAD).json() == {SLUG: 120}
+    assert client.get("/articles/views", headers={"X-API-Key": "wrong"}).status_code == 401
