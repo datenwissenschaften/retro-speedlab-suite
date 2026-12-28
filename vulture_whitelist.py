@@ -156,6 +156,7 @@ site_experiments
 source_numbers
 srm_ok
 start_seconds
+stopped_on_purpose
 stream_experiments
 story_video
 stuck_states

@@ -11,7 +11,7 @@ from sqlalchemy import delete, update
 from sqlalchemy.orm import Session
 
 from retrospeedlab.backend.alerts.ci import CiRun
-from retrospeedlab.backend.config import SSO
+from retrospeedlab.backend.config import SSO, STOPPED_ON_PURPOSE
 from retrospeedlab.backend.database import engine, utc_now
 from retrospeedlab.backend.hosts.external import RDAP_URL, REGISTRARS, REGISTRY_CACHE
 from retrospeedlab.backend.hosts.inventory import HostApps
@@ -131,6 +131,11 @@ def answer() -> dict[str, httpx.Response]:
 def mado_reports(name: str, state: str, processes: int) -> None:
     report = {"apps": [app_report(name, state, processes)]}
     assert TestClient(app).put("/hosts/mado/apps", json=report, headers=UPLOAD).status_code == 204
+
+
+@given(parsers.parse("the owner stopped the app {name} on purpose"))
+def stopped_on_purpose(name: str) -> None:
+    assert name in STOPPED_ON_PURPOSE
 
 
 @given(
@@ -289,7 +294,13 @@ def answered(answer: dict[str, httpx.Response], status: int) -> None:
 def mado_online(inventory: dict[str, dict[str, Any]], name: str, state: str, processes: int) -> None:
     mado = inventory["mado"]
     assert (mado["role"], mado["online"], mado["reported_at"] is not None) == ("web server", True, True)
-    assert mado["apps"] == [app_report(name, state, processes)]
+    assert mado["apps"] == [app_report(name, state, processes) | {"stopped_on_purpose": False}]
+
+
+@then(parsers.parse("the app {name} on mado is {kind}"))
+def mado_app_kind(inventory: dict[str, dict[str, Any]], name: str, kind: str) -> None:
+    kinds = {"stopped on purpose": True, "not stopped on purpose": False}
+    assert [(app["name"], app["stopped_on_purpose"]) for app in inventory["mado"]["apps"]] == [(name, kinds[kind])]
 
 
 @then("kura and kamado are off without a report")

@@ -170,6 +170,8 @@ BUGSINK_API_BASE = os.environ["BUGSINK_API_BASE"].rstrip("/")
 BUGSINK_API_TOKEN = os.environ["BUGSINK_API_TOKEN"]
 BUGSINK_ALERTS_DSN = os.environ["BUGSINK_ALERTS_DSN"]
 UPTIME_URL = os.environ["UPTIME_URL"].rstrip("/")
+# comma-separated Dokku apps the owner stopped; the admin page shows them as off, not as broken
+STOPPED_ON_PURPOSE = frozenset(name.strip() for name in os.environ.get("STOPPED_ON_PURPOSE", "").split(","))
 STREAM_ELEMENTS_JWT = os.environ["STREAM_ELEMENTS_JWT"]
 KUMA_WEBHOOK_TOKEN = os.environ["KUMA_WEBHOOK_TOKEN"] if "KUMA_WEBHOOK_TOKEN" in os.environ else None
 # Shared with Ask me anything, which tells the stream what the Oracle answered.
