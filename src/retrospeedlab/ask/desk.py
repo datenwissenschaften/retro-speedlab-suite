@@ -16,7 +16,7 @@ from retrospeedlab.ask.costs import (
     NETWORK_RATE,
     VISITOR_RATE,
 )
-from retrospeedlab.ask.domain import DOMAIN
+from retrospeedlab.ask.domain import STYLES, AnswerStyle, domain
 from retrospeedlab.ask.games import records
 from retrospeedlab.ask.snapshot import Snapshot
 
@@ -24,7 +24,7 @@ BUDGET_FILE = "budget.json"
 
 
 class Desk:
-    """Everything a question needs: the snapshot, the guarded analyst, my records and the visitors' rate limit."""
+    """Everything a question needs: the snapshot, a guarded analyst per answer style, my records and the rate limit."""
 
     def __init__(
         self, client: anthropic.AsyncAnthropic, model: str, snapshot: Snapshot, state: Path, now: Callable[[], datetime]
@@ -36,13 +36,18 @@ class Desk:
         snapshot.fetch()
         self.records = records(snapshot.path)
         budget = DailyBudget(state / BUDGET_FILE, DAILY_BUDGET_USD, ANSWER_BUDGET_USD, now)
-        cache = AnswerCache(CACHE_SIZE, CACHE_SECONDS)
-        self.guarded = GuardedAnalyst(self.analyst(), budget, cache, RateLimit(BURST_RATE), RateLimit(NETWORK_RATE))
+        burst, networks = RateLimit(BURST_RATE), RateLimit(NETWORK_RATE)
+        # Each answer style keeps its own cache; the budget and the rate limits count every question once.
+        self.guarded: dict[AnswerStyle, GuardedAnalyst] = {
+            style: GuardedAnalyst(self.analyst(style), budget, AnswerCache(CACHE_SIZE, CACHE_SECONDS), burst, networks)
+            for style in STYLES
+        }
         self.visitors = RateLimit(VISITOR_RATE)
 
-    def analyst(self) -> Analyst:
-        return Analyst(self.client, connect(self.snapshot.path), self.models, LIMITS, DOMAIN)
+    def analyst(self, style: AnswerStyle) -> Analyst:
+        return Analyst(self.client, connect(self.snapshot.path), self.models, LIMITS, domain(style))
 
     def renew(self) -> None:
         self.records = records(self.snapshot.path)
-        self.guarded.renew(self.analyst())
+        for style, guarded in self.guarded.items():
+            guarded.renew(self.analyst(style))

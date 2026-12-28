@@ -1,4 +1,5 @@
 import axios, { type AxiosInstance } from 'axios'
+import type { AnswerStyle } from './answerStyle'
 import { ASK_ORIGIN } from './origin'
 import { ProofFailed } from './proof'
 
@@ -55,10 +56,15 @@ export function askable(question: string): boolean {
   return text.length > 0 && text.length <= MAX_QUESTION_CHARS
 }
 
-export async function ask(client: AxiosInstance, question: string, prove: () => Promise<string>): Promise<Reply> {
+export async function ask(
+  client: AxiosInstance,
+  question: string,
+  style: AnswerStyle,
+  prove: () => Promise<string>,
+): Promise<Reply> {
   try {
     const altcha = await prove()
-    const response = await client.post<Reply>('/ask', { question: question.trim(), altcha })
+    const response = await client.post<Reply>('/ask', { question: question.trim(), altcha, style })
     return response.data
   } catch (error) {
     if (error instanceof ProofFailed) return failed(UNPROVEN, 'unproven')

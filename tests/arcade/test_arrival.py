@@ -20,7 +20,7 @@ from tests.arcade.test_site import ARCADE, node
 ARRIVAL = ARCADE / "arrival.js"
 STARTED = "started"
 SAVED = "saved"
-WWW_TESTS = {"cta_copy", "hero_play", "play_button", "board_cta"}
+WWW_TESTS = {"cta_copy", "hero_play", "play_button", "board_cta", "answer_style"}
 CARRIED_TESTS = {"hero_text", "share_text", "weekly_line"}
 
 

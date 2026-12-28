@@ -18,6 +18,27 @@ Feature: Ask me anything
     Then the reply is "It searches from save states."
     And the reply cites the page "Search" at "https://docs.retrospeedlab.com/code/search.html" once
 
+  Scenario: A visitor in the coach style gets an answer that ends on a tip
+    Given the analyst answers "One game." to every question
+    When a visitor in the "coach" answer style asks "How many games are there?" on the page
+    Then the analyst was told to end on "one concrete tip for beating my time"
+
+  Scenario: A visitor in the rival style gets an answer that ends on a challenge
+    Given the analyst answers "One game." to every question
+    When a visitor in the "rival" answer style asks "How many games are there?" on the page
+    Then the analyst was told to end on "one teasing line or challenge"
+
+  Scenario: Each answer style answers a cached question in its own words
+    Given the analyst answers "One game." to every question
+    And a visitor in the "rival" answer style asked "How many games are there?" on the page
+    When a visitor in the "coach" answer style asks "How many games are there?" on the page
+    Then the model was called twice
+
+  Scenario: A question in an unknown answer style is refused
+    When a visitor in the "shouty" answer style asks "How many games are there?" on the page
+    Then the reply is refused
+    And the model was not called
+
   Scenario: The ask app's address sends visitors to the website, where the jar lives
     When a visitor opens the ask app's address
     Then they are sent to "https://www.retrospeedlab.com/"

@@ -26,20 +26,21 @@ function client(status: number, data: Reply | null, sent: string[]) {
 const proven = async () => 'solved-challenge'
 
 describe('Asking the Oracle', () => {
-  it('sends a trimmed question with its proof of work and shows the answer', async () => {
+  it('sends a trimmed question with its proof of work and its answer style, and shows the answer', async () => {
     const sent: string[] = []
 
-    const reply = await ask(client(200, ANSWER, sent), "  What is the AI's record in Pip Express? ", proven)
+    const reply = await ask(client(200, ANSWER, sent), "  What is the AI's record in Pip Express? ", 'coach', proven)
 
     expect(JSON.parse(sent[0])).toEqual({
       question: "What is the AI's record in Pip Express?",
       altcha: 'solved-challenge',
+      style: 'coach',
     })
     expect(reply).toEqual(ANSWER)
   })
 
   it('says plainly when the analyst cannot be reached', async () => {
-    const reply = await ask(client(502, null, []), 'How many games are there?', proven)
+    const reply = await ask(client(502, null, []), 'How many games are there?', 'rival', proven)
 
     expect(reply).toEqual({ text: UNAVAILABLE, outcome: 'unavailable', pages: [], games: [] })
   })
@@ -50,14 +51,14 @@ describe('Asking the Oracle', () => {
     }
     const sent: string[] = []
 
-    expect(await ask(client(200, ANSWER, sent), 'How many games are there?', failed)).toEqual({
+    expect(await ask(client(200, ANSWER, sent), 'How many games are there?', 'rival', failed)).toEqual({
       text: UNPROVEN,
       outcome: 'unproven',
       pages: [],
       games: [],
     })
     expect(sent).toEqual([])
-    expect((await ask(client(403, null, []), 'How many games are there?', proven)).outcome).toBe('unproven')
+    expect((await ask(client(403, null, []), 'How many games are there?', 'rival', proven)).outcome).toBe('unproven')
   })
 
   it('asks only questions with words and within the length limit', () => {
