@@ -26,6 +26,12 @@ ACCEPTED = ["200-299"]
 STATUSES = {0: "down", 1: "up", 2: "pending", 3: "maintenance"}
 
 
+# uptime-kuma-api 1.2.1 predates the conditions that Kuma 2 requires of every new monitor
+class Kuma(UptimeKumaApi):
+    def _call(self, event: str, data: Any = None) -> Any:
+        return cast(Any, super())._call(event, data | {"conditions": []} if event == "add" else data)
+
+
 def load(path: Path) -> dict[str, int]:
     return yaml.safe_load(path.read_text(encoding="utf-8"))["monitors"]
 
@@ -86,7 +92,7 @@ def kuma_url() -> str:
 
 
 # After the login Kuma sends every monitor's heartbeats first, then each one's uptime over a day and a month.
-def measured(api: UptimeKumaApi, keys: list[int]) -> dict[int, dict[int, float]]:
+def measured(api: Kuma, keys: list[int]) -> dict[int, dict[int, float]]:
     deadline = time.monotonic() + TIMEOUT_SECONDS
     while time.monotonic() < deadline:
         uptime = cast(dict[int, dict[int, float]], api.uptime())
@@ -96,7 +102,7 @@ def measured(api: UptimeKumaApi, keys: list[int]) -> dict[int, dict[int, float]]
     raise TimeoutError(f"Uptime Kuma did not send the uptime of every monitor within {TIMEOUT_SECONDS} seconds")
 
 
-def add(api: UptimeKumaApi, wanted: dict[str, int], notifications: list[int]) -> None:
+def add(api: Kuma, wanted: dict[str, int], notifications: list[int]) -> None:
     for url, interval in wanted.items():
         name = domain(url)
         api.add_monitor(
@@ -114,7 +120,7 @@ def add(api: UptimeKumaApi, wanted: dict[str, int], notifications: list[int]) ->
 
 def main() -> None:
     wanted, gone, key = load(MONITORS_FILE), retired(MONITORS_FILE), KEY_FILE.read_text(encoding="utf-8").strip()
-    api = UptimeKumaApi(kuma_url(), timeout=TIMEOUT_SECONDS)
+    api = Kuma(kuma_url(), timeout=TIMEOUT_SECONDS)
     try:
         monitors = cast(list[dict[str, Any]], api.get_monitors())
         for monitor_id in stale(gone, monitors):

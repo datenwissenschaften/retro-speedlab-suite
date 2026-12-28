@@ -65,3 +65,7 @@ Feature: Kura reads Uptime Kuma and keeps every public domain watched
     And Kuma measured 1 of a day and 1 of a month for Sitari
     When the reader turns what Kuma shows into the report
     Then Sitari is reported as down
+
+  Scenario: A new monitor carries the conditions Kuma 2 requires
+    When the reader adds https://new.example.com to Kuma
+    Then Kuma receives https://new.example.com with an empty list of conditions
