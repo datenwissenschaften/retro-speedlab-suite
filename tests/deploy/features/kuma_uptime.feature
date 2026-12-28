@@ -69,3 +69,28 @@ Feature: Kura reads Uptime Kuma and keeps every public domain watched
   Scenario: A new monitor carries the conditions Kuma 2 requires
     When the reader adds https://new.example.com to Kuma
     Then Kuma receives https://new.example.com with an empty list of conditions
+
+  Scenario: A keyword check whose word changed in the list gets the new word
+    Given Kuma checks https://api.retrospeedlab.com/highscores as Highscores for the keyword Retro Speedlab AI
+    And Kuma checks https://api.retrospeedlab.com/games as API for the keyword comet_courier
+    When the keyword list asks https://api.retrospeedlab.com/highscores for RetroSpeedLab AI
+    And the keyword list asks https://api.retrospeedlab.com/games for comet_courier
+    Then only Highscores gets the keyword RetroSpeedLab AI
+
+  Scenario: A plain check on the same URL keeps no keyword
+    Given Kuma watches https://api.retrospeedlab.com/games as the active monitor games whose last beat is up
+    And Kuma checks https://api.retrospeedlab.com/games as API for the keyword comet_curier
+    When the keyword list asks https://api.retrospeedlab.com/games for comet_courier
+    Then only API gets the keyword comet_courier
+
+  Scenario: A keyword URL that no keyword check watches stops the reader
+    Given Kuma watches https://api.retrospeedlab.com/games as the active monitor games whose last beat is up
+    When the keyword list asks https://api.retrospeedlab.com/games for comet_courier
+    Then the reader refuses https://api.retrospeedlab.com/games as watched by no keyword check
+
+  Scenario: Every listed keyword names an HTTPS check and a word to find
+    When the reader loads the keyword list
+    Then every keyword URL is HTTPS and every keyword has a word
+
+  Scenario: The reader reads the list that is on main
+    Then the reader fetches the monitor list from main on GitHub

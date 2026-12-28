@@ -14,7 +14,8 @@ readonly PACKAGES=(curl jq)
 # Uptime Kuma runs on Kura, so its reader is installed there in its own venv.
 readonly KUMA_SERVER=kura
 readonly UPTIME_LIBRARY=/usr/local/lib/uptime-report
-readonly UPTIME_FILES=(kuma.py monitors.yaml requirements.txt)
+# the reader fetches monitors.yaml from main itself
+readonly UPTIME_FILES=(kuma.py requirements.txt)
 readonly UPTIME_UNITS=(uptime-report.service uptime-report.timer)
 # Kura cannot reach the home server behind its router, so the home server beats its Kuma push monitor itself.
 readonly HEARTBEAT_SERVER=torii
