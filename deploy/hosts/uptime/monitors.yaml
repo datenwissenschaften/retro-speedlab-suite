@@ -40,6 +40,12 @@ monitors:
   https://bugs.datenwissenschaften.com: 300
   https://tracking.datenwissenschaften.com: 300
   https://uptime.datenwissenschaften.com: 300
+# The words each hand-made keyword check finds on its page; the reader sets a changed word in Kuma.
+keywords:
+  https://api.retrospeedlab.com/games: comet_courier
+  https://api.retrospeedlab.com/highscores: RetroSpeedLab AI
+  https://api.retrospeedlab.com/live/speedrun: frames
+  https://api.retrospeedlab.com/lakehouse/live: updated_at
 retired:
   - https://finance.datenwissenschaften.com
   - https://sitari.life

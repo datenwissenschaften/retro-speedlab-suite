@@ -1,13 +1,17 @@
 from contextlib import nullcontext
+from pathlib import Path
 from typing import Any
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
-from uptime_kuma_api import UptimeKumaApi
+from uptime_kuma_api import MonitorType, UptimeKumaApi
 
-from deploy.hosts.uptime.kuma import MONITORS_FILE, Kuma, add, load, missing, report, retired, stale
+from deploy.hosts.uptime.kuma import LIST_URL, Kuma, Listing, add, listing, missing, rekeyed, report, stale
 
 scenarios("features/kuma_uptime.feature")
+
+MONITORS_FILE = Path(__file__).parents[2] / "deploy/hosts/uptime/monitors.yaml"
+REPOSITORY = "https://raw.githubusercontent.com/datenwissenschaften/retro-speedlab-suite/main/"
 
 BEATS = {"up": 1, "down": 0, "pending": 2, "maintenance": 3}
 INTERVAL_SECONDS = 60
@@ -29,7 +33,9 @@ def key_of(kuma: dict[str, Any], name: str) -> int:
 @given(parsers.parse("Kuma watches {url} as the {state:w} monitor {name} whose last beat is {beat:w}"))
 def kuma_watches(kuma: dict[str, Any], url: str, state: str, name: str, beat: str) -> None:
     key = len(kuma["monitors"]) + 1
-    kuma["monitors"].append({"id": key, "name": name, "url": url, "active": state == "active"})
+    kuma["monitors"].append(
+        {"id": key, "name": name, "url": url, "type": MonitorType.HTTP, "active": state == "active"}
+    )
     kuma["heartbeats"][key] = [] if beat == "missing" else [{"status": BEATS[beat]}]
 
 
@@ -58,9 +64,13 @@ def list_retires(kuma: dict[str, Any], url: str) -> list[int]:
     return stale([url], kuma["monitors"])
 
 
+def loaded() -> Listing:
+    return listing(MONITORS_FILE.read_text(encoding="utf-8"))
+
+
 @when("the reader loads the monitor list", target_fixture="listed")
 def reader_loads() -> dict[str, int]:
-    return load(MONITORS_FILE)
+    return loaded().monitors
 
 
 @then(parsers.parse(f"{{name}} is reported for {{domain}} {{status:w}} {PERCENTS}"))
@@ -91,7 +101,7 @@ def only_added(added: dict[str, int], url: str) -> None:
 def list_sound(listed: dict[str, int]) -> None:
     lines = [line.split(": ")[0].strip() for line in MONITORS_FILE.read_text(encoding="utf-8").splitlines()]
     written = [line for line in lines if line.startswith(HTTPS)]
-    assert sorted(written) == sorted(listed)
+    assert sorted(written) == sorted([*listed, *loaded().keywords])
     assert all(SHORTEST_SECONDS <= interval <= LONGEST_SECONDS for interval in listed.values())
 
 
@@ -102,13 +112,13 @@ def only_removed(kuma: dict[str, Any], removed: list[int], name: str) -> None:
 
 @then("no retired URL is listed")
 def retired_not_listed(listed: dict[str, int]) -> None:
-    assert retired(MONITORS_FILE)
-    assert not set(retired(MONITORS_FILE)) & listed.keys()
+    assert loaded().retired
+    assert not set(loaded().retired) & listed.keys()
 
 
 @then(parsers.parse("{url} is retired"))
 def url_retired(url: str) -> None:
-    assert url in retired(MONITORS_FILE)
+    assert url in loaded().retired
 
 
 @when(parsers.parse("the reader adds {url} to Kuma"), target_fixture="sent")
@@ -131,3 +141,46 @@ def reader_adds(monkeypatch: pytest.MonkeyPatch, url: str) -> list[dict[str, Any
 @then(parsers.parse("Kuma receives {url} with an empty list of conditions"))
 def kuma_receives(sent: list[dict[str, Any]], url: str) -> None:
     assert [(monitor["url"], monitor["conditions"]) for monitor in sent] == [(url, [])]
+
+
+@given(parsers.parse("Kuma checks {url} as {name} for the keyword {keyword}"))
+def kuma_checks(kuma: dict[str, Any], url: str, name: str, keyword: str) -> None:
+    key = len(kuma["monitors"]) + 1
+    kuma["monitors"].append({"id": key, "name": name, "url": url, "type": MonitorType.KEYWORD, "keyword": keyword})
+
+
+@pytest.fixture
+def keyword_list() -> dict[str, str]:
+    return {}
+
+
+@when(parsers.parse("the keyword list asks {url} for {word}"))
+def keyword_list_asks(keyword_list: dict[str, str], url: str, word: str) -> None:
+    keyword_list[url] = word
+
+
+@then(parsers.parse("only {name} gets the keyword {keyword}"))
+def only_rekeyed(kuma: dict[str, Any], keyword_list: dict[str, str], name: str, keyword: str) -> None:
+    assert rekeyed(keyword_list, kuma["monitors"]) == {key_of(kuma, name): keyword}
+
+
+@then(parsers.parse("the reader refuses {url} as watched by no keyword check"))
+def refused(kuma: dict[str, Any], keyword_list: dict[str, str], url: str) -> None:
+    with pytest.raises(ValueError, match=f"no keyword check watches {url}"):
+        rekeyed(keyword_list, kuma["monitors"])
+
+
+@when("the reader loads the keyword list", target_fixture="keywords")
+def reader_loads_keywords() -> dict[str, str]:
+    return loaded().keywords
+
+
+@then("every keyword URL is HTTPS and every keyword has a word")
+def keywords_sound(keywords: dict[str, str]) -> None:
+    assert keywords
+    assert all(url.startswith(HTTPS) and word.strip() for url, word in keywords.items())
+
+
+@then("the reader fetches the monitor list from main on GitHub")
+def fetches_main() -> None:
+    assert LIST_URL == REPOSITORY + MONITORS_FILE.relative_to(Path(__file__).parents[2]).as_posix()

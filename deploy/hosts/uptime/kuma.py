@@ -1,5 +1,6 @@
 import subprocess
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
 from urllib.parse import urlsplit
@@ -12,7 +13,10 @@ from uptime_kuma_api import MonitorType, UptimeKumaApi
 API_URL = "https://api.retrospeedlab.com"
 HOST = "kura"
 KEY_FILE = Path("/etc/apps-report/upload-key")
-MONITORS_FILE = Path(__file__).with_name("monitors.yaml")
+# the list comes from main, so a merged change reaches Kuma within one run
+LIST_URL = (
+    "https://raw.githubusercontent.com/datenwissenschaften/retro-speedlab-suite/main/deploy/hosts/uptime/monitors.yaml"
+)
 CONTAINER = "uptime.web.1"
 ADDRESS = "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}"
 KUMA_PORT = 3001
@@ -32,12 +36,16 @@ class Kuma(UptimeKumaApi):
         return cast(Any, super())._call(event, data | {"conditions": []} if event == "add" else data)
 
 
-def load(path: Path) -> dict[str, int]:
-    return yaml.safe_load(path.read_text(encoding="utf-8"))["monitors"]
+@dataclass(slots=True)
+class Listing:
+    monitors: dict[str, int]
+    keywords: dict[str, str]
+    retired: list[str]
 
 
-def retired(path: Path) -> list[str]:
-    return yaml.safe_load(path.read_text(encoding="utf-8"))["retired"]
+def listing(text: str) -> Listing:
+    found = yaml.safe_load(text)
+    return Listing(monitors=found["monitors"], keywords=found["keywords"], retired=found["retired"])
 
 
 def domain(url: str | None) -> str | None:
@@ -85,6 +93,17 @@ def stale(gone: list[str], monitors: list[dict[str, Any]]) -> list[int]:
     return [monitor["id"] for monitor in monitors if monitor["url"] in gone]
 
 
+def rekeyed(keywords: dict[str, str], monitors: list[dict[str, Any]]) -> dict[int, str]:
+    checks = [monitor for monitor in monitors if monitor["type"] == MonitorType.KEYWORD]
+    changed: dict[int, str] = {}
+    for url, keyword in keywords.items():
+        watching = [check for check in checks if check["url"] == url]
+        if not watching:
+            raise ValueError(f"no keyword check watches {url}")
+        changed |= {check["id"]: keyword for check in watching if check["keyword"] != keyword}
+    return changed
+
+
 def kuma_url() -> str:
     command = ["docker", "inspect", "--format", ADDRESS, CONTAINER]
     found = subprocess.run(command, capture_output=True, text=True, check=True, timeout=TIMEOUT_SECONDS)
@@ -119,22 +138,26 @@ def add(api: Kuma, wanted: dict[str, int], notifications: list[int]) -> None:
 
 
 def main() -> None:
-    wanted, gone, key = load(MONITORS_FILE), retired(MONITORS_FILE), KEY_FILE.read_text(encoding="utf-8").strip()
+    listed = listing(httpx.get(LIST_URL, timeout=TIMEOUT_SECONDS).raise_for_status().text)
+    key = KEY_FILE.read_text(encoding="utf-8").strip()
     api = Kuma(kuma_url(), timeout=TIMEOUT_SECONDS)
     try:
         monitors = cast(list[dict[str, Any]], api.get_monitors())
-        for monitor_id in stale(gone, monitors):
+        for monitor_id in stale(listed.retired, monitors):
             api.delete_monitor(monitor_id)
             logger.info(f"Uptime Kuma no longer watches the retired monitor #{monitor_id}")
-        monitors = [monitor for monitor in monitors if monitor["url"] not in gone]
+        monitors = [monitor for monitor in monitors if monitor["url"] not in listed.retired]
+        for monitor_id, keyword in rekeyed(listed.keywords, monitors).items():
+            api.edit_monitor(monitor_id, keyword=keyword)
+            logger.info(f"Uptime Kuma's monitor #{monitor_id} now looks for {keyword}")
         uptime = measured(api, [monitor["id"] for monitor in monitors])
         heartbeats = cast(dict[int, list[Any]], api.get_heartbeats())
         found = report(monitors, heartbeats, uptime)
-        listed = cast(list[dict[str, Any]], api.get_notifications())
-        notifications: list[int] = [notification["id"] for notification in listed if notification["isDefault"]]
+        sent = cast(list[dict[str, Any]], api.get_notifications())
+        notifications: list[int] = [notification["id"] for notification in sent if notification["isDefault"]]
         if not notifications:
             raise RuntimeError("Uptime Kuma has no default notification for the new monitors")
-        add(api, missing(wanted, monitors), notifications)
+        add(api, missing(listed.monitors, monitors), notifications)
     finally:
         api.disconnect()
     headers = {"X-API-Key": key}
