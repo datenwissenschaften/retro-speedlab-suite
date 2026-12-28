@@ -101,8 +101,8 @@ def test_a_season_board_ranks_each_players_fastest_verified_run_of_the_month_aga
         november = period_boards(session, GAMES, named_season("2026-11"))
         october = period_boards(session, GAMES, named_season("2026-10"))
 
-    assert courier_entries(november) == [(1, "Early", 3000), (2, "Speedy", 3500), (3, "Retro Speedlab AI", 3600)]
-    assert courier_entries(october) == [(1, "Speedy", 2900), (2, "Retro Speedlab AI", 3600)]
+    assert courier_entries(november) == [(1, "Early", 3000), (2, "Speedy", 3500), (3, "RetroSpeedLab AI", 3600)]
+    assert courier_entries(october) == [(1, "Speedy", 2900), (2, "RetroSpeedLab AI", 3600)]
 
 
 def test_every_kept_run_joins_the_current_season() -> None:

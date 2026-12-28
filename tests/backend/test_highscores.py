@@ -125,7 +125,7 @@ def test_the_ai_record_sits_on_the_board_of_the_current_version() -> None:
     board = client.get("/highscores/comet_courier").json()
 
     assert (board["version"], board["released"]) == ("1.0.0", "2026-11-14")
-    assert board["entries"] == [{"place": 1, "name": "Retro Speedlab AI", "ai": True, "frames": 3600, "seconds": 60.0}]
+    assert board["entries"] == [{"place": 1, "name": "RetroSpeedLab AI", "ai": True, "frames": 3600, "seconds": 60.0}]
     assert board["ai_splits"] == [64.69]
 
 
@@ -141,7 +141,7 @@ def test_a_replayed_win_signed_in_with_discord_joins_the_board_by_its_frames(pub
     entries = boards["comet_courier"]["entries"]
     assert [(entry["place"], entry["name"], entry["frames"]) for entry in entries] == [
         (1, "Anonymous", 3000),
-        (2, "Retro Speedlab AI", 3600),
+        (2, "RetroSpeedLab AI", 3600),
         (3, "Anonymous", 4000),
     ]
 

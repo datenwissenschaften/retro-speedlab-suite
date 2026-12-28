@@ -34,7 +34,7 @@ from retrospeedlab.lake.stream.rows import HIGHSCORES_TOPIC, field, newest
 
 HUMAN = "human"
 AI = "ai"
-AI_NAME = "Retro Speedlab AI"
+AI_NAME = "RetroSpeedLab AI"
 VERIFIED = "verified"
 REJECTED = "rejected"
 UNSERVED = "unserved"
