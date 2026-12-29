@@ -183,7 +183,7 @@ class BellTyrant(Stage[TiltknightRam]):
 
 
 class RookeryFloor(Stage[TiltknightRam]):
-    goal = "Climb out of the RookeryFloor"
+    goal = "Climb out of the Rookery"
     number = 5
     following = BellTyrant
 
@@ -201,13 +201,13 @@ class MapLibraryFloor(Stage[TiltknightRam]):
 
 
 class ArmoryFloor(Stage[TiltknightRam]):
-    goal = "Climb out of the ArmoryFloor"
+    goal = "Climb out of the Armory"
     number = 2
     following = MapLibraryFloor
 
 
 class SculleryFloor(Stage[TiltknightRam]):
-    goal = "Climb out of the SculleryFloor"
+    goal = "Climb out of the Scullery"
     number = 1
     following = ArmoryFloor
 

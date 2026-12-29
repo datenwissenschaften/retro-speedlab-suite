@@ -168,13 +168,13 @@ class CargoNarrows(Stage[FloeporterRam]):
 
 
 class CrackwaterFloe(Stage[FloeporterRam]):
-    goal = "Cross CrackwaterFloe"
+    goal = "Cross Crackwater"
     number = 2
     following = CargoNarrows
 
 
 class SnowcombFloe(Stage[FloeporterRam]):
-    goal = "Cross SnowcombFloe"
+    goal = "Cross Snowcomb"
     number = 1
     following = CrackwaterFloe
 

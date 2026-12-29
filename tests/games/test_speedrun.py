@@ -1,4 +1,5 @@
 import random
+import re
 from importlib import import_module
 from pathlib import Path
 from types import ModuleType
@@ -49,6 +50,8 @@ TITLE_WAIT = 30
 # A route may end early in an outro of up to 1080 frames; the win screen then holds 120, so 480 more is plenty.
 WIN_SCREEN_LIMIT = 1080 + 480
 IDLE = buttons_of("")
+# The stream shows each goal, so a state name such as SculleryFloor must not leak into it.
+GLUED_WORDS = re.compile(r"[a-z][A-Z]")
 
 
 def opening_mode(slug: str) -> str:
@@ -72,6 +75,12 @@ def test_the_wrapper_reads_the_console_ram(slug: str, tmp_path: Path) -> None:
 @pytest.mark.parametrize("slug", SLUGS, ids=SLUGS)
 def test_one_action_presses_start(slug: str) -> None:
     assert speedrun(slug).ACTION_TABLE[:, :, START_SLOT].any(axis=1).sum() == 1
+
+
+@pytest.mark.parametrize("slug", SLUGS, ids=SLUGS)
+def test_the_goals_read_as_words_not_state_names(slug: str) -> None:
+    goals = [state.goal for state in speedrun(slug).Wrapper.state_classes]
+    assert [goal for goal in goals if GLUED_WORDS.search(goal)] == []
 
 
 @pytest.mark.parametrize("slug", NOISY_SLUGS, ids=NOISY_SLUGS)
