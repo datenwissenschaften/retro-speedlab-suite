@@ -28,7 +28,7 @@ import { direct, firstDirection, sceneLabel, searchCamDuration } from './directo
 import { useExposures } from './exposure'
 import { onAirVideo, useHeartbeat } from './heartbeat'
 import { useLivePoll } from './livePoll'
-import { fetchLive, postLive, reportShown } from './liveApi'
+import { fetchLive, fetchTwitchOfflineMinutes, postLive, reportShown } from './liveApi'
 import { counted, words } from '@shared/naming'
 import { createObsControl } from './obsControl'
 import { useDeployReload } from './pageBundle'
@@ -196,7 +196,11 @@ const obsStudio = window.obsstudio
 const obsControl =
   obsStudio === undefined
     ? null
-    : createObsControl(obsStudio, (report) => postLive('obs', report).catch((error) => console.error(error)))
+    : createObsControl(
+        obsStudio,
+        (report) => postLive('obs', report).catch((error) => console.error(error)),
+        fetchTwitchOfflineMinutes,
+      )
 const loadSnapshot = async () => {
   try {
     snapshot.value = (await fetchLive<Snapshot>('snapshot', 'no-store', 'json')).data

@@ -60,3 +60,6 @@ export const fetchLive = async <Data>(path: string, cache: RequestCache, respons
   })
 
 export const fetchLabRuns = () => getJson<LabRunSummary[]>('/lab-runs', REQUEST_TIMEOUT_MS)
+
+export const fetchTwitchOfflineMinutes = async () =>
+  (await fetchLive<{ offline_minutes: number | null }>('twitch', 'no-store', 'json')).data.offline_minutes

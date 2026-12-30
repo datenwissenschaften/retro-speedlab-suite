@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { CHECK_INTERVAL_MS, RESTART_PAUSE_MS, createObsControl, type ObsReport, type ObsStudio } from './obsControl'
+import {
+  CHECK_INTERVAL_MS,
+  OFFLINE_RECONNECT_MINUTES,
+  RECONNECT_RETRY_MS,
+  RESTART_PAUSE_MS,
+  createObsControl,
+  type ObsReport,
+  type ObsStudio,
+} from './obsControl'
 
 const FULL_ACCESS = 5
 const SECOND_MS = 1000
@@ -26,10 +34,15 @@ const controlled = (at: string, level: number) => {
   vi.useFakeTimers()
   vi.setSystemTime(new Date(at))
   const { state, studio } = obs(level)
+  const twitch: { offlineMinutes: number | null } = { offlineMinutes: null }
   const reports: ObsReport['action'][] = []
-  const control = createObsControl(studio, (report) => reports.push(report.action))
+  const control = createObsControl(
+    studio,
+    (report) => reports.push(report.action),
+    async () => twitch.offlineMinutes,
+  )
   control.start()
-  return { state, reports }
+  return { state, reports, twitch }
 }
 
 afterEach(() => {
@@ -83,5 +96,39 @@ describe('Feature: the stream restarts every day at 00:00 UTC', () => {
     vi.advanceTimersByTime(MINUTE_MS)
     expect(state).toMatchObject({ stops: 0, starts: 0 })
     expect(reports).toEqual(['blocked'])
+  })
+})
+
+describe('Feature: a stream Twitch does not show is reconnected', () => {
+  test('Scenario: OBS sends but Twitch has not shown the channel for 10 min, so the overlay reconnects it', async () => {
+    const { state, reports, twitch } = controlled('2026-12-05T12:00:00Z', FULL_ACCESS)
+    twitch.offlineMinutes = OFFLINE_RECONNECT_MINUTES
+    await vi.advanceTimersByTimeAsync(CHECK_INTERVAL_MS)
+    expect(state).toMatchObject({ streaming: false, stops: 1 })
+    await vi.advanceTimersByTimeAsync(RESTART_PAUSE_MS)
+    expect(state).toMatchObject({ streaming: true, starts: 1 })
+    expect(reports).toEqual(['watching', 'reconnecting', 'started'])
+  })
+
+  test('Scenario: a short gap on Twitch leaves the stream alone', async () => {
+    const { state, twitch } = controlled('2026-12-05T12:00:00Z', FULL_ACCESS)
+    twitch.offlineMinutes = OFFLINE_RECONNECT_MINUTES - 1
+    await vi.advanceTimersByTimeAsync(10 * MINUTE_MS)
+    expect(state.stops).toBe(0)
+  })
+
+  test('Scenario: without a Twitch reading the overlay never reconnects', async () => {
+    const { state } = controlled('2026-12-05T12:00:00Z', FULL_ACCESS)
+    await vi.advanceTimersByTimeAsync(60 * MINUTE_MS)
+    expect(state.stops).toBe(0)
+  })
+
+  test('Scenario: while Twitch still does not list the channel the overlay retries only every 30 min', async () => {
+    const { state, twitch } = controlled('2026-12-05T12:00:00Z', FULL_ACCESS)
+    twitch.offlineMinutes = 60
+    await vi.advanceTimersByTimeAsync(RECONNECT_RETRY_MS)
+    expect(state.stops).toBe(1)
+    await vi.advanceTimersByTimeAsync(CHECK_INTERVAL_MS)
+    expect(state.stops).toBe(2)
   })
 })

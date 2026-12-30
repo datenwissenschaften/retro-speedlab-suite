@@ -42,7 +42,7 @@ npm run lint && npm run format:check && npm test && npm run build && npm run kni
 
 ### The stream view
 
-A director switches scenes (run, search, compare, lab, intermission) and panels. It reloads on a new deploy. With the OBS page permission **Full access to OBS**, it restarts the stream whenever OBS stops it, and goes off air for two minutes daily at 00:00 UTC so Twitch opens a new broadcast.
+A director switches scenes (run, search, compare, lab, intermission) and panels. It reloads on a new deploy. With the OBS page permission **Full access to OBS**, it restarts the stream whenever OBS stops it, reconnects it when OBS sends but Twitch has not shown the channel live for 10 minutes (at most every 30 minutes), and goes off air for two minutes daily at 00:00 UTC so Twitch opens a new broadcast.
 
 A new best time, a first beaten game or a new human record on any game's board plays the record jingle, `public/sounds/new-record.mp3`. OBS sends it to Twitch only with **Control audio via OBS** on in the browser source.
 
