@@ -13,21 +13,30 @@ class FeaturedAnswer(BaseModel):
     mode: Mode
     reason: str
     featured: str
+    serendipity: bool
+
+
+def learned_weights(items: list[str], shares: dict[str, float]) -> list[float]:
+    known = [shares[item] if item in shares else 0.0 for item in items]
+    total = sum(known)
+    return [share / total for share in known] if total > 0 else [1 / len(items)] * len(items)
 
 
 def turn_weights(items: list[str], shares: dict[str, float], floor: float) -> list[float]:
-    known = [shares[item] if item in shares else 0.0 for item in items]
-    total = sum(known)
-    learned = [share / total for share in known] if total > 0 else [1 / len(items)] * len(items)
-    return [(1 - floor) * share + floor / len(items) for share in learned]
+    return [(1 - floor) * share + floor / len(items) for share in learned_weights(items, shares)]
 
 
 def featured(settings: EngagementSettings, surface: str, items: list[str], unit: str, now: datetime) -> FeaturedAnswer:
     answer = ranking(settings, surface, unit, now)
     if answer.mode is Mode.FIXED:
-        return FeaturedAnswer(mode=answer.mode, reason=answer.reason, featured=items[0])
+        return FeaturedAnswer(mode=answer.mode, reason=answer.reason, featured=items[0], serendipity=False)
     shares = {item.item: item.share for item in answer.items}
+    draw = seeded("featured", unit, *items)
+    # the floor's draw comes first, so a pick knows whether the ranking or serendipity chose it
+    serendipity = draw.random() < settings.featured_floor
+    chosen = draw.choice(items) if serendipity else draw.choices(items, weights=learned_weights(items, shares))[0]
     weights = turn_weights(items, shares, settings.featured_floor)
-    chosen = seeded("featured", unit, *items).choices(items, weights=weights)[0]
     chances = ", ".join(f"{item} {weight:.0%}" for item, weight in zip(items, weights, strict=True))
-    return FeaturedAnswer(mode=answer.mode, reason=f"{answer.reason}; chances {chances}", featured=chosen)
+    return FeaturedAnswer(
+        mode=answer.mode, reason=f"{answer.reason}; chances {chances}", featured=chosen, serendipity=serendipity
+    )

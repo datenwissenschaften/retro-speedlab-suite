@@ -202,6 +202,17 @@ def test_one_pick_in_five_is_serendipity_as_the_owner_decided() -> None:
     assert sum(weights[1:]) == pytest.approx(0.2 * (len(GAMES) - 1) / len(GAMES))
 
 
+def test_a_featured_pick_says_whether_it_is_serendipity() -> None:
+    ranked(STREAM_GAMES, [GAMES[0]], NOW)
+    picks = [featured(switched_on(), STREAM_GAMES, GAMES, f"turn@{turn}", NOW) for turn in range(2000)]
+    adaptive = [pick for pick in picks if pick.mode is Mode.ADAPTIVE]
+    serendipity = [pick for pick in adaptive if pick.serendipity]
+    assert 0.16 < len(serendipity) / len(adaptive) < 0.24
+    assert all(pick.featured == GAMES[0] for pick in adaptive if not pick.serendipity)
+    assert set(pick.featured for pick in serendipity) == set(GAMES)
+    assert not featured(SWITCHED_OFF, STREAM_GAMES, GAMES, "turn@1", NOW).serendipity
+
+
 def test_the_twitch_channel_mostly_shows_the_leading_arm_and_still_tries_every_arm() -> None:
     arms = list(CHANNEL_ARMS)
     leader = arms[5]
