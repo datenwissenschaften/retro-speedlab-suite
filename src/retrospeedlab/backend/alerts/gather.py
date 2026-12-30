@@ -113,7 +113,7 @@ class Gatherer:
         self.store = store
         self.overlay = overlay
         self.twitch = twitch
-        self.twitch_live_at = None if twitch is None else started
+        overlay.twitch_live_at = None if twitch is None else started
         self.started = started
 
     def __call__(self, now: datetime) -> Readings:
@@ -123,7 +123,7 @@ class Gatherer:
         monitors = fetch_monitors(self.settings.uptime)
         lab_costs = lab_cost_days()
         if self.twitch is not None and channel_live(self.twitch):
-            self.twitch_live_at = now
+            self.overlay.twitch_live_at = now
         live = runner_reported_at(self.store, self.started)
         with Session(engine) as session:
             search = latest_report(session, live)
@@ -147,5 +147,5 @@ class Gatherer:
             relay=relay,
             crash_loops=crash_loops.reported(),
             ci=ci,
-            twitch_live_at=self.twitch_live_at,
+            twitch_live_at=self.overlay.twitch_live_at,
         )

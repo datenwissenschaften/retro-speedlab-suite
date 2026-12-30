@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeFloat, NonNegativeInt
 
 KEPT = timedelta(hours=1)
+MINUTE = timedelta(minutes=1)
 FULL_CONTROL_LEVEL = 5
 BLOCKED = "blocked"
 OBS_ACTIONS = {
@@ -12,6 +13,7 @@ OBS_ACTIONS = {
     "watching": "the overlay keeps the stream alive and restarts it every day at 00:00 UTC",
     "stopped": "the overlay stopped the stream for the daily restart at 00:00 UTC",
     "started": "the overlay started the stream",
+    "reconnecting": "the overlay stopped the stream to reconnect it, Twitch has not shown it live while OBS sends",
 }
 Label = Annotated[str, Field(min_length=1, max_length=200)]
 
@@ -57,7 +59,7 @@ class Heartbeat(Strict):
 
 class ObsReport(Strict):
     level: Annotated[int, Field(ge=0, le=FULL_CONTROL_LEVEL)]
-    action: Literal["blocked", "watching", "stopped", "started"]
+    action: Literal["blocked", "watching", "stopped", "started", "reconnecting"]
 
     def line(self) -> str:
         return f"OBS: {OBS_ACTIONS[self.action]} (level {self.level})"
@@ -69,9 +71,14 @@ class Received:
     beat: Heartbeat
 
 
+class TwitchState(Strict):
+    offline_minutes: NonNegativeFloat | None
+
+
 class OverlayBoard:
     def __init__(self) -> None:
         self.pages: dict[str, Received] = {}
+        self.twitch_live_at: datetime | None = None
 
     def receive(self, beat: Heartbeat, now: datetime) -> None:
         kept = {page: received for page, received in self.pages.items() if now - received.at < KEPT}
@@ -79,3 +86,8 @@ class OverlayBoard:
 
     def received(self) -> list[Received]:
         return list(self.pages.values())
+
+    def twitch(self, now: datetime) -> TwitchState:
+        if self.twitch_live_at is None:
+            return TwitchState(offline_minutes=None)
+        return TwitchState(offline_minutes=(now - self.twitch_live_at) / MINUTE)

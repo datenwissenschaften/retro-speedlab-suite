@@ -31,7 +31,7 @@ from .attempts import MAX_BYTES as ATTEMPTS_MAX_BYTES
 from .attempts import AttemptsMosaic
 from .knowledge import Learned, read_learned
 from .movie_ram import VERSION_PATTERN
-from .overlay import BLOCKED, Heartbeat, ObsReport, OverlayBoard
+from .overlay import BLOCKED, Heartbeat, ObsReport, OverlayBoard, TwitchState
 from .speedrun import Game, Speedrun
 from .store import SNAPSHOT, LiveStore
 
@@ -170,6 +170,11 @@ def receive_obs_report(report: ObsReport) -> None:
         logger.warning(report.line())
         return
     logger.info(report.line())
+
+
+@router.get("/twitch", dependencies=StreamKey)
+def read_twitch() -> TwitchState:
+    return overlay.twitch(utc_now())
 
 
 @router.get("/stream-events", dependencies=StreamKey)

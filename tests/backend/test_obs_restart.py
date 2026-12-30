@@ -1,12 +1,15 @@
 from collections.abc import Iterator
+from datetime import timedelta
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 from loguru import logger
-from pytest_bdd import parsers, scenarios, then, when
+from pytest_bdd import given, parsers, scenarios, then, when
 
 from retrospeedlab.backend.config import STREAM_API_KEY
+from retrospeedlab.backend.database import utc_now
+from retrospeedlab.backend.live import router
 from retrospeedlab.backend.main import app
 
 scenarios("features/obs_restart.feature")
@@ -53,3 +56,34 @@ def turned_away(reported: httpx.Response) -> None:
 @then("the report is refused")
 def refused(reported: httpx.Response) -> None:
     assert reported.status_code == 422
+
+
+@given(parsers.parse("Twitch last showed the channel live {minutes:d} minutes ago"))
+def twitch_live_ago(monkeypatch: pytest.MonkeyPatch, minutes: int) -> None:
+    monkeypatch.setattr(router.overlay, "twitch_live_at", utc_now() - timedelta(minutes=minutes))
+
+
+@given("Twitch's live state is not read")
+def twitch_unread(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(router.overlay, "twitch_live_at", None)
+
+
+@when("the overlay asks for the Twitch state", target_fixture="reported")
+def overlay_asks() -> httpx.Response:
+    return client.get("/live/twitch", headers={"X-API-Key": STREAM_API_KEY})
+
+
+@when("someone without the stream key asks for the Twitch state", target_fixture="reported")
+def stranger_asks() -> httpx.Response:
+    return client.get("/live/twitch", headers={"X-API-Key": "guess"})
+
+
+@then(parsers.parse("it reads {minutes:d} offline minutes"))
+def reads_offline(reported: httpx.Response, minutes: int) -> None:
+    assert reported.status_code == 200
+    assert round(reported.json()["offline_minutes"]) == minutes
+
+
+@then("it reads no offline minutes")
+def reads_none(reported: httpx.Response) -> None:
+    assert reported.json() == {"offline_minutes": None}

@@ -129,6 +129,7 @@ movie_video
 needed_per_arm
 nightly
 no_inputs
+offline_minutes
 online
 pageviews
 plugin
