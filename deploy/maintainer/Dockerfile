@@ -2,7 +2,17 @@ FROM node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec
 
 FROM ghcr.io/astral-sh/uv:0.13.0@sha256:cdc6093146eb3ff6a40107b38f008b789e050e77ad87865e381d9917da55a168 AS uv
 
-FROM python:3.12-slim@sha256:a0f57064cbdcd6285fa45f51237ab0b35ea8ebaed06a1f5973e89e19dfb86704
+FROM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS gitleaks
+ARG GITLEAKS=8.30.1
+ADD --checksum=sha256:e90fb266d75837e75894c778bf594ab8e2787f12dce5a62651f21b893eaf9abb \
+    https://github.com/gitleaks/gitleaks/archive/refs/tags/v${GITLEAKS}.tar.gz /tmp/gitleaks.tar.gz
+WORKDIR /src
+RUN tar -xzf /tmp/gitleaks.tar.gz --strip-components=1 \
+    && go get golang.org/x/crypto@v0.62.0 golang.org/x/text@v0.45.0 github.com/klauspost/compress@v1.21.0 \
+    && CGO_ENABLED=0 go build -trimpath -o /gitleaks \
+        -ldflags "-s -w -X github.com/zricethezav/gitleaks/v8/version.Version=${GITLEAKS}" .
+
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 ENV PYTHONUNBUFFERED=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends git ca-certificates curl ffmpeg jq libgl1 libglib2.0-0 openssh-client procps rsync sudo unzip \
@@ -11,7 +21,7 @@ RUN apt-get update \
     && useradd --uid 10001 --create-home maintainer \
     && useradd --uid 10002 --create-home agent
 COPY --from=uv /uv /uvx /bin/
-COPY --from=ghcr.io/gitleaks/gitleaks:v8.30.1 /usr/bin/gitleaks /usr/local/bin/
+COPY --from=gitleaks /gitleaks /usr/local/bin/
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
