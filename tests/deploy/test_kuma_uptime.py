@@ -6,7 +6,7 @@ import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 from uptime_kuma_api import MonitorType, UptimeKumaApi
 
-from deploy.hosts.uptime.kuma import LIST_URL, Kuma, Listing, add, listing, missing, rekeyed, report, stale
+from deploy.hosts.uptime.kuma import LIST_URL, Kuma, Listing, add, listing, measured, missing, rekeyed, report, stale
 
 scenarios("features/kuma_uptime.feature")
 
@@ -184,3 +184,31 @@ def keywords_sound(keywords: dict[str, str]) -> None:
 @then("the reader fetches the monitor list from main on GitHub")
 def fetches_main() -> None:
     assert LIST_URL == REPOSITORY + MONITORS_FILE.relative_to(Path(__file__).parents[2]).as_posix()
+
+
+class SlowKuma(Kuma):
+    def __init__(self) -> None:
+        self.asked = 0
+
+    def uptime(self) -> dict[int, dict[int, float]]:
+        return {1: {24: 1.0, 720: 1.0}}
+
+    def get_heartbeats(self) -> dict[int, list[Any]]:
+        self.asked += 1
+        return {1: [{"status": BEATS["up"]}]} if self.asked > 1 else {}
+
+
+@given("Kuma sends the uptime of Sitari before its heartbeats", target_fixture="slow")
+def uptime_first(monkeypatch: pytest.MonkeyPatch) -> SlowKuma:
+    monkeypatch.setattr("deploy.hosts.uptime.kuma.POLL_SECONDS", 0)
+    return SlowKuma()
+
+
+@when("the reader waits for what Kuma measured", target_fixture="arrived")
+def reader_waits(slow: SlowKuma) -> tuple[dict[int, list[Any]], dict[int, dict[int, float]]]:
+    return measured(slow, [1])
+
+
+@then("the reader has the heartbeats and the uptime of Sitari")
+def both_arrived(arrived: tuple[dict[int, list[Any]], dict[int, dict[int, float]]]) -> None:
+    assert arrived == ({1: [{"status": BEATS["up"]}]}, {1: {24: 1.0, 720: 1.0}})

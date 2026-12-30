@@ -94,3 +94,8 @@ Feature: Kura reads Uptime Kuma and keeps every public domain watched
 
   Scenario: The reader reads the list that is on main
     Then the reader fetches the monitor list from main on GitHub
+
+  Scenario: A monitor whose heartbeats arrive last is still reported with its beat
+    Given Kuma sends the uptime of Sitari before its heartbeats
+    When the reader waits for what Kuma measured
+    Then the reader has the heartbeats and the uptime of Sitari
