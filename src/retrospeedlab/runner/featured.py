@@ -7,6 +7,8 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 FEATURED_PATH = "/engagement/featured"
 FEATURED_SECONDS = 5.0
 FIXED = "fixed"
+PICKED = "picked"
+SERENDIPITY = "serendipity"
 
 
 class FeaturedAnswer(BaseModel):
@@ -15,6 +17,7 @@ class FeaturedAnswer(BaseModel):
     mode: Literal["fixed", "adaptive", "holdout"]
     reason: str
     featured: str
+    serendipity: bool
 
 
 def featured_client(backend: str) -> httpx.Client:
@@ -32,7 +35,8 @@ def featured_game(client: httpx.Client, games: list[str]) -> str:
         return featuring(games[0], FIXED, answer.reason)
     if answer.featured not in games:
         return featuring(games[0], FIXED, f"{answer.featured} is not in the turn")
-    return featuring(answer.featured, answer.mode, answer.reason)
+    picked = SERENDIPITY if answer.serendipity else PICKED
+    return featuring(answer.featured, f"{answer.mode}, {picked}", answer.reason)
 
 
 def featuring(game: str, mode: str, reason: str) -> str:
