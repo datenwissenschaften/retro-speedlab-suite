@@ -110,15 +110,16 @@ def kuma_url() -> str:
     return f"http://{found.stdout.strip()}:{KUMA_PORT}"
 
 
-# After the login Kuma sends every monitor's heartbeats first, then each one's uptime over a day and a month.
-def measured(api: Kuma, keys: list[int]) -> dict[int, dict[int, float]]:
+# After the login Kuma sends every monitor's heartbeats and its uptime over a day and a month, in no fixed order.
+def measured(api: Kuma, keys: list[int]) -> tuple[dict[int, list[Any]], dict[int, dict[int, float]]]:
     deadline = time.monotonic() + TIMEOUT_SECONDS
     while time.monotonic() < deadline:
+        heartbeats = cast(dict[int, list[Any]], api.get_heartbeats())
         uptime = cast(dict[int, dict[int, float]], api.uptime())
-        if all(key in uptime and {DAY_HOURS, MONTH_HOURS} <= uptime[key].keys() for key in keys):
-            return uptime
+        if all(key in heartbeats and key in uptime and {DAY_HOURS, MONTH_HOURS} <= uptime[key].keys() for key in keys):
+            return heartbeats, uptime
         time.sleep(POLL_SECONDS)
-    raise TimeoutError(f"Uptime Kuma did not send the uptime of every monitor within {TIMEOUT_SECONDS} seconds")
+    raise TimeoutError(f"Uptime Kuma did not send every monitor's beats and uptime within {TIMEOUT_SECONDS} seconds")
 
 
 def add(api: Kuma, wanted: dict[str, int], notifications: list[int]) -> None:
@@ -150,8 +151,7 @@ def main() -> None:
         for monitor_id, keyword in rekeyed(listed.keywords, monitors).items():
             api.edit_monitor(monitor_id, keyword=keyword)
             logger.info(f"Uptime Kuma's monitor #{monitor_id} now looks for {keyword}")
-        uptime = measured(api, [monitor["id"] for monitor in monitors])
-        heartbeats = cast(dict[int, list[Any]], api.get_heartbeats())
+        heartbeats, uptime = measured(api, [monitor["id"] for monitor in monitors])
         found = report(monitors, heartbeats, uptime)
         sent = cast(list[dict[str, Any]], api.get_notifications())
         notifications: list[int] = [notification["id"] for notification in sent if notification["isDefault"]]
