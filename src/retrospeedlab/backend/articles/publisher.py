@@ -25,7 +25,8 @@ KEY_NAMES = (
     f"WEBSITE_GITHUB_TOKEN ({SUITE_ACCESS} on {SUITE_REPOSITORY}), "
     "LINKEDIN_CLIENT_ID, LINKEDIN_CLIENT_SECRET and DEVTO_API_KEY"
 )
-LIVE_WITHIN = timedelta(minutes=30)
+# main's CI alone takes up to half an hour before the autodeploy can ship www
+LIVE_WITHIN = timedelta(hours=1)
 UNKNOWN_PERSON = "urn:li:person:{the owner's id from the LinkedIn sign-in}"
 UNKNOWN_IMAGE = "urn:li:image:{returned by initializeUpload}"
 FAILURES = (httpx.HTTPError, LookupError, TimeoutError)

@@ -57,7 +57,8 @@ APPROVED_EARLIER = timedelta(hours=2)
 RULE_REFUSAL = '{"message":"Repository rule violations found. Cannot create ref due to creations being restricted."}'
 PULLS = {
     "is still open": PULL,
-    "merged an hour ago": {**PULL, "state": "closed", "merged_at": (utc_now() - timedelta(hours=1)).isoformat()},
+    "merged 31 minutes ago": {**PULL, "state": "closed", "merged_at": (utc_now() - timedelta(minutes=31)).isoformat()},
+    "merged 90 minutes ago": {**PULL, "state": "closed", "merged_at": (utc_now() - timedelta(minutes=90)).isoformat()},
     "was closed without merging": {**PULL, "state": "closed"},
 }
 ERRORS = {
