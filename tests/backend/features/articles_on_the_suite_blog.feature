@@ -37,7 +37,8 @@ Feature: Every article also lands on the RetroSpeedLab blog
     Examples:
       | pull                       | status   | error                      |
       | is still open              | approved | none                       |
-      | merged an hour ago         | failed   | the missed deploy          |
+      | merged 31 minutes ago      | approved | none                       |
+      | merged 90 minutes ago      | failed   | the missed deploy          |
       | was closed without merging | failed   | the closed pull request    |
 
   Scenario: A token the suite refuses stops the article with a plain reason for the owner
