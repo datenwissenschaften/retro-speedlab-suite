@@ -66,6 +66,7 @@ class ReachedRun(BaseModel):
 class ReachedLevel(BaseModel):
     outcome: str
     level: int
+    sign_in: str | None
 
 
 class SavedRun(BaseModel):

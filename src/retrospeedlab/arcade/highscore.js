@@ -11,6 +11,7 @@ import {
   retryLine,
   saveLevel,
   saveLevelLabel,
+  savedLevel,
   sharedRun,
   shareText,
 } from './challenge.js'
@@ -152,7 +153,7 @@ import { winDialog } from './win_dialog.js'
     )
   }
 
-  const race = (root, profiled) => {
+  const race = (root) => {
     const game = root.dataset.game
     const parts = Object.fromEntries(
       [...document.querySelectorAll('[data-lab24]')].map((node) => [node.dataset.lab24, node]),
@@ -175,7 +176,6 @@ import { winDialog } from './win_dialog.js'
     let retryShown = false
     let retried = false
     let asking = false
-    let signedIn = false
     let lost = null
     let saveTest = null
     let levelOffered = false
@@ -232,9 +232,9 @@ import { winDialog } from './win_dialog.js'
       saveTest = await abTest(SAVE_LEVEL)
     }
 
-    // a signed-in player may put a lost campaign run's level on the board; the first offer counts as the view
+    // a lost campaign run may put its level on the board; the first offer counts as the view
     const offerLevel = () => {
-      if (!signedIn || lost === null || saveTest === null) return
+      if (lost === null || saveTest === null) return
       const run = lost
       const button = element('button', 'lab24-share', saveLevelLabel(saveTest.variant, reached))
       button.type = 'button'
@@ -244,6 +244,11 @@ import { winDialog } from './win_dialog.js'
         button.disabled = true
         const result = await saveLevel(game, run)
         parts.toast.textContent = result.text
+        if (result.signIn !== null) {
+          remember(signInKey(game), result.signIn)
+          window.location.href = result.signIn
+          return
+        }
         if (!result.saved) return
         if (!levelSaved) saveTest.goal('saved')
         levelSaved = true
@@ -448,7 +453,18 @@ import { winDialog } from './win_dialog.js'
         })
         .catch(() => (parts.summary.textContent = 'The highscore is offline right now'))
 
+    // a level saved after the Discord sign-in counts as the save_level test's goal of this visit
+    const levelBack = (result) => {
+      const outcome = result.get('level')
+      parts.toast.textContent = savedLevel(outcome, Number(result.get('reached')))
+      parts.toast.hidden = false
+      history.replaceState(null, '', window.location.pathname)
+      if (outcome === 'saved') abTest(SAVE_LEVEL).then((test) => test.goal('saved'))
+      setTimeout(() => (parts.toast.hidden = true), 8000)
+    }
+
     const welcomeBack = (result) => {
+      if (result.has('level')) return levelBack(result)
       if (!result.has('highscore')) return
       const messages = {
         saved: `Unlocked: #${result.get('place')} on the board. Your time is saved`,
@@ -553,7 +569,6 @@ import { winDialog } from './win_dialog.js'
     loadPrompt()
     loadRetry()
     loadSaveLevel()
-    profiled.then((profile) => (signedIn = profile !== null))
     const vs = sharedRun(window.location.search)
     // a shared run that left the board is no challenge; the page races the board as usual
     if (vs !== null) loadChallenger(vs).catch(() => (challenger = null))
@@ -568,13 +583,12 @@ import { winDialog } from './win_dialog.js'
     link.hidden = false
   }
 
-  const profiled = signedInPlayer()
-  profiled.then((profile) => {
+  signedInPlayer().then((profile) => {
     showAccount(profile)
     identify(profile)
   })
   const root = document.querySelector('.lab24-race')
-  if (root) race(root, profiled)
+  if (root) race(root)
   const cards = document.querySelectorAll('[data-board]')
   if (cards.length > 0) {
     fillCards(cards).catch(() =>

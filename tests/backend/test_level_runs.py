@@ -25,7 +25,7 @@ from retrospeedlab.topics import LEVEL_RUNS
 from .lake import stream_outbox, write
 from .test_games import COLLECTION
 from .test_highscores import FAKE_ENGINE, ai_won, published_games, won_run
-from .test_players import DISCORD_ID, GAMES, SAME_SITE, browser, signed_in
+from .test_players import DISCORD_ID, GAMES, SAME_SITE, browser, signed_in, state_of
 
 LEVELS = "/highscores/comet_courier/levels"
 FROM_GAMES = {"Origin": GAMES}
@@ -69,9 +69,9 @@ def test_a_signed_in_players_lost_run_keeps_the_furthest_level_it_reached() -> N
     reached = [player.post(LEVELS, json=lost_run(levels, 20), headers=FROM_GAMES).json() for levels in (2, 1, 3)]
 
     assert reached == [
-        {"outcome": "saved", "level": 2},
-        {"outcome": "kept", "level": 2},
-        {"outcome": "saved", "level": 3},
+        {"outcome": "saved", "level": 2, "sign_in": None},
+        {"outcome": "kept", "level": 2, "sign_in": None},
+        {"outcome": "saved", "level": 3, "sign_in": None},
     ]
     with Session(engine) as session:
         kept = session.execute(select(LevelRun.discord_id, LevelRun.name, LevelRun.level, LevelRun.frames)).all()
@@ -97,10 +97,24 @@ def test_a_saved_level_reaches_the_lake_under_the_name_the_player_shows() -> Non
         assert session.scalars(select(LevelRun.discord_id)).one() != DISCORD_ID
 
 
-def test_a_lost_run_is_refused_signed_out_won_or_for_another_version() -> None:
+def test_a_signed_out_players_lost_run_waits_for_the_discord_sign_in_and_then_keeps_its_level() -> None:
+    player = browser()
+
+    claim = player.post(LEVELS, json=lost_run(2, 20), headers=FROM_GAMES).json()
+    with Session(engine) as session:
+        assert session.scalars(select(LevelRun)).all() == []
+    saved = player.get("/auth/discord/callback", params={"code": "code", "state": state_of(claim["sign_in"])})
+
+    assert (claim["outcome"], claim["level"]) == ("claimed", 2)
+    assert saved.headers["location"] == f"{GAMES}/comet_courier/#level=saved&reached=2"
+    with Session(engine) as session:
+        assert session.execute(select(LevelRun.discord_id, LevelRun.level)).all() == [(DISCORD_ID, 2)]
+        assert session.scalars(select(Highscore).where(Highscore.discord_id == DISCORD_ID)).all() == []
+
+
+def test_a_lost_run_is_refused_won_or_for_another_version() -> None:
     player, _ = signed_in(f"{GAMES}/")
 
-    assert browser().post(LEVELS, json=lost_run(1, 10), headers=FROM_GAMES).status_code == 401
     won = player.post(LEVELS, json=won_run(10), headers=FROM_GAMES)
     assert (won.status_code, won.json()["detail"]) == (422, "The replay wins on frame 10; save it as a won run")
     assert player.post(LEVELS, json={**lost_run(1, 10), "version": "0.9.0"}, headers=FROM_GAMES).status_code == 409

@@ -99,7 +99,7 @@ def node(script: str) -> object:
         f"import {{ accountLink, signedInPlayer }} from '{ACCOUNT.as_uri()}';"
         f"import {{ hasBest, routeInputs }} from '{GHOST.as_uri()}';"
         f"import {{ PLAY_PROMPT, RETRY_LINE, SAVE_LEVEL, SHARE_TEXT, abTest, challengeLine, playPrompt, retryLine, "
-        f"saveLevel, saveLevelLabel, sharedRun, shareText }} "
+        f"saveLevel, saveLevelLabel, savedLevel, sharedRun, shareText }} "
         f"from '{CHALLENGE.as_uri()}';"
         f"import {{ NO_RUN, complete, firstAsk, followed, keepsKeys, leaving, sent }} from '{RATING.as_uri()}';"
         f"import {{ showRace, startsLine }} from '{RACE_HOUR.as_uri()}';"
@@ -292,7 +292,7 @@ def test_a_campaign_run_that_ends_without_a_win_asks_to_continue_in_the_retry_li
     assert node("retryLine('my_split', 0, [])") == "Game over on level 1. Continue?"
 
 
-def test_a_signed_in_player_is_offered_to_save_a_lost_run_in_the_save_level_tests_variant() -> None:
+def test_a_player_is_offered_to_save_a_lost_run_in_the_save_level_tests_variant() -> None:
     variants = node("SAVE_LEVEL.choices")
     assert variants == list(EXPERIMENTS["save_level"].variants)
     assert node(f"{json.dumps(variants)}.map((wording) => saveLevelLabel(wording, 1))") == [
@@ -308,12 +308,12 @@ def save_level(fetch: str) -> list[object]:
 
 
 def test_a_lost_run_is_sent_signed_in_with_only_its_replay_data_and_names_the_level_the_board_keeps() -> None:
-    answer = "json: async () => ({ outcome: 'saved', level: 1 })"
+    answer = "json: async () => ({ outcome: 'saved', level: 1, sign_in: null })"
     sending = "JSON.parse(options.body)"
     capture = f"async (url, options) => ((globalThis.sent = [url, options.method, options.credentials, {sending}]), "
     capture += f"{{ ok: true, {answer} }})"
     assert save_level(capture) == [
-        {"saved": True, "text": "Unlocked: level 2 is on the board"},
+        {"saved": True, "signIn": None, "text": "Unlocked: level 2 is on the board"},
         [
             "https://api.retrospeedlab.com/highscores/comet_courier/levels",
             "POST",
@@ -321,16 +321,28 @@ def test_a_lost_run_is_sent_signed_in_with_only_its_replay_data_and_names_the_le
             {"version": "1.2.0", "frames": 3, "inputs": "AAAA"},
         ],
     ]
-    kept = "async () => ({ ok: true, json: async () => ({ outcome: 'kept', level: 3 }) })"
-    assert save_level(kept)[0] == {"saved": False, "text": "Your level 4 stays on the board"}
+    kept = "async () => ({ ok: true, json: async () => ({ outcome: 'kept', level: 3, sign_in: null }) })"
+    assert save_level(kept)[0] == {"saved": False, "signIn": None, "text": "Your level 4 stays on the board"}
+
+
+def test_a_signed_out_players_lost_run_goes_to_the_discord_sign_in_and_comes_back_on_the_board() -> None:
+    address = "https://discord.com/oauth2/authorize?state=s"
+    answer = f"{{ outcome: 'claimed', level: 1, sign_in: '{address}' }}"
+    claimed = f"async () => ({{ ok: true, json: async () => ({answer}) }})"
+    assert save_level(claimed)[0] == {"saved": False, "signIn": address, "text": "Verified. On to Discord…"}
+    assert node("[savedLevel('saved', 2), savedLevel('kept', 4)]") == [
+        "Unlocked: level 3 is on the board",
+        "Your level 5 stays on the board",
+    ]
 
 
 def test_a_refused_or_unreachable_level_save_says_why_and_counts_as_no_save() -> None:
     detail = "The replay wins on frame 9; save it as a won run"
     refused = f"async () => ({{ ok: false, json: async () => ({{ detail: '{detail}' }}) }})"
-    assert save_level(refused)[0] == {"saved": False, "text": detail}
+    assert save_level(refused)[0] == {"saved": False, "signIn": None, "text": detail}
     offline = "async () => { throw new TypeError('network error') }"
-    assert save_level(offline)[0] == {"saved": False, "text": "The server could not be reached; try again"}
+    unreachable = "The server could not be reached; try again"
+    assert save_level(offline)[0] == {"saved": False, "signIn": None, "text": unreachable}
 
 
 def test_a_shipped_play_prompt_shows_its_winner_but_no_longer_watches_for_views() -> None:

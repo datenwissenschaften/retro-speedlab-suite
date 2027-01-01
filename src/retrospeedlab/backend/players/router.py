@@ -15,8 +15,9 @@ from retrospeedlab.addresses import GAMES_URL, WWW_URL
 from ..database import get_session
 from ..games.collection import collection, known_game
 from ..highscores.discord_login import authorize_url, signed_in_player
+from ..highscores.model import ReachedRun, VerifiedRun
 from ..highscores.router import DISCORD_PROMPT, REDIRECT_URI, STATE_BYTES, client_address
-from ..highscores.saving import Claims, saved_run
+from ..highscores.saving import Claims, saved_level, saved_run
 from ..highscores.settings import DiscordLogin
 from ..seasons.champion import theme_to_pick
 from ..tech_stack.collection import CollectionFile
@@ -30,6 +31,14 @@ SIGN_INS = parse("20/hour")
 
 SessionDependency = Annotated[Session, Depends(get_session)]
 Collection = Annotated[CollectionFile, Depends(collection)]
+
+
+async def saved_claim(session: Session, run: VerifiedRun | ReachedRun, player: Player) -> str:
+    if isinstance(run, ReachedRun):
+        reached = await asyncio.to_thread(saved_level, session, run, player)
+        return f"level={reached.outcome}&reached={reached.level}"
+    saved = await asyncio.to_thread(saved_run, session, run, player, await known_game(run.game))
+    return f"highscore={saved.outcome}&place={saved.place}&run={saved.run}"
 
 
 def players_router(login: DiscordLogin, sessions: PlayerSessions, claims: Claims) -> APIRouter:
@@ -81,9 +90,7 @@ def players_router(login: DiscordLogin, sessions: PlayerSessions, claims: Claims
         if claim is not None:
             if claim not in claims:
                 return RedirectResponse(f"{GAMES_URL}/#highscore=expired")
-            run = claims.pop(claim)
-            saved = await asyncio.to_thread(saved_run, session, run, player, await known_game(run.game))
-            target = f"{target}#highscore={saved.outcome}&place={saved.place}&run={saved.run}"
+            target = f"{target}#{await saved_claim(session, claims.pop(claim), player)}"
         response = RedirectResponse(target)
         sessions.keep(response, player.discord_id)
         sessions.end_start(response)

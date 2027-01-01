@@ -50,7 +50,12 @@ export const retryLine = (wording, cleared, aiSplits) => {
 export const saveLevelLabel = (wording, cleared) =>
   wording === 'board' ? `Put level ${cleared + 1} on the board` : `Save level ${cleared + 1}`
 
+// cleared levels count from 0, so the level kept is the one after the last cleared
+export const savedLevel = (outcome, cleared) =>
+  outcome === 'saved' ? `Unlocked: level ${cleared + 1} is on the board` : `Your level ${cleared + 1} stays on the board`
+
 // the server replays the lost run and keeps only each player's furthest level, so its answer names the level kept
+// a signed-out player's run waits on the server for the Discord sign-in, which then saves it
 export const saveLevel = async (game, run) => {
   const { version, frames, inputs } = run
   let response
@@ -65,12 +70,13 @@ export const saveLevel = async (game, run) => {
     answer = await response.json()
   } catch (error) {
     if (!(error instanceof TypeError || error instanceof SyntaxError)) throw error
-    return { saved: false, text: 'The server could not be reached; try again' }
+    return { saved: false, signIn: null, text: 'The server could not be reached; try again' }
   }
-  if (!response.ok) return { saved: false, text: typeof answer.detail === 'string' ? answer.detail : 'The level could not be saved' }
-  const level = answer.level + 1
-  if (answer.outcome === 'saved') return { saved: true, text: `Unlocked: level ${level} is on the board` }
-  return { saved: false, text: `Your level ${level} stays on the board` }
+  if (!response.ok) {
+    return { saved: false, signIn: null, text: typeof answer.detail === 'string' ? answer.detail : 'The level could not be saved' }
+  }
+  if (answer.sign_in !== null) return { saved: false, signIn: answer.sign_in, text: 'Verified. On to Discord…' }
+  return { saved: answer.outcome === 'saved', signIn: null, text: savedLevel(answer.outcome, answer.level) }
 }
 
 let served = null
