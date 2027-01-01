@@ -30,6 +30,7 @@ Each setup script in `deploy/` runs once from a workstation. It reads server nam
 ```bash
 deploy/hosts/setup.sh <ssh-alias> <label>   # one server's status report, every minute
 deploy/hardening/setup.sh <server>          # firewall and ban rules
+deploy/errors/setup.sh <server>...          # my error pages, put back after every Dokku update
 ```
 
 ## The GPU server { #kamado }
