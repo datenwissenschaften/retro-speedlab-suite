@@ -3,11 +3,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..database import utc_now
+from ..games.collection import board_line
 from ..lakehouse.outbox import HIGHSCORES, publish
 from ..lakehouse.payloads import highscore_payload
 from ..seasons.model import SeasonRun
 from .board import line_versions
-from .model import Highscore, VerifiedRun
+from .model import Highscore, LevelRun, ReachedRun, VerifiedRun
 
 
 def best_of(session: Session, run: VerifiedRun, discord_id: str) -> Highscore | None:
@@ -53,3 +54,30 @@ def kept(session: Session, run: VerifiedRun, discord_id: str, name: str) -> tupl
     publish(session, HIGHSCORES, str(highscore.id), highscore_payload(highscore))
     session.commit()
     return highscore, improved
+
+
+def furthest_of(session: Session, run: ReachedRun, discord_id: str) -> LevelRun | None:
+    reached = session.scalars(select(LevelRun).where(LevelRun.game == run.game, LevelRun.discord_id == discord_id))
+    return next((stored for stored in reached if board_line(stored.version) == board_line(run.version)), None)
+
+
+def kept_furthest(session: Session, run: ReachedRun, discord_id: str, name: str) -> tuple[LevelRun, bool]:
+    try:
+        return kept_level(session, run, discord_id, name)
+    except IntegrityError:
+        session.rollback()
+        return kept_level(session, run, discord_id, name)
+
+
+def kept_level(session: Session, run: ReachedRun, discord_id: str, name: str) -> tuple[LevelRun, bool]:
+    reached = furthest_of(session, run, discord_id)
+    if reached is None:
+        reached = LevelRun(game=run.game, version=run.version, discord_id=discord_id, level=run.level - 1)
+        session.add(reached)
+    improved = run.level > reached.level
+    reached.name = name
+    if improved:
+        reached.version, reached.level, reached.frames, reached.inputs = run.version, run.level, run.frames, run.inputs
+        reached.set_at = utc_now()
+    session.commit()
+    return reached, improved
