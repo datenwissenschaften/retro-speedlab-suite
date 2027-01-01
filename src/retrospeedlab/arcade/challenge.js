@@ -10,6 +10,7 @@ const RACE_GHOST = 'race_ghost'
 export const SHARE_TEXT = { experiment: 'share_text', choices: ['result', DARE] }
 export const CHALLENGE_LINE = { experiment: 'challenge_line', choices: ['beat_it', RACE_GHOST] }
 export const PLAY_PROMPT = { experiment: 'play_prompt', choices: ['beat_ai', DARE] }
+export const RETRY_LINE = { experiment: 'retry_line', choices: ['continue', 'my_split'] }
 
 export const sharedRun = (search) => {
   const run = new URLSearchParams(search).get(VS)
@@ -36,6 +37,14 @@ export const challengeLine = (wording, name, seconds) =>
 
 export const playPrompt = (wording, ai) =>
   wording === DARE ? `My record: ${clock(ai)}. Think you're faster?` : `Beat the AI's ${clock(ai)}`
+
+// cleared levels count from 0, so a run ends on the next level, and the AI's split for it sits at that index
+export const retryLine = (wording, cleared, aiSplits) => {
+  const level = cleared + 1
+  const ai = aiSplits[cleared]
+  if (wording === 'my_split' && ai !== undefined) return `Level ${level} stopped you. I clear it at ${clock(ai)}. Continue?`
+  return `Game over on level ${level}. Continue?`
+}
 
 let served = null
 

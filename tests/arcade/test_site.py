@@ -98,7 +98,8 @@ def node(script: str) -> object:
         f"import {{ isNew }} from '{RELEASE.as_uri()}';"
         f"import {{ accountLink, signedInPlayer }} from '{ACCOUNT.as_uri()}';"
         f"import {{ hasBest, routeInputs }} from '{GHOST.as_uri()}';"
-        f"import {{ PLAY_PROMPT, SHARE_TEXT, abTest, challengeLine, playPrompt, sharedRun, shareText }} "
+        f"import {{ PLAY_PROMPT, RETRY_LINE, SHARE_TEXT, abTest, challengeLine, playPrompt, retryLine, sharedRun, "
+        f"shareText }} "
         f"from '{CHALLENGE.as_uri()}';"
         f"import {{ NO_RUN, complete, firstAsk, followed, keepsKeys, leaving, sent }} from '{RATING.as_uri()}';"
         f"import {{ showRace, startsLine }} from '{RACE_HOUR.as_uri()}';"
@@ -279,6 +280,16 @@ def test_a_first_timer_is_prompted_to_play_by_the_play_prompt_tests_variant() ->
         "Beat the AI's 4:53.67",
         "My record: 4:53.67. Think you're faster?",
     ]
+
+
+def test_a_campaign_run_that_ends_without_a_win_asks_to_continue_in_the_retry_line_tests_variant() -> None:
+    variants = node("RETRY_LINE.choices")
+    assert variants == list(EXPERIMENTS["retry_line"].variants)
+    assert node(f"{json.dumps(variants)}.map((wording) => retryLine(wording, 1, [31.5, 64.25]))") == [
+        "Game over on level 2. Continue?",
+        "Level 2 stopped you. I clear it at 1:04.25. Continue?",
+    ]
+    assert node("retryLine('my_split', 0, [])") == "Game over on level 1. Continue?"
 
 
 def test_a_shipped_play_prompt_shows_its_winner_but_no_longer_watches_for_views() -> None:

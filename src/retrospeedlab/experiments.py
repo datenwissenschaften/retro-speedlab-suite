@@ -34,6 +34,7 @@ EXPERIMENTS = {
     "share_text": Experiment(Scope.VISIT, ("result", "dare"), ("share", "started", "saved")),
     "challenge_line": Experiment(Scope.VISIT, ("beat_it", "race_ghost"), ("play", "won")),
     "play_prompt": Experiment(Scope.VISIT, ("beat_ai", "dare"), ("play", "won")),
+    "retry_line": Experiment(Scope.VISIT, ("continue", "my_split"), ("play", "won")),
     "weekly_line": Experiment(Scope.VISIT, ("my_time", "deadline"), ("play", "started", "saved")),
     "answer_style": Experiment(Scope.VISIT, ("rival", "coach"), ("play", "started", "saved")),
     "title_style": Experiment(Scope.TIME, ("facts", "challenge"), STREAM_GOALS),
@@ -104,6 +105,11 @@ PLAIN_NAMES = {
         "The line above a game's board now says {}",
         SITE_PLAY,
         {"beat_ai": "'Beat the AI's <time>'", "dare": "'My record: <time>. Think you're faster?'"},
+    ),
+    "retry_line": PlainName(
+        "After a lost run the line above a game's board now says {}",
+        "more players tried again",
+        {"continue": "'Game over on level <n>. Continue?'", "my_split": "'I clear it at <time>. Continue?'"},
     ),
     "weekly_line": PlainName(
         "The weekly challenge on my games site now says {}",
