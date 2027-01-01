@@ -31,6 +31,7 @@ from retrospeedlab.lake.lake.catalog import (
     LAB_STATUS,
     LEVEL_COSTS,
     LEVEL_HISTORY,
+    LEVEL_RUNS,
     LEVEL_SEGMENTS,
     LIVE_RUN,
     MINING_SUMMARY,
@@ -133,6 +134,12 @@ CHECKS: dict[Table, list[Check]] = {
     REPORTS: [*keyed(REPORTS), *present("headline", "event_id")],
     LAB_RUNS: [*keyed(LAB_RUNS), AllowedValues("outcome", OUTCOMES), *at_least_zero("minutes", "cost_usd")],
     HIGHSCORES: [*keyed(HIGHSCORES), *present("game", "version"), InRange("frames", min_value=1)],
+    LEVEL_RUNS: [
+        *keyed(LEVEL_RUNS),
+        *present("game", "version"),
+        *at_least_zero("level"),
+        InRange("frames", min_value=1),
+    ],
     ARTICLE_METRICS: [
         *keyed(ARTICLE_METRICS),
         *present("url", "published"),

@@ -13,12 +13,14 @@ from retrospeedlab.backend.database import engine
 from retrospeedlab.backend.highscores import replay
 from retrospeedlab.backend.highscores.discord_login import TOKEN_URL, USER_URL
 from retrospeedlab.backend.highscores.model import Highscore, LevelRun
+from retrospeedlab.backend.lakehouse.outbox import LakeEvent
 from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
 from retrospeedlab.engine.sources import import_root
 from retrospeedlab.search.speedrun import level_clock
+from retrospeedlab.topics import LEVEL_RUNS
 
 from .test_highscores import FAKE_ENGINE, published_games, won_run
-from .test_players import DISCORD_ID, GAMES, browser, signed_in
+from .test_players import DISCORD_ID, GAMES, SAME_SITE, browser, signed_in
 
 LEVELS = "/highscores/comet_courier/levels"
 FROM_GAMES = {"Origin": GAMES}
@@ -39,6 +41,7 @@ sys.stdout.write(json.dumps({"cartridge": sys.argv[1], "version": "1.0.0", "leve
 def published(monkeypatch: pytest.MonkeyPatch) -> Iterator[respx.MockRouter]:
     with Session(engine) as session:
         session.execute(delete(LevelRun))
+        session.execute(delete(LakeEvent).where(LakeEvent.topic == LEVEL_RUNS))
         session.commit()
     with published_games() as mock:
         (replay.SOURCES / FAKE_ENGINE / "level_clock.py").write_text(FAKE_LEVEL_CLOCK, encoding="utf-8")
@@ -69,6 +72,24 @@ def test_a_signed_in_players_lost_run_keeps_the_furthest_level_it_reached() -> N
         kept = session.execute(select(LevelRun.discord_id, LevelRun.name, LevelRun.level, LevelRun.frames)).all()
         assert kept == [(DISCORD_ID, "Anonymous", 3, 20)]
         assert session.scalars(select(Highscore).where(Highscore.discord_id == DISCORD_ID)).all() == []
+
+
+def published_levels() -> list[tuple[str, int]]:
+    with Session(engine) as session:
+        events = session.scalars(select(LakeEvent).where(LakeEvent.topic == LEVEL_RUNS).order_by(LakeEvent.id))
+        return [(event.payload["name"], event.payload["level"]) for event in events]
+
+
+def test_a_saved_level_reaches_the_lake_under_the_name_the_player_shows() -> None:
+    player, _ = signed_in(f"{GAMES}/")
+    player.post(LEVELS, json=lost_run(2, 20), headers=FROM_GAMES)
+
+    player.put("/players/me", json={"show_name": True, "analytics": False}, headers=SAME_SITE)
+    player.delete("/players/me", headers=SAME_SITE)
+
+    assert published_levels() == [("Anonymous", 2), ("Ada", 2), ("Anonymous", 2)]
+    with Session(engine) as session:
+        assert session.scalars(select(LevelRun.discord_id)).one() != DISCORD_ID
 
 
 def test_a_lost_run_is_refused_signed_out_won_or_for_another_version() -> None:

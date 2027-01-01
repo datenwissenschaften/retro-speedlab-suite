@@ -34,6 +34,7 @@ from retrospeedlab.lake.lake.catalog import (
     LAB_PROGRESS,
     LAB_RUNS,
     LEVEL_COSTS,
+    LEVEL_RUNS,
     LIVE_RUN,
     PLATFORM_JOBS,
     PLATFORM_TABLES,
@@ -136,6 +137,21 @@ def test_stream_serves_the_newest_live_run_and_keeps_every_event(spark: SparkSes
     assert read(spark, HIGHSCORES, settings.lake).first()["frames"] == 9000  # type: ignore[index]
     status = read(spark, STREAM_STATUS, settings.lake).first()
     assert status is not None and status["events_per_minute"] == 2
+
+
+def test_stream_serves_the_newest_level_a_player_reached(spark: SparkSession, settings: Settings) -> None:
+    reached = {"id": 3, "game": "comet_courier", "version": "1.0.0", "name": "Ada", "frames": 900}
+    stream_events(
+        spark,
+        settings,
+        [
+            event(1, "highscores.levels", "3", {**reached, "level": 2, "set_at": "2026-11-15T12:00:00Z"}, START),
+            event(2, "highscores.levels", "3", {**reached, "level": 4, "set_at": "2026-11-15T12:05:00Z"}, START),
+        ],
+    )
+
+    served = read(spark, LEVEL_RUNS, settings.lake).select("id", "name", "level", "frames").collect()
+    assert [row.asDict() for row in served] == [{"id": 3, "name": "Ada", "level": 4, "frames": 900}]
 
 
 def test_an_older_event_never_replaces_a_newer_run(spark: SparkSession, settings: Settings) -> None:
