@@ -16,12 +16,14 @@ from retrospeedlab.backend.lakehouse.lake import (
     GAMES,
     HIGHSCORES,
     ITCH_PLAYS,
+    LEVEL_RUNS,
     LIVE_RUN,
     REPORTS,
     LakeTable,
 )
 from retrospeedlab.backend.lakehouse.outbox import HIGHSCORES as HIGHSCORE_TOPIC
 from retrospeedlab.backend.lakehouse.outbox import LAB_REPORTS, RUNS_LIVE, RUNS_SNAPSHOTS, LakeEvent
+from retrospeedlab.backend.lakehouse.outbox import LEVEL_RUNS as LEVEL_RUN_TOPIC
 
 PLAYS = pa.schema(
     [
@@ -60,6 +62,17 @@ SCHEMAS = {
             ("set_at", pa.timestamp("us", tz="UTC")),
         ]
     ),
+    LEVEL_RUNS: pa.schema(
+        [
+            ("id", pa.int64()),
+            ("game", pa.string()),
+            ("version", pa.string()),
+            ("name", pa.string()),
+            ("level", pa.int64()),
+            ("frames", pa.int64()),
+            ("set_at", pa.timestamp("us", tz="UTC")),
+        ]
+    ),
     GAMES: pa.schema(
         [
             ("number", pa.int32()),
@@ -92,6 +105,7 @@ def stream_outbox(collection: str) -> None:
     write(GAME_RUNS, [{"game": key, "event_id": e.id, "payload": json.dumps(e.payload)} for key, e in runs.items()])
     write(REPORTS, [report(event.payload) for event in newest(events, (LAB_REPORTS,)).values()])
     write(HIGHSCORES, [highscore(event.payload) for event in newest(events, (HIGHSCORE_TOPIC,)).values()])
+    write(LEVEL_RUNS, [highscore(event.payload) for event in newest(events, (LEVEL_RUN_TOPIC,)).values()])
     write(GAMES, yaml.safe_load(collection)["games"])
     lake.live_rows.clear()
     lake.served_rows.clear()

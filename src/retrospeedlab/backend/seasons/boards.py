@@ -36,7 +36,12 @@ def period_boards(session: Session, games: list[CollectionGame], period: Period)
     rows, runs = verified_rows(session, period), stored_runs(session, games)
     return [
         game_board(
-            game, runs[game.slug] if game.slug in runs else None, human_bests(rows, game.slug, game.version), None, None
+            game,
+            runs[game.slug] if game.slug in runs else None,
+            human_bests(rows, game.slug, game.version),
+            None,
+            None,
+            [],
         )
         for game in games
     ]

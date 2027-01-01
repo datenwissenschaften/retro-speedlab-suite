@@ -1,6 +1,7 @@
 import asyncio
 import base64
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -13,13 +14,17 @@ from retrospeedlab.backend.database import engine
 from retrospeedlab.backend.highscores import replay
 from retrospeedlab.backend.highscores.discord_login import TOKEN_URL, USER_URL
 from retrospeedlab.backend.highscores.model import Highscore, LevelRun
+from retrospeedlab.backend.lakehouse import lake
+from retrospeedlab.backend.lakehouse.lake import LEVEL_RUNS as LAKE_LEVEL_RUNS
 from retrospeedlab.backend.lakehouse.outbox import LakeEvent
 from retrospeedlab.engine.collection import GAMES_COLLECTION, cartridge_name
 from retrospeedlab.engine.sources import import_root
 from retrospeedlab.search.speedrun import level_clock
 from retrospeedlab.topics import LEVEL_RUNS
 
-from .test_highscores import FAKE_ENGINE, published_games, won_run
+from .lake import stream_outbox, write
+from .test_games import COLLECTION
+from .test_highscores import FAKE_ENGINE, ai_won, published_games, won_run
 from .test_players import DISCORD_ID, GAMES, SAME_SITE, browser, signed_in
 
 LEVELS = "/highscores/comet_courier/levels"
@@ -113,3 +118,30 @@ def test_the_sandbox_clocks_a_real_game_from_the_games_collection(
     clock = asyncio.run(replay.clocked(cartridge, tmp_path, bytes(60)))
 
     assert (clock.cartridge, clock.levels, clock.won_at) == (cartridge, [(0, 0)], None)
+
+
+def level_row(number: int, game: str, version: str, name: str, level: int, frames: int) -> dict[str, object]:
+    return {"id": number, "game": game, "version": version, "name": name, "level": level, "frames": frames}
+
+
+def test_the_board_ranks_the_furthest_levels_of_its_line_below_every_win() -> None:
+    ai_won(3600)
+    stream_outbox(COLLECTION)
+    reached = [
+        level_row(1, "comet_courier", "1.0.0", "Ada", 1, 900),
+        level_row(2, "comet_courier", "1.0.2", "Bo", 3, 2000),
+        level_row(3, "comet_courier", "1.0.0", "Cy", 3, 1500),
+        level_row(4, "comet_courier", "0.9.0", "Old", 5, 100),
+        level_row(5, "blinkwisp", "1.0.0", "Elsewhere", 5, 100),
+    ]
+    write(LAKE_LEVEL_RUNS, [{**row, "set_at": datetime(2027, 1, 1, tzinfo=UTC)} for row in reached])
+    lake.served_rows.clear()
+
+    board = browser().get("/highscores/comet_courier").json()
+
+    assert [entry["place"] for entry in board["entries"]] == [1]
+    assert board["levels"] == [
+        {"place": 2, "name": "Cy", "level": 3, "frames": 1500, "seconds": 25.0},
+        {"place": 3, "name": "Bo", "level": 3, "frames": 2000, "seconds": 2000 / 60},
+        {"place": 4, "name": "Ada", "level": 1, "frames": 900, "seconds": 15.0},
+    ]

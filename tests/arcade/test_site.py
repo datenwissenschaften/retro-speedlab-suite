@@ -362,6 +362,18 @@ def test_the_board_puts_my_record_among_real_players_and_fills_five_rows_with_op
     assert [row["kind"] for row in records(f"tableRows({{ entries: [{humans}] }})")] == ["player"] * 5
 
 
+def test_the_board_lists_the_furthest_levels_below_every_win_before_its_open_slots() -> None:
+    ai = "{ ai: true, place: 1, name: 'RetroSpeedLab', seconds: 100 }"
+    levels = "[{ place: 2, name: 'Cy', level: 3 }, { place: 3, name: 'Ada', level: 0 }]"
+    rows = records(f"tableRows({{ entries: [{ai}], levels: {levels} }})")
+    assert rows == [
+        {"kind": "record", "place": "#1", "name": "Record to beat", "time": "1:40.00"},
+        {"kind": "level", "place": "#2", "name": "Cy", "time": "Level 4"},
+        {"kind": "level", "place": "#3", "name": "Ada", "time": "Level 1"},
+        *[{"kind": "open", "place": "--", "name": "Your name here", "time": "-:--.--"}] * 2,
+    ]
+
+
 def test_every_card_says_its_hook_in_one_short_line_and_not_the_long_pitch() -> None:
     page = index(GAMES)[index(GAMES).index("<main>") :]
     assert set(site.HOOKS) == {game.slug for game in GAMES}

@@ -1,10 +1,10 @@
 from ..games.collection import board_line
-from ..highscores.board import HumanScore
+from ..highscores.board import HumanLevel, HumanScore
 from ..highscores.model import HumanPlays, PlayCounts
 from ..live.speedrun import Speedrun
 from ..reports.model import ReportResponse
 from ..tech_stack.model import CollectionGame, GameListing
-from .lake import GAME_RUNS, GAMES, HIGHSCORES, LIVE_RUN, REPORTS, LakeTable, Row, rows
+from .lake import GAME_RUNS, GAMES, HIGHSCORES, LEVEL_RUNS, LIVE_RUN, REPORTS, LakeTable, Row, rows
 
 GAME_FIELDS = ("number", "slug", "title", "version", "genre", "pitch")
 REPORT_FIELDS = ("id", "game", "name", "headline", "lines", "created", "updated")
@@ -35,6 +35,14 @@ def human_scores(game: CollectionGame) -> list[HumanScore]:
     return [
         HumanScore(name=row["name"], frames=row["frames"], set_at=row["set_at"])
         for row in rows(HIGHSCORES)
+        if row["game"] == game.slug and board_line(row["version"]) == board_line(game.version)
+    ]
+
+
+def human_levels(game: CollectionGame) -> list[HumanLevel]:
+    return [
+        HumanLevel(name=row["name"], level=row["level"], frames=row["frames"], set_at=row["set_at"])
+        for row in rows(LEVEL_RUNS)
         if row["game"] == game.slug and board_line(row["version"]) == board_line(game.version)
     ]
 

@@ -89,6 +89,14 @@ class BoardEntry(BaseModel):
     seconds: float
 
 
+class LevelEntry(BaseModel):
+    place: int
+    name: str
+    level: int
+    frames: int
+    seconds: float
+
+
 class PlayCounts(BaseModel):
     campaign: int
     endless: int
@@ -110,6 +118,8 @@ class Board(BaseModel):
     frame_rate: float
     humans: int
     entries: list[BoardEntry]
+    # lost runs below every win; the season archives saved before them hold no levels
+    levels: list[LevelEntry] = []
     ai_splits: list[float]
     plays: HumanPlays | None
     itch_plays: HumanPlays | None
