@@ -53,6 +53,17 @@ HIGHSCORE = StructType(
         StructField("set_at", TimestampType(), False),
     ]
 )
+LEVEL_RUN = StructType(
+    [
+        StructField("id", LongType(), False),
+        StructField("game", StringType(), False),
+        StructField("version", StringType(), False),
+        StructField("name", StringType(), False),
+        StructField("level", LongType(), False),
+        StructField("frames", LongType(), False),
+        StructField("set_at", TimestampType(), False),
+    ]
+)
 DONATION = StructType(
     [
         StructField("message_id", StringType(), False),
@@ -122,6 +133,7 @@ LIVE_TOPIC = topics.RUNS_LIVE
 REPORTS_TOPIC = topics.LAB_REPORTS
 LAB_RUNS_TOPIC = topics.LAB_RUNS
 HIGHSCORES_TOPIC = topics.HIGHSCORES
+LEVEL_RUNS_TOPIC = topics.LEVEL_RUNS
 HOSTS_TOPIC = topics.HOST_METRICS
 DONATIONS_TOPIC = topics.DONATIONS
 ARTICLE_METRICS_TOPIC = topics.ARTICLE_METRICS
@@ -234,6 +246,11 @@ def lab_runs(events: DataFrame) -> DataFrame:
 def highscores(events: DataFrame) -> DataFrame:
     rows = newest(events.where(F.col("topic") == HIGHSCORES_TOPIC), ["key"])
     return rows.select(F.from_json("payload", HIGHSCORE).alias("entry"), "event_id").select("entry.*", "event_id")
+
+
+def level_runs(events: DataFrame) -> DataFrame:
+    rows = newest(events.where(F.col("topic") == LEVEL_RUNS_TOPIC), ["key"])
+    return rows.select(F.from_json("payload", LEVEL_RUN).alias("run"), "event_id").select("run.*", "event_id")
 
 
 def donations(events: DataFrame) -> DataFrame:

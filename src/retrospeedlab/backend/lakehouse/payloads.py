@@ -1,7 +1,7 @@
 import base64
 from typing import Any
 
-from ..highscores.model import Highscore
+from ..highscores.model import Highscore, LevelRun
 from ..kofi.payment import Donation
 from ..kofi.thanks import MESSAGE_LIMIT, NAME_LIMIT, shown
 from ..lab_runs.model import LabRun, LabRunSource
@@ -34,6 +34,18 @@ def highscore_payload(highscore: Highscore) -> dict[str, Any]:
         "frames": highscore.frames,
         "set_at": highscore.set_at.isoformat(),
         "inputs": base64.b64encode(highscore.inputs).decode("ascii"),
+    }
+
+
+def level_run_payload(run: LevelRun) -> dict[str, Any]:
+    return {
+        "id": run.id,
+        "game": run.game,
+        "version": run.version,
+        "name": run.name,
+        "level": run.level,
+        "frames": run.frames,
+        "set_at": run.set_at.isoformat(),
     }
 
 

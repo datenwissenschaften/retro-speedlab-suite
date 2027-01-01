@@ -3,6 +3,7 @@ RUNS_SNAPSHOTS = "runs.snapshots"
 LAB_RUNS = "lab.runs"
 LAB_REPORTS = "lab.reports"
 HIGHSCORES = "highscores.entries"
+LEVEL_RUNS = "highscores.levels"
 STREAM_EXPOSURES = "stream.exposures"
 PROMOTION_DRAFTS = "promotion.drafts"
 PROMOTION_METRICS = "promotion.metrics"
@@ -17,6 +18,7 @@ BACKEND_TOPICS = (
     LAB_RUNS,
     LAB_REPORTS,
     HIGHSCORES,
+    LEVEL_RUNS,
     STREAM_EXPOSURES,
     PROMOTION_DRAFTS,
     PROMOTION_METRICS,

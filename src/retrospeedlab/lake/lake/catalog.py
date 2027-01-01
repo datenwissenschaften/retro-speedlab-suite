@@ -91,6 +91,7 @@ DELETED_LAB_RUNS = table(Layer.SILVER, "deleted_lab_runs", ("game", "stamp"))
 LAB_PROGRESS = table(Layer.SILVER, "lab_run_progress", ("game", "stamp"))
 REPORTS = table(Layer.SILVER, "reports", ("game", "name"))
 HIGHSCORES = table(Layer.SILVER, "highscores", ("id",))
+LEVEL_RUNS = table(Layer.SILVER, "level_runs", ("id",))
 DONATIONS = table(Layer.SILVER, "donations", ("message_id",))
 ARTICLE_METRICS = table(Layer.SILVER, "article_metrics", ("slug", "channel", "measured"))
 HOST_METRICS = table(Layer.SILVER, "host_metrics", ("host", "measured_at"))
@@ -141,6 +142,7 @@ STREAM_OWNED = frozenset(
         REPORTS,
         LAB_RUNS,
         HIGHSCORES,
+        LEVEL_RUNS,
         DONATIONS,
         ARTICLE_METRICS,
         HOST_STATUS,
@@ -192,6 +194,7 @@ CORE_TABLES = (
     LAB_PROGRESS,
     REPORTS,
     HIGHSCORES,
+    LEVEL_RUNS,
     DONATIONS,
     ARTICLE_METRICS,
     HOST_METRICS,
