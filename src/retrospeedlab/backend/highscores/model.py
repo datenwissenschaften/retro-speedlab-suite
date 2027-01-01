@@ -26,6 +26,22 @@ class Highscore(Base):
     set_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+# a lost run keeps its own table, so no board, season, ghost or share card that reads won runs picks it up
+class LevelRun(Base):
+    __tablename__ = "level_runs"
+    __table_args__ = (UniqueConstraint("game", "version", "discord_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    game: Mapped[str] = mapped_column(String(200))
+    version: Mapped[str] = mapped_column(String(32))
+    discord_id: Mapped[str] = mapped_column(String(32))
+    name: Mapped[str] = mapped_column(String(NAME_LENGTH))
+    level: Mapped[int]
+    frames: Mapped[int]
+    inputs: Mapped[bytes] = mapped_column(LargeBinary)
+    set_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class PlayedRun(BaseModel):
     version: str = Field(max_length=32)
     frames: int = Field(gt=0, le=MAX_FRAMES)
@@ -37,6 +53,19 @@ class VerifiedRun(BaseModel):
     version: str
     frames: int
     inputs: bytes
+
+
+class ReachedRun(BaseModel):
+    game: str
+    version: str
+    level: int
+    frames: int
+    inputs: bytes
+
+
+class ReachedLevel(BaseModel):
+    outcome: str
+    level: int
 
 
 class SavedRun(BaseModel):
