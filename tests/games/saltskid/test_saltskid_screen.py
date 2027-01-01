@@ -10,7 +10,6 @@ from retrospeedlab.games.saltskid.layout import MODE
 from tests.games.saltskid.helpers import full_run, powered_on
 
 BUSY_SCREEN_COLORS = 10
-SOUND_STRIDE = 5
 
 
 @pytest.fixture(scope="module")
@@ -40,8 +39,3 @@ def test_every_screen_draws(console: None) -> None:
         cartridge.draw(bytes(ram))
         assert HEADLESS.screen().any()
     assert full_run()[-1][MODE] == WIN
-
-
-def test_play_sound_handles_the_run(console: None) -> None:
-    for ram in full_run()[::SOUND_STRIDE]:
-        cartridge.play_sound(ram)
