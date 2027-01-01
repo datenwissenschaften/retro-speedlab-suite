@@ -3,7 +3,10 @@ import math
 import multiprocessing
 import signal
 import time
+from collections.abc import Callable
 from functools import partial
+from multiprocessing.connection import wait
+from multiprocessing.process import BaseProcess
 from pathlib import Path
 from types import FrameType
 from typing import Any
@@ -42,6 +45,8 @@ WAIT_SECONDS = 30.0
 POLICY_LOG = "policy.log"
 SPAWN = "spawn"
 SIGNAL_EXIT = 128
+DROP_SECONDS = 5.0
+DROPPED = (EOFError, ConnectionResetError, BrokenPipeError)
 ENTROPY_LOSS = "train/entropy_loss"
 EXPLAINED_VARIANCE = "train/explained_variance"
 LOSS = "train/loss"
@@ -210,10 +215,36 @@ def train_policy(wrapper: WrapperClass, config: Path, settings: SearchConfig, ou
     if not wait_for_start(output):
         return
     make = partial(PolicyEnv, wrapper, config, output, output / LIVE_DIR)
-    env = SubprocVecEnv([make] * settings.speedrun.policy_emulators, start_method=SPAWN)
+    env = emulators(make, settings.speedrun.policy_emulators)
     model = policy_model(env, gpu())
     callback = RoundCallback(output, training_run(settings), load_events(settings.events))
     while speedrun_alive():
-        model.learn(ROLLOUT_DECISIONS * env.num_envs, callback=callback, reset_num_timesteps=False)  # pyright: ignore[reportUnknownMemberType]
+        try:
+            model.learn(ROLLOUT_DECISIONS * env.num_envs, callback=callback, reset_num_timesteps=False)  # pyright: ignore[reportUnknownMemberType]
+        except DROPPED:
+            killed = end_dropped(env)
+            if not killed:
+                raise
+            logger.warning(f"The system ended policy emulators with {', '.join(killed)}; they start again")
+            env = emulators(make, settings.speedrun.policy_emulators)
+            model.set_env(env)  # pyright: ignore[reportUnknownMemberType]
     env.close()
     logger.warning("The speedrun has stopped, so the policy stops with it")
+
+
+def emulators(make: Callable[[], PolicyEnv], count: int) -> SubprocVecEnv:
+    return SubprocVecEnv([make] * count, start_method=SPAWN)
+
+
+def end_dropped(env: SubprocVecEnv) -> list[str]:
+    # an emulator the system killed leaves no traceback, only its signal; one that raised is a bug and stops the policy
+    processes: list[BaseProcess] = env.processes  # pyright: ignore[reportUnknownMemberType]
+    ended = wait([process.sentinel for process in processes], DROP_SECONDS)
+    dropped = [process for process in processes if process.sentinel in ended]
+    for process in processes:
+        process.terminate()
+        process.join()
+    for remote in env.remotes:
+        remote.close()
+    codes = [process.exitcode for process in dropped]
+    return [signal.Signals(-code).name for code in codes if code is not None and code < 0]

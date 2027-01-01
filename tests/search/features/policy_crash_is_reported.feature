@@ -11,3 +11,9 @@ Feature: A policy that crashes says so
     When the policy trains
     Then the policy stops with the emulators' error
     And the log says at error level that the policy raised and stops, with the error
+
+  Scenario: The system kills an emulator of the policy
+    Given a training policy whose emulator the system kills
+    When the policy trains
+    Then the policy starts its emulators again and trains on
+    And the log says which signal ended the emulator
