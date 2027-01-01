@@ -1,5 +1,16 @@
 import { API, STATS_URL, accountLink, identify, signedInPlayer } from './account.js'
-import { CHALLENGE_LINE, PLAY_PROMPT, SHARE_TEXT, abTest, challengeLine, playPrompt, sharedRun, shareText } from './challenge.js'
+import {
+  CHALLENGE_LINE,
+  PLAY_PROMPT,
+  RETRY_LINE,
+  SHARE_TEXT,
+  abTest,
+  challengeLine,
+  playPrompt,
+  retryLine,
+  sharedRun,
+  shareText,
+} from './challenge.js'
 import { runSaved } from './arrival.js'
 import { clock, gap, slower } from './clock.js'
 import { tableRows } from './table.js'
@@ -155,6 +166,12 @@ import { winDialog } from './win_dialog.js'
     let prompted = false
     let promptStarted = false
     let started = false
+    let playing = false
+    let reached = 0
+    let retry = null
+    let retryShown = false
+    let retried = false
+    let asking = false
 
     const showEndless = () => {
       parts.endless.textContent = endlessStatus(unlocked, storedEndless(game))
@@ -196,6 +213,23 @@ import { winDialog } from './win_dialog.js'
       challenger = { ...shared, test }
       test.view(parts.target)
       if (board !== null) showBoard()
+    }
+
+    const loadRetry = async () => {
+      retry = await abTest(RETRY_LINE)
+    }
+
+    // a campaign run that ends without a win asks for another; only its first showing counts for the test
+    // the title screen may reset the level, so the line names the level the run last reached
+    const showRetry = () => {
+      const wording = retry === null ? RETRY_LINE.choices[0] : retry.variant
+      parts.split.hidden = false
+      parts.split.className = 'lab24-split'
+      parts.split.textContent = retryLine(wording, reached, board.ai_splits)
+      asking = true
+      if (retry === null || retryShown) return
+      retryShown = true
+      retry.view(parts.split)
     }
 
     const showSplit = (progress) => {
@@ -262,6 +296,7 @@ import { winDialog } from './win_dialog.js'
         challenger.test.goal('won')
       }
       if (prompted) prompt.goal('won')
+      if (retried) retry.goal('won')
       if (best === null || progress.frames < best) {
         const improvement = best === null ? 'Unlocked: your first win here' : `Unlocked: a new personal best, ${gap(best / board.frame_rate, seconds)} s faster`
         facts.push(fact(improvement, 'lab24-ahead'))
@@ -408,6 +443,9 @@ import { winDialog } from './win_dialog.js'
     const progressed = (event) => {
       const progress = event.detail
       const unlocking = progress.unlocked && !unlocked
+      const ended = playing && !progress.playing
+      playing = progress.playing
+      if (playing) reached = progress.level
       unlocked = progress.unlocked
       showEndless()
       if (progress.frames === 0) {
@@ -442,6 +480,16 @@ import { winDialog } from './win_dialog.js'
         return
       }
       if (board === null) return
+      if (ended && run === null && !endlessPlayed) showRetry()
+      if (!progress.playing) return
+      if (asking) {
+        asking = false
+        parts.split.hidden = true
+      }
+      if (retryShown && !retried) {
+        retried = true
+        retry.goal('play')
+      }
       if (!endlessPlayed && progress.level > 0) showSplit(progress)
     }
 
@@ -457,6 +505,7 @@ import { winDialog } from './win_dialog.js'
     if (window.matchMedia('(min-aspect-ratio: 8/5) and (min-width: 1000px)').matches) parts.details.open = true
     loadBoard()
     loadPrompt()
+    loadRetry()
     const vs = sharedRun(window.location.search)
     // a shared run that left the board is no challenge; the page races the board as usual
     if (vs !== null) loadChallenger(vs).catch(() => (challenger = null))
