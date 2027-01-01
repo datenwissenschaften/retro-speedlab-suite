@@ -98,8 +98,8 @@ def node(script: str) -> object:
         f"import {{ isNew }} from '{RELEASE.as_uri()}';"
         f"import {{ accountLink, signedInPlayer }} from '{ACCOUNT.as_uri()}';"
         f"import {{ hasBest, routeInputs }} from '{GHOST.as_uri()}';"
-        f"import {{ PLAY_PROMPT, RETRY_LINE, SHARE_TEXT, abTest, challengeLine, playPrompt, retryLine, sharedRun, "
-        f"shareText }} "
+        f"import {{ PLAY_PROMPT, RETRY_LINE, SAVE_LEVEL, SHARE_TEXT, abTest, challengeLine, playPrompt, retryLine, "
+        f"saveLevel, saveLevelLabel, sharedRun, shareText }} "
         f"from '{CHALLENGE.as_uri()}';"
         f"import {{ NO_RUN, complete, firstAsk, followed, keepsKeys, leaving, sent }} from '{RATING.as_uri()}';"
         f"import {{ showRace, startsLine }} from '{RACE_HOUR.as_uri()}';"
@@ -290,6 +290,47 @@ def test_a_campaign_run_that_ends_without_a_win_asks_to_continue_in_the_retry_li
         "Level 2 stopped you. I clear it at 1:04.25. Continue?",
     ]
     assert node("retryLine('my_split', 0, [])") == "Game over on level 1. Continue?"
+
+
+def test_a_signed_in_player_is_offered_to_save_a_lost_run_in_the_save_level_tests_variant() -> None:
+    variants = node("SAVE_LEVEL.choices")
+    assert variants == list(EXPERIMENTS["save_level"].variants)
+    assert node(f"{json.dumps(variants)}.map((wording) => saveLevelLabel(wording, 1))") == [
+        "Save level 2",
+        "Put level 2 on the board",
+    ]
+
+
+def save_level(fetch: str) -> list[object]:
+    run = "{ version: '1.2.0', frames: 3, inputs: 'AAAA', level: 1, playing: false }"
+    script = f"saveLevel('comet_courier', {run}).then((shown) => [shown, globalThis.sent])"
+    return cast(list[object], node(f"(globalThis.fetch = {fetch}, {script})"))
+
+
+def test_a_lost_run_is_sent_signed_in_with_only_its_replay_data_and_names_the_level_the_board_keeps() -> None:
+    answer = "json: async () => ({ outcome: 'saved', level: 1 })"
+    sending = "JSON.parse(options.body)"
+    capture = f"async (url, options) => ((globalThis.sent = [url, options.method, options.credentials, {sending}]), "
+    capture += f"{{ ok: true, {answer} }})"
+    assert save_level(capture) == [
+        {"saved": True, "text": "Unlocked: level 2 is on the board"},
+        [
+            "https://api.retrospeedlab.com/highscores/comet_courier/levels",
+            "POST",
+            "include",
+            {"version": "1.2.0", "frames": 3, "inputs": "AAAA"},
+        ],
+    ]
+    kept = "async () => ({ ok: true, json: async () => ({ outcome: 'kept', level: 3 }) })"
+    assert save_level(kept)[0] == {"saved": False, "text": "Your level 4 stays on the board"}
+
+
+def test_a_refused_or_unreachable_level_save_says_why_and_counts_as_no_save() -> None:
+    detail = "The replay wins on frame 9; save it as a won run"
+    refused = f"async () => ({{ ok: false, json: async () => ({{ detail: '{detail}' }}) }})"
+    assert save_level(refused)[0] == {"saved": False, "text": detail}
+    offline = "async () => { throw new TypeError('network error') }"
+    assert save_level(offline)[0] == {"saved": False, "text": "The server could not be reached; try again"}
 
 
 def test_a_shipped_play_prompt_shows_its_winner_but_no_longer_watches_for_views() -> None:

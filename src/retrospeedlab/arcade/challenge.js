@@ -11,6 +11,7 @@ export const SHARE_TEXT = { experiment: 'share_text', choices: ['result', DARE] 
 export const CHALLENGE_LINE = { experiment: 'challenge_line', choices: ['beat_it', RACE_GHOST] }
 export const PLAY_PROMPT = { experiment: 'play_prompt', choices: ['beat_ai', DARE] }
 export const RETRY_LINE = { experiment: 'retry_line', choices: ['continue', 'my_split'] }
+export const SAVE_LEVEL = { experiment: 'save_level', choices: ['save', 'board'] }
 
 export const sharedRun = (search) => {
   const run = new URLSearchParams(search).get(VS)
@@ -44,6 +45,32 @@ export const retryLine = (wording, cleared, aiSplits) => {
   const ai = aiSplits[cleared]
   if (wording === 'my_split' && ai !== undefined) return `Level ${level} stopped you. I clear it at ${clock(ai)}. Continue?`
   return `Game over on level ${level}. Continue?`
+}
+
+export const saveLevelLabel = (wording, cleared) =>
+  wording === 'board' ? `Put level ${cleared + 1} on the board` : `Save level ${cleared + 1}`
+
+// the server replays the lost run and keeps only each player's furthest level, so its answer names the level kept
+export const saveLevel = async (game, run) => {
+  const { version, frames, inputs } = run
+  let response
+  let answer
+  try {
+    response = await fetch(`${API}/highscores/${game}/levels`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ version, frames, inputs }),
+    })
+    answer = await response.json()
+  } catch (error) {
+    if (!(error instanceof TypeError || error instanceof SyntaxError)) throw error
+    return { saved: false, text: 'The server could not be reached; try again' }
+  }
+  if (!response.ok) return { saved: false, text: typeof answer.detail === 'string' ? answer.detail : 'The level could not be saved' }
+  const level = answer.level + 1
+  if (answer.outcome === 'saved') return { saved: true, text: `Unlocked: level ${level} is on the board` }
+  return { saved: false, text: `Your level ${level} stays on the board` }
 }
 
 let served = null
