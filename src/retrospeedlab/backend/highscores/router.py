@@ -17,7 +17,7 @@ from retrospeedlab.addresses import API_URL, GAMES_URL
 from ..database import get_session
 from ..games.collection import KnownGame, collection, current_run
 from ..lakehouse.lake import GAME_PLAYS, ITCH_PLAYS
-from ..lakehouse.serving import game_runs, human_plays, human_scores
+from ..lakehouse.serving import game_runs, human_levels, human_plays, human_scores
 from ..live.speedrun import Speedrun
 from ..players.identity import OptionalPlayer
 from ..players.model import Player
@@ -48,7 +48,8 @@ SessionDependency = Annotated[Session, Depends(get_session)]
 
 def lake_board(game: CollectionGame, runs: dict[str, Speedrun]) -> Board:
     speedrun = current_run(runs[game.slug] if game.slug in runs else None, game)
-    return game_board(game, speedrun, human_scores(game), human_plays(GAME_PLAYS, game), human_plays(ITCH_PLAYS, game))
+    plays, itch_plays = human_plays(GAME_PLAYS, game), human_plays(ITCH_PLAYS, game)
+    return game_board(game, speedrun, human_scores(game), plays, itch_plays, human_levels(game))
 
 
 @router.get("")

@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from ..games.collection import board_line
 from ..live.speedrun import Speedrun
 from ..tech_stack.model import CollectionGame
-from .model import FRAME_RATE, Board, BoardEntry, Highscore, HumanPlays
+from .model import FRAME_RATE, Board, BoardEntry, Highscore, HumanPlays, LevelEntry
 
 TOP_PLACES = 10
 AI_NAME = "RetroSpeedLab AI"
@@ -16,6 +16,14 @@ AI_NAME = "RetroSpeedLab AI"
 @dataclass(frozen=True, slots=True)
 class HumanScore:
     name: str
+    frames: int
+    set_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class HumanLevel:
+    name: str
+    level: int
     frames: int
     set_at: datetime
 
@@ -44,12 +52,27 @@ def ranked(entries: list[BoardEntry]) -> list[BoardEntry]:
     return [entry for entry in placed if entry.place <= TOP_PLACES or entry.ai]
 
 
+def ranked_levels(levels: list[HumanLevel], wins: int) -> list[LevelEntry]:
+    furthest = sorted(levels, key=lambda reached: (-reached.level, reached.frames, reached.set_at))[:TOP_PLACES]
+    return [
+        LevelEntry(
+            place=wins + place,
+            name=reached.name,
+            level=reached.level,
+            frames=reached.frames,
+            seconds=reached.frames / FRAME_RATE,
+        )
+        for place, reached in enumerate(furthest, 1)
+    ]
+
+
 def game_board(
     game: CollectionGame,
     speedrun: Speedrun | None,
     scores: list[HumanScore],
     plays: HumanPlays | None,
     itch_plays: HumanPlays | None,
+    levels: list[HumanLevel],
 ) -> Board:
     ai = ai_record(speedrun)
     fastest = sorted(scores, key=lambda score: (score.frames, score.set_at))[:TOP_PLACES]
@@ -62,6 +85,7 @@ def game_board(
         frame_rate=FRAME_RATE,
         humans=len(scores),
         entries=ranked(entries),
+        levels=ranked_levels(levels, len(scores) + (ai is not None)),
         ai_splits=ai_splits(speedrun),
         plays=plays,
         itch_plays=itch_plays,
