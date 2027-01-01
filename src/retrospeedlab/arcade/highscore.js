@@ -3,11 +3,14 @@ import {
   CHALLENGE_LINE,
   PLAY_PROMPT,
   RETRY_LINE,
+  SAVE_LEVEL,
   SHARE_TEXT,
   abTest,
   challengeLine,
   playPrompt,
   retryLine,
+  saveLevel,
+  saveLevelLabel,
   sharedRun,
   shareText,
 } from './challenge.js'
@@ -149,7 +152,7 @@ import { winDialog } from './win_dialog.js'
     )
   }
 
-  const race = (root) => {
+  const race = (root, profiled) => {
     const game = root.dataset.game
     const parts = Object.fromEntries(
       [...document.querySelectorAll('[data-lab24]')].map((node) => [node.dataset.lab24, node]),
@@ -172,6 +175,12 @@ import { winDialog } from './win_dialog.js'
     let retryShown = false
     let retried = false
     let asking = false
+    let signedIn = false
+    let lost = null
+    let saveTest = null
+    let levelOffered = false
+    let levelSaved = false
+    let levelShown = false
 
     const showEndless = () => {
       parts.endless.textContent = endlessStatus(unlocked, storedEndless(game))
@@ -219,6 +228,35 @@ import { winDialog } from './win_dialog.js'
       retry = await abTest(RETRY_LINE)
     }
 
+    const loadSaveLevel = async () => {
+      saveTest = await abTest(SAVE_LEVEL)
+    }
+
+    // a signed-in player may put a lost campaign run's level on the board; the first offer counts as the view
+    const offerLevel = () => {
+      if (!signedIn || lost === null || saveTest === null) return
+      const run = lost
+      const button = element('button', 'lab24-share', saveLevelLabel(saveTest.variant, reached))
+      button.type = 'button'
+      button.dataset.umamiEvent = 'Save level'
+      button.dataset.umamiEventGame = game
+      button.addEventListener('click', async () => {
+        button.disabled = true
+        const result = await saveLevel(game, run)
+        parts.toast.textContent = result.text
+        if (!result.saved) return
+        if (!levelSaved) saveTest.goal('saved')
+        levelSaved = true
+        loadBoard()
+      })
+      parts.toast.replaceChildren(button)
+      parts.toast.hidden = false
+      levelShown = true
+      if (levelOffered) return
+      levelOffered = true
+      saveTest.view(button)
+    }
+
     // a campaign run that ends without a win asks for another; only its first showing counts for the test
     // the title screen may reset the level, so the line names the level the run last reached
     const showRetry = () => {
@@ -227,6 +265,7 @@ import { winDialog } from './win_dialog.js'
       parts.split.className = 'lab24-split'
       parts.split.textContent = retryLine(wording, reached, board.ai_splits)
       asking = true
+      offerLevel()
       if (retry === null || retryShown) return
       retryShown = true
       retry.view(parts.split)
@@ -480,11 +519,18 @@ import { winDialog } from './win_dialog.js'
         return
       }
       if (board === null) return
-      if (ended && run === null && !endlessPlayed) showRetry()
+      if (ended && run === null && !endlessPlayed) {
+        lost = progress
+        showRetry()
+      }
       if (!progress.playing) return
       if (asking) {
         asking = false
         parts.split.hidden = true
+      }
+      if (levelShown) {
+        levelShown = false
+        parts.toast.hidden = true
       }
       if (retryShown && !retried) {
         retried = true
@@ -506,6 +552,8 @@ import { winDialog } from './win_dialog.js'
     loadBoard()
     loadPrompt()
     loadRetry()
+    loadSaveLevel()
+    profiled.then((profile) => (signedIn = profile !== null))
     const vs = sharedRun(window.location.search)
     // a shared run that left the board is no challenge; the page races the board as usual
     if (vs !== null) loadChallenger(vs).catch(() => (challenger = null))
@@ -520,12 +568,13 @@ import { winDialog } from './win_dialog.js'
     link.hidden = false
   }
 
-  signedInPlayer().then((profile) => {
+  const profiled = signedInPlayer()
+  profiled.then((profile) => {
     showAccount(profile)
     identify(profile)
   })
   const root = document.querySelector('.lab24-race')
-  if (root) race(root)
+  if (root) race(root, profiled)
   const cards = document.querySelectorAll('[data-board]')
   if (cards.length > 0) {
     fillCards(cards).catch(() =>
