@@ -206,10 +206,10 @@ def test_every_campaign_lock_lays_debris_that_can_be_cleared() -> None:
                 assert mark == RUBBLE_MARK or not covered, (lock.name, depth, x)
 
 
-def test_the_full_route_beats_the_game_without_a_jam() -> None:
+def test_the_full_route_ends_on_the_final_lock_without_a_jam() -> None:
     last = full_run()[-1]
 
-    assert cartridge.won(last) and last[JAMS] == 0 and cartridge.level(last) == FINAL_LOCK
+    assert last[JAMS] == 0 and cartridge.level(last) == FINAL_LOCK
 
 
 def test_start_returns_to_the_title_only_after_the_win_screen_settles() -> None:

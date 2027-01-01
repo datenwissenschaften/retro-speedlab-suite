@@ -113,14 +113,6 @@ def test_only_a_fall_counts_as_a_lost_life() -> None:
     assert not lost and info(caved).failed()
 
 
-def test_the_full_route_wins_from_power_on_without_a_fall() -> None:
-    frames = full_run()
-
-    won = [cartridge.won(ram) for ram in frames]
-    assert won[-1] and won == sorted(won)
-    assert not any(ram[MODE] in (LOST, COLLAPSE) for ram in frames)
-
-
 def corner_tiles(ram: bytes) -> set[int]:
     return {
         (ram[HERO_Y] + dy) // TILE * COLUMNS + (ram[HERO_X] + dx) // TILE

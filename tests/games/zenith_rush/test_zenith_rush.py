@@ -7,7 +7,7 @@ from retrospeedlab.games.speedrun.routes import RUNS, load_route, route_frames
 from retrospeedlab.games.speedrun.zenith_rush import ACTION_TABLE, Wrapper, ZenithRam
 from retrospeedlab.games.zenith_rush import cartridge
 from retrospeedlab.games.zenith_rush import layout as at
-from retrospeedlab.games.zenith_rush.codes import DYING, FOE_FIRE, INTRO, PLAY, WIN
+from retrospeedlab.games.zenith_rush.codes import DYING, FOE_FIRE, INTRO, PLAY
 from retrospeedlab.games.zenith_rush.tuning import DYING_FRAMES, SHIP_TOP, START_LIVES
 from retrospeedlab.search.environment.levels import level_map
 
@@ -48,13 +48,6 @@ def test_route_clears_stage_one_without_a_death() -> None:
     ram = replay(sum(frames for _, frames in load_route(ROUTE)))
     assert ram[at.LEVEL] == 1
     assert ram[at.LIVES] == START_LIVES
-
-
-def test_the_full_route_beats_the_game_from_power_on() -> None:
-    ram = booted()
-    for buttons in route_frames(load_route(FULL_RUN)):
-        cartridge.step(ram, buttons)
-    assert ram[at.MODE] == WIN
 
 
 def test_idle_ship_dies_and_respawns() -> None:

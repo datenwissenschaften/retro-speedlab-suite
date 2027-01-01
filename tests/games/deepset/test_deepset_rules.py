@@ -1,4 +1,3 @@
-from retrospeedlab.games.deepset import cartridge
 from retrospeedlab.games.deepset.body import hero_pixel, place_hero
 from retrospeedlab.games.deepset.boss import MAX_HP as BOSS_MAX_HP
 from retrospeedlab.games.deepset.boss import SLAG_ROW, SLAG_TOP, TALL
@@ -211,10 +210,6 @@ def test_the_gristmother_gnaws_mortar_back_into_slag() -> None:
     press(ram, "", 2)
     assert ram[BOSS_MODE] == RISE
     assert tile_at(ram, DEPTHS[BOSS_DEPTH], column, SLAG_ROW) == SLAG
-
-
-def test_the_full_route_beats_the_game() -> None:
-    assert cartridge.won(final_ram(FULL_RUN))
 
 
 def test_start_returns_to_the_title_only_after_the_results_show() -> None:

@@ -170,6 +170,16 @@ def test_every_moment_of_the_run_draws_a_busy_screen(slug: str) -> None:
             assert colors_drawn(cartridge, ram) >= BUSY_SCREEN_COLORS[slug], index
 
 
+@pytest.mark.parametrize("slug", SLUGS, ids=SLUGS)
+def test_the_full_route_wins_from_power_on_without_a_death(slug: str) -> None:
+    cartridge = cartridge_of(slug)
+    run = list(frames(cartridge, False, route_frames(load_route(RUNS / slug / "full.route"))))
+    won = [cartridge.won(ram) for ram in run]
+
+    assert won[-1] and won == sorted(won)
+    assert not any(cartridge.dead(ram) for ram in run)
+
+
 def first_won(cartridge: Cartridge, run: list[bytes]) -> int:
     return next(index for index, ram in enumerate(run) if cartridge.won(ram))
 

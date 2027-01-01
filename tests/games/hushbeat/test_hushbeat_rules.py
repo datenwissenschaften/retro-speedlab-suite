@@ -141,10 +141,8 @@ def test_every_room_starts_out_of_sight() -> None:
             assert not spotted(room, watching(room, 0, 0), room.start), room.name
 
 
-def test_the_full_route_beats_the_game_without_a_bust() -> None:
-    last = full_run()[-1]
-
-    assert last[MODE] == WIN and word(last, BUSTS) == 0
+def test_the_full_route_ends_without_a_bust() -> None:
+    assert word(full_run()[-1], BUSTS) == 0
 
 
 def test_start_returns_to_the_title_only_after_the_win_screen_settles() -> None:

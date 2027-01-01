@@ -1,13 +1,13 @@
 from retrospeedlab.games.blinkwisp import cartridge
 from retrospeedlab.games.blinkwisp.areas import AREAS
 from retrospeedlab.games.blinkwisp.body import fits, hero_center
-from retrospeedlab.games.blinkwisp.codes import CLEAR, DYING, EAST, NEXT_AREA, NORTH, SOUTH, WEST, WIN
+from retrospeedlab.games.blinkwisp.codes import CLEAR, DYING, EAST, NEXT_AREA, NORTH, SOUTH, WEST
 from retrospeedlab.games.blinkwisp.grid import ROOMS
 from retrospeedlab.games.blinkwisp.layout import AREA, DEATHS, HEALTH, MODE, ROOM
 from retrospeedlab.games.blinkwisp.rooms import arrival, enter_room
 from retrospeedlab.games.blinkwisp.tuning import COLUMNS, MAX_HEALTH, ROWS, TILE
 from retrospeedlab.games.shared.pad import buttons_of
-from retrospeedlab.games.speedrun.routes import load_route, route_frames
+from retrospeedlab.games.speedrun.routes import load_route
 from tests.games.blinkwisp.pilot import Pilot
 from tests.games.blinkwisp.runs import (
     FULL_RUN,
@@ -98,11 +98,3 @@ def test_the_shortcuts_skip_a_room() -> None:
 
 def test_the_pilot_flies_the_committed_route() -> None:
     assert full_run() == load_route(FULL_RUN)
-
-
-def test_the_full_route_beats_the_game_from_power_on() -> None:
-    ram = bytearray(cartridge.RAM_SIZE)
-    cartridge.reset(ram, False)
-    for buttons in route_frames(load_route(FULL_RUN)):
-        cartridge.step(ram, buttons)
-    assert ram[MODE] == WIN

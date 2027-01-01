@@ -141,10 +141,3 @@ def test_only_a_real_life_counts_as_a_lost_life() -> None:
     wrecked[MODE] = WRECKED
 
     assert not lost and info(wrecked).failed()
-
-
-def test_the_full_route_wins_from_power_on_without_losing_a_life() -> None:
-    frames = full_run()
-
-    assert cartridge.won(frames[-1]) and not any(cartridge.won(ram) for ram in frames[:-1])
-    assert not any(ram[MODE] in (DOWN, WRECKED) for ram in frames)

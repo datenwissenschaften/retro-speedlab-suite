@@ -9,7 +9,6 @@ from retrospeedlab.games.counterfall.codes import (
     PLAY,
     SOUTH,
     WEST,
-    WIN,
 )
 from retrospeedlab.games.counterfall.grid import Room
 from retrospeedlab.games.counterfall.layout import (
@@ -34,7 +33,7 @@ from retrospeedlab.games.counterfall.solids import ballast_top, hero_blocked, he
 from retrospeedlab.games.counterfall.tuning import COLUMNS, DYING_FRAMES, HERO_HEIGHT, ROWS, SUBPIXELS, TILE
 from retrospeedlab.games.counterfall.world_map import BOSS_ROOM, FINAL_AREA, ROOMS
 from retrospeedlab.games.shared.ram import set_word
-from tests.games.counterfall.helpers import FULL_RUN, final_ram, playing, press
+from tests.games.counterfall.helpers import playing, press
 
 SETTLE = 90
 BRIDGE_X = 8 * TILE + 5
@@ -176,7 +175,3 @@ def test_every_exit_lands_in_open_space() -> None:
                 for x, y in departures(room, edge):
                     spot = arrival(edge, x, y)
                     assert fits(landing, *spot), (room.name, landing.name, spot)
-
-
-def test_the_full_route_beats_the_game() -> None:
-    assert final_ram(FULL_RUN)[MODE] == WIN
