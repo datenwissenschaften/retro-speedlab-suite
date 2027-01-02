@@ -10,7 +10,7 @@ search:
     enable: true
     release: lab24
   video:
-    encoder: h264_nvenc
+    encoder: libx264
     max_encoders: 3
   speedrun:
     scouts: 2

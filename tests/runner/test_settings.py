@@ -24,7 +24,7 @@ def test_the_shipped_config_embeds_the_typed_search_settings() -> None:
     settings = load_settings(CONFIG)
 
     assert settings.collection == (CONFIG.parent / "../games").resolve()
-    assert settings.search.video.encoder is Encoder.NVENC
+    assert settings.search.video.encoder is Encoder.X264
     assert settings.search.speedrun.polishers == 2
 
 
