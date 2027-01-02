@@ -9,13 +9,18 @@ REPORT = Path(__file__).parents[2] / "deploy" / "autodeploy" / "report.sh"
 SERVER_PATHS = ("/var/lib/vaultwarden-ops", "/opt/vaultwarden/data", "/var/log/fail2ban.log")
 CURRENT = "1.37.5"
 NEWER = "1.38.0"
+PINNED = f"vaultwarden/server:{CURRENT}-alpine@sha256:old"
+PINNED_NEWER = f"vaultwarden/server:{NEWER}-alpine@sha256:new"
 UPDATE_FAKES = """
 dokku() {
     echo "dokku $*" >>"${CALLS}"
-    case "$1" in git:report) echo "vaultwarden/server:${DEPLOYED}" ;; git:from-image) DEPLOYED="${3#*:}" ;; esac
+    case "$1" in git:report) echo "${DEPLOYED}" ;; git:from-image) DEPLOYED="$3" ;; esac
 }
 released() { echo "${LATEST}"; }
-docker() { :; }
+docker() {
+    echo "docker $*" >>"${CALLS}"
+    [[ "$1" != image ]] || echo "vaultwarden/server@sha256:new"
+}
 healthy() { [[ "$1" != "${BROKEN}" ]]; }
 back_up() { echo backup.tar; }
 tar() { :; }
@@ -63,7 +68,7 @@ def run(server: Path, script: str, fakes: str, environment: dict[str, str]) -> t
 
 
 def update(server: Path, latest: str, broken: str) -> tuple[int, list[str]]:
-    environment = {"DEPLOYED": CURRENT, "LATEST": latest, "BROKEN": broken}
+    environment = {"DEPLOYED": PINNED, "LATEST": latest, "BROKEN": broken}
     return run(server, "update.sh", UPDATE_FAKES, environment)
 
 
@@ -77,7 +82,8 @@ def test_no_newer_release_changes_nothing(server: Path, latest: str) -> None:
 def test_a_healthy_release_is_deployed(server: Path) -> None:
     status, calls = update(server, NEWER, "")
     assert status == 0
-    assert f"dokku git:from-image vault vaultwarden/server:{NEWER}" in calls
+    assert f"docker pull --quiet vaultwarden/server:{NEWER}-alpine" in calls
+    assert f"dokku git:from-image vault {PINNED_NEWER}" in calls
     assert not [call for call in calls if call.startswith("alert")]
 
 
@@ -87,7 +93,7 @@ def test_an_unhealthy_release_rolls_back_and_alerts_once(server: Path) -> None:
     restored = calls.index("dokku ps:stop vault")
     assert calls[restored + 1 :] == [
         "dokku git:report vault --git-source-image",
-        f"dokku git:from-image vault vaultwarden/server:{CURRENT}",
+        f"dokku git:from-image vault {PINNED}",
         f"alert vaultwarden_update_failed Failed while updating from {CURRENT} to {NEWER}; "
         f"{CURRENT} and its database are back.",
     ]
