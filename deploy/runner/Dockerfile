@@ -10,12 +10,12 @@ RUN tar -xzf /tmp/gitleaks.tar.gz --strip-components=1 \
     && CGO_ENABLED=0 go build -trimpath -o /gitleaks \
         -ldflags "-s -w -X github.com/zricethezav/gitleaks/v8/version.Version=${GITLEAKS}" .
 
-FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
-ENV PYTHONUNBUFFERED=1 UV_COMPILE_BYTECODE=1 UV_PYTHON_DOWNLOADS=never UV_HTTP_TIMEOUT=300 \
+FROM cgr.dev/chainguard/wolfi-base@sha256:b21adfae7b9dbb0d111b082ad484b38ec007d86b3bdc5b67b2bdeafbeebb82d1
+ENV LANG=C.UTF-8 PYTHONUNBUFFERED=1 UV_COMPILE_BYTECODE=1 UV_PYTHON_DOWNLOADS=never UV_HTTP_TIMEOUT=300 \
     UV_PROJECT_ENVIRONMENT=/opt/venv VIRTUAL_ENV=/opt/venv PATH="/opt/venv/bin:${PATH}"
-RUN apt-get update \
-    && apt-get install --yes --no-install-recommends ffmpeg libgl1 libglib2.0-0 git sudo \
-    && rm -rf /var/lib/apt/lists/*
+# Wolfi's base has only busybox, so the agents' shell gets its GNU tools explicitly
+RUN apk add --no-cache python-3.12 ffmpeg mesa-gl glib libstdc++ git sudo shadow \
+        bash coreutils grep sed findutils gnutar gzip diffutils procps
 COPY --from=ghcr.io/astral-sh/uv:0.13.0 /uv /bin/
 COPY --from=gitleaks /gitleaks /usr/local/bin/
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
@@ -35,8 +35,9 @@ RUN uv export --frozen --no-dev --extra runner --no-emit-project --quiet --outpu
     && uv pip install --no-deps --no-index --find-links "${WHEELHOUSE}/" --requirement /tmp/requirements.txt
 COPY . /speedlab/
 RUN uv pip install --no-deps --editable . \
-    && useradd --uid 10001 --create-home runner \
-    && useradd --uid 10002 --gid runner --create-home agent \
+    && groupadd --gid 10001 runner \
+    && useradd --uid 10001 --gid runner --create-home --shell /bin/bash runner \
+    && useradd --uid 10002 --gid runner --create-home --shell /bin/bash agent \
     && install --mode=0440 deploy/runner/sandbox/sudoers /etc/sudoers.d/runner \
     && visudo --check --file=/etc/sudoers.d/runner
 USER runner
