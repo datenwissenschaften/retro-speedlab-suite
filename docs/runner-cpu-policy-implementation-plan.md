@@ -46,10 +46,19 @@ Feature: The policy trains on the CPU
     And the runner's smoke test passes without a GPU attached
 ```
 
+## Test build, 2027-01-02
+
+- The image is 3.5 GB instead of 11 GB. Trivy, high and critical: 0 and 0 (all severities: 5 medium, 4 low, as before).
+- Smoke test without `--gpus` and without network: torch is `2.15.0+cpu` and sees no GPU, no NVIDIA, CUDA or Triton
+  package is installed, the trainer's `policy_model` learns on `cpu` with one thread, and opencv, stable-baselines3,
+  Kafka, OpenTelemetry, ffmpeg with libx264 and aac, git, gitleaks, node, claude, sudo to the agent, the runner CLI
+  and the configured encoder all pass.
+- The benchmark above in this image, CPU and one thread: 2.56 to 2.67 seconds per round under a load average of 23.
+- The wheelhouse script, run on a symlinked copy of the data server's wheelhouse, fetched exactly one file,
+  `torch-2.15.0+cpu`, from the PyTorch CPU index.
+
 ## Open
 
-1. Test RED, change the trainer, GREEN; switch torch to the CPU index and relock.
-2. Teach the wheelhouse the CPU index; drop `--gpus all` from the runner setup; update the docs.
-3. Test build on the GPU server: smoke test without `--gpus`, Trivy, image size against today's.
-4. After the owner's OK: push and open the PR; after the deploy, compare live policy rounds with the 3.5 seconds above.
-   Experiment: none, internal runner.
+- After the merge and the autodeploy: compare live policy rounds with the 3.5 seconds above. The live runner app keeps
+  its `--gpus all` docker option, which is harmless there; a new server gets none from the setup.
+  Experiment: none, internal runner.
