@@ -2,6 +2,7 @@
 import { Gamepad2 } from 'lucide-vue-next'
 import { computed } from 'vue'
 import StoryChapter from '@/components/games/StoryChapter.vue'
+import { castHero, roomLine } from '@/cast/cast'
 import { useVariant } from '@/engagement/useVariant'
 import { vViewOnce } from '@/engagement/viewOnce'
 import { coverUrl, labNumber, playUrl } from '@/games/games'
@@ -10,6 +11,8 @@ import { track } from '@/tracking/analytics'
 
 const props = defineProps<{ game: LabGame; opened: boolean }>()
 const button = useVariant('play_button')
+const opening = useVariant('game_story')
+const hero = computed(() => castHero(props.game.slug))
 const label = computed(() =>
   button.variant.value === 'race' ? `Race me in ${props.game.title}` : `Press START: ${props.game.title}`,
 )
@@ -17,6 +20,7 @@ const label = computed(() =>
 const played = () => {
   track('play-click', { game: props.game.slug })
   button.goal('play')
+  opening.goal('play')
 }
 
 const CONTROLS = [
@@ -32,7 +36,14 @@ const CONTROLS = [
   <StoryChapter :game="game.slug" :number="1" :opened="opened" chapter="game" title="The game">
     <template #summary>
       <span class="display-type mt-1 block text-2xl leading-tight text-text-primary md:text-3xl">{{ game.title }}</span>
-      <span class="mt-1 block text-sm leading-relaxed text-text-secondary">{{ game.pitch }}</span>
+      <span v-view-once="opening.view" class="mt-1 block text-sm leading-relaxed text-text-secondary">
+        <template v-if="opening.variant.value === 'story'">
+          <span class="pixel-type block text-[10px] uppercase tracking-wider text-secondary">{{ roomLine(hero) }}</span>
+          <span class="mt-1 block text-text-primary">{{ hero.hook }}</span>
+          <span class="mt-1 block">{{ hero.story }}</span>
+        </template>
+        <template v-else>{{ game.pitch }}</template>
+      </span>
     </template>
     <div class="grid gap-5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
       <img

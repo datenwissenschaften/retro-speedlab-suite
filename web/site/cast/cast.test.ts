@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CAST, roomLine } from './cast'
+import { CAST, castHero, roomLine } from './cast'
 
 describe('the cast', () => {
   it('has one hero per RetroSpeedLab24 game, in room order', () => {
@@ -19,5 +19,13 @@ describe('the cast', () => {
 
   it('names the room the hero lives in', () => {
     expect(roomLine(CAST[0])).toBe('Room 1 · Pip')
+  })
+
+  it("finds a game's hero by the game's slug", () => {
+    expect(castHero('comet_courier')).toBe(CAST[0])
+  })
+
+  it('refuses a game that has no hero', () => {
+    expect(() => castHero('unknown')).toThrow('No hero for unknown')
   })
 })
