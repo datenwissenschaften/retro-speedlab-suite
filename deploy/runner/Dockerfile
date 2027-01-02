@@ -10,6 +10,7 @@ RUN tar -xzf /tmp/gitleaks.tar.gz --strip-components=1 \
     && CGO_ENABLED=0 go build -trimpath -o /gitleaks \
         -ldflags "-s -w -X github.com/zricethezav/gitleaks/v8/version.Version=${GITLEAKS}" .
 
+# Wolfi: glibc, so torch runs where Alpine's musl would not, and patched continuously, unlike Debian slim's open CVEs
 FROM cgr.dev/chainguard/wolfi-base@sha256:b21adfae7b9dbb0d111b082ad484b38ec007d86b3bdc5b67b2bdeafbeebb82d1
 ENV LANG=C.UTF-8 PYTHONUNBUFFERED=1 UV_COMPILE_BYTECODE=1 UV_PYTHON_DOWNLOADS=never UV_HTTP_TIMEOUT=300 \
     UV_PROJECT_ENVIRONMENT=/opt/venv VIRTUAL_ENV=/opt/venv PATH="/opt/venv/bin:${PATH}"
