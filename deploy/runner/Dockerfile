@@ -15,7 +15,7 @@ ENV LANG=C.UTF-8 PYTHONUNBUFFERED=1 UV_COMPILE_BYTECODE=1 UV_PYTHON_DOWNLOADS=ne
     UV_PROJECT_ENVIRONMENT=/opt/venv VIRTUAL_ENV=/opt/venv PATH="/opt/venv/bin:${PATH}"
 # Wolfi's base has only busybox, so the agents' shell gets its GNU tools explicitly
 RUN apk add --no-cache python-3.12 ffmpeg mesa-gl glib libstdc++ git sudo shadow \
-        bash coreutils grep sed findutils tar gzip diffutils
+        bash coreutils grep sed findutils gnutar gzip diffutils procps
 COPY --from=ghcr.io/astral-sh/uv:0.13.0 /uv /bin/
 COPY --from=gitleaks /gitleaks /usr/local/bin/
 COPY --from=node /usr/local/bin/node /usr/local/bin/node

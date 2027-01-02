@@ -10,7 +10,7 @@ working where Alpine's musl would not.
 - Base `cgr.dev/chainguard/wolfi-base`, pinned by digest. It and the Wolfi packages are open source and free; the
   versioned Chainguard images are paid, so the image installs `python-3.12` itself instead of using them.
 - Packages are installed by name, like the `apt-get install` before, so a rebuild takes the current fixes.
-- The GNU tools the agents' shell relies on (bash, coreutils, grep, sed, findutils, tar, gzip, diffutils) are installed
+- The GNU tools the agents' shell relies on (bash, coreutils, grep, sed, findutils, tar, gzip, diffutils, procps) are installed
   explicitly: Wolfi's base has only busybox.
 - Node stays copied from the pinned Node image, so its version does not change with this step.
 
