@@ -69,6 +69,12 @@ const router = createRouter({
       meta: { title: 'Your runs' },
     },
     {
+      path: '/cast',
+      name: 'cast',
+      component: () => import('../views/CastView.vue'),
+      meta: PAGE_HEADS['/cast'],
+    },
+    {
       path: '/press',
       name: 'press',
       component: () => import('../views/PressView.vue'),

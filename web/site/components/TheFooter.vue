@@ -89,6 +89,7 @@ const socialLinks = [
       <div
         class="mt-4 flex flex-wrap justify-center items-center gap-x-6 text-[11px] md:text-xs uppercase tracking-[0.18em] font-bold"
       >
+        <RouterLink :class="legalLinkClass" to="/cast"> The cast </RouterLink>
         <RouterLink :class="legalLinkClass" to="/press"> Press kit </RouterLink>
         <RouterLink :class="legalLinkClass" to="/imprint"> Imprint </RouterLink>
         <RouterLink :class="legalLinkClass" to="/privacy"> Privacy </RouterLink>
