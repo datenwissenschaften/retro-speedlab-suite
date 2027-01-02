@@ -46,13 +46,14 @@ Feature: The runner image on Wolfi
 - Found on the way: in the Debian image `sudo --user=agent -- kill` finds no `kill` (procps is missing), so the lab's
   `kill -KILL -1` after a run does nothing and nobody notices (`check=False`). Wolfi's image installs procps.
 
+## Decided 2027-01-02
+
+- Videos are encoded with `libx264` on the CPU (the owner's choice): Wolfi's ffmpeg (7.1 up to 9.1) has no
+  `h264_nvenc`. Measured on the loaded GPU server: 5 minutes of 512x480 at 60 fps took 28 s and about 107 CPU
+  seconds. The rebuilt image passes the smoke test, including `require_encoder` with the shipped runner config.
+
 ## Open
 
-- **NVENC.** Wolfi's ffmpeg (7.1 up to 9.1) has no `h264_nvenc`, and the rotation stops at start because the runner's
-  config asks for it (`require_encoder`). The owner decides:
-  - switch the runner's config to `libx264`: nothing to maintain, Trivy sees ffmpeg; costs CPU beside the search
-    (test: 5 minutes of 512x480 at 60 fps took 28 s and about 107 CPU seconds on the loaded GPU server), or
-  - ship a prebuilt ffmpeg with NVENC through the wheelhouse, pinned by checksum like Claude Code: keeps the GPU
-    encoder, but Trivy cannot see that binary, so its updates are ours.
-- Then rebuild, run the smoke test again, and after the owner's OK merge, so the autodeploy ships it, and watch the
-  first rotation. Experiment: none, internal image.
+- After the owner's OK: push the branch and open the PR; the steward merges it once CI is green, and the autodeploy
+  ships it. Then watch the first rotation: it starts, videos arrive, the search is not slowed by the encoders (else
+  lower `max_encoders`). Experiment: none, internal image.
