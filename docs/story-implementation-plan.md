@@ -23,7 +23,6 @@ Every RetroSpeedLab24 hero gets a story: who they are, why they are in the game,
 
 ## Steps
 
-2. **The other 23 games**, a few per pull request, each a major with its new `full.route`, from the sheets below. Next action: after the owner approves the pilot.
 3. (owner) **Re-runs:** the owner turns the search server on; each re-shipped game gets its record again.
 4. **Experiment `game_story`:** the www game page leads with the hero ("Room 7 · Flick", the hook, the story) against the pitch; metric games started per view. The cast page `/cast` is built (`web/site/cast/cast.ts` reads the hero fields from `collection.yaml`; no test of its own: it is a new page behind a footer link, and its plays count under `source: cast`). Next action: build the `story` arm on the www game page, reusing `CAST` and `roomLine`.
 
