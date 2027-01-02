@@ -24,7 +24,6 @@ from torch import nn
 
 from retrospeedlab.engine.atomic import READABLE, atomic_write
 from retrospeedlab.search.events import POLICY_ROUNDS, Events, load_events, now, run_attributes
-from retrospeedlab.search.gpu import gpu
 from retrospeedlab.search.logger import LOG_LEVEL, setup_logging
 from retrospeedlab.search.policy.env import EXIT, PolicyEnv
 from retrospeedlab.search.policy.prior import BIAS, POLICY_FILE, WEIGHT, Weights
@@ -41,6 +40,9 @@ MINIBATCH = 256
 EPOCHS = 4
 LEARNING_RATE = 3e-4
 ENTROPY_WEIGHT = 0.01
+# the small MLP trains as fast on one CPU thread as on a GPU, and more threads only compete with the emulators
+TORCH_THREADS = 1
+DEVICE = torch.device("cpu")
 WAIT_SECONDS = 30.0
 POLICY_LOG = "policy.log"
 SPAWN = "spawn"
@@ -81,7 +83,7 @@ def export_policy(policy: ActorCriticPolicy, path: Path) -> None:
     atomic_write(path, buffer.getvalue(), READABLE)
 
 
-def policy_model(env: VecEnv, device: torch.device) -> PPO:
+def policy_model(env: VecEnv) -> PPO:
     model = PPO(
         "MlpPolicy",
         env,
@@ -91,7 +93,7 @@ def policy_model(env: VecEnv, device: torch.device) -> PPO:
         learning_rate=LEARNING_RATE,
         ent_coef=ENTROPY_WEIGHT,
         policy_kwargs={"net_arch": {"pi": [HIDDEN, HIDDEN], "vf": [HIDDEN, HIDDEN]}, "activation_fn": nn.Tanh},
-        device=device,
+        device=DEVICE,
     )
     model.set_logger(configure(None, []))
     return model
@@ -215,8 +217,9 @@ def train_policy(wrapper: WrapperClass, config: Path, settings: SearchConfig, ou
     if not wait_for_start(output):
         return
     make = partial(PolicyEnv, wrapper, config, output, output / LIVE_DIR)
+    torch.set_num_threads(TORCH_THREADS)
     env = emulators(make, settings.speedrun.policy_emulators)
-    model = policy_model(env, gpu())
+    model = policy_model(env)
     callback = RoundCallback(output, training_run(settings), load_events(settings.events))
     while speedrun_alive():
         try:

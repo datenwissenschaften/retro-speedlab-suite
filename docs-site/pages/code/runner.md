@@ -37,7 +37,7 @@ uv run python -m retrospeedlab.runner lab-game src/retrospeedlab/runner/config.y
 
 ### The rotation
 
-Turn _t_ is the current `turn_minutes` block of the clock. The cycle is every game in collection order plus a **Best runs** position, which replays verified records; a turn's lineup is the `slots` entries from position _t_. Slot 1 is on stream unless the backend features another game of the turn, and the first `policy_slots` slots also train the PPO policy. The rotation needs an NVIDIA GPU for the PPO policy and encodes its videos with `libx264` on the CPU.
+Turn _t_ is the current `turn_minutes` block of the clock. The cycle is every game in collection order plus a **Best runs** position, which replays verified records; a turn's lineup is the `slots` entries from position _t_. Slot 1 is on stream unless the backend features another game of the turn, and the first `policy_slots` slots also train the PPO policy. The rotation needs no GPU: the PPO policy trains on one CPU thread and the videos are encoded with `libx264`.
 
 With `bandit.enabled`, a Thompson-sampling bandit in the [lake](lake.md#experiments) splits each turn's workers by the kinds that save the most frames; a `holdout` share of game-turns keeps the static split.
 
