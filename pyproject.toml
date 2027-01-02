@@ -106,6 +106,15 @@ dev = [
     "vulture==2.16",
 ]
 
+# the runner trains its small policy on the CPU, so Linux takes torch without CUDA and the NVIDIA libraries
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/retrospeedlab"]
 

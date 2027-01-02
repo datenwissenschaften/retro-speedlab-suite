@@ -41,12 +41,12 @@ class Kura:
     calls: Path
     tools: Path
 
-    def fill(self, failing: str) -> subprocess.CompletedProcess[str]:
+    def fill(self, failing: str, pins: str = PINS) -> subprocess.CompletedProcess[str]:
         environment = {
             "PATH": f"{self.tools}{os.pathsep}{os.environ['PATH']}",
             "WHEELHOUSE_DIR": str(self.wheelhouse),
             "CALLS": str(self.calls),
-            "PINS": PINS,
+            "PINS": pins,
             "FAILING": failing,
         }
         script = self.suite / "deploy" / WHEELHOUSE.name
@@ -116,3 +116,16 @@ def test_a_failed_download_fails_loud(kura: Kura) -> None:
     filled = kura.fill("pyyaml==6.0.5")
     assert filled.returncode != 0
     assert "pyyaml==6.0.5: could not be downloaded" in filled.stderr
+
+
+# the runner takes torch from the PyTorch CPU index on Linux and the PyPI build elsewhere, which Kamado never installs
+def test_a_local_version_comes_from_the_locks_own_index_and_other_platforms_pins_are_skipped(kura: Kura) -> None:
+    (kura.wheelhouse / "pyyaml-6.0.5-cp312-cp312-manylinux_2_17_x86_64.whl").touch()
+    pins = (
+        "--index-url https://pypi.org/simple\n--extra-index-url https://download.pytorch.org/whl/cpu\n"
+        f"{PINS}torch==2.15.0 ; sys_platform != 'linux'\ntorch==2.15.0+cpu ; sys_platform == 'linux'\n"
+    )
+    filled = kura.fill("none", pins)
+    assert filled.returncode == 0, filled.stderr
+    [download] = kura.called()
+    assert " --index-url https://download.pytorch.org/whl/cpu " in download and download.endswith(" torch==2.15.0+cpu")

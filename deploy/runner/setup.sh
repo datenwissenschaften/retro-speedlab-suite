@@ -16,7 +16,7 @@ dokku() {
 echo "Once, as the owner on Kamado, before the first deploy: sudo install -d -o ${RUNNER_USER} -g ${RUNNER_USER} ${WORKING}"
 ensure_app "${HOST}" "${APP}"
 dokku storage:mount "${APP}" "${WORKING}:/speedlab/working"
-dokku docker-options:add "${APP}" deploy,run "--gpus all --init --shm-size 2g"
+dokku docker-options:add "${APP}" deploy,run "--init --shm-size 2g"
 dokku resource:limit --memory 6144m "${APP}"
 # Kafka and Tempo live on Kura; deploy.sh gives the runner their WireGuard addresses and its build the wheelhouse
 dokku network:set "${APP}" attach-post-create

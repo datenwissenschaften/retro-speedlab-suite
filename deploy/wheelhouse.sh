@@ -29,11 +29,16 @@ held() {
 }
 
 download_pin() {
-    local pin="$1"
+    local pin="$1" index=()
     echo "${pin}: fetching"
     downloads=$((downloads + 1))
+    # a local version such as torch's +cpu exists only on the lock's own index, never on PyPI
+    if [[ "${pin}" == *+* ]]; then
+        [[ -n "${LOCAL_INDEX}" ]] || { echo "${pin}: the lock names no index for it" >&2; return 1; }
+        index=(--index-url "${LOCAL_INDEX}")
+    fi
     uvx --from "${PIP}" pip download --quiet --no-deps --only-binary=:all: --python-version 3.12 --implementation cp \
-        "${PLATFORMS[@]/#/--platform=}" --dest "${WHEELHOUSE}" "${pin}" 2>/dev/null && return
+        "${PLATFORMS[@]/#/--platform=}" "${index[@]}" --dest "${WHEELHOUSE}" "${pin}" 2>/dev/null && return
     echo "${pin}: no wheel on PyPI, taking its source archive"
     uvx --from "${PIP}" pip download --quiet --no-deps --no-binary=:all: --dest "${WHEELHOUSE}" "${pin}" \
         || { echo "${pin}: could not be downloaded" >&2; return 1; }
@@ -51,9 +56,14 @@ fetch_file() {
 }
 
 mkdir -p "${WHEELHOUSE}/spark-jars" "${WHEELHOUSE}/java"
-pins="$(for extra in "${EXTRAS[@]}"; do
-    uv export --project "${SUITE}" --frozen --no-dev --extra "${extra}" --no-emit-project --no-hashes --quiet
-done | grep '==' | sed 's/ ;.*//' | sort -u)"
+exported="$(for extra in "${EXTRAS[@]}"; do
+    uv export --project "${SUITE}" --frozen --no-dev --extra "${extra}" --no-emit-project --no-hashes --quiet \
+        --emit-index-url
+done)"
+LOCAL_INDEX="$(sed -n 's/^--extra-index-url //p' <<<"${exported}" | head -1)"
+readonly LOCAL_INDEX
+# the wheelhouse serves Kamado's Linux build, so a pin for the other platforms is never installed there
+pins="$(grep '==' <<<"${exported}" | grep -v "sys_platform != 'linux'" | sed 's/ ;.*//' | sort -u)"
 while read -r pin; do
     held "${pin}" || download_pin "${pin}"
 done <<<"${pins}"
