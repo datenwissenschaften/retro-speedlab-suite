@@ -26,3 +26,14 @@ Feature: My error pages survive Dokku updates
       | domain                  |
       | retrospeedlab.com       |
       | datenwissenschaften.com |
+
+  Scenario Outline: Every error page shows a robot at work that fits the error
+    When a visitor gets the <code> page
+    Then the page shows a robot arm <scene>
+
+    Examples:
+      | code | scene                                    |
+      | 400  | puzzling over a request it cannot read   |
+      | 404  | searching for a missing page             |
+      | 500  | servicing a server rack                  |
+      | 502  | servicing a server rack                  |
