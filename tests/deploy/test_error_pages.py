@@ -145,3 +145,19 @@ def links_home(files: Path, domain: str, home: str) -> None:
     location = re.search(r"location = /404-error\.html \{([^}]*)\}", block)
     assert location is not None, block
     assert f"sub_filter 'href=\"/\"' 'href=\"https://www.{domain}/\"';" in location.group(1)
+
+
+@when(parsers.parse("a visitor gets the {code} page"), target_fixture="page")
+def visitor_gets(code: str) -> str:
+    return (ERRORS / f"{code}-error.html").read_text(encoding="utf-8")
+
+
+@then(parsers.parse("the page shows a robot arm {scene}"))
+def shows_robot(page: str, scene: str) -> None:
+    assert ".scene { display: block;" in page
+    illustration = re.search(
+        r'<svg class="scene"[^>]*aria-label="An automated robot arm ([^"]+)">(.*?)</svg>', page, re.S
+    )
+    assert illustration, "the page has no robot scene"
+    assert illustration.group(1) == scene
+    assert 'class="link"' in illustration.group(2), "the scene has no robot arm"
