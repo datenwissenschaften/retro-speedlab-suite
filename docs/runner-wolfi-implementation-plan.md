@@ -30,14 +30,29 @@ Feature: The runner image on Wolfi
     When it starts with the GPU attached
     Then torch sees the GPU
     And opencv, ffmpeg, git, gitleaks, node and claude run
+    And ffmpeg encodes with the configured video encoder
     And the runner user can run a command as the agent user through sudo
+    And the agent user finds `kill`, so a lab run's leftover processes end
     And the runner's command line loads its config
 ```
 
-## Steps
+## Test build, 2027-01-02
 
-1. Wolfi Dockerfile on branch `feat/runner-wolfi`. Experiment: none, internal image.
-2. Test build on the GPU server from the wheelhouse, without deploying. Experiment: none, internal image.
-3. Trivy scan and smoke test of old and new image side by side. Experiment: none, internal image.
-4. After the owner's OK: merge, so the autodeploy ships it, and watch the first rotation. Experiment: none, internal
-   image.
+- Trivy, high and critical: Debian 3 critical, 101 high; Wolfi 0 and 0 (Wolfi detected, 146 packages; all severities:
+  5 medium, 4 low).
+- Smoke test, GPU attached and no network, same script on both images: torch on the GPU, opencv, stable-baselines3,
+  Kafka, OpenTelemetry, ffmpeg with libx264 and aac, git, gitleaks, node, claude, sudo to the agent, the runner CLI and
+  UTF-8 all pass on Wolfi.
+- Found on the way: in the Debian image `sudo --user=agent -- kill` finds no `kill` (procps is missing), so the lab's
+  `kill -KILL -1` after a run does nothing and nobody notices (`check=False`). Wolfi's image installs procps.
+
+## Open
+
+- **NVENC.** Wolfi's ffmpeg (7.1 up to 9.1) has no `h264_nvenc`, and the rotation stops at start because the runner's
+  config asks for it (`require_encoder`). The owner decides:
+  - switch the runner's config to `libx264`: nothing to maintain, Trivy sees ffmpeg; costs CPU beside the search
+    (test: 5 minutes of 512x480 at 60 fps took 28 s and about 107 CPU seconds on the loaded GPU server), or
+  - ship a prebuilt ffmpeg with NVENC through the wheelhouse, pinned by checksum like Claude Code: keeps the GPU
+    encoder, but Trivy cannot see that binary, so its updates are ours.
+- Then rebuild, run the smoke test again, and after the owner's OK merge, so the autodeploy ships it, and watch the
+  first rotation. Experiment: none, internal image.
