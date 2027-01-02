@@ -29,9 +29,8 @@ from .board import game_board
 from .discord_login import authorize_url
 from .model import FRAME_RATE, Board, Claim, PlayedRun, ReachedLevel, ReachedRun, SavedRun, VerifiedRun
 from .replay import RejectedRun, ReplayBusy, reached_run, verified_run
-from .saving import Claims, saved_run
+from .saving import Claims, saved_level, saved_run
 from .settings import DiscordLogin
-from .store import kept_furthest
 
 SUBMISSIONS = parse("10/hour")
 ALL_SUBMISSIONS = parse("60/hour")
@@ -39,7 +38,6 @@ BUSY_RETRY_SECONDS = "60"
 STATE_BYTES = 32
 REDIRECT_URI = f"{API_URL}{CALLBACK_PATH}"
 DISCORD_PROMPT = "none"
-SIGN_IN_FIRST = "Sign in with Discord to save a run"
 
 router = APIRouter(prefix="/highscores", tags=["highscores"])
 submissions = MovingWindowRateLimiter(MemoryStorage())
@@ -106,30 +104,6 @@ def current_version(game: CollectionGame, run: PlayedRun) -> None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
 
 
-def save_reached_run(session: Session, discord_id: str, run: ReachedRun) -> ReachedLevel:
-    player = player_of(session, discord_id)
-    if player is None:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=SIGN_IN_FIRST)
-    reached, improved = kept_furthest(session, run, discord_id, player.board_name)
-    logger.info(f"Player {player.id} keeps level {reached.level} on the {run.game} level board")
-    return ReachedLevel(outcome="saved" if improved else "kept", level=reached.level)
-
-
-@router.post("/{slug}/levels")
-async def submit_level(
-    game: KnownGame, run: PlayedRun, request: Request, player: OptionalPlayer, session: SessionDependency
-) -> ReachedLevel:
-    current_version(game, run)
-    if player is None:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=SIGN_IN_FIRST)
-    inputs = decoded_inputs(run)
-    counted_submission(request)
-    discord_id = player.discord_id
-    await asyncio.to_thread(session.close)
-    reached = await refused_as_http(reached_run(game.slug, run, inputs))
-    return await asyncio.to_thread(save_reached_run, session, discord_id, reached)
-
-
 def release_player_lookup(session: Session, player: Player | None) -> str | None:
     discord_id = player.discord_id if player is not None else None
     session.close()
@@ -141,8 +115,20 @@ def save_signed_in_run(session: Session, discord_id: str, run: VerifiedRun, game
     return None if player is None else saved_run(session, run, player, game)
 
 
+def save_signed_in_level(session: Session, discord_id: str, run: ReachedRun) -> ReachedLevel | None:
+    player = player_of(session, discord_id)
+    return None if player is None else saved_level(session, run, player)
+
+
 def sign_in_router(login: DiscordLogin, sessions: PlayerSessions, claims: Claims) -> APIRouter:
     sign_in = APIRouter(tags=["highscores"])
+
+    # the replayed run waits for the player's Discord sign-in, bound to this browser
+    def claimed(response: Response, game: CollectionGame, run: VerifiedRun | ReachedRun) -> str:
+        state = token_urlsafe(STATE_BYTES)
+        claims[state] = run
+        sessions.start(response, state, f"{GAMES_URL}/{game.slug}/")
+        return authorize_url(login, state, REDIRECT_URI, DISCORD_PROMPT, None)
 
     @sign_in.post("/highscores/{slug}/runs")
     async def submit_run(
@@ -164,10 +150,26 @@ def sign_in_router(login: DiscordLogin, sessions: PlayerSessions, claims: Claims
             saved = await asyncio.to_thread(save_signed_in_run, session, discord_id, verified, game)
             if saved is not None:
                 return Claim(frames=verified.frames, seconds=seconds, sign_in=None, saved=saved)
-        state = token_urlsafe(STATE_BYTES)
-        claims[state] = verified
-        sessions.start(response, state, f"{GAMES_URL}/{game.slug}/")
-        address = authorize_url(login, state, REDIRECT_URI, DISCORD_PROMPT, None)
-        return Claim(frames=verified.frames, seconds=seconds, sign_in=address, saved=None)
+        return Claim(frames=verified.frames, seconds=seconds, sign_in=claimed(response, game, verified), saved=None)
+
+    @sign_in.post("/highscores/{slug}/levels")
+    async def submit_level(
+        game: KnownGame,
+        run: PlayedRun,
+        request: Request,
+        response: Response,
+        player: OptionalPlayer,
+        session: SessionDependency,
+    ) -> ReachedLevel:
+        current_version(game, run)
+        inputs = decoded_inputs(run)
+        counted_submission(request)
+        discord_id = await asyncio.to_thread(release_player_lookup, session, player)
+        reached = await refused_as_http(reached_run(game.slug, run, inputs))
+        if discord_id is not None:
+            saved = await asyncio.to_thread(save_signed_in_level, session, discord_id, reached)
+            if saved is not None:
+                return saved
+        return ReachedLevel(outcome="claimed", level=reached.level, sign_in=claimed(response, game, reached))
 
     return sign_in
