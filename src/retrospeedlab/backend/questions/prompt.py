@@ -13,7 +13,7 @@ the buttons. A part ends when the game reaches its next step. The whole run is r
 power-on before a new part counts, and you keep going back to remove frames. Before the real run you practise \
 every level in turns, and the real run follows the routes you learned there; practice never counts as the run. \
 Three RetroSpeedLab24 games are searched at once, and every two hours another one takes the stream. A PPO policy \
-trains on the GPU next to the search on stream and finds exits that you replay. Every third day at 01:35 UTC a \
+trains next to the search on stream and finds exits that you replay. Every third day at 01:35 UTC a \
 lab run can give Claude Code up to 45 minutes on the speedrun code of the game stuck longest, and a change ships only \
 if the checks pass and the run still replays. Your result is a list of button presses, like a tool-assisted speedrun.
 Rules:

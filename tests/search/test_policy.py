@@ -34,7 +34,6 @@ from retrospeedlab.search.workflow.wrapper import WrapperClass
 from tests.search.fakes import FakeWrapper, RecordedEvents, write_config
 from tests.search.test_tas import START, LineRunner
 
-CPU = torch.device("cpu")
 RIGHT, LEFT = 1, 2
 SCREEN = (224, 240, 3)
 
@@ -83,7 +82,7 @@ def test_an_episode_ends_by_death_or_after_its_decisions(line_env: PolicyEnv):
 
 
 def test_the_search_reads_the_policy_the_trainer_exported(line_env: PolicyEnv, tmp_path: Path):
-    model = policy_model(DummyVecEnv([lambda: line_env]), CPU)
+    model = policy_model(DummyVecEnv([lambda: line_env]))
     memory = np.asarray([3], dtype=np.uint8)
     export_policy(model.policy, tmp_path / POLICY_FILE)
 
@@ -102,7 +101,7 @@ def test_ppo_rounds_export_the_policy_and_keep_the_shortest_way_out(
 ):
     monkeypatch.setattr(trainer_module, "ROLLOUT_DECISIONS", 64)
     monkeypatch.setattr(trainer_module, "MINIBATCH", 32)
-    model = policy_model(DummyVecEnv([lambda: line_env]), CPU)
+    model = policy_model(DummyVecEnv([lambda: line_env]))
     events = RecordedEvents()
     run = training_run(load_config(write_config(tmp_path)))
     callback = RoundCallback(tmp_path, run, events)
@@ -124,7 +123,7 @@ def test_ppo_rounds_export_the_policy_and_keep_the_shortest_way_out(
 
 def test_the_search_follows_the_table_or_the_policy_part_of_the_time(line_env: PolicyEnv, tmp_path: Path):
     (tmp_path / "prior.msgpack").write_bytes(msgspec.msgpack.encode({"Walk": {2: 1}}))
-    export_policy(policy_model(DummyVecEnv([lambda: line_env]), CPU).policy, tmp_path / POLICY_FILE)
+    export_policy(policy_model(DummyVecEnv([lambda: line_env])).policy, tmp_path / POLICY_FILE)
     preferences = Preferences(ActionPrior(tmp_path / "prior.msgpack"), PolicyPrior(tmp_path / POLICY_FILE))
     rng = random.Random(3)
 

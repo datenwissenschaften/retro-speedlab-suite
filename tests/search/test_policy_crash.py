@@ -3,7 +3,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
-import torch
 from loguru import logger
 from pytest_bdd import given, scenarios, then, when
 
@@ -57,12 +56,8 @@ def killed_emulator(monkeypatch: pytest.MonkeyPatch) -> Training:
     def alive() -> bool:
         return bool(training.rounds) and training.rounds.pop()
 
-    def cpu() -> torch.device:
-        return torch.device("cpu")
-
     monkeypatch.setattr(trainer_module, "PolicyEnv", KilledOnceEnv)
     monkeypatch.setattr(trainer_module, "speedrun_alive", alive)
-    monkeypatch.setattr(trainer_module, "gpu", cpu)
     monkeypatch.setattr(trainer_module, "ROLLOUT_DECISIONS", 32)
     monkeypatch.setattr(trainer_module, "MINIBATCH", 16)
     return training
