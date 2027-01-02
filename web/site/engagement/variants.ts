@@ -7,6 +7,7 @@ const VARIANTS = {
   play_button: ['current', 'race'],
   board_cta: ['current', 'beat'],
   answer_style: ['rival', 'coach'],
+  game_story: ['pitch', 'story'],
 } as const
 
 export type Experiment = keyof typeof VARIANTS

@@ -17,4 +17,10 @@ export const CAST: Hero[] = (parse(COLLECTION) as { games: Hero[] }).games
   .map(heroOf)
   .sort((first, second) => first.number - second.number)
 
+export const castHero = (slug: string) => {
+  const hero = CAST.find((candidate) => candidate.slug === slug)
+  if (hero === undefined) throw new Error(`No hero for ${slug}`)
+  return hero
+}
+
 export const roomLine = (hero: Hero) => `Room ${hero.number} · ${hero.hero}`

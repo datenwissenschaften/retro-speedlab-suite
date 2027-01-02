@@ -5,8 +5,8 @@ import { variantGoalEvent, variantViewEvent } from './events'
 import type { Goal, VisitVariants } from './types'
 import { carriedLink, controlOf, type Experiment, type VariantOf, variantLink, variantOf } from './variants'
 
-// the hero's text links only to www pages, so its started and saved goals ride along on the games links
-const CARRIED: ReadonlySet<Experiment> = new Set(['hero_text'])
+// the hero's text and a game page's opening link to no game of their own, so their goals ride along on the games links
+const CARRIED: ReadonlySet<Experiment> = new Set(['hero_text', 'game_story'])
 const carried = reactive(new Map<Experiment, string>())
 
 let request: Promise<VisitVariants> | null = null

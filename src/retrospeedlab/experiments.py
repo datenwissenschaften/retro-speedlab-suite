@@ -38,6 +38,7 @@ EXPERIMENTS = {
     "save_level": Experiment(Scope.VISIT, ("save", "board"), ("saved",)),
     "weekly_line": Experiment(Scope.VISIT, ("my_time", "deadline"), ("play", "started", "saved")),
     "answer_style": Experiment(Scope.VISIT, ("rival", "coach"), ("play", "started", "saved")),
+    "game_story": Experiment(Scope.VISIT, ("pitch", "story"), ("play", "started", "saved")),
     "title_style": Experiment(Scope.TIME, ("facts", "challenge"), STREAM_GOALS),
     "commentary_style": Experiment(Scope.TIME, ("current", "explainer"), STREAM_GOALS),
     "overlay_emphasis": Experiment(Scope.TIME, ("balanced", "highscore"), STREAM_GOALS),
@@ -126,6 +127,11 @@ PLAIN_NAMES = {
         "Ask me anything now ends its answers with {}",
         SITE_PLAY,
         {"rival": "a teasing challenge", "coach": "a tip for beating my time"},
+    ),
+    "game_story": PlainName(
+        "My game pages now open with {}",
+        SITE_PLAY,
+        {"pitch": "the game's pitch", "story": "the hero's room, my dare and their story"},
     ),
     "title_style": PlainName(
         "My stream titles now {}", STREAM_WHY, {"facts": "state the facts", "challenge": "dare viewers to beat me"}

@@ -21,7 +21,7 @@ ARRIVAL = ARCADE / "arrival.js"
 STARTED = "started"
 SAVED = "saved"
 WWW_TESTS = {"cta_copy", "hero_play", "play_button", "board_cta", "answer_style"}
-CARRIED_TESTS = {"hero_text", "share_text", "weekly_line"}
+CARRIED_TESTS = {"hero_text", "share_text", "weekly_line", "game_story"}
 
 
 def link(experiment: str, variant: str) -> str:
@@ -120,6 +120,11 @@ def test_a_game_started_from_the_tickers_weekly_challenge_counts_for_its_weekly_
         "weekly_line|deadline|started",
         "weekly_line|deadline|saved",
     ]
+
+
+def test_a_game_started_from_a_www_game_page_counts_for_its_game_story_arm() -> None:
+    steps = (keep(f"{link('play_button', 'race')}&game_story=story"), "start()")
+    assert arrived(*steps) == ["play_button|race|started", "game_story|story|started"]
 
 
 def test_an_unknown_hero_text_variant_counts_nothing() -> None:
