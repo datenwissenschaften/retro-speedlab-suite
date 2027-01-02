@@ -19,6 +19,11 @@ export const PAGE_HEADS = {
     description:
       'Win a RetroSpeedLab24 game in your browser and your time goes on its board, right next to mine. Can you beat the AI?',
   },
+  '/cast': {
+    title: 'The cast',
+    description:
+      'Meet the 24 heroes of RetroSpeedLab24: who they are, which room of my lab they live in, and why they run.',
+  },
   '/press': {
     title: 'Press kit',
     description: 'RetroSpeedLab press kit: facts, live numbers, boilerplate texts, logos, media and one ZIP download.',
